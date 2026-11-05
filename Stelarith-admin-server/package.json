@@ -1,0 +1,31 @@
+{
+  "name": "stelarith-admin-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "星集控 admin 后端：连接网关 / 消息路由 / 多租户 RBAC / 自动化调度 / 本地网关（并存新线，不切现役 8788 流量）",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.mjs",
+    "test:smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "fastify": "^5.2.0",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0",
+    "ioredis": "^5.4.0"
+  },
+  "comments": {
+    "stack": "用户 m07138 方案：Node 20 LTS + Fastify + 原生 ws + PostgreSQL + Redis + PM2。",
+    "adapter_only": "裁决 stack_strictness=骨架留接口：PG/Redis 是外部服务，本机(单机即生产/15GB/D盘紧张)先不装 —— 只在 optionalDependencies 声明，store/ 下用适配器接口 + 内存实现回落，配置齐了即切真库，业务代码零改动。",
+    "pm2": "PM2 属部署期进程管理，给 ecosystem.config.cjs 配置，不进 dependencies。",
+    "scheduler": "node-cron/bullmq 需 Redis 服务；本骨架Scheduler 默认用零依赖内置 cron 解析（能力等价于 node-cron 的定时部分），BullMQ 适配器留接口（scheduler/bullmq-adapter.js），不引入外部服务依赖。"
+  }
+}

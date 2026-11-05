@@ -1,0 +1,8 @@
+node_modules/
+logs/
+.tmp-reverse-*/
+.tmp-diag-*/
+*.log
+.env
+.env.*
+!.env.example
