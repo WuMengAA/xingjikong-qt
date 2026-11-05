@@ -35,7 +35,10 @@ var PERMISSIONS = [
     "settings",         // 读/写本地设置
     "events:noise",     // 订阅噪音采样
     "events:schedule",  // 订阅课表变更
-    "cmd:exec"          // 经 agent 执行本地命令（高危，预留）
+    "cmd:exec",         // 经 agent 执行本地命令（高危，预留）
+    "ui"                // 声明式 UI：推一棵 JSON 节点树，由 agent 用自家组件渲染
+                        // （2026-11-05）。⚠️ 是**数据**不是 QML 源码，见
+                        // Stelarith-control-qt/src/plugin/plugin_ui.h 头注释。
 ];
 
 // ── 动作的分派方式（action 面）────────────────────────────────────────

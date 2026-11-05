@@ -21,6 +21,13 @@ Item {
     readonly property string mode: bridgeRef ? (bridgeRef.morphMode || "none") : "none"
     readonly property var   mdata: bridgeRef ? (bridgeRef.morphData || {}) : ({})
     readonly property bool  expanded: root._expanded
+    // ⚠️ 2026-11-05「跑马灯与固定通知重叠」的通用解：展开态一旦有**更高优先级的
+    //    内容层**占了同一块面（历史面板 / 面面板 / 面板态），本层所有展开态子渲染器
+    //    必须让位。IslandRoot 里早已是既有范式（facePanelOn / historyOpen 各自让位），
+    //    只有 morph 这层当初漏了 —— 于是它的巨型描述字整块盖在历史列表上。
+    readonly property bool  overlaysOn: root.historyOpen || root.facePanelOn || root._panelOn
+    // 展开态子渲染器的统一门：展开 且 没有更高优先级的面层
+    readonly property bool  ownSurface: expanded && !overlaysOn
     readonly property var   th: root.th
     // 强调色（不依赖主题是否暴露 accent，避免 strokeStyle 取 undefined）
     readonly property string accent: morph.th.light ? "#1a73e8" : "#4f9dff"
@@ -98,7 +105,14 @@ Item {
 
     Text {
         id: mText
+        // ⚠️ 2026-11-05 修「跑马灯与固定通知重叠」：这一行只给**没有专用收起态渲染器**的
+        //    形态兜底。countdown(:180 Text) / marquee(MarqueeText) / dock(dock Row) 各有
+        //    专属组件，再画这一行就是同一块区域叠两遍（收起态直接糊成双影）。
+        //    progress/audio 由 mIcon.visible 已排除（它们不画左侧图标）。
+        //    dock 的收起态没有专用渲染器（大图标坞只在展开态），保留这一行「快捷操作」。
         visible: !morph.expanded && mIcon.visible && morph.collapsedText() !== ""
+                 && morph.mode !== "countdown"
+                 && morph.mode !== "marquee"
         text: morph.collapsedText()
         color: morph.th.fg
         font.pixelSize: morph.th.fsTitle
@@ -117,7 +131,9 @@ Item {
     // ════════════════════════════════════════════════════════════
     Canvas {
         id: ring
-        visible: morph.mode === "progress"
+        // 收起态左侧进度环；展开态仅在无更高优先级面层时画（overlaysOn 时让位，
+        // 否则环会压在历史列表/面板首行上 —— 与 2026-11-05 重叠同批修正）。
+        visible: morph.mode === "progress" && !morph.overlaysOn
         anchors.fill: parent
         onPaint: {
             var ctx = getContext("2d")
@@ -139,7 +155,7 @@ Item {
         Component.onCompleted: ring.requestPaint()
 
         Text {
-            visible: morph.expanded
+            visible: morph.ownSurface
             text: (morph.mdata.name || "文件") + "\n" +
                   Math.round((morph.mdata.bytes||0)/1048576) + " / " +
                   Math.round((morph.mdata.total||0)/1048576) + " MB  ·  " +
@@ -155,7 +171,7 @@ Item {
             anchors.rightMargin: 14
         }
         Row {
-            visible: morph.expanded
+            visible: morph.ownSurface
             spacing: 10
             anchors.left: parent.left
             anchors.leftMargin: 42
@@ -187,7 +203,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
     }
     Column {
-        visible: morph.mode === "countdown" && morph.expanded
+        visible: morph.mode === "countdown" && morph.ownSurface
         anchors.left: parent.left
         anchors.leftMargin: 42
         anchors.verticalCenter: parent.verticalCenter
@@ -211,7 +227,7 @@ Item {
     // 3) 拦截告警形态（仅被控端；3 秒后转灰暗）
     // ════════════════════════════════════════════════════════════
     Column {
-        visible: morph.mode === "alert" && morph.expanded
+        visible: morph.mode === "alert" && morph.ownSurface
         anchors.left: parent.left
         anchors.leftMargin: 42
         anchors.verticalCenter: parent.verticalCenter
@@ -233,15 +249,17 @@ Item {
     }
 
     // ════════════════════════════════════════════════════════════
-    // 4) 跑马灯形态（长文本 / 紧急广播）—— 收起态滚动，展开态停滚
+    // 4) 跑马灯形态（长文本 / 紧急广播）—— **只在收起态滚动**
+    //    超长才滚（MarqueeText.running 判 implicitWidth > width），短的静止不动。
+    //    ⚠️ 2026-11-05 修「跑马灯与固定通知重叠」：visible 补 `!expanded`，
+    //    否则展开态这层仍盖在 expandedCol/历史面板之上（用户报的那张截图）。
     // ════════════════════════════════════════════════════════════
     MarqueeText {
-        visible: morph.mode === "marquee"
+        visible: morph.mode === "marquee" && !morph.expanded
         text: (morph.bridgeRef && (morph.bridgeRef.desc || morph.bridgeRef.title))
               ? (morph.bridgeRef.desc || morph.bridgeRef.title)
               : (morph.mdata.text || "")
         theme: morph.th
-        paused: morph.expanded       // 展开态停滚看全文
         px: morph.th.fsTitle
         bold: true
         speed: 50                    // 50px/s，防晃眼
@@ -251,36 +269,11 @@ Item {
         anchors.rightMargin: 42
         anchors.verticalCenter: parent.verticalCenter
     }
-    Item {
-        visible: morph.mode === "marquee" && morph.expanded
-        anchors.fill: parent
-        Text {
-            id: marqueeFull
-            text: (morph.bridgeRef && (morph.bridgeRef.desc || morph.bridgeRef.title))
-              ? (morph.bridgeRef.desc || morph.bridgeRef.title)
-              : (morph.mdata.text || "")
-            color: morph.th.fg
-            font.pixelSize: 14
-            wrapMode: Text.WrapAnywhere
-            anchors.left: parent.left
-            anchors.leftMargin: 42
-            anchors.top: parent.top
-            anchors.topMargin: 14
-            anchors.right: parent.right
-            anchors.rightMargin: 14
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 44
-        }
-        ActionButton {
-            theme: morph.th; light: morph.th.light; role: "primary"
-            label: "确认收到"
-            anchors.left: parent.left
-            anchors.leftMargin: 42
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
-            onClicked: morph.bridgeRef.morphAction("confirm")
-        }
-    }
+    // ⚠️ 2026-11-05 删「marquee 展开态浮层」（原 :254-283：整块 marqueeFull Text +
+    //    「确认收到」按钮）。理由与 2026-10-31 删 notice 展开态表单**完全同源**：
+    //    展开态下 expandedCol（主内容区）已用真实 _title/_desc 渲染同一条通知，
+    //    这层再从 anchors.fill 位置整屏铺一遍，就是"跑马灯与固定通知重叠"的直接成因。
+    //    删除不损失关闭路径：morphAction("confirm"/"dismiss") 仍可由主内容区触发。
 
     // ════════════════════════════════════════════════════════════
     // 5) 声波形态（语音对讲）—— 收起态 3 根跳动竖线
@@ -313,7 +306,10 @@ Item {
     // 6) 快捷操作坞形态（展开态横排 4 枚大图标按钮）
     // ════════════════════════════════════════════════════════════
     Row {
-        visible: morph.mode === "dock"
+        // 快捷坞是**展开态**组件（4 枚 56×56 大图标横排）；收起态只有左侧图标，
+        // 所以必须收 expanded 门。原实现无此判定，收起态会把这排大图标直接铺在
+        // 680×38 的横条上（2026-11-05 与跑马灯重叠同批修正）。
+        visible: morph.mode === "dock" && morph.ownSurface
         spacing: 18
         anchors.centerIn: parent
         Repeater {

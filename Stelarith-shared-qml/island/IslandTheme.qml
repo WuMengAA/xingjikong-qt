@@ -16,16 +16,38 @@ QtObject {
     // ── 深浅模式 ─────────────────────────────────────────────
     property bool light: false
 
+    // ── 两档不透明度（2026-11-04 ⑦「降低灵动岛透明度和图标文字透明度」）──
+    //   真值在 C++ IslandLayoutModel（QSettings island/surfaceAlpha|contentAlpha），
+    //   经 context property islandLayout 注入岛引擎与设置页引擎；管理端同源
+    //   IslandRoot 没有该实例 ⇒ typeof 守卫回落 1.0，改造前逐字观感（零回归）。
+    //   两个分数分别乘到「底色类」与「前景类」令牌的 alpha 通道：本文件是岛颜色
+    //   单一真源，17 个 fg / 20 个 sub / 14 个 accent 消费方自动跟随。
+    //   ⚠️ 严重度/全屏通知 severity* 三色刻意不跟随：那是要压住桌面的安全类强提醒。
+    readonly property real _sA: (typeof islandLayout !== "undefined" && islandLayout)
+                                ? islandLayout.surfaceAlpha / 100 : 1.0
+    readonly property real _cA: (typeof islandLayout !== "undefined" && islandLayout)
+                                ? islandLayout.contentAlpha / 100 : 1.0
+
     // ── 空闲半胶囊（island.cpp 644-689）─────────────────────
-    property color idleBg:    light ? Qt.rgba(250/255, 250/255, 250/255, 150/255)
-                                    : Qt.rgba( 20/255,  20/255,  20/255, 140/255)
+    // ⚠️ 用显式 Qt.rgba 分量而不是读 color.a：QML 2.15 的 color 值类型不保证暴露
+    //    .r/.g/.b/.a，按分量写可在被控端 2.15 与 Qt 6 两侧逐字一致。
+    //    _sA/_cA = 1.0 时下式与改造前的 hex/rgba 数值完全相同（零回归，已核对）。
+    property color idleBg:    light ? Qt.rgba(250/255, 250/255, 250/255, (150/255) * _sA)
+                                    : Qt.rgba( 20/255,  20/255,  20/255, (140/255) * _sA)
     // 自绘时前景直接用 fg；空闲态 C++ 用 cf 颜色 = 与活动态一致
-    property color idleFg:    light ? "#161616" : "#FAFAFA"
+    property color idleFg:    light ? Qt.rgba( 22/255,  22/255,  22/255, _cA)
+                                    : Qt.rgba(250/255, 250/255, 250/255, _cA)
 
     // ── 活动态（island.cpp 695-806）─────────────────────────
-    property color bg:        light ? "#F5F5F5" : "#1E1E1E"
-    property color fg:        light ? "#161616" : "#FAFAFA"
-    property color sub:       light ? "#6E6E6E" : "#C8C8C8"
+    property color bg:        light ? Qt.rgba(245/255, 245/255, 245/255, _sA)
+                                    : Qt.rgba( 30/255,  30/255,  30/255, _sA)
+    property color fg:        light ? Qt.rgba( 22/255,  22/255,  22/255, _cA)
+                                    : Qt.rgba(250/255, 250/255, 250/255, _cA)
+    property color sub:       light ? Qt.rgba(110/255, 110/255, 110/255, _cA)
+                                    : Qt.rgba(200/255, 200/255, 200/255, _cA)
+    // 边界（如实登记）：IslandRoot.qml:847 的 strokeColor 仍是 1px 硬编码描边，
+    //   不跟随 _sA —— 它是零余量枢纽（3220/3220），本批刻意不碰；且 idle 态
+    //   strokeWidth=0 根本不描边。仅活动态那根发丝线保留原观感，影响可忽略。
 
     // ── 2026-11-04 补三个「被消费但从未定义」的令牌（真 bug）──────
     //   用户报「组件里面的内容字看不清，还有白底白字」。
@@ -35,9 +57,12 @@ QtObject {
     //   #2A2A2A），**深浅主题完全不跟随**：浅色模式下槽底仍是深灰、文字却是
     //   light 的深色 fg ⇒ 深压深看不清；平铺面签 #EEEEEE 亮底在深色岛上像贴白纸。
     //   定义于此＝单一真源，消费方自动跟随，不再各写各的兜底。
-    property color surfaceVariant: light ? "#DCDCE0" : "#2A2A2A"   // 药丸/面签/chip 底
-    property color textPrimary:    light ? "#161616" : "#FAFAFA"   // 主文字（= fg，语义名）
-    property color onAccent:       light ? "#FFFFFF" : "#1B1B1B"   // 压强调色底上的文字
+    property color surfaceVariant: light ? Qt.rgba(220/255, 220/255, 224/255, _sA)  // 药丸/面签/chip 底
+                                        : Qt.rgba( 42/255,  42/255,  42/255, _sA)
+    property color textPrimary:    light ? Qt.rgba( 22/255,  22/255,  22/255, _cA)  // 主文字（= fg，语义名）
+                                        : Qt.rgba(250/255, 250/255, 250/255, _cA)
+    property color onAccent:       light ? Qt.rgba(255/255, 255/255, 255/255, _cA)  // 压强调色底上的文字
+                                        : Qt.rgba( 27/255,  27/255,  27/255, _cA)
 
     // ── 严重度（island.cpp 556-558，逐字；2026-10-13 urgent 归 MD3 error 色系）──
     // MD3 唯一模板（用户 2026-10-13 批准）：urgent 对齐 baseline error #B3261E。
@@ -50,7 +75,8 @@ QtObject {
     // ── 品牌强调色（进度条 / 下载态等，#198 文件传输进度用）──
     // 2026-10-13 MD3 唯一模板：accent 由系统蓝 #0A84FF/#2997FF 改 MD3 primary
     // #6750A4（浅）/ #D0BCFF（深）。island.cpp 无 accent（只 QML 侧用）。
-    property color accent:    light ? "#6750A4" : "#D0BCFF"
+    property color accent:    light ? Qt.rgba(103/255,  80/255, 164/255, _cA)
+                                    : Qt.rgba(208/255, 188/255, 255/255, _cA)
 
     function severityColor(s) {
         if (s === "urgent") return severityUrgent
