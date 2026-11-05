@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-02",
+  "updated": "2026-11-05",
   "note": "历史超限台账：白名单内未变胖=允许；再长 1 行=判红；拆完一项就删一项。plan 前缀 P1/P2/P3 是拆分优先级。增量归属写进 plan（哪一批 +多少行、是否已提交），回写不等于批准变胖——P 级计划仍然有效。 | 2026-10-24 注册 ClassMemberPane（班级工作台方案B 成员管理 tab，两段结构，待拆为人员/设备两子件） | 2026-10-28 回写（模块一~三批次）：班级中心控制器/QML 与两侧设置页首次登记；同时把 island.cpp/island.h/PlaybackMiniWindow 的**并行线**增量据实回写（不代其提交）。",
   "files": {
     "Stelarith-control-qt/src/main.cpp": {
@@ -325,11 +325,11 @@
       "plan": "[P2] 中栏「成员管理」tab，两段：上半班级人员（账号成员，/api/class/members，角色 owner/teacher/viewer）+ 下半设备去留（移出/换班）。拆分台账：抽 ClassMemberPeoplePane.qml（人员段：members 列表 + 添加/移除账号表单）与 ClassMemberDevicePane.qml（设备段：换班目标下拉 + 移出确认）；本件退化为段间编排器（约 60 行）。#461-#472 班级工作台收口时执行。"
     },
     "Stelarith-viewer-qt/qml/pages/class/ClassAdminPane.qml": {
-      "lines": 316,
+      "lines": 283,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P2] 右栏「班级管理」面板：新建/改名/删班 + 班级接入码（生成/复制/作废）。拆分台账：抽 ClassBindCodeCard.qml（接入码生成+展示+复制+作废，约 90 行）与 ClassDeleteCard.qml（两段确认删班），本件退化为调度器。#505 接入码收归我方时新增，2026-10-25 登记。"
+      "plan": "[P2] 右栏「班级管理」面板：新建/改名/删班 + 班级接入码（生成/复制/作废）。拆分台账：抽 ClassBindCodeCard.qml（接入码生成+展示+复制+作废，约 90 行）与 ClassDeleteCard.qml（两段确认删班），本件退化为调度器。#505 接入码收归我方时新增，2026-10-25 登记。 | 2026-11-05 回写 316→283：接入码展示块按原计划抽到 ClassBindCodeCard.qml（158 行）+ 新增 ClassBindQr.qml（92 行，声明式网格画二维码）；本件只做调度。同批加二维码能力（用户 m01202 扫码选设备直接绑）。"
     },
     "Stelarith-viewer-qt/qml/AlarmDialog.qml": {
       "lines": 470,
