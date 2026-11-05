@@ -54,7 +54,7 @@ export function registerAck(ws, rec, { store } = {}) {
 
 /** 被控端握手：返回 rec 或 null（已回错误帧/已关连接）。 */
 export async function handleAgentHandshake(ws, data, ctx) {
-  const { registry, limiter, rip, log } = ctx;
+  const { registry, limiter, rip, log, store } = ctx;
   if (!limiter.hit(`wshs:${rip}`, CONFIG.HANDSHAKE_RATE_MAX, CONFIG.HANDSHAKE_RATE_WINDOW_MS)) {
     log(`[gateway] 握手风暴限流 ip=${rip}`);
     try { ws.terminate(); } catch { /* 已断 */ }
@@ -80,6 +80,23 @@ export async function handleAgentHandshake(ws, data, ctx) {
   const rec = registry.addAgent(r.uid, ws, {
     schoolId, classId, mode: r.mode, version: pay.version || '', caps: pay.caps || null,
   });
+  // 现役被控端 register 是「设备发现」的唯一入口：必须同步落 store 设备表，
+  // 否则管理端 auth 后的 `devices` / REST /api/devices 恒空（核心页设备清单空白）。
+  // register 的 name 与现役 index.js:3198-3209 regMeta 同口径；school 必须存在
+  // 才 upsert（FK），缺则先补一条最小租户记录，不让首台设备因外键丢登记。
+  if (store) {
+    try {
+      if (!(await store.getSchool(schoolId))) await store.upsertSchool({ id: schoolId, name: schoolId });
+      await store.upsertDevice(schoolId, classId, {
+        id: r.uid,
+        name: String(pay.name || pay.uid || '').trim() || r.uid,
+        mac: '', status: 'online', version: String(pay.version || ''),
+        role: 'classroom', capabilities: pay.caps || {},
+      });
+    } catch (e) {
+      log(`[gateway] 设备 ${r.uid} 落库失败：${e.message}`);
+    }
+  }
   registerAck(ws, rec);
   log(`[gateway] 被控端已注册 uid=${rec.uid} school=${schoolId} class=${classId || '(未分班)'} v1=${!!ws.__v1}`);
   return rec;

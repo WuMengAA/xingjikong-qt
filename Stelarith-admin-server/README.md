@@ -85,6 +85,22 @@ curl http://127.0.0.1:8855/health
 `.gitignore` / 本 README。**修改**＝无（全新工程）；**删除**＝无。
 根仓四工程（cloud / control-qt / viewer-qt / shared-qml）一律未动。
 
+### 第二批（2026-11-05 晚，配合新 `Stelarith-admin/` 验收）
+
+**新增 2 个探针**：`tests/_acceptance_agent.mjs`（长期假被控端，v1 register + 5s 心跳，
+uid=`class_demo_2028_01` / school-A / class-01）、`tests/_acceptance_ws.mjs`（L2 八条协议断言）。
+
+**修改 2 个产品文件（真 bug，隔离验收抓到）**：
+- `src/gateway/auth.js`：`handleAgentHandshake` 的 ctx 加 `store`，`registry.addAgent` 后
+  `upsertSchool`（FK 前置）+ `upsertDevice(...)` 落设备表。原实现只写内存 `agentMap`
+  + `state.setOnline`，**不落 store** ⇒ 现役被控端 register 后管理端 `devices` 与
+  REST `/api/devices` 恒空。try/catch 记日志不阻断握手，注释写明「register 是设备发现
+  唯一入口」。
+- `src/gateway/index.js`：握手 ctx 传 `store: this.store`。
+
+**验证**：`_acceptance.py`（在 `Stelarith-admin/`）**22/22 PASS**；本工程全测 31/31、
+smoke 30/0、反向验证 5/0 零回归。**未验证**同 §七。
+
 ## 七、未验证 / 边界
 
 - **PG / Redis 真库链路未验**：本机未装服务，`PgStore` / `RedisState` 只做了

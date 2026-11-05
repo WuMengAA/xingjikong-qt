@@ -67,7 +67,7 @@ export class ConnectionGateway {
         if (!ws.__agent) {
           if (isBinary) { sndErr(ws, 'AUTH_REQUIRED', '握手期不接受二进制帧'); return; }
           const rec = await handleAgentHandshake(ws, data, {
-            registry: this.registry, limiter: this.limiter, rip, log: this.log,
+            registry: this.registry, limiter: this.limiter, rip, log: this.log, store: this.store,
           });
           if (rec) {
             clearTimeout(deadline);
