@@ -70,6 +70,11 @@ EventLogModel *AdminBridge::logs() const { return m_logs; }
 int AdminBridge::onlineCount() const { return m_devices->onlineCount(); }
 int AdminBridge::deviceCount() const { return m_devices->rowCount(); }
 QString AdminBridge::lastError() const { return m_lastError; }
+QString AdminBridge::changelogVersion() const { return m_changelogVersion; }
+QString AdminBridge::changelogNotes() const { return m_changelogNotes; }
+QString AdminBridge::changelogPublishedAt() const { return m_changelogPublishedAt; }
+int AdminBridge::changelogCount() const { return m_changelogHistory.size(); }
+QVariantList AdminBridge::changelogHistory() const { return m_changelogHistory; }
 
 void AdminBridge::setSelectedUid(const QString &uid)
 {
@@ -97,6 +102,8 @@ void AdminBridge::setServerUrl(const QString &u)
     url.setScheme(QStringLiteral("http"));
     url.setPath(QStringLiteral("/health"));
     m_healthUrl = url.toString(QUrl::RemoveQuery);
+    url.setPath(QStringLiteral("/api/public/changelog"));
+    m_changelogUrl = url.toString(QUrl::RemoveQuery);
     emit serverUrlChanged();
 }
 
@@ -252,8 +259,10 @@ void AdminBridge::handleMessage(const QString &type, const QJsonObject &payload,
         setStatus(QStringLiteral("已鉴权 · 正在同步设备"));
         log(QStringLiteral("ok"), QStringLiteral("server"),
             QStringLiteral("鉴权成功，在线管理端 %1").arg(payload.value(QStringLiteral("viewers")).toInt()));
-        // 设备表本身不带在线态：并行拉 /health 的 gateway.agentList
+        // 设备表本身不带在线态：并行拉 /health 的 gateway.agentList；
+        // 更新日志同源（只读 ota 清单），鉴权成功后拉一次即可，不随 poll 反复拉。
         refreshHealth();
+        refreshChangelog();
         return;
     }
     if (type == QLatin1String("devices")) {
@@ -334,18 +343,53 @@ void AdminBridge::refreshHealth()
     m_nam->get(req);
 }
 
+void AdminBridge::refreshChangelog()
+{
+    // GET /api/public/changelog：与 /health 共用 m_nam 的 finished 统一回调，
+    // 在 onHealthReply 里按 reply->url().path() 分流（见下）。
+    QNetworkRequest req{ QUrl(m_changelogUrl) };
+    req.setTransferTimeout(3000);
+    m_nam->get(req);
+}
+
 void AdminBridge::onHealthReply(QNetworkReply *reply)
 {
     reply->deleteLater();
+    // 统一回调：/health 与 /api/public/changelog 都进这里，按路径分流。
+    // 不分辨会把 changelog 载荷当 /health 解析，静默清空在线集合。
+    const QString path = reply->url().path();
     if (reply->error() != QNetworkReply::NoError) {
-        log(QStringLiteral("warn"), QStringLiteral("health"),
-            QStringLiteral("在线态拉取失败：") + reply->errorString());
+        log(QStringLiteral("warn"), QStringLiteral("http"),
+            QStringLiteral("%1 拉取失败：%2").arg(path, reply->errorString()));
         return;
     }
     const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
     if (!doc.isObject())
         return;
+    if (path.endsWith(QStringLiteral("/changelog"))) {
+        parseChangelogReply(doc.object());
+        return;
+    }
     applyOnlineFromHealth(doc.object());
+}
+
+void AdminBridge::parseChangelogReply(const QJsonObject &root)
+{
+    // QML 只消费这几个扁平字段，不解析原始 JSON（§10.9）；
+    // 端点 /api/public/changelog 的载荷同源 Stelarith-cloud/ota-*.json。
+    const QJsonObject latest = root.value(QStringLiteral("latest")).toObject();
+    m_changelogVersion = latest.value(QStringLiteral("version")).toString();
+    m_changelogNotes = latest.value(QStringLiteral("notes")).toString();
+    m_changelogPublishedAt = latest.value(QStringLiteral("publishedAt")).toString();
+    const QJsonArray entries = root.value(QStringLiteral("entries")).toArray();
+    QVariantList history;
+    history.reserve(entries.size());
+    for (const QJsonValue &v : entries)
+        history.append(v.toObject().toVariantMap());
+    m_changelogHistory = history;
+    log(QStringLiteral("ok"), QStringLiteral("changelog"),
+        QStringLiteral("更新日志 %1 · %2 版").arg(m_changelogVersion).arg(history.size()));
+    emit changelogChanged();
 }
 
 void AdminBridge::applyOnlineFromHealth(const QJsonObject &root)

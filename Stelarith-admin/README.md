@@ -104,6 +104,40 @@ build/bin/admin.exe --url ws://127.0.0.1:8855/ws/admin --page overview
 
 **行为差异**：新增了一个可连新后端的管理端桌面程序；不改变任何现役程序的行为、不切流、不停生产进程。
 
+### 六之二、追加：设置页显示更新日志（2026-11-06 · 用户 m08463 第 1 项）
+
+**需求**：用户「软件内显示更新日志」，裁决 `changelog_target`＝**两端都显示**（新 admin + 被控端）。
+
+**新增（1）**：`Stelarith-admin-server/src/changelog.js`（107 行）——读 `Stelarith-cloud/ota-*.json`（与现役 `GET /api/public/ota` **同一份文件**，不复制、不另造真源）；`normalizeChannel()` 未知/空渠道归一 `stable`（与旧云端 `ota.js::manifestFileFor` 同口径，**不回落 alpha**，否则拼错渠道名就能读到未晋升版本，绕过渠道晋升纪律）。
+
+**修改（5）**
+
+| 文件 | 行为差异 |
+|---|---|
+| `Stelarith-admin-server/src/config.js` | 加 `OTA_DIR`（env `ADMIN_OTA_DIR`，默认空＝自动推根仓 `Stelarith-cloud/`）；后端单独搬走时可指过去 |
+| `Stelarith-admin-server/src/rest/routes.js` | 加 `GET /api/public/changelog?product&channel&limit`；放 `/api/public/` 前缀 ⇒ 中间件放行不鉴权、只读文件不碰 store |
+| `Stelarith-admin/src/AdminBridge.h` | 加 5 个 Q_PROPERTY（`changelogVersion` / `changelogNotes` / `changelogPublishedAt` / `changelogCount` / `changelogHistory`）+ `Q_INVOKABLE refreshChangelog()` |
+| `Stelarith-admin/src/AdminBridge.cpp` | `setServerUrl` 同源推 `m_changelogUrl`；`onHealthReply` 按 `reply->url().path()` **分流**（不分流会把 changelog 当 /health 解析、静默清空在线集合）；新增 `refreshChangelog()` / `parseChangelogReply()`；`admin-ready` 后拉一次（不随 poll 反复拉） |
+| `Stelarith-admin/qml/pages/SettingsPage.qml` | 110 → 219 行：根改 `Flickable`（四张卡在 1280×800 放不下，原 `ColumnLayout.anchors.fill` 会把末卡压出窗口且无法滚动）+ 新增「更新日志」卡（版本 Badge / 发布时间 / notes 多行 / 已发布版本数 / 刷新按钮） |
+
+**验证证据（实跑）**
+
+| 项 | 结果 |
+|---|---|
+| `node --check` 三个后端文件 | 通过 |
+| `buildChangelog()` 直调 | `latest=0.6.69-alpha.1`、notes 205 字符、`realNL=8`（真换行）、`count=6` |
+| `node --test tests/*.test.mjs` | **31/31** 零回归 |
+| `scripts/_acceptance.py` | **28/28 PASS, 0 FAIL**（新增 L5 六条：端点 200/ok、带版本号、notes>20 字符、**notes 保留真换行**、entries 是历史数组、反向未知渠道归一 stable） |
+| `tests/_changelog_reverse.mjs` | 干净版 0 失败；**四个坏版本全部变红**（notes 不取 / notes 吞换行 / 未知渠道回落 alpha / buildChangelog 不用 normalizeChannel） |
+| `_build_admin.py` | EXIT=0（38 步含 qmlcache AOT） |
+| 截图核验 | `admin_settings.png` 102379B：版本徽章 + 时间戳 + **9 行中文 notes 完整换行渲染** + 「已发布 6 个版本」；Flickable 生效 |
+
+**两个纠正（本轮真踩）**
+1. **未知渠道回落 alpha 是错的**：首轮 L5 反向断言直接失败（`unknown='0.6.69-alpha.1'`）—— 拼错的渠道名读到了最新未晋升版本。已改 `normalizeChannel()` 归一 `stable`，并把断言从「版本号不等」改成「`channel`/`latest.channel` 都是 stable」，语义更准。
+2. **统一回调必须按路径分流**：`m_nam->finished` 是 `/health` 与 changelog 共用的单一槽，不分流会把 changelog 载荷喂给 `applyOnlineFromHealth`。
+
+**被控端侧（同批提交到 `Stelarith-control-qt`）**：`qml/shell/pages/settings/SecUpdate.qml` 131 → 170 行，新增「更新日志」卡绑既有 `agentUi.updateNotes`（数据链 `ota_download.cpp:128` → `ota_update.cpp:114` → `agent_panel_data.cpp` → `agent_ui.h:68`，**零 C++ 改动**），空值用两条 Text 切换（不写三元，守该文件「QML 零逻辑」铁律）；`_build_agent.py` EXIT=0。
+
 ## 七、未验证 / 边界（如实记账）
 
 - **真被控端端到端未做**：验收用假被控端（`_acceptance_agent.mjs`）模拟 v1 register + 心跳，未拿 `C:\Program Files\Stelarith\` 生产实例或真教室机连新后端。

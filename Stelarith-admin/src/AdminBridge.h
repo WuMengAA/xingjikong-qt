@@ -50,6 +50,14 @@ class AdminBridge : public QObject
     Q_PROPERTY(int onlineCount READ onlineCount NOTIFY onlineCountChanged)
     Q_PROPERTY(int deviceCount READ deviceCount NOTIFY deviceCountChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
+    // 更新日志（用户 m08463 第 1 项）：数据源 GET /api/public/changelog，
+    // 与现役 8788 /api/public/ota 同一份 Stelarith-cloud/ota-*.json（两端同源）。
+    // QML 只绑这几个扁平 QString / QVariantList，不解析原始 JSON（§10.9）。
+    Q_PROPERTY(QString changelogVersion READ changelogVersion NOTIFY changelogChanged)
+    Q_PROPERTY(QString changelogNotes READ changelogNotes NOTIFY changelogChanged)
+    Q_PROPERTY(QString changelogPublishedAt READ changelogPublishedAt NOTIFY changelogChanged)
+    Q_PROPERTY(int changelogCount READ changelogCount NOTIFY changelogChanged)
+    Q_PROPERTY(QVariantList changelogHistory READ changelogHistory NOTIFY changelogChanged)
 
 public:
     explicit AdminBridge(QObject *parent = nullptr);
@@ -65,6 +73,11 @@ public:
     int onlineCount() const;
     int deviceCount() const;
     QString lastError() const;
+    QString changelogVersion() const;
+    QString changelogNotes() const;
+    QString changelogPublishedAt() const;
+    int changelogCount() const;
+    QVariantList changelogHistory() const;
 
     void setSelectedUid(const QString &uid);
     void setAdminToken(const QString &t);
@@ -75,6 +88,7 @@ public slots:
     Q_INVOKABLE void disconnectFromServer();
     Q_INVOKABLE void refreshDevices();
     Q_INVOKABLE void refreshHealth();
+    Q_INVOKABLE void refreshChangelog();
     // 定向指令：uid 为空则按 (schoolId,classId) 批量；params 是 QVariantMap（QML 只传字面量）。
     Q_INVOKABLE QString sendInstruction(const QString &action,
                                         const QVariantMap &params,
@@ -96,6 +110,7 @@ signals:
     void devicesReceived(int count);
     void instructionAck(const QString &id, int sent);
     void uplink(const QString &type, const QVariantMap &payload, const QString &uid);
+    void changelogChanged();
 
 private:
     void onConnected();
@@ -104,6 +119,7 @@ private:
     void onBinaryMessage(const QByteArray &data);
     void onSocketError();
     void onHealthReply(QNetworkReply *reply);
+    void parseChangelogReply(const QJsonObject &root);
 
     void sendEnvelope(const QString &type, const QJsonObject &payload, const QString &id = QString());
     void handleMessage(const QString &type, const QJsonObject &payload, const QString &id);
@@ -124,7 +140,12 @@ private:
     QString m_adminToken;
     QString m_serverUrl = QStringLiteral("ws://127.0.0.1:8855/ws/admin");
     QString m_healthUrl = QStringLiteral("http://127.0.0.1:8855/health");
+    QString m_changelogUrl = QStringLiteral("http://127.0.0.1:8855/api/public/changelog");
     QString m_lastError;
+    QString m_changelogVersion;
+    QString m_changelogNotes;
+    QString m_changelogPublishedAt;
+    QVariantList m_changelogHistory;
     QSet<QString> m_onlineUids;
     quint64 m_msgSeq = 0;
 };

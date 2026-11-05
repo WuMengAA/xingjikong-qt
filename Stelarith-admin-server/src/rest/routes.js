@@ -7,6 +7,7 @@
 
 import { requireClassAccess, canAccess, filterDevices, maskDevice } from '../rbac/index.js';
 import { mintLocalToken, verifyLocalToken } from '../localgw/index.js';
+import { buildChangelog } from '../changelog.js';
 
 /** 从请求里取 schoolId：系统身份可用 query/body 指定，人的身份强制用自己 tenantId。 */
 function schoolOf(req, explicit) {
@@ -24,6 +25,20 @@ export async function registerRoutes(app, { store, state, router, scheduler, gat
     store: store.kind(),
   }));
   app.get('/api/public/health', async () => ({ ok: true }));
+
+  // ── 更新日志（公开只读，用户 m08463 第 1 项）─────────────────────────
+  // 与 /api/public/ota 同源：读同一份 Stelarith-cloud/ota-*.json，不造第二套真源。
+  // 放在 /api/public/ 前缀下 ⇒ middleware.js:82 放行（不鉴权、不给身份），
+  // 端点只读文件、不碰 store/identity，故不违反「每个 handler 先取 schoolId」铁律。
+  app.get('/api/public/changelog', async (req) => {
+    const q = req.query || {};
+    return buildChangelog({
+      dir: CONFIG.OTA_DIR || undefined,
+      product: String(q.product || 'agent'),
+      channel: String(q.channel || 'alpha'),
+      limit: Number(q.limit) || 6,
+    });
+  });
 
   // ── schools（租户根，只有系统身份能建）────────────────────────────
   app.get('/api/schools', async (req) => ({ ok: true, schools: await store.listSchools() }));

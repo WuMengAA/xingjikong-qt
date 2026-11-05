@@ -101,6 +101,26 @@ uid=`class_demo_2028_01` / school-A / class-01）、`tests/_acceptance_ws.mjs`�
 **验证**：`_acceptance.py`（在 `Stelarith-admin/`）**22/22 PASS**；本工程全测 31/31、
 smoke 30/0、反向验证 5/0 零回归。**未验证**同 §七。
 
+### 第三批（2026-11-06 · 用户 m08463 第 1 项「软件内显示更新日志」）
+
+**新增 2 个文件**
+
+| 文件 | 作用 |
+|---|---|
+| `src/changelog.js`（107 行） | 读 `Stelarith-cloud/ota-*.json` 的 `products.<product>.version/notes` + `ota-builds.json` 历史流水；`normalizeChannel()` 未知/空渠道归一 `stable`；`safeReadJson()` 坏文件返 null 不抛（端点不许 500） |
+| `tests/_changelog_reverse.mjs` | 反向验证：干净版 0 失败 + 四个坏版本必须变红 |
+
+**修改 2 个文件**：`src/config.js` 加 `OTA_DIR`（env `ADMIN_OTA_DIR`，默认空＝自动推 `../../Stelarith-cloud/`）；`src/rest/routes.js` 加 `GET /api/public/changelog?product&channel&limit`（放 `/api/public/` 前缀 ⇒ `rbac/middleware.js:82` 放行不鉴权；只读文件不碰 store ⇒ 不违反「handler 先取 schoolId」铁律）。
+
+**不造第二套真源**：直接读现役 8788 用的同一份 `ota-*.json`；不 import 旧云端任何模块（并存纪律），只做「文件名映射 + 读文件」。
+
+**验证（实跑）**：全测 **31/31** 零回归；`buildChangelog()` 直调 `latest=0.6.69-alpha.1` / notes 205 字符 / `realNL=8` / `count=6`；`tests/_changelog_reverse.mjs` **REVERSE PASS**（BAD-1 notes 不取 ⇒ 红 2；BAD-2 notes 吞换行 ⇒ 红 1；BAD-3 未知渠道回落 alpha ⇒ 红 3；BAD-4 绕过 normalizeChannel ⇒ 红 3）；新 admin 侧 `_acceptance.py` **28/28 PASS**。
+
+**踩的两个坑（写下来防重踩）**
+
+1. **未知渠道回落 alpha 是错的** —— 首轮反向断言直接红：`unknown='0.6.69-alpha.1'` 与 `alpha` 完全相同，等于用拼错的渠道名读到了最新未晋升版本、绕过晋升纪律。修法是 `normalizeChannel()` 归一 `stable`（与旧云端 `ota.json` 回落同口径），断言改成「`channel` 与 `latest.channel` 都是 stable」——比「版本号不等」更贴合语义，也不受发版影响。
+2. **反向验证的补丁锚点必须唯一** —— 第一版 BAD-4 用单行锚点 `const ch = normalizeChannel(channel);`，在该文件命中 2 次（`latestFor` 与 `buildChangelog` 各一处），`patch()` 拒绝执行。改成带上一行的两行锚点后通过。
+
 ## 七、未验证 / 边界
 
 - **PG / Redis 真库链路未验**：本机未装服务，`PgStore` / `RedisState` 只做了

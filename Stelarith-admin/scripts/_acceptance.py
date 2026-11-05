@@ -266,6 +266,31 @@ def main():
             "L3 明暗主题背景真随动（浅>200 / 深<40）",
             f"light={lp} dark={dp}")
 
+    # ── L5 更新日志端点（用户 m08463 第 1 项：两端都显示）───────
+    # 数据同源：读 Stelarith-cloud/ota-*.json，不另造真源。
+    # 断言只验「结构 + 真的读到了 notes」，不写死版本号（发版就变）。
+    try:
+        s5, clog = http("/api/public/changelog?product=agent&channel=alpha&limit=6")
+        latest = clog.get("latest") or {}
+        entries = clog.get("entries") or []
+        notes = latest.get("notes") or ""
+        rec(s5 == 200 and clog.get("ok") is True, "L5 changelog 端点 200/ok", f"status={s5}")
+        rec(bool(latest.get("version")), "L5 latest 带版本号", f"version={latest.get('version')}")
+        rec(len(notes) > 20, "L5 latest 带非空 notes", f"len={len(notes)}")
+        # notes 多行是云端写入口径：alpha 档当前 9 行 ⇒ 至少含一个换行。
+        rec("\n" in notes, "L5 notes 保留真换行（QML 靠 WordWrap 多行）",
+            f"newlines={notes.count(chr(10))}")
+        rec(isinstance(entries, list) and len(entries) >= 1,
+            "L5 entries 是历史版本数组", f"count={len(entries)}")
+        # 反向：不存在的渠道不许把别的渠道数据当结果返回（防「未知渠道回落最新未晋升档」串档）。
+        # 归一规则与旧云端 ota.js 一致：未知 → stable（ota.json），并如实回 channel='stable'。
+        s5b, clog_b = http("/api/public/changelog?product=agent&channel=no-such-channel")
+        rec(clog_b.get("channel") == "stable" and clog_b.get("latest", {}).get("channel") == "stable",
+            "L5 反向 未知渠道归一 stable（不串最新未晋升档）",
+            f"channel={clog_b.get('channel')!r} latest.channel={(clog_b.get('latest') or {}).get('channel')!r}")
+    except Exception as e:
+        rec(False, "L5 changelog 端点", f"{type(e).__name__}: {e}")
+
     # ── L4 反向：后端 /health 的 agentList 不含随便编的 uid ─────────
     _, health = http("/health")
     agent_list = health.get("gateway", {}).get("agentList", [])

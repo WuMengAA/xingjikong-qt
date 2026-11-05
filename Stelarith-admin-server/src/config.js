@@ -56,6 +56,11 @@ export const CONFIG = Object.freeze({
   REDIS_URL: str('ADMIN_REDIS_URL', ''),
   STORE_STRICT: bool('ADMIN_STORE_STRICT', false),   // true = 连不上真库就拒绝启动
 
+  // ── 更新日志（用户 m08463 第 1 项 / 裁决 changelog_target=两端都显示）───
+  // 空 = 从 src/changelog.js 的位置两级推到根仓 Stelarith-cloud/（与现役 8788 同源）。
+  // 生产部署若把后端单独搬走，用 ADMIN_OTA_DIR 指到 OTA 清单所在目录即可。
+  OTA_DIR: str('ADMIN_OTA_DIR', ''),
+
   // ── 自动化调度 ────────────────────────────────────────────────────────
   SCHEDULER_TICK_MS: int('ADMIN_SCHEDULER_TICK_MS', 1000),
 
