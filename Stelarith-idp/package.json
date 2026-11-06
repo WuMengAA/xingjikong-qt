@@ -1,0 +1,21 @@
+{
+  "name": "stelarith-idp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "星集控独立认证服务（IdP）：oauth.245959623.xyz 授权端点 + login.245959623.xyz 账号登录 API。不含 UI，登录/同意页等点单。",
+  "main": "src/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/idp.test.mjs",
+    "test:reverse": "node tests/reverse.mjs"
+  },
+  "dependencies": { "fastify": "^5.2.0" },
+  "comments": {
+    "why_node22": "账号适配层用 node:sqlite 的 DatabaseSync 直读 website content/stelarith.db（与站点 db.ts 同驱动），Node 22+ 内置；本机 Node v24.14.0。",
+    "no_external_services": "承 m07138 裁决 stack_strictness=骨架留接口：不装 PG/Redis/PM2。账号真源经 AccountStore 接口注入，未来迁独立库只换适配器、业务零改动。",
+    "no_ui": "承 oauth_deliverable 裁决「方案 + 落码骨架」：只落验票/签发/健康检查 + 协议端点，登录页与同意页 UI 等点单（用户 m07138「有任何模糊和未知和不确定的 ui 就必须问我」）。"
+  }
+}
