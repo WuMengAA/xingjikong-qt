@@ -71,6 +71,31 @@ Item {
             font.pixelSize: face.th ? face.th.fsNote : 12
             font.weight: Font.Medium
         }
+
+        // 2026-11-06（m08463 第 3 项「默认需要点击课表组件进行班级选择」）：
+        // 课表面上的「选班」入口 —— 点它开到课表中心页（班级清单 + 本机档案 + 编辑）。
+        // ⚠️ 岛只有几十像素高，这里只做一个带路按钮，不把整页塞进岛面（第二套真源）。
+        // 放在标题左侧而不是右侧：右侧已被「周次 + 共 N 节」占满，挤进去会截断。
+        Rectangle {
+            id: pickBtn
+            anchors.left: headTitle.right
+            anchors.leftMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            width: pickLabel.implicitWidth + 16
+            height: 20
+            radius: 10
+            color: face.th ? face.th.surfaceVariant : "#2A2A2A"
+            visible: typeof panelSource !== "undefined" && panelSource && panelSource.openTimetableHub
+
+            Text {
+                id: pickLabel
+                anchors.centerIn: parent
+                text: "选班"
+                color: face.th ? face.th.accent : "#D0BCFF"
+                font.pixelSize: face.th ? face.th.fsNote : 12
+            }
+            TapHandler { onTapped: panelSource.openTimetableHub() }
+        }
     }
 
     // ── 空态 ──────────────────────────────────────────────────
