@@ -55,7 +55,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "系统音量"
                 color: face.th ? face.th.fg : "#FFFFFF"
-                font.pixelSize: 12
+                font.pixelSize: face.th ? face.th.fsNote : 12
                 width: 56
             }
             Text {
@@ -64,7 +64,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (face.sysVol < 0 ? "—" : face.sysVol + "%")
                 color: face.th ? face.th.sub : "#9A9A9A"
-                font.pixelSize: 12
+                font.pixelSize: face.th ? face.th.fsNote : 12
                 width: 40
                 horizontalAlignment: Text.AlignRight
             }
@@ -91,7 +91,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "通知音量"
                 color: face.th ? face.th.fg : "#FFFFFF"
-                font.pixelSize: 12
+                font.pixelSize: face.th ? face.th.fsNote : 12
                 width: 56
             }
             Text {
@@ -100,7 +100,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (face.notifyVol < 0 ? "—" : face.notifyVol + "%")
                 color: face.th ? face.th.sub : "#9A9A9A"
-                font.pixelSize: 12
+                font.pixelSize: face.th ? face.th.fsNote : 12
                 width: 40
                 horizontalAlignment: Text.AlignRight
             }

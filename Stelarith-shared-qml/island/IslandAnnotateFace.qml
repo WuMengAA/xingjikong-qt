@@ -84,7 +84,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: face.pageText + " 页"
                 color: face.th ? face.th.sub : "#9A9A9A"
-                font.pixelSize: 12
+                font.pixelSize: face.th ? face.th.fsNote : 12
             }
             ActionButton {
                 theme: face.th
@@ -141,7 +141,7 @@ Item {
             text: face.hintText !== "" ? face.hintText
                                        : "点「开始批注」后可在屏幕任意处圈画，不抢课件键盘焦点"
             color: face.th ? face.th.sub : "#9A9A9A"
-            font.pixelSize: 12
+            font.pixelSize: face.th ? face.th.fsNote : 12
             elide: Text.ElideRight
         }
     }

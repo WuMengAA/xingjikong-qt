@@ -47,7 +47,7 @@ Item {
         color: chip.tone
         // 字号 12：项目规范最小档（11 只用于时间那种"附属中的附属"，
         // 渠道名要读得出来，不能糊成一片）
-        font.pixelSize: 12
+        font.pixelSize: chip.th ? chip.th.fsNote : 12
         font.weight: Font.Medium
         // 不 elide：渠道名由服务端/课表给，长度可控（2–6 字）；真要更长由调用方截断
     }

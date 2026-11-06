@@ -161,7 +161,7 @@ Item {
                   Math.round((morph.mdata.total||0)/1048576) + " MB  ·  " +
                   (morph.mdata.speedKbps||0) + " KB/s"
             color: morph.th.fg
-            font.pixelSize: 13
+            font.pixelSize: morph.th ? morph.th.fsBody : 13
             wrapMode: Text.WrapAnywhere
             anchors.left: parent.left
             anchors.leftMargin: 42
@@ -196,7 +196,7 @@ Item {
         visible: morph.mode === "countdown" && !morph.expanded
         text: morph.formatMMSS(morph.mdata.remainSec||0)
         color: morph.th.fg
-        font.pixelSize: 18
+        font.pixelSize: morph.th ? morph.th.fsTitleSm : 18
         font.weight: Font.Bold
         anchors.left: mIcon.right
         anchors.leftMargin: 12
@@ -212,13 +212,13 @@ Item {
         Text {
             text: morph.mdata.label || "倒计时"
             color: morph.th.fg
-            font.pixelSize: 15
+            font.pixelSize: morph.th ? morph.th.fsTitle : 15
             font.weight: Font.Bold
         }
         Text {
             text: morph.mdata.sub || ""
             color: morph.th.sub
-            font.pixelSize: 13
+            font.pixelSize: morph.th ? morph.th.fsBody : 13
             topPadding: 4
         }
     }
@@ -236,13 +236,13 @@ Item {
         Text {
             text: morph.mdata.title || "已拦截应用"
             color: "#ff6b6b"
-            font.pixelSize: 15
+            font.pixelSize: morph.th ? morph.th.fsTitle : 15
             font.weight: Font.Bold
         }
         Text {
             text: (morph.mdata.apps ? morph.mdata.apps.join("、") : "") + "\n" + (morph.mdata.reason || "")
             color: morph.th.sub
-            font.pixelSize: 13
+            font.pixelSize: morph.th ? morph.th.fsBody : 13
             topPadding: 4
             wrapMode: Text.WrapAnywhere
         }

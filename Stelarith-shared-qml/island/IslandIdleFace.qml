@@ -89,7 +89,7 @@ Item {
             height: 16; verticalAlignment: Text.AlignVCenter
             text: "星集控"
             color: face.th ? face.th.fg : "#FAFAFA"
-            font.pixelSize: 13
+            font.pixelSize: face.th ? face.th.fsBody : 13
             font.weight: Font.Medium
         }
         Text {
@@ -97,7 +97,7 @@ Item {
             visible: face.className !== ""
             text: face.className !== "" ? "· " + face.className : ""
             color: face.th ? face.th.sub : "#C8C8C8"
-            font.pixelSize: 12
+            font.pixelSize: face.th ? face.th.fsNote : 12
             elide: Text.ElideRight
             maximumLineCount: 1
         }

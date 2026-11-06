@@ -79,7 +79,7 @@ Item {
         anchors.topMargin: 5
         text: row.title
         color: row.th ? row.th.fg : "#FAFAFA"
-        font.pixelSize: 13
+        font.pixelSize: row.th ? row.th.fsBody : 13
         font.weight: row.unread ? Font.DemiBold : Font.Medium
         elide: Text.ElideRight
     }
@@ -91,7 +91,7 @@ Item {
         anchors.top: ttl.bottom
         text: row.desc
         color: row.th ? row.th.sub : "#C8C8C8"
-        font.pixelSize: 12
+        font.pixelSize: row.th ? row.th.fsNote : 12
         wrapMode: Text.WordWrap
         maximumLineCount: 2
         elide: Text.ElideRight

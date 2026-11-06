@@ -208,7 +208,7 @@ Item {
             leftPadding: 8
             text: "还有 " + (list.n - list.maxRows) + " 项"
             color: list.theme ? list.theme.sub : "#C8C8C8"
-            font.pixelSize: 12
+            font.pixelSize: list.theme ? list.theme.fsNote : 12
         }
     }
 }

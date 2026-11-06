@@ -55,7 +55,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: toast.text
             color: "#FAFAFA"
-            font.pixelSize: 13
+            font.pixelSize: toast.th ? toast.th.fsBody : 13
         }
 
         Text {
@@ -66,7 +66,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: toast.actionLabel
             color: toast.th ? toast.th.accent : "#D0BCFF"
-            font.pixelSize: 13
+            font.pixelSize: toast.th ? toast.th.fsBody : 13
             font.weight: Font.Medium
             MouseArea {
                 anchors.fill: parent

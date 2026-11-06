@@ -53,7 +53,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         text: miniFace.title
         color: miniFace.th ? miniFace.th.fg : "#FAFAFA"
-        font.pixelSize: 12
+        font.pixelSize: miniFace.th ? miniFace.th.fsNote : 12
         font.weight: Font.Medium
         wrapMode: Text.WordWrap
         elide: Text.ElideRight

@@ -41,7 +41,7 @@ Item {
             id: txt
             anchors.centerIn: parent
             text: btn.label
-            font.pixelSize: 13
+            font.pixelSize: btn.theme ? btn.theme.fsBody : 13
             font.weight: Font.Medium
             color: {
                 if (btn.role === "primary")

@@ -1440,7 +1440,7 @@ Item {
                     // 组件7：禁播时标题位就是"为什么没播"（C++ 把 reason 写进 mediaTitle）。
                     text: root._mediaTitle || "正在播放"
                     color: root.th.fg
-                    font.pixelSize: 12
+                    font.pixelSize: root.th ? root.th.fsNote : 12
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                     // 有下一首：右栏占 40%；无下一首：给右侧时长让位
@@ -1554,7 +1554,7 @@ Item {
                         return root.vhRef.artist ? t + " — " + root.vhRef.artist : t;
                     }
                     color: root.th.fg
-                    font.pixelSize: 12
+                    font.pixelSize: root.th ? root.th.fsNote : 12
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -1628,7 +1628,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: String(root.likeCount)
                         color: root.th.fg
-                        font.pixelSize: 13
+                        font.pixelSize: root.th ? root.th.fsBody : 13
                         font.weight: Font.Medium
                         // 组件4：计数回弹（likePop 1.0⇄1.35，150ms 两段动画）
                         scale: root.likePop
@@ -1787,7 +1787,7 @@ Item {
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
                         color: root.th.fg
-                        font.pixelSize: 12
+                        font.pixelSize: root.th ? root.th.fsNote : 12
                         selectionColor: root.th.accent
                         clip: true
 
@@ -1797,7 +1797,7 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                             text: "说句祝福…"
                             color: root.th.sub
-                            font.pixelSize: 12
+                            font.pixelSize: root.th ? root.th.fsNote : 12
                             visible: danmakuInput.text.length === 0 && !danmakuInput.activeFocus
                         }
                     }
@@ -1838,7 +1838,7 @@ Item {
                         text: "发送"
                         // 浅色主题 accent 深 ⇒ 白字；深色主题 accent 浅 ⇒ 黑字
                         color: root.th.light ? "#FFFFFF" : "#161616"
-                        font.pixelSize: 12
+                        font.pixelSize: root.th ? root.th.fsNote : 12
                         font.weight: Font.Medium
                     }
 
@@ -1954,7 +1954,7 @@ Item {
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             color: root.th.fg
-                            font.pixelSize: 12
+                            font.pixelSize: root.th ? root.th.fsNote : 12
                             selectionColor: root.th.accent
                             clip: true
 
@@ -1964,7 +1964,7 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                                 text: "搜索歌曲或歌手"
                                 color: root.th.sub
-                                font.pixelSize: 12
+                                font.pixelSize: root.th ? root.th.fsNote : 12
                                 visible: songSearchInput.text.length === 0 && !songSearchInput.activeFocus
                             }
 
@@ -2080,7 +2080,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: root.searchCatalog[index].name + " - " + root.searchCatalog[index].artist
                                             color: root.th.fg
-                                            font.pixelSize: 12
+                                            font.pixelSize: root.th ? root.th.fsNote : 12
                                             elide: Text.ElideRight
                                             width: searchBody.width - 110
                                         }
@@ -2180,7 +2180,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: modelData.name + " - " + modelData.artist
                                             color: root.th.fg
-                                            font.pixelSize: 12
+                                            font.pixelSize: root.th ? root.th.fsNote : 12
                                             elide: Text.ElideRight
                                             width: searchBody.width - 132
                                         }
@@ -2259,7 +2259,7 @@ Item {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "没有找到相关歌曲"
                                 color: root.th.fg
-                                font.pixelSize: 12
+                                font.pixelSize: root.th ? root.th.fsNote : 12
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -2287,7 +2287,7 @@ Item {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "点歌已达上限（" + root.searchQuotaMax + " 首）"
                                 color: root.th.fg
-                                font.pixelSize: 12
+                                font.pixelSize: root.th ? root.th.fsNote : 12
                                 font.weight: Font.Medium
                             }
                             Text {
@@ -2351,7 +2351,7 @@ Item {
                                 anchors.topMargin: 8
                                 anchors.bottomMargin: 8
                                 color: root.th.fg
-                                font.pixelSize: 12
+                                font.pixelSize: root.th ? root.th.fsNote : 12
                                 selectionColor: root.th.accent
                                 clip: true
                                 // 双向绑定：开页携入的 submitText 显示在此，用户编辑
@@ -2367,7 +2367,7 @@ Item {
                                     verticalAlignment: Text.AlignVCenter
                                     text: "写下你的祝福…"
                                     color: root.th.sub
-                                    font.pixelSize: 12
+                                    font.pixelSize: root.th ? root.th.fsNote : 12
                                     visible: submitInput.text.length === 0 && !submitInput.activeFocus
                                 }
                             }
@@ -2448,7 +2448,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "正在提交…"
                             color: root.th.fg
-                            font.pixelSize: 12
+                            font.pixelSize: root.th ? root.th.fsNote : 12
                         }
                     }
                 }
@@ -2470,7 +2470,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "投稿成功"
                             color: root.th.fg
-                            font.pixelSize: 12
+                            font.pixelSize: root.th ? root.th.fsNote : 12
                             font.weight: Font.Medium
                         }
                         Text {
@@ -2528,7 +2528,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "投稿失败"
                             color: root.th.fg
-                            font.pixelSize: 12
+                            font.pixelSize: root.th ? root.th.fsNote : 12
                             font.weight: Font.Medium
                         }
                         Text {
@@ -2616,7 +2616,7 @@ Item {
                         // 「⋯」是 U+22EF 中点线省略号；用三个「·」逐字排更稳（教室机字体）
                         text: "···"
                         color: root.th.sub
-                        font.pixelSize: 15
+                        font.pixelSize: root.th ? root.th.fsTitle : 15
                         font.weight: Font.Bold
                     }
                     MouseArea {
@@ -2693,7 +2693,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.label
                                     color: root.th.fg
-                                    font.pixelSize: 12
+                                    font.pixelSize: root.th ? root.th.fsNote : 12
                                 }
                                 MouseArea {
                                     id: entryMa

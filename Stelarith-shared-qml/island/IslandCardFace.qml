@@ -128,6 +128,6 @@ Item {
         anchors.topMargin: 18
         text: cardFace.time
         color: cardFace.th ? cardFace.th.sub : "#C8C8C8"
-        font.pixelSize: 12
+        font.pixelSize: cardFace.th ? cardFace.th.fsNote : 12
     }
 }

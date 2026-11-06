@@ -56,7 +56,7 @@ Item {
         anchors.topMargin: 2
         text: f.artist
         color: f.th ? f.th.sub : "#6E6E6E"
-        font.pixelSize: 12
+        font.pixelSize: f.th ? f.th.fsNote : 12
         elide: Text.ElideRight
     }
     Rectangle {

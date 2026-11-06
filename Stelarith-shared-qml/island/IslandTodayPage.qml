@@ -34,7 +34,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: "今天"
             color: f.cFg
-            font.pixelSize: 13
+            font.pixelSize: f.th ? f.th.fsBody : 13
             font.weight: Font.Medium
         }
         Text {
@@ -62,7 +62,7 @@ Item {
         visible: f.lessons.length === 0
         text: "今天没有课表"
         color: f.cSub
-        font.pixelSize: 12
+        font.pixelSize: f.th ? f.th.fsNote : 12
     }
 
     // ── 课表列表（纵向滚动；外层分页器是横向，方向不同不打架）──
@@ -130,7 +130,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.subject
                         color: parent.isNow ? f.cAcc : (parent.isDone ? f.cSub : f.cFg)
-                        font.pixelSize: 13
+                        font.pixelSize: f.th ? f.th.fsBody : 13
                         font.weight: (parent.isNow || parent.isNext) ? Font.Bold : Font.Medium
                         elide: Text.ElideRight
                         maximumLineCount: 1

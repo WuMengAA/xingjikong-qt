@@ -237,7 +237,7 @@ Item {
             anchors.centerIn: parent
             text: whale.bubble
             color: whale.light ? "#161616" : "#FAFAFA"
-            font.pixelSize: 12
+            font.pixelSize: whale.theme ? whale.theme.fsNote : 12
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             elide: Text.ElideRight
             maximumLineCount: 2

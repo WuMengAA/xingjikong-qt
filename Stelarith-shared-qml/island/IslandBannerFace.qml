@@ -107,7 +107,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: bannerFace.desc
         color: bannerFace.th ? bannerFace.th.sub : "#C8C8C8"
-        font.pixelSize: 13
+        font.pixelSize: bannerFace.th ? bannerFace.th.fsBody : 13
         elide: Text.ElideRight
         maximumLineCount: 1
         visible: text !== ""
@@ -122,6 +122,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: bannerFace.time
         color: bannerFace.th ? bannerFace.th.sub : "#C8C8C8"
-        font.pixelSize: 12
+        font.pixelSize: bannerFace.th ? bannerFace.th.fsNote : 12
     }
 }
