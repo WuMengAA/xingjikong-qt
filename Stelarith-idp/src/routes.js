@@ -2,6 +2,7 @@
 // 服务内不做 Host 硬分流（CF 可把两域名回源同一实例），靠路径区分。
 import { CONFIG } from './config.js';
 import { getClient } from './clients.js';
+import { redirectTarget, PRIMARY_ORIGIN } from './redirects.js';
 import { sign, verify } from './tokens.js';
 import {
   checkAuthorize, userIdFromSession, buildAuthorizeRedirect, exchangeCode, userinfo,
@@ -27,6 +28,24 @@ function bearerOf(req) {
 
 export function registerRoutes(app, ctx) {
   const { accounts, codes, secret } = ctx;
+
+  // ── 统一入口跳转（用户裁决「选项 2」，见 redirects.js 头注释） ────────────
+  // 必须在所有路由之前注册：浏览器打到 oauth./login. 的导航请求先被这里接走，
+  // 免得落到「骨架无页面 → 401 JSON」或 404。API/探活请求不受影响。
+  app.addHook('onRequest', async (req, reply) => {
+    const raw = String(req.raw?.url || req.url || '/');
+    const qi = raw.indexOf('?');
+    const target = redirectTarget({
+      host: req.headers?.host,
+      method: req.method,
+      path: qi >= 0 ? raw.slice(0, qi) : raw,
+      search: qi >= 0 ? raw.slice(qi) : '',
+      accept: req.headers?.accept,
+    });
+    if (!target) return;
+    // 302 而非 301：入口域名日后可能改回真反代，301 会被浏览器长期缓存
+    return reply.code(302).header('location', target).header('cache-control', 'no-store').send();
+  });
 
   // ── 健康检查（隔离验收探活用；站点旧云端无 /health，别拿它探活） ──────────
   app.get('/health', async () => ({
@@ -113,11 +132,18 @@ export function registerRoutes(app, ctx) {
   });
 
   // 发现文档（OAuth 客户端可选读；不暴露密钥）
+  //
+  // ⚠️ 这里的端点分布在两个域，是「选项 2」的直接后果，不是笔误：
+  //   浏览器授权页与同意页由站点 www 提供（oauth.* 只做 302 门牌，见 redirects.js），
+  //   而授权码由**站点**的 oauth.ts 签发并存在站点的进程内 CodeStore 里，
+  //   本站的 CodeStore 看不到它 —— 所以 token/userinfo 必须指向能真正兑换的 www。
+  //   如果指向本站，客户端会拿到 invalid_grant（本站没有这个 code）。
+  //   authorization_endpoint 仍写 oauth.*：那是给人（浏览器）的入口，302 之后落到 www 页面。
   app.get('/.well-known/oauth-authorization-server', async () => ({
     issuer: CONFIG.OAUTH_ISSUER,
     authorization_endpoint: `${CONFIG.OAUTH_ISSUER}/oauth/authorize`,
-    token_endpoint: `${CONFIG.OAUTH_ISSUER}/oauth/token`,
-    userinfo_endpoint: `${CONFIG.OAUTH_ISSUER}/oauth/userinfo`,
+    token_endpoint: `${PRIMARY_ORIGIN}/oauth/token`,
+    userinfo_endpoint: `${PRIMARY_ORIGIN}/oauth/userinfo`,
     grant_types_supported: ['authorization_code'],
     response_types_supported: ['code'],
     token_endpoint_auth_methods_supported: ['client_secret_post', 'client_secret_basic', 'none'],

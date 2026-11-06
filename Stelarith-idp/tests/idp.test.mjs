@@ -252,3 +252,131 @@ test('L2 完整链路：login → authorize → token → userinfo（form + JSON
     await app.close();
   }
 });
+
+// ─────────────── 统一入口跳转（选项 2：oauth./login. 302 到 www） ───────────────
+// 裁决来源：用户 m12846 逐字「我选选项2」。
+// 设计边界见 src/redirects.js 头注释：只跳浏览器导航，API/探活/发现文档一律不跳。
+
+test('L1 redirects: 根路径按域名落到站点现役页面', async () => {
+  const { redirectTarget } = await import('../src/redirects.js');
+  assert.equal(
+    redirectTarget({ host: 'oauth.245959623.xyz', method: 'GET', path: '/', accept: 'text/html' }),
+    'https://www.245959623.xyz/oauth/authorize',
+  );
+  assert.equal(
+    redirectTarget({ host: 'login.245959623.xyz', method: 'GET', path: '/', accept: 'text/html' }),
+    'https://www.245959623.xyz/admin/login',
+  );
+});
+
+test('L1 redirects: 查询串原样保留（state / redirect_uri 不能丢）', async () => {
+  const { redirectTarget } = await import('../src/redirects.js');
+  const q = '?client_id=xingjikong_native&state=abc&redirect_uri=http%3A%2F%2F127.0.0.1%3A7%2Fcb';
+  assert.equal(
+    redirectTarget({ host: 'oauth.245959623.xyz', method: 'GET', path: '/', search: q, accept: 'text/html' }),
+    `https://www.245959623.xyz/oauth/authorize${q}`,
+  );
+  // 透传路径也要带查询
+  assert.equal(
+    redirectTarget({ host: 'oauth.245959623.xyz', method: 'GET', path: '/oauth/authorize', search: q, accept: 'text/html' }),
+    `https://www.245959623.xyz/oauth/authorize${q}`,
+  );
+});
+
+test('L1 redirects: /health 与 /.well-known 永不跳（探活契约 + 发现文档必须由声明 issuer 的这台回答）', async () => {
+  const { redirectTarget } = await import('../src/redirects.js');
+  for (const p of ['/health', '/.well-known/oauth-authorization-server', '/.well-known/openid-configuration']) {
+    assert.equal(
+      redirectTarget({ host: 'oauth.245959623.xyz', method: 'GET', path: p, accept: 'text/html' }),
+      null, `${p} 不得跳转`,
+    );
+  }
+});
+
+test('L1 redirects: 非浏览器导航一律放行（原生客户端换令牌/探活不能被 302 打断）', async () => {
+  const { redirectTarget } = await import('../src/redirects.js');
+  const base = { host: 'oauth.245959623.xyz', method: 'GET', path: '/' };
+  assert.equal(redirectTarget({ ...base, accept: 'application/json' }), null, 'Accept 无 text/html');
+  assert.equal(redirectTarget({ ...base, accept: '' }), null, '无 Accept 头（curl/inject 默认）');
+  assert.equal(redirectTarget({ ...base, accept: 'text/html', method: 'POST' }), null, 'POST 不跳');
+  assert.equal(redirectTarget({ ...base, accept: 'text/html', method: 'PUT' }), null, 'PUT 不跳');
+});
+
+test('L1 redirects: 只认两个入口域名，且不跟随请求 Host 造开放重定向', async () => {
+  const { redirectTarget, PRIMARY_ORIGIN } = await import('../src/redirects.js');
+  // 非入口域名一律不跳（含直连 127.0.0.1、www 本身、伪造域名）
+  for (const host of ['127.0.0.1:8861', 'www.245959623.xyz', 'evil.example.com', '', undefined]) {
+    assert.equal(
+      redirectTarget({ host, method: 'GET', path: '/', accept: 'text/html' }),
+      null, `host=${host} 不得跳`,
+    );
+  }
+  // 目标恒为写死常量，不含请求 Host 的任何片段
+  const t = redirectTarget({ host: 'OAUTH.245959623.xyz', method: 'GET', path: '/', accept: 'text/html' });
+  assert.ok(t && t.startsWith(PRIMARY_ORIGIN), `大写域名也应识别：${t}`);
+  assert.equal(PRIMARY_ORIGIN, 'https://www.245959623.xyz');
+});
+
+test('L1 redirects: 带端口的 Host 与未知路径', async () => {
+  const { redirectTarget } = await import('../src/redirects.js');
+  assert.equal(
+    redirectTarget({ host: 'oauth.245959623.xyz:443', method: 'GET', path: '/', accept: 'text/html' }),
+    'https://www.245959623.xyz/oauth/authorize', '端口应被剥离',
+  );
+  // 未知路径不猜，交后续路由 404（不做通配透传，免得把 idp 的 API 路径搬到 www 变 404 页面）
+  assert.equal(
+    redirectTarget({ host: 'oauth.245959623.xyz', method: 'GET', path: '/api/auth/login', accept: 'text/html' }),
+    null,
+  );
+});
+
+test('L2 端到端: oauth. 根路径 302 到 www，且不带缓存', async () => {
+  const app = await fresh();
+  try {
+    const r = await app.inject({ method: 'GET', url: '/',
+      headers: { host: 'oauth.245959623.xyz', accept: 'text/html' } });
+    assert.equal(r.statusCode, 302, r.body);
+    assert.equal(r.headers.location, 'https://www.245959623.xyz/oauth/authorize');
+    assert.equal(r.headers['cache-control'], 'no-store', '302 不能被浏览器长期缓存');
+  } finally { await app.closeAll(); await app.close(); }
+});
+
+test('L2 端到端: login. 根路径 302 到站点登录页；/health 仍是 200 JSON', async () => {
+  const app = await fresh();
+  try {
+    const r = await app.inject({ method: 'GET', url: '/',
+      headers: { host: 'login.245959623.xyz', accept: 'text/html' } });
+    assert.equal(r.statusCode, 302);
+    assert.equal(r.headers.location, 'https://www.245959623.xyz/admin/login');
+
+    // 同一个 Host 打 /health 必须照常 200（CF/启动器探活靠它）
+    const h = await app.inject({ method: 'GET', url: '/health',
+      headers: { host: 'login.245959623.xyz', accept: 'text/html' } });
+    assert.equal(h.statusCode, 200, h.body);
+    assert.equal(h.json().service, 'stelarith-idp');
+  } finally { await app.closeAll(); await app.close(); }
+});
+
+test('L2 端到端: 发现文档的 token/userinfo 指向 www（本站没有站点的授权码）', async () => {
+  const app = await fresh();
+  try {
+    const wk = await app.inject({ method: 'GET', url: '/.well-known/oauth-authorization-server',
+      headers: { host: 'oauth.245959623.xyz' } });
+    const b = wk.json();
+    assert.equal(b.issuer, 'https://oauth.245959623.xyz', 'issuer 仍是声明的那台');
+    assert.equal(b.authorization_endpoint, 'https://oauth.245959623.xyz/oauth/authorize');
+    assert.equal(b.token_endpoint, 'https://www.245959623.xyz/oauth/token',
+      '授权码由站点签发并存在站点进程内，本站换不了 —— 必须指 www');
+    assert.equal(b.userinfo_endpoint, 'https://www.245959623.xyz/oauth/userinfo');
+  } finally { await app.closeAll(); await app.close(); }
+});
+
+test('L2 端到端: API 调用不被跳转（Accept 非 html 时 authorize 仍走原逻辑）', async () => {
+  const app = await fresh();
+  try {
+    const r = await app.inject({ method: 'GET', url: '/oauth/authorize?client_id=xingjikong_native&redirect_uri=http%3A%2F%2F127.0.0.1%3A7%2Foauth-callback',
+      headers: { host: 'oauth.245959623.xyz', accept: 'application/json' } });
+    assert.equal(r.statusCode, 401, '无会话应 401 login_required，不是 302');
+    assert.equal(r.json().error, 'login_required');
+  } finally { await app.closeAll(); await app.close(); }
+});

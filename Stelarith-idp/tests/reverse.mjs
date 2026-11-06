@@ -96,6 +96,62 @@ const BADS = [
     to: "    const rows = accounts.db.prepare('SELECT * FROM oauth_clients').all();\n    return { ok: true, clients: rows.map((r) => ({ ...r })) }; // BAD: 回传密钥",
     expectRed: ['L2 完整链路'],
   },
+  // ── 统一入口跳转（选项 2）的四个坏版本 ────────────────────────────────
+  // 锚点都在 redirects.js 的**真正实现点**上：判定逻辑本身，不是注释。
+  {
+    id: 'nolanding',
+    desc: '根路径不跳（oauth./login. 落回骨架 401 JSON，用户看不到登录页）',
+    file: 'redirects.js',
+    from: "  if (p === '/' || p === '') return PRIMARY_ORIGIN + ROOT_LANDING[h] + q;",
+    to: "  if (p === '/' || p === '') return null; // BAD: 不跳",
+    expectRed: ['L1 redirects', 'L2 端到端'],
+  },
+  {
+    id: 'nofilter',
+    desc: '不区分 Accept 一律跳（原生客户端换令牌被 302 打断）',
+    file: 'redirects.js',
+    from: "  if (!String(accept || '').toLowerCase().includes('text/html')) return null;",
+    to: "  // BAD: 不判 Accept",
+    expectRed: ['L1 redirects', 'L2 端到端'],
+  },
+  {
+    // 教训（本条是反向验证自己抓出来的假阴性）：我最初把坏版本写成「删掉
+    // NEVER_REDIRECT 循环」，结果仍全绿 —— 因为 /health 与 /.well-known 压根
+    // 不在 PASSTHROUGH 白名单里，末尾 `return null` 已经把它们拦住了，
+    // NEVER_REDIRECT 只是**冗余兜底**，没有独立可测行为。
+    // 真实风险不是「删掉兜底」，而是「把白名单放开成通配」——那才会把
+    // /health、/api/auth/login 这些 API 路径搬到 www 变成 404 页面。
+    id: 'wildpass',
+    desc: '白名单退化成通配（/health 与 API 路径也被搬到 www，探活全废）',
+    file: 'redirects.js',
+    from: "  // 其它路径不猜，交后续路由\n  return null;",
+    to: "  return PRIMARY_ORIGIN + p + q; // BAD: 未知路径也跳",
+    expectRed: ['L1 redirects: 带端口的 Host 与未知路径'],
+  },
+  {
+    id: 'nohealth',
+    desc: 'NEVER_REDIRECT 兜底被删且白名单放开（两层防护同时失守）',
+    file: 'redirects.js',
+    from: "  for (const pre of NEVER_REDIRECT) {\n    if (p === pre || p.startsWith(pre)) return null;\n  }\n  if (!Object.prototype.hasOwnProperty.call(ROOT_LANDING, h)) return null;",
+    to: "  if (!Object.prototype.hasOwnProperty.call(ROOT_LANDING, h)) return null;\n  if (p === '/health' || p.startsWith('/.well-known/')) return PRIMARY_ORIGIN + p; // BAD: 兜底反向",
+    expectRed: ['L1 redirects', 'L2 端到端'],
+  },
+  {
+    id: 'openredirect',
+    desc: '跳转目标跟随请求 Host（开放重定向漏洞）',
+    file: 'redirects.js',
+    from: "  if (p === '/' || p === '') return PRIMARY_ORIGIN + ROOT_LANDING[h] + q;",
+    to: "  if (p === '/' || p === '') return `https://${host}` + ROOT_LANDING[h] + q; // BAD: 跟随 Host",
+    expectRed: ['L1 redirects', 'L2 端到端'],
+  },
+  {
+    id: 'tokenonself',
+    desc: '发现文档 token_endpoint 指回本站（站点签发的 code 本站换不了 ⇒ invalid_grant）',
+    file: 'routes.js',
+    from: '    token_endpoint: `${PRIMARY_ORIGIN}/oauth/token`,',
+    to: '    token_endpoint: `${CONFIG.OAUTH_ISSUER}/oauth/token`, // BAD: 指回本站',
+    expectRed: ['L2 端到端'],
+  },
 ];
 
 function runTests() {
