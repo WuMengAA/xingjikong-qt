@@ -444,11 +444,11 @@
       "plan": "[P2] 随 island.cpp 拆，接口按段分文件 | 2026-10-27 回写（+16）：渠道能力声明与 4 个成员（channelHint/skipHistoryHint/channel/skipHistory） | 2026-10-27 回写 579→598（+19）：G4/G5/G6 —— showPanel/closePanel/panelFace()/panelData() 公开接口 + 设计注释（通知=事件 / 面板=看板）+ m_panelFace/m_panelData 成员 | 2026-10-28 回写 598→618（+20）：**非本批**（同上） | 2026-10-28 再回写 618→619（+1）：**非本批**（同上） | 2026-11-01 回写 619→664（+45）：同上批 —— setProviderForNext/setEndTimeForNext 声明、currentTitle()、Task.durationMs、排队三成员"
     },
     "Stelarith-control-qt/src/capture/screen_capture_dxgi.cpp": {
-      "lines": 700,
+      "lines": 689,
       "limit": 600,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P3] 拆 DXGI 初始化/抓帧/错误恢复 | 2026-10-25 回写 690→700：登记值滞后，本批未改此文件（非本批批准变胖）"
+      "plan": "[P3] 拆 DXGI 初始化/抓帧/错误恢复 | 2026-10-25 回写 690→700：登记值滞后，本批未改此文件（非本批批准变胖） | 2026-11-06 回写 700→689：用户点单 #4 删非 Windows 占位 #else 分支（6 个空壳），本文件净减 11 行、变瘦，三段式判 warn 不判红"
     },
     "Stelarith-control-qt/src/island/island_bridge.h": {
       "lines": 318,

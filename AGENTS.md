@@ -367,8 +367,9 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 
 ### 10.2 目录按职能归档（已建雏形，继续往里搬）
 
-现状：`Stelarith-control-qt/src/` 已有 `modules/`（插件模块）、`plugin/`（SDK 宿主）、`schedule/`（课表）三个职能目录；
-**但主体（ws 客户端 / ffmpeg 媒体 / OTA / VNC）仍全部堆在 `main.cpp` 一个文件里**。
+现状（2026-11-06 复核）：`Stelarith-control-qt/src/` 下 ws / ffmpeg 媒体 / OTA / VNC / automation / feedback / schedule / island / policy 等已各有职能目录；
+`main.cpp` 已从 9026 行拆到 **4399 行**（只做装配），新代码一律进 `src/<domain>/`。
+⚠️ 历史措辞「ws/ffmpeg/OTA/VNC 仍全部堆在 main.cpp」已作废，不要据此再把新逻辑塞回 `main.cpp`。
 
 - 新代码**必须**进职能目录（`src/<domain>/xxx.{h,cpp}`），不许再往根目录或 `main.cpp` 里加文件。
 - 拆 `main.cpp` 的原则（见 10.8）：**搬家不改逻辑**——每搬一个域，构建 + 离屏自检绿灯 + 单独提交。
@@ -434,7 +435,8 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
   `viewer` 全端 138 个 `Q_INVOKABLE`。**这是当前最疼的一条**——QML 侧无类型、无补全、无编译期检查，
   改一个字段名要全库猜哪里在读。
 - **2026-10-27 QML 侧审计（见 §10.9）**：全库 QML/JS 搜 `WebSocket`/`XMLHttpRequest`/`fetch`/`JSON.parse`/`encodeURIComponent` ——
-  结论：QML **几乎不直连网**。MonitorPage/ControlPage 里的 "WebSocket" 仅是注释（VNC 走 C++ `image://vnc/live` provider）；
+  结论：QML **几乎不直连网**。MonitorPage/ControlPage 里的 "WebSocket" 仅是注释（旧 viewer 的远控画面走 C++ `image://vnc/live` provider；
+  2026-11-06 更正：该 viewer 已停用，现役远控由 `H264Streamer` 产生 v1 frame/JPEG 二进制帧经 WS 中继，`STE_USE_LIBVNCSERVER` 默认 OFF，QML 全程不直连网）；
   CameraBindDialog/NotifyDialog 走 `backend.sendAction(...)`（C++ 桥）。**唯一真·QML 侧违例是
   `Stelarith-viewer-qt/qml/pages/class/ClassTimetablePane.qml` 两处 `JSON.parse`**，解析 C++ 经信号 / `readTextFile`
   丢来的**原始 JSON 字符串**——这正好印证本条：C++ 把原始 JSON 丢给 QML 解析，正是 §10.7 要消灭的反模式。
