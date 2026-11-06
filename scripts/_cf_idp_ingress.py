@@ -31,7 +31,7 @@ ZONE = "245959623.xyz"
 API = "https://api.cloudflare.com/client/v4"
 
 NEW_HOSTS = ["oauth." + ZONE, "login." + ZONE]
-ORIGIN = "http://localhost:8861"  # Stelarith-idp/src/config.js PORT（未常驻时不可 --apply）
+ORIGIN = "http://127.0.0.1:8861"  # 2026-11-06：必须写 IPv4 —— IDP 只绑 127.0.0.1（config.js HOST），localhost 在 Windows 常解析成 ::1 会让公网 502（未常驻时不可 --apply）
 
 def load_tokens():
     """从 dsh-vault 读全部凭据、自动筛 CF 候选（只在内存里，绝不打印明文）。
@@ -53,7 +53,12 @@ def load_tokens():
     for name, blob in entries.items():
         if not blob:
             continue
-        if "github" in name.lower() or "pat" in name.lower():
+        low = name.lower()
+        if "github" in low or "pat" in low:
+            continue
+        # 2026-11-07：idp_session_secret 是 64 位 hex，会被下面的「形态像 CF token」判据
+        # 误当候选（实测确实误报）。密钥类名字一律排除，别让无关凭据进 CF 候选池。
+        if any(w in low for w in ("secret", "session", "token", "key", "password")):
             continue
         try:
             val = mod.decrypt_value(key, blob).decode("utf-8").strip()
