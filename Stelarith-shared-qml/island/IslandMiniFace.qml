@@ -6,16 +6,16 @@ import "."
 // ── 为什么要有这一档 ────────────────────────────────────────────
 //   「常驻轻状态」（传输中 / 在播 / 静默计时）不值得占用屏幕**顶部正中**
 //   —— 那里是师生最常看的位置，占用它就等于用低价值信息换注意力。
-//   但又不能完全看不见。角标放在右下角，贴着任务栏上沿，只留 96~112px。
+//   但又不能完全看不见。角标放在右下角，贴着任务栏上沿，只留 104~128px。
 //
 // ── 两种外观档（按有没有描述自动切，真源在 C++）──────────────────
-//   无描述 → **正圆** 96×96（radius = 半边）：纯图标状态，收成圆点更像"角标"
-//   有描述 → **圆角方牌** 112×112（radius 28）：放得下 2 行标题 + 1 行描述
+//   无描述 → **正圆** 104×104（radius = 半边）：纯图标状态，收成圆点更像"角标"
+//   有描述 → **圆角方牌** 128×128（radius 28）：放得下 2 行标题 + 1 行描述
 //   ⚠️ 圆/方判定必须与 C++ 的 `m_desc.isEmpty()` 与 root._miniOrb 三处同口径，
 //      否则出现"窗口是圆的、底色是方牌"这种一眼假。
 //
 // ── 版式 ────────────────────────────────────────────────────────
-//   图标居中偏上（30/32）→ 标题 12px Medium（正圆 1 行 / 方牌 2 行，居中）→ 描述 10px
+//   图标居中偏上（30/32）→ 标题 14px Medium（正圆 1 行 / 方牌 2 行，居中）→ 描述 12px
 //   全 elide：角标面积小，宁可省略也不能溢出到窗外。
 //
 // ── 交互 ────────────────────────────────────────────────────────
@@ -53,7 +53,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         text: miniFace.title
         color: miniFace.th ? miniFace.th.fg : "#FAFAFA"
-        font.pixelSize: miniFace.th ? miniFace.th.fsNote : 12
+        font.pixelSize: miniFace.th ? miniFace.th.fsBadge : 14
         font.weight: Font.Medium
         wrapMode: Text.WordWrap
         elide: Text.ElideRight
@@ -72,7 +72,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         text: miniFace.desc
         color: miniFace.th ? miniFace.th.sub : "#C8C8C8"
-        font.pixelSize: 10
+        font.pixelSize: miniFace.th ? miniFace.th.fsNote : 12
         elide: Text.ElideRight
         maximumLineCount: 1
     }

@@ -122,7 +122,7 @@ Item {
     //   与胶囊那套内容互斥（同上：两套版式同时画会互相压）。
     readonly property bool _bigForm: root._formKind === "centered"
                                      || root._formKind === "fullscreen"
-    // Mini 无描述时收成正圆（C++ geometryForForm 同口径：96 见方 + radius=half）。
+    // Mini 无描述时收成正圆（C++ geometryForForm 同口径：104 见方 + radius=half）。
     // ⚠️ 判据是 desc 是否为空，与 C++ 的 m_desc.isEmpty() 一一对应 —— 两边不同步
     //    就会出现"窗口是圆的、底色是方牌"这种一眼假。
     readonly property bool _miniOrb: root._formKind === "mini"
@@ -773,7 +773,7 @@ Item {
         id: whale
         theme: root.th
         // #330 形态多样化：紧凑外框里不画鲸鱼 ——
-        //   角标只有 96/112px，鲸鱼 28px 会直接盖住标题；
+        //   角标只有 104/128px，鲸鱼 28px 会直接盖住标题；
         //   通栏里鲸鱼在右下角，会压住右侧那段描述文字。
         // #330：紧凑外框不画；2026-10-17：居中卡片也不画 —— 卡片内容居中，
         // 右下角挂一只鲸鱼会在 520×200 里显得"贴了张贴纸"。全屏保留（大屏右下角合适）。
@@ -819,7 +819,7 @@ Item {
         //   Mini 正圆档  → 正圆（无描述时收成角标，与 C++ geometryForForm 同口径）
         //   Mini 方牌档  → 28（比胶囊的 18 更"卡片"，但比卡片小）
         //   Banner 通栏  → 20（与 Centered 卡片同族，横幅不该比卡片更"圆"）
-        //   Centered     → 24（520×200 的卡片，24 ≈ 12% 短边，iOS 卡片的手感）
+        //   Centered     → 24（最宽 560、高 240/280 的卡片，24 ≈ 12% 短边，iOS 卡片的手感）
         //   Fullscreen   → 28（铺满屏的大面板，再大就"像被啃掉角"）
         //   胶囊收起/展开 → height/2 / 18（原样不动）
         radius: root._idle ? 12

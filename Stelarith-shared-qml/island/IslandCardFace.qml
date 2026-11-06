@@ -7,7 +7,7 @@ import "."
 //   `IslandOverlay::paintEvent()` 在 QML 就绪时第一句就 `return` —— 也就是
 //   **所有形态都由 QML 画**。但 IslandRoot 里此前只有 capsule / banner / mini
 //   三套版式，`form === "centered"` 落进了胶囊的 else 分支：
-//     窗口 520×200 却套 `radius = height/2 = 100` 的圆角 + 胶囊排版
+//     窗口最宽 560、高 240/280 却套 `radius = height/2 = 100` 的圆角 + 胶囊排版
 //     ⇒ 观感是"一张被拉圆的黑卡，按钮从左边被裁掉"。
 //   用户说的"很多通知样式不符合审美"，根因就是这个（不是配色主观问题）。
 //

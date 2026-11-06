@@ -11,7 +11,7 @@ import "."
 //
 // ── 几何契约（真源在 C++，本面只排版）────────────────────────────
 //   IslandOverlay::geometryForForm(Form::Banner)：宽 = min(可用宽 − 48, 1280)，
-//   高 = 72（有描述）/ 60（无描述），y = 可用区顶 + 24。
+//   高 = 80（有描述）/ 64（无描述），y = 可用区顶 + 24。
 //   ⚠️ 高度两档与 C++ 的 kBannerH/kBannerHFlat 必须一致；本面按"垂直居中单行"
 //      排版，两档都不用改（改高度只影响留白）。
 //
@@ -90,7 +90,7 @@ Item {
         }
         text: bannerFace.title
         color: bannerFace.th ? bannerFace.th.fg : "#FAFAFA"
-        font.pixelSize: 16
+        font.pixelSize: bannerFace.th ? bannerFace.th.fsTitle : 15
         font.weight: Font.Medium
         elide: Text.ElideRight
         maximumLineCount: 1
