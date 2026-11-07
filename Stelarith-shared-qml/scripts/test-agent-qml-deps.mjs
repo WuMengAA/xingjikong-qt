@@ -45,6 +45,16 @@ const AGENT_QML = path.join(BASE, "Stelarith-control-qt", "qml", "shell");
 // 这不是放宽标准：Controls 仍不在白名单（真机事故就是它），黑名单 40 个类型照旧。
 const OK_MODULES = ["QtQuick", "QtQuick.Window", "QtQuick.Layouts", "QtQuick.Effects"];
 
+/**
+ * **exe 自己注册**的 QML 单例模块（不是部署里的 dll 模块）。
+ * 它们由 C++ 在启动时 qmlRegisterSingletonInstance 注册，QML import 一定成功：
+ *   · Stelarith.Mic 1.0 → MicSelector      （Stelarith-control-qt/src/noise/mic_selector.cpp:101）
+ *   · Stelarith.Ota 1.0 → OtaChannelState  （Stelarith-control-qt/src/ota/ota_channel_state.cpp:146）
+ * 与 OK_MODULES 分开列，是为了让「部署里有 dll 的通用模块」和「本 exe 自建的单例」不混为一谈
+ * —— 前者能抄去别的页面用，后者只有本 exe 认。
+ */
+const OK_SELF_REGISTERED = ["Stelarith.Mic", "Stelarith.Ota"];
+
 /** 只在 QtQuick.Controls 里存在的类型名（被控端 shell 下不该出现）。 */
 const CONTROLS_TYPES = [
 	"ScrollBar", "ScrollView", "ScrollIndicator", "TextArea", "TextField", "ComboBox",
@@ -107,7 +117,7 @@ for (const f of files) {
 			if (!m) continue;
 			const mod = m[1];
 			if (mod.startsWith('"') || mod.startsWith("'")) continue; // 相对目录 / JS
-			if (!OK_MODULES.includes(mod)) bad.push(mod);
+			if (!OK_MODULES.includes(mod) && !OK_SELF_REGISTERED.includes(mod)) bad.push(mod);
 		}
 		if (bad.length > 0)
 			throw new Error(
