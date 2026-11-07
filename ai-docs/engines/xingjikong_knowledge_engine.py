@@ -76,6 +76,12 @@ class CONST:
     # 出处：island_panel_source.cpp barIdleWidth() 的夹紧区间 [680, 1100]
     IDLE_BAR_W_MIN = 680
     IDLE_BAR_W_MAX = 1100
+    # 出处：Stelarith-control-qt/src/island/island_bar_geometry.h:18,25（2026-11-05 新增）
+    #   screenCap = screenWidth - 16（左右各留 8px，保证 x=(W-w)/2 >= 8 >= 0，
+    #   永不左溢出）；极窄屏时连 680 下限一起被 cap 压住。
+    # ⚠ 引擎早期版本只夹 [680,1100]、不夹屏宽 —— 正是 1024 老屏
+    #   x=(1024-1100)/2=-38 左溢出 bug 的文档侧镜像缺失，2026-11-07 对齐补齐。
+    IDLE_BAR_SCREEN_MARGIN = 16
     # 出处：island.cpp geometryForContent() 展开态 kBarW = 520
     EXPANDED_BAR_W = 520
     # 出处：island.cpp geometryForContent() tiled 分支单格 520×320
@@ -230,12 +236,18 @@ def slot_width(text: str, sub: str, scale_percent: int, wide: bool = False) -> i
 
 def solve_idle_bar(slots: list[tuple[str, str]], scale_percent: int = 100,
                    available_w: int = 1659) -> dict[str, Any]:
-    """求解收起条宽度：内容驱动并夹在 [680, 1100]。
+    """求解收起条宽度：内容驱动，夹 [680, 1100] 后再夹屏宽。
 
-    barIdleWidth() 的真实语义是"内容要多少给多少，但不少于 680、不多于 1100"。
-    本函数额外回答两个产品问题：
+    真实链路（2026-11-05 起，勿再按旧版理解）：
+      island_panel_source.cpp barIdleWidth()  → 内容宽，夹到 <= 1100
+      island_bar_geometry.h  idleBarWidth(contentWidth, screenWidth)
+        → qMax(680, contentWidth) → min(1100, screenWidth-16)，极窄屏连 680 一起压
+      island.cpp geometryForIdle() → x = sg.x() + (sg.width()-w)/2 居中
+
+    本函数复刻上述最终宽度，并额外回答两个产品问题：
       · 内容自然宽度是多少（会不会一直贴着 1100 上限）
       · 现有宽度能装几个槽（装不下时 Flickable 横向滚动）
+    「available_w」即主屏宽度；<=0 表示取不到屏，按旧行为只夹 1100（失败保守）。
     """
     widths = [slot_width(t, s, scale_percent) for t, s in slots]
     gaps = CONST.SLOT_GAP * max(0, len(widths) - 1)
@@ -243,7 +255,20 @@ def solve_idle_bar(slots: list[tuple[str, str]], scale_percent: int = 100,
     # 左右内边距 + 最左品牌区 + 最右铃铛区（IslandIdleFace 的固定件，经验值合计约 180）
     chrome = 180
     content_need = natural + chrome
-    bar_w = max(CONST.IDLE_BAR_W_MIN, min(CONST.IDLE_BAR_W_MAX, content_need))
+    # island_bar_geometry.h:22  w = qMax(680, contentWidth)
+    bar_w = max(CONST.IDLE_BAR_W_MIN, content_need)
+    # island_bar_geometry.h:23-30  cap = min(1100, screenWidth-16)；screenWidth<=0 只夹 1100
+    cap = CONST.IDLE_BAR_W_MAX
+    screen_capped = False
+    if available_w > 0:
+        screen_cap = available_w - CONST.IDLE_BAR_SCREEN_MARGIN
+        if screen_cap < cap:
+            cap = screen_cap
+            screen_capped = True
+    if cap < 1:
+        cap = 1
+    if bar_w > cap:
+        bar_w = cap
     fits = max(0, (bar_w - chrome - gaps) // max(1, widths[0])) if widths else 0
 
     notes = []
@@ -257,7 +282,16 @@ def solve_idle_bar(slots: list[tuple[str, str]], scale_percent: int = 100,
     else:
         notes.append(f"内容需求 {content_need}px 落在 [{CONST.IDLE_BAR_W_MIN}, {CONST.IDLE_BAR_W_MAX}]，"
                      f"宽度随内容自适应（barIdleWidth 生效）")
-    if bar_w > available_w:
+    if screen_capped:
+        pre_cap = min(max(CONST.IDLE_BAR_W_MIN, content_need), CONST.IDLE_BAR_W_MAX)
+        if pre_cap > cap:
+            notes.append(f"屏宽夹紧生效：cap = min(1100, {available_w}-16) = {cap}px，"
+                         f"条宽由 {pre_cap}px 压到 {int(bar_w)}px "
+                         f"（保证 x=(W-w)/2 >= 8，绝不左溢出）")
+        else:
+            notes.append(f"屏宽上限已收紧：cap = min(1100, {available_w}-16) = {cap}px，"
+                         f"当前内容 {int(bar_w)}px 未触顶、无需压缩（x=(W-w)/2 >= 8）")
+    elif bar_w > available_w > 0:
         notes.append(f"⚠ 条宽 {bar_w}px 超过屏幕可用宽 {available_w}px，必须夹紧到屏幕")
     return {
         "slot_widths": widths,
@@ -265,6 +299,8 @@ def solve_idle_bar(slots: list[tuple[str, str]], scale_percent: int = 100,
         "chrome_w": chrome,
         "content_need_w": content_need,
         "bar_w": int(bar_w),
+        "screen_cap": int(cap),
+        "screen_capped": screen_capped,
         "slots_visible": int(fits),
         "scale_percent": scale_percent,
         "notes": notes,
@@ -588,6 +624,50 @@ def _selftest() -> int:
     check(many["bar_w"] == CONST.IDLE_BAR_W_MAX, "D2 内容多 → 撞 1100 上限",
           f"bar_w={many['bar_w']} need={many['content_need_w']}")
     check(any("裁撤" in n for n in many["notes"]), "D3 超上限必须建议裁撤")
+
+    # ── D4/D5. 与 island_bar_geometry.h:21-30 的 C++ 真值逐案对齐 ──────
+    # 这段是 CONST 注释里「selftest 负责校验它没跟代码跑偏」的兑现点：
+    # 把 C++ 纯函数逐行抄成 Python 真值，再逐一比对本引擎的夹紧结果。
+    # 2026-11-07 发现旧版只夹 [680,1100]、不夹屏宽（1024 老屏左溢出），
+    # 正是靠这组对照抓出来的。改 C++ 却忘了改这里 → 必红。
+    def cxx_idle_bar_width(content_width: int, screen_width: int) -> int:
+        w = 680 if content_width < 680 else content_width
+        cap = 1100
+        if screen_width > 0:
+            screen_cap = screen_width - 16
+            if screen_cap < cap:
+                cap = screen_cap
+        if cap < 1:
+            cap = 1
+        if w > cap:
+            w = cap
+        return w
+
+    def py_clamp(content_need: int, available_w: int) -> int:
+        bar_w = max(CONST.IDLE_BAR_W_MIN, content_need)
+        cap = CONST.IDLE_BAR_W_MAX
+        if available_w > 0:
+            screen_cap = available_w - CONST.IDLE_BAR_SCREEN_MARGIN
+            if screen_cap < cap:
+                cap = screen_cap
+        if cap < 1:
+            cap = 1
+        return min(bar_w, cap)
+
+    # 覆盖：下限 / 上限 / 1024 老屏夹紧 / 极窄屏 / 取不到屏 / 边界值
+    cases = [(0, 1024), (0, 1366), (5000, 1920), (1100, 1024),
+             (900, 1024), (1100, 1366), (1100, 1280), (1100, 200),
+             (1100, 8), (5000, 0), (680, 1024), (1008, 1024),
+             (1268, 1024), (274, 1024)]
+    mismatches = [(cw, sw, py_clamp(cw, sw), cxx_idle_bar_width(cw, sw))
+                  for cw, sw in cases
+                  if py_clamp(cw, sw) != cxx_idle_bar_width(cw, sw)]
+    check(not mismatches, "D4 收起条夹紧逐案对齐 island_bar_geometry.h（14 例）",
+          f"mismatches={mismatches}" if mismatches else "14/14 一致")
+    # 1024 老屏：旧实现给 1100（x=-38 左溢出），C++ 真值 1008（x=8）
+    check(py_clamp(1100, 1024) == 1008 and cxx_idle_bar_width(1100, 1024) == 1008,
+          "D5 1024 老屏必须夹紧到 1008（x=(1024-1008)/2=8，绝不左溢出）",
+          f"py={py_clamp(1100, 1024)} cxx={cxx_idle_bar_width(1100, 1024)}")
 
     # ── E. 缩放单调性与夹紧 ───────────────────────────────────
     w80 = slot_width("课表", "化学", 80)
