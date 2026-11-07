@@ -23,9 +23,13 @@ Item {
 
     // 每秒推一次的重算触发器。
     // ⚠️ 绑定里必须**读一下** tick，否则 Qt 不知道这个绑定依赖它（纯 function 不算依赖）。
+    // 2026-11-07（m20578 ④）：精度由 island_tune 面 10 → showSeconds 决定。
+    // 「到分」时把节拍降到 60s —— 这不是省 CPU 的微优化，而是**观感**：
+    // 秒不显示却每秒重算一次文本，长驻屏上会看到整行字每秒抖一次基线。
+    readonly property bool showSeconds: (face.info.showSeconds !== false)
     property int tick: 0
     Timer {
-        interval: 1000
+        interval: face.showSeconds ? 1000 : 60000
         repeat: true
         running: true
         onTriggered: face.tick++
@@ -73,7 +77,10 @@ Item {
         // 但这里字更大 —— 640×320 的面里 12px 药丸会小得像脚注）
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: (face.info.week || "") !== ""
+            // 2026-11-07（m20578 ④）：教学周是可关项（island_tune 面 8 → showWeek）。
+            // 用 `!== false` 而不是 `=== true`：老调用方/管理端预览没有这个字段，
+            // 缺字段必须表现成"保持改造前行为（显示）"，不能让预览少一块。
+            visible: (face.info.week || "") !== "" && face.info.showWeek !== false
             implicitWidth: weekText.implicitWidth + 22
             implicitHeight: 26
             radius: 13
