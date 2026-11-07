@@ -21,3 +21,10 @@ callback.pid
 
 # Stelarith-idp 常驻运行态（pid / 日志 / 子进程输出，勿入库）
 Stelarith-idp/logs/
+
+# ai-docs 运行时缓存（VC_redist 安装包、探针截图、临时口令脚本，不入库）
+ai-docs/.runtime/
+# 编译产物 / Python 缓存
+*.obj
+*.pyc
+__pycache__/

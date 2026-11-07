@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星集控 · 电脑端界面稿集 v3（黑白 · 占位符版）2026-10-03</title>
+<style>
+  :root{
+    --win:#0A0A0A; --panel:#101010; --cream:#141414; --hover:#1E1E1E;
+    --line:#161616; --stroke:#242424; --stroke2:#3E3E3E;
+    --fg:#FAFAFA; --fg2:#8A8A8A; --fg3:#5A5A5A; --fg4:#3A3A3A;
+    --inv:#F0F0F0; --invbg:#131313; --op:#C8C8C8;
+    --font:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#050505;color:var(--fg);font-family:var(--font);font-variant-numeric:tabular-nums;line-height:1.6;padding:36px 30px 72px}
+  h1{font-size:20px;font-weight:500;margin:0 0 8px}
+  .sub{font-size:13px;color:var(--fg2);margin:0 0 6px}
+  .note{font-size:12px;color:var(--fg3);margin:0 0 34px;line-height:1.8}
+  section{margin:0 0 38px}
+  h2{font-size:15px;font-weight:500;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .badge{font-size:11px;font-weight:400;border:1px solid #242424;border-radius:6px;padding:1px 8px;color:var(--fg3)}
+  h2 .badge.ok{color:#FAFAFA;border-color:#3E3E3E}
+  .cap{font-size:12px;color:var(--fg3);margin:0 0 14px}
+  .ph{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9A9A9A;background:#161616;border:1px solid #242424;border-radius:5px;padding:1px 6px;white-space:nowrap}
+  .win{background:var(--win);border:1px solid #1C1C1C;border-radius:16px;overflow:hidden;color:var(--fg)}
+  .top{display:flex;align-items:center;gap:16px;padding:0 18px;height:44px;border-bottom:1px solid #141414}
+  .brand{font-size:15px;font-weight:500;letter-spacing:.3px}
+  .seg{display:flex;background:#121212;border-radius:999px;padding:3px}
+  .seg .on{padding:3px 13px;font-size:12px;border-radius:999px;background:var(--inv);color:var(--win);font-weight:500}
+  .seg .off{padding:3px 13px;font-size:12px;color:var(--fg3)}
+  .conn{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--fg3)}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--inv);display:inline-block;flex:none}
+  .dot.ring{background:transparent;border:1px solid var(--fg3)}
+  .body{display:flex;gap:14px;padding:14px;height:412px;background:#080808}
+  .col-l{width:168px;flex:none}
+  .col-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+  .col-r{width:196px;flex:none;display:flex;flex-direction:column}
+  .dev{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;margin-bottom:2px}
+  .dev.sel{background:var(--cream)}
+  .dev.sel .n{font-weight:500}
+  .dev .n{font-size:13px}
+  .dev.off{opacity:.4}
+  .viewhead{display:flex;align-items:baseline;gap:12px}
+  .viewhead b{font-size:15px;font-weight:500}
+  .viewhead span{font-size:11px;color:var(--fg3)}
+  .viewhead .r{margin-left:auto}
+  .canvas{flex:1;border-radius:12px;background:var(--panel);border:1px solid #1A1A1A}
+  .viewfoot{display:flex;gap:14px;font-size:11px;color:var(--fg3)}
+  .viewfoot .r{margin-left:auto}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .btn{height:30px;border:1px solid #1E1E1E;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)}
+  .btn.todo{border:1px dashed #191919;color:var(--fg4)}
+  .logbox{margin-top:auto;padding-top:12px;border-top:1px solid #141414}
+  .lg{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--fg3)}
+  .lg+.lg{margin-top:9px}
+  .lg .ok{color:var(--inv)}
+  .tabs{display:flex;border-top:1px solid #141414;height:42px;background:var(--win)}
+  .tabs div{flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--fg3)}
+  .tabs div.on{color:var(--fg);font-weight:500}
+  .pad{padding:18px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .box{background:var(--panel);border:1px solid #181818;border-radius:12px;padding:16px}
+  .box .h{font-size:12px;font-weight:500;margin-bottom:14px;display:flex;align-items:center}
+  .box .h em{margin-left:auto;font-size:11px;color:var(--fg3);font-style:normal;font-weight:400}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;margin-bottom:4px}
+  .row.sel{background:var(--cream)}
+  .row .n{font-size:13px}
+  .row.sel .n{font-weight:500}
+  .row .m{font-size:11px;color:var(--fg2);margin-top:3px}
+  .bar{width:3px;height:26px;border-radius:2px;background:#262626;flex:none}
+  .bar.on{background:var(--inv)}
+  .feed div{display:flex;gap:11px;font-size:12px;color:var(--fg2);line-height:2}
+  .feed .t{color:var(--fg3);font-size:11px;width:42px;flex:none}
+  .feed .ok,.feed .no{color:var(--fg);width:12px;flex:none}
+  .kv{font-size:12px;line-height:2.2}
+  .kv div{display:flex}
+  .kv .k{color:var(--fg3);width:70px;flex:none}
+  .sw{display:flex;align-items:center;font-size:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .sw:last-child{border-bottom:0}
+  .toggle{margin-left:auto;width:36px;height:20px;border-radius:999px;background:var(--inv);position:relative;flex:none}
+  .toggle i{position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--win)}
+  .pick{flex:1;padding:11px;border-radius:10px;border:1px solid var(--stroke);text-align:center;font-size:12px;color:var(--fg2)}
+  .pick.on{border-color:var(--inv);color:var(--fg);font-weight:500}
+  .wide{grid-column:1/-1;background:var(--panel);border:1px solid #181818;border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px}
+  .cta{padding:8px 14px;border:1px solid var(--stroke);border-radius:9px;font-size:12px;white-space:nowrap}
+  .cta.primary{background:var(--inv);color:var(--win);border-color:var(--inv);font-weight:500}
+  .dialog{background:var(--win);border:1px solid #1C1C1C;border-radius:16px;overflow:hidden;color:var(--fg)}
+  .dhead{display:flex;align-items:center;padding:0 18px;height:46px;border-bottom:1px solid #141414;font-size:13px;font-weight:500}
+  .dhead em{margin-left:10px;font-size:11px;color:var(--fg3);font-style:normal;font-weight:400}
+  .dhead .x{margin-left:auto;font-size:13px;color:var(--fg3)}
+  .dbody{padding:10px;height:240px;overflow:hidden}
+  .prow{display:flex;flex-direction:column;gap:3px;padding:11px 12px;border-radius:10px;margin-bottom:3px}
+  .prow.sel{background:var(--cream)}
+  .prow.locked{opacity:.4}
+  .pname{font-size:13px}
+  .prow.sel .pname{font-weight:500}
+  .pmeta{color:var(--fg3);font-size:11px;font-weight:400}
+  .tag{border:1px solid #2A2A2A;border-radius:5px;padding:1px 6px;font-size:11px;color:var(--fg3)}
+  .ptitle{font-size:11px;color:var(--fg2)}
+  .dfoot{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #141414}
+  .log{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.8;color:var(--fg2);padding:12px 16px;height:240px;overflow:hidden}
+  .states{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .st{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--fg2)}
+  .st.on{color:var(--fg)}
+  .sdot{width:6px;height:6px;border-radius:50%;flex:none}
+  .sdot.q{border:1px solid var(--fg2)}
+  .sdot.f{background:var(--fg2)}
+  .sdot.spin{border:2px solid var(--inv);border-right-color:transparent;box-sizing:border-box}
+  .empty{border:1px solid var(--line);border-radius:12px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .empty .t1{font-size:12px;color:var(--fg2)}
+  .empty .t2{font-size:11px;color:var(--fg3)}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #141414;vertical-align:top}
+  th{color:var(--fg3);font-weight:400}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--fg2)}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #2A2A2A;vertical-align:-2px;margin-right:8px}
+  .rules{font-size:12px;color:var(--fg2);line-height:2}
+  .rules b{color:var(--fg);font-weight:500}
+  .bad{color:#FAFAFA;border-bottom:1px solid #4A4A4A}
+</style>
+</head>
+<body>
+<h1>星集控 · 电脑端界面稿集 v3（黑白 · 占位符版）</h1>
+<p class="sub">2026-10-03 · 技术路线 Qt Quick / QML · 依据 IA 方案（2026-09-30）与《电脑端UI定稿方案》</p>
+<p class="note">
+本稿集按 IA 方案 §0 三原则（<b>真实闭环 · 诚实 UI · 引导式上手</b>）与 §7 验收标准（<b>零"演示成功"</b>）逐项核过一遍：
+稿子里凡是<b>由我编造、或无法验证</b>的具体内容，已<b>全部换成占位符</b>（形如 <span class="ph">{班级}</span>）；
+凡是<b>与事实不符</b>的（域名 / 协议模式 / 版本号 / 日志路径 / 帧率），已删除具体内容改为占位。
+核实过程见 <b>08 节</b>；占位符绑定的数据源见 <b>07 节</b>。
+</p>
+
+<section>
+  <h2>00 · 文案与细节规则</h2>
+  <p class="cap">改界面先看这节。上一稿的问题是把"开发说明"写进了界面。</p>
+  <div class="rules">
+    <b>1. 界面只写"要做什么"和"成了没"</b>　不写原理、不写操作指南。<br>
+    <b>2. 术语换日常词</b>　协议 v1·严格模式 → 连接正常 ｜ 令牌已通过 → 已登录。<br>
+    <b>3. 能用一个点表达的不写字</b>　在线/离线用圆点；成功/失败用 ✓ ✕；不做用虚线框。<br>
+    <b>4. 一处只说一遍</b>　同一信息不在顶部、状态行、回执区各写一次。<br>
+    <b>5. 一屏一主</b>　每屏只能有一个主角（功能页＝教室画面／概览＝今日课表），主体占面积 <b>≥60%</b>，其余按「操作／辅助」两档退下去。<br>
+    <b>6. 零编造（本版新增）</b>　稿子里不得出现无法验证的具体值；一律用占位符，并在 07 节写明它绑什么数据。
+  </div>
+</section>
+
+<section>
+  <h2>01 · 功能页 <span class="badge ok">已可用</span></h2>
+  <p class="cap">8 个动作全部真机验证过（13/13）；未实现的用虚线框。一屏一主：教室画面。</p>
+  <div class="win">
+    <div class="top">
+      <span class="brand">星集控</span>
+      <div class="seg"><span class="on">控制</span><span class="off">被控</span></div>
+      <span class="conn"><span class="dot"></span><span class="ph">{在线数}</span>&nbsp;台在线</span>
+    </div>
+    <div class="body">
+      <div class="col-l">
+        <div style="font-size:11px;color:var(--fg3);padding:0 10px 10px"><span class="ph">{当前班级}</span></div>
+        <div class="dev sel"><span class="dot"></span><span class="n"><span class="ph">{班级}</span></span></div>
+        <div class="dev"><span class="dot"></span><span class="n" style="color:var(--op)"><span class="ph">{班级}</span></span></div>
+        <div class="dev off"><span class="dot ring"></span><span class="n"><span class="ph">{班级}</span></span></div>
+        <div style="margin-top:16px;padding:9px 10px;font-size:11px;color:var(--fg3)">全校</div>
+      </div>
+      <div class="col-m">
+        <div class="viewhead"><b><span class="ph">{班级}</span></b><span><span class="ph">{帧率}</span> · <span class="ph">{帧大小}</span></span><span class="r">全屏</span></div>
+        <div class="canvas"></div>
+        <div class="viewfoot"><span>已收 <span class="ph">{帧数}</span> 帧</span><span>连接正常</span><span class="r"><span class="ph">{音量}%</span></span></div>
+      </div>
+      <div class="col-r">
+        <div class="g2">
+          <div class="btn">锁屏</div><div class="btn">音量</div>
+          <div class="btn">截图</div><div class="btn">程序</div>
+          <div class="btn">日志</div><div class="btn">探活</div>
+          <div class="btn">重启</div><div class="btn">关机</div>
+        </div>
+        <div class="g2" style="margin-top:7px">
+          <div class="btn todo">通知</div><div class="btn todo">文件</div>
+        </div>
+        <div class="logbox">
+          <div class="lg"><span class="ok">✓</span>音量 <span class="ph">{音量}%</span></div>
+          <div class="lg"><span>✕</span>关机未成功</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs"><div>概览</div><div class="on">控制</div><div>设置</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>02 · 概览页 <span class="badge">部分可用</span></h2>
+  <p class="cap">设备数、回执可用；<b>课表数据尚未接入</b>（见 08 节第 9 条）。一屏一主：今日课表。</p>
+  <div class="win">
+    <div class="top"><span class="brand">星集控</span><div class="seg"><span class="on">控制</span><span class="off">被控</span></div><span class="conn"><span class="dot"></span><span class="ph">{在线数}</span>&nbsp;台在线</span></div>
+    <div class="pad">
+      <div style="display:flex;gap:32px;margin-bottom:20px;padding:0 2px">
+        <div><span style="font-size:11px;color:var(--fg3)">在线</span> <span style="font-size:20px;font-weight:500"><span class="ph">{n}</span></span></div>
+        <div><span style="font-size:11px;color:var(--fg3)">待办</span> <span style="font-size:20px;font-weight:500"><span class="ph">{n}</span></span></div>
+        <div><span style="font-size:11px;color:var(--fg3)">离线</span> <span style="font-size:20px;font-weight:500"><span class="ph">{n}</span></span></div>
+      </div>
+      <div class="two">
+        <div class="box">
+          <div class="h">今日课表<em><span class="ph">{班级}</span></em></div>
+          <div class="row sel"><span class="bar on"></span><div><div class="n"><span class="ph">{课程}</span> · <span class="ph">{教师}</span></div><div class="m"><span class="ph">{时间}</span></div></div></div>
+          <div class="row"><span class="bar"></span><div><div class="n"><span class="ph">{课程}</span> · <span class="ph">{教师}</span></div><div class="m"><span class="ph">{时间}</span></div></div></div>
+          <div class="row"><span class="bar"></span><div><div class="n"><span class="ph">{课程}</span> · <span class="ph">{教师}</span></div><div class="m"><span class="ph">{时间}</span></div></div></div>
+        </div>
+        <div class="box">
+          <div class="h">最近回执</div>
+          <div class="feed">
+            <div><span class="t"><span class="ph">{时间}</span></span><span class="ok">✓</span><span><span class="ph">{班级}</span> · 音量 <span class="ph">{音量}%</span></span></div>
+            <div><span class="t"><span class="ph">{时间}</span></span><span class="ok">✓</span><span><span class="ph">{班级}</span> · 锁屏</span></div>
+            <div><span class="t"><span class="ph">{时间}</span></span><span class="no">✕</span><span><span class="ph">{班级}</span> · 关机（离线）</span></div>
+            <div><span class="t"><span class="ph">{时间}</span></span><span class="ok">✓</span><span><span class="ph">{班级}</span> · 截图</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs"><div class="on">概览</div><div>控制</div><div>设置</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>03 · 设置页 <span class="badge">部分可用</span></h2>
+  <p class="cap">账户/连接/版本取真实值（运行时读）；外观开关等<b>尚未实现</b>。</p>
+  <div class="win">
+    <div class="top"><span class="brand">星集控</span><div class="seg"><span class="on">控制</span><span class="off">被控</span></div><span class="conn"><span class="dot"></span><span class="ph">{在线数}</span>&nbsp;台在线</span></div>
+    <div class="pad two">
+      <div class="box">
+        <div style="font-size:11px;color:var(--fg3);margin-bottom:14px">账户</div>
+        <div style="display:flex;align-items:center;gap:13px">
+          <div style="width:44px;height:44px;border-radius:12px;background:var(--inv);color:var(--win);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500"><span class="ph">{首字}</span></div>
+          <div><div style="font-size:14px;font-weight:500"><span class="ph">{用户名}</span></div><div style="font-size:11px;color:var(--fg2);margin-top:3px"><span class="ph">{绑定班级}</span></div></div>
+        </div>
+      </div>
+      <div class="box">
+        <div style="font-size:11px;color:var(--fg3);margin-bottom:14px">连接</div>
+        <div class="kv">
+          <div><span class="k">状态</span><span>已连接</span></div>
+          <div><span class="k">云端</span><span><span class="ph">{云端地址}</span></span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div style="font-size:11px;color:var(--fg3);margin-bottom:4px">提醒</div>
+        <div class="sw">操作完成时提示<span class="toggle"><i></i></span></div>
+        <div class="sw">设备离线时提醒<span class="toggle"><i></i></span></div>
+      </div>
+      <div class="box">
+        <div style="font-size:11px;color:var(--fg3);margin-bottom:14px">外观</div>
+        <div style="display:flex;gap:10px;margin-bottom:14px"><div class="pick on">黑白</div><div class="pick">浅色</div></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:11px;color:var(--fg3)">85%</span>
+          <div style="flex:1;height:3px;border-radius:2px;background:#242424;position:relative"><span style="position:absolute;left:50%;top:-4.5px;width:12px;height:12px;border-radius:50%;background:var(--inv)"></span></div>
+          <span style="font-size:11px;color:var(--fg3)">150%</span>
+        </div>
+      </div>
+      <div class="wide">
+        <div>
+          <div style="font-size:11px;color:var(--fg3);margin-bottom:8px">关于</div>
+          <div style="font-size:12px;color:var(--fg2);line-height:1.9">版本 <span class="ph">{版本}</span> · Qt <span class="ph">{框架版本}</span><br><span style="font-size:11px;color:var(--fg3)">日志 <span class="ph">{日志路径}</span></span></div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px"><div class="cta">打开日志</div><div class="cta">诊断</div></div>
+      </div>
+    </div>
+    <div class="tabs"><div>概览</div><div>控制</div><div class="on">设置</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>04 · 被控端（教室机） <span class="badge">未实现 · 目标态</span></h2>
+  <p class="cap">整屏都还没做：Qt 被控端目前只有托盘+被控，<b>课表与公告的数据源未接入</b>。此屏只定版式。</p>
+  <div class="win">
+    <div class="top"><span class="brand">星集控</span><div class="seg"><span class="off">控制</span><span class="on">被控</span></div><span class="conn"><span class="ph">{班级}</span></span></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;padding:22px">
+      <div>
+        <div style="font-size:11px;color:var(--fg3);margin-bottom:16px">今日课表</div>
+        <div style="padding:20px 22px;border-radius:14px;background:var(--cream);margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:14px"><span style="width:3px;height:38px;border-radius:2px;background:var(--inv)"></span><div><div style="font-size:22px;font-weight:500;line-height:1.3"><span class="ph">{课程}</span></div><div style="font-size:12px;color:var(--fg2);margin-top:4px"><span class="ph">{教师}</span> · <span class="ph">{时间}</span></div></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:15px 22px;border-radius:14px;background:var(--panel);margin-bottom:6px"><span class="bar" style="height:32px"></span><div><div style="font-size:16px"><span class="ph">{课程}</span></div><div style="font-size:11px;color:var(--fg2);margin-top:3px"><span class="ph">{教师}</span> · <span class="ph">{时间}</span></div></div></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:15px 22px;border-radius:14px;background:var(--panel)"><span class="bar" style="height:32px"></span><div><div style="font-size:16px"><span class="ph">{课程}</span></div><div style="font-size:11px;color:var(--fg2);margin-top:3px"><span class="ph">{教师}</span> · <span class="ph">{时间}</span></div></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="box"><div style="font-size:11px;color:var(--fg3);margin-bottom:11px">公告</div><div style="font-size:14px;line-height:1.6"><span class="ph">{公告正文}</span></div><div style="font-size:11px;color:var(--fg3);margin-top:10px"><span class="ph">{发布方}</span> · <span class="ph">{时间}</span></div></div>
+        <div class="box">
+          <div style="font-size:11px;color:var(--fg3);margin-bottom:11px">状态</div>
+          <div style="font-size:12px;color:var(--fg2);line-height:2.1">
+            <div style="display:flex;align-items:center;gap:9px"><span class="dot"></span>已连接</div>
+            <div style="display:flex;align-items:center;gap:9px"><span class="dot"></span>音量 <span class="ph">{音量}%</span></div>
+          </div>
+        </div>
+        <div style="margin-top:auto;font-size:11px;color:var(--fg3)">本机由星集控管理</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:0 22px;height:40px;border-top:1px solid #141414;font-size:11px;color:var(--fg3)"><span><span class="ph">{时间}</span></span><span style="margin-left:auto"><span class="ph">{版本}</span></span></div>
+  </div>
+</section>
+
+<section>
+  <h2>05 · 弹窗与状态 <span class="badge ok">软件列表 / 日志已可用</span></h2>
+  <p class="cap">进程列表与日志是真功能；列表中的值运行时来自回执数据。</p>
+  <div class="two">
+    <div class="dialog">
+      <div class="dhead">正在运行的软件<em><span class="ph">{项数}</span> 项</em><span class="x">✕</span></div>
+      <div class="dbody">
+        <div class="prow sel"><div class="pname"><span class="ph">{进程名}</span> <span class="pmeta"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span></div><div class="ptitle"><span class="ph">{窗口标题}</span></div></div>
+        <div class="prow"><div class="pname"><span class="ph">{进程名}</span> <span class="pmeta"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span></div><div class="ptitle"><span class="ph">{窗口标题}</span></div></div>
+        <div class="prow locked"><div class="pname"><span class="ph">{进程名}</span> <span class="pmeta"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span> <span class="tag">系统</span></div></div>
+        <div class="prow locked"><div class="pname"><span class="ph">{进程名}</span> <span class="pmeta"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span> <span class="tag">安全软件</span></div></div>
+      </div>
+      <div class="dfoot"><div class="cta primary">结束进程</div><div class="cta" style="margin-left:auto">关闭</div></div>
+    </div>
+    <div class="dialog" style="display:flex;flex-direction:column">
+      <div class="dhead">日志<em>末 <span class="ph">{行数}</span> 行</em><span class="x">✕</span></div>
+      <div class="log">
+        <div><span class="ph">{日志行}</span></div>
+        <div><span class="ph">{日志行}</span></div>
+        <div><span class="ph">{日志行}</span></div>
+        <div><span class="ph">{日志行}</span></div>
+        <div><span class="ph">{日志行}</span></div>
+        <div><span class="ph">{日志行}</span></div>
+      </div>
+      <div class="dfoot" style="font-size:11px;color:var(--fg3)"><span><span class="ph">{日志路径}</span></span><span class="cta" style="margin-left:auto;color:var(--fg)">关闭</span></div>
+    </div>
+  </div>
+  <div class="win" style="margin-top:14px;padding:18px">
+    <div style="font-size:11px;color:var(--fg3);margin-bottom:16px">状态（协议规范定义，非示例）</div>
+    <div class="states">
+      <div class="st"><span class="sdot q"></span>待下发</div>
+      <div class="st"><span class="sdot f"></span>已下发</div>
+      <div class="st"><span class="sdot spin"></span>执行中</div>
+      <div class="st on"><span>✓</span>成功</div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="empty"><div class="t1">暂无设备</div><div class="t2">屏幕上的机器会自动出现</div></div>
+      <div class="empty"><div class="t1">连不上云端</div><div class="t2">正在重试</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>06 · 多设备展板（管理员） <span class="badge">未实现 · 目标态</span></h2>
+  <p class="cap">管理员免绑定，一屏看全校；选中多台后底部出现批量操作条。一屏一主：设备网格。</p>
+  <div class="win">
+    <div class="top">
+      <span class="brand">星集控</span>
+      <div class="seg"><span class="on">控制</span><span class="off">被控</span></div>
+      <span class="conn"><span class="dot"></span><span class="ph">{在线数}</span> / <span class="ph">{总数}</span>&nbsp;台</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:20px;padding:12px 18px;border-bottom:1px solid #141414;">
+      <span style="font-size:12px;color:#FAFAFA;font-weight:500;">全部</span>
+      <span style="font-size:12px;color:var(--fg3)">在线 <span class="ph">{n}</span></span>
+      <span style="font-size:12px;color:var(--fg3)">离线 <span class="ph">{n}</span></span>
+      <span style="margin-left:auto;font-size:11px;color:var(--fg3)">已选 <span class="ph">{n}</span> 台</span>
+    </div>
+    <div style="padding:14px;background:#080808;height:352px;">
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+        <div style="border:1px solid #F0F0F0;border-radius:10px;overflow:hidden;background:#101010;">
+          <div style="height:74px;background:#151515;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot"></span><span style="font-size:11px;"><span class="ph">{班级}</span></span><span style="margin-left:auto;font-size:11px;color:var(--fg3)">✓</span></div>
+        </div>
+        <div style="border:1px solid #F0F0F0;border-radius:10px;overflow:hidden;background:#101010;">
+          <div style="height:74px;background:#151515;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot"></span><span style="font-size:11px;"><span class="ph">{班级}</span></span><span style="margin-left:auto;font-size:11px;color:var(--fg3)">✓</span></div>
+        </div>
+        <div style="border:1px solid #1E1E1E;border-radius:10px;overflow:hidden;background:#0D0D0D;">
+          <div style="height:74px;background:#151515;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot"></span><span style="font-size:11px;color:var(--op)"><span class="ph">{班级}</span></span></div>
+        </div>
+        <div style="border:1px solid #1E1E1E;border-radius:10px;overflow:hidden;background:#0D0D0D;">
+          <div style="height:74px;background:#151515;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot"></span><span style="font-size:11px;color:var(--op)"><span class="ph">{班级}</span></span></div>
+        </div>
+        <div style="border:1px solid #1E1E1E;border-radius:10px;overflow:hidden;background:#0D0D0D;">
+          <div style="height:74px;background:#151515;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot"></span><span style="font-size:11px;color:var(--op)"><span class="ph">{班级}</span></span></div>
+        </div>
+        <div style="border:1px solid #1E1E1E;border-radius:10px;overflow:hidden;background:#0D0D0D;">
+          <div style="height:74px;background:#151515;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot"></span><span style="font-size:11px;color:var(--op)"><span class="ph">{班级}</span></span></div>
+        </div>
+        <div style="border:1px solid #1E1E1E;border-radius:10px;overflow:hidden;background:#0D0D0D;opacity:.45;">
+          <div style="height:74px;background:#121212;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot ring"></span><span style="font-size:11px;"><span class="ph">{班级}</span></span></div>
+        </div>
+        <div style="border:1px solid #1E1E1E;border-radius:10px;overflow:hidden;background:#0D0D0D;opacity:.45;">
+          <div style="height:74px;background:#121212;"></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;"><span class="dot ring"></span><span style="font-size:11px;"><span class="ph">{班级}</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #141414;background:#0D0D0D;">
+      <span style="font-size:11px;color:var(--fg3);margin-right:6px;">已选 <span class="ph">{n}</span> 台</span>
+      <span class="cta">锁屏</span><span class="cta">通知</span><span class="cta">文件</span><span class="cta">音量</span><span class="cta">关机</span>
+      <span style="margin-left:auto;padding:7px 14px;border:1px solid #1E1E1E;border-radius:8px;font-size:12px;color:var(--fg3)">取消选择</span>
+    </div>
+    <div class="tabs"><div>概览</div><div class="on">控制</div><div>设置</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>07 · 消息通知 <span class="badge">未实现 · 目标态</span></h2>
+  <p class="cap">左发送端、右接收端。语音回复＝对方无需操作，收到自动收音、录完自动回传（按用户定义）。</p>
+  <div class="two">
+    <div>
+      <div style="font-size:11px;color:var(--fg3);margin-bottom:9px;">发送端 · 「发通知」</div>
+      <div class="win">
+        <div class="dhead">发通知<em><span class="ph">{n}</span> 台设备</em></div>
+        <div style="padding:16px;">
+          <div style="font-size:11px;color:var(--fg3);margin-bottom:7px;">标题</div>
+          <div style="height:36px;border:1px solid #1E1E1E;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--fg2)"><span class="ph">{通知标题}</span></div>
+          <div style="font-size:11px;color:var(--fg3);margin:14px 0 7px;">正文</div>
+          <div style="height:72px;border:1px solid #1E1E1E;border-radius:8px;padding:10px 12px;font-size:13px;color:var(--fg2)"><span class="ph">{通知正文}</span></div>
+          <div style="display:flex;align-items:center;margin:16px 0 10px;padding-top:14px;border-top:1px solid #141414;">
+            <span style="font-size:13px;">需要回复</span>
+            <span class="toggle"><i></i></span>
+          </div>
+          <div style="padding:12px;border:1px solid #1E1E1E;border-radius:10px;margin-bottom:10px;">
+            <div style="font-size:11px;color:var(--fg3);margin-bottom:10px;">快捷回复</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <span style="padding:6px 12px;border:1px solid #242424;border-radius:999px;font-size:12px;color:var(--op)">一到</span>
+              <span style="padding:6px 12px;border:1px solid #242424;border-radius:999px;font-size:12px;color:var(--op)">收到</span>
+              <span style="padding:6px 12px;border:1px solid #242424;border-radius:999px;font-size:12px;color:var(--op)">马上到</span>
+              <span style="padding:6px 12px;border:1px dashed #2A2A2A;border-radius:999px;font-size:12px;color:var(--fg3)">+</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px;border:1px solid #1E1E1E;border-radius:10px;">
+            <div>
+              <div style="font-size:13px;">语音回复</div>
+              <div style="font-size:11px;color:var(--fg3);margin-top:4px;">对方无需操作 · 收到即自动收音 · 录完自动回传</div>
+            </div>
+            <span class="toggle"><i></i></span>
+          </div>
+          <div style="display:flex;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid #141414;font-size:13px;">
+            <span>通知音量</span><span style="margin-left:8px;font-size:11px;color:var(--fg3)">播放后恢复原音量</span>
+            <span style="margin-left:auto;font-size:14px;font-weight:500"><span class="ph">{n}%</span></span>
+          </div>
+        </div>
+        <div class="dfoot"><div class="cta primary" style="flex:1;justify-content:center;text-align:center">发送</div></div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--fg3);margin-bottom:9px;">接收端 · 教室机（悬浮最上层）</div>
+      <div class="win" style="padding:14px;">
+        <div style="background:var(--cream);border:1px solid #2A2A2A;border-radius:12px;padding:16px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="dot"></span><span style="font-size:13px;font-weight:500;"><span class="ph">{通知标题}</span></span>
+            <span style="margin-left:auto;font-size:11px;color:var(--fg3)"><span class="ph">{时间}</span></span>
+          </div>
+          <div style="font-size:13px;color:var(--op);line-height:1.65;margin-top:10px;"><span class="ph">{通知正文}</span></div>
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <span style="flex:1;height:32px;border:1px solid #2E2E2E;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)">一到</span>
+            <span style="flex:1;height:32px;border:1px solid #2E2E2E;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)">收到</span>
+            <span style="flex:1;height:32px;border:1px solid #2E2E2E;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)">马上到</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:13px;border-top:1px solid #242424;">
+            <span style="display:flex;align-items:flex-end;gap:2px;height:16px;">
+              <span style="width:2px;height:6px;background:#F0F0F0;border-radius:1px;"></span>
+              <span style="width:2px;height:12px;background:#F0F0F0;border-radius:1px;"></span>
+              <span style="width:2px;height:9px;background:#F0F0F0;border-radius:1px;"></span>
+              <span style="width:2px;height:15px;background:#F0F0F0;border-radius:1px;"></span>
+              <span style="width:2px;height:7px;background:#F0F0F0;border-radius:1px;"></span>
+            </span>
+            <span style="font-size:12px;color:var(--fg)">正在录音，自动回传</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--fg3)"><span class="ph">{n}s</span> / <span class="ph">{n}s</span></span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid #1E1E1E;border-radius:10px;">
+          <span style="font-size:11px;color:var(--fg3)">通知期间音量</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--op)"><span class="ph">{n}%</span></span>
+          <span style="font-size:11px;color:var(--fg3)">→ 结束后恢复 <span class="ph">{n}%</span></span>
+        </div>
+        <div style="font-size:11px;color:var(--fg3);line-height:1.9;margin-top:16px;padding-top:14px;border-top:1px solid #141414;">
+          卡片固定在最上层，老师在做任何事都能看到；<br>未开启回复时卡片只有标题与正文，没有任何按钮。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>08 · 文件传输 <span class="badge">未实现 · 目标态</span></h2>
+  <p class="cap">左发送（拖拽 + 逐台进度）；右接收（弹窗确认）。送达以对端回执为准。</p>
+  <div class="two">
+    <div>
+      <div style="font-size:11px;color:var(--fg3);margin-bottom:9px;">发送端 · 「发文件」</div>
+      <div class="win">
+        <div class="dhead">发文件<em><span class="ph">{n}</span> 台设备</em></div>
+        <div style="padding:16px;">
+          <div style="height:92px;border:1px dashed #2A2A2A;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--fg3)">把文件拖到这里，或点击选择</div>
+          <div style="font-size:11px;color:var(--fg3);margin:18px 0 10px;">传输列表</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;background:var(--cream);margin-bottom:5px;">
+            <span style="font-size:13px;"><span class="ph">{文件名}</span></span><span style="font-size:11px;color:var(--fg3)"><span class="ph">{大小}</span></span>
+            <span style="margin-left:auto;font-size:12px;color:var(--fg)"><span class="ph">{n}%</span></span>
+          </div>
+          <div style="height:3px;border-radius:2px;background:#1E1E1E;margin:0 12px 11px;"><div style="width:62%;height:3px;border-radius:2px;background:#F0F0F0;"></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;margin-bottom:5px;">
+            <span style="font-size:13px;color:var(--op)"><span class="ph">{文件名}</span></span><span style="font-size:11px;color:var(--fg3)"><span class="ph">{大小}</span></span>
+            <span style="margin-left:auto;font-size:12px;color:var(--fg)">✓ 已送达 <span class="ph">{n}</span> 台</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;">
+            <span style="font-size:13px;color:var(--op)"><span class="ph">{文件名}</span></span><span style="font-size:11px;color:var(--fg3)"><span class="ph">{大小}</span></span>
+            <span style="margin-left:auto;font-size:12px;color:var(--fg2)">✕ 设备离线</span>
+          </div>
+        </div>
+        <div style="padding:0 16px 16px;font-size:11px;color:var(--fg3);line-height:1.9;">逐个设备独立进度；送达以对端回执为准，不以"发出"为准。</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--fg3);margin-bottom:9px;">接收端 · 教室机（弹窗）</div>
+      <div class="win" style="padding:14px;">
+        <div style="background:var(--cream);border:1px solid #2A2A2A;border-radius:12px;overflow:hidden;">
+          <div style="display:flex;align-items:center;padding:0 16px;height:42px;border-bottom:1px solid #242424;font-size:13px;font-weight:500;">收到文件</div>
+          <div style="padding:16px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="width:40px;height:40px;border-radius:10px;border:1px solid #2E2E2E;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--fg3)">FILE</span>
+              <div>
+                <div style="font-size:14px;font-weight:500;"><span class="ph">{文件名}</span></div>
+                <div style="font-size:11px;color:var(--fg2);margin-top:3px;"><span class="ph">{大小}</span> · 来自 <span class="ph">{发送方}</span></div>
+              </div>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #242424;font-size:12px;color:var(--fg2);">保存到 <span style="color:var(--op)"><span class="ph">{保存路径}</span></span></div>
+          </div>
+          <div style="display:flex;gap:10px;padding:0 16px 16px;">
+            <span style="flex:1;height:36px;background:#F0F0F0;color:#0A0A0A;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;">接收</span>
+            <span style="flex:1;height:36px;border:1px solid #2E2E2E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--op)">拒绝</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid #1E1E1E;border-radius:10px;">
+          <span style="font-size:11px;color:var(--fg3)">拒收 / 超时</span><span style="margin-left:auto;font-size:12px;color:var(--op)"><span class="ph">{n}</span> 秒后自动关闭</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px;border:1px solid #1E1E1E;border-radius:10px;">
+          <span style="font-size:11px;color:var(--fg3)">传输中</span><span style="margin-left:auto;font-size:12px;color:var(--op)"><span class="ph">{n}%</span> · 可取消</span>
+        </div>
+        <div style="font-size:11px;color:var(--fg3);line-height:1.9;margin-top:16px;padding-top:14px;border-top:1px solid #141414;">
+          接收后落盘并回报路径；<br>不弹窗静默落盘的方案已被否（老师要知道机器上多了什么）。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>09 · 软件管理与远程控制 <span class="badge">部分可用</span></h2>
+  <p class="cap">软件：快捷方式<b>从这台机器上挑</b>（正在运行的进程／桌面上的文件与文件夹），不是预置名单；打开与关闭在同一处。远程控制入口先留位。</p>
+  <div class="two">
+    <div>
+      <div class="win">
+        <div class="dhead">软件<em><span class="ph">{班级}</span></em></div>
+        <div style="padding:16px;">
+          <div style="font-size:11px;color:var(--fg3);margin-bottom:10px;">快捷方式 · 选自这台机器</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">
+            <div style="height:48px;border:1px solid #1E1E1E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)"><span class="ph">{快捷方式}</span></div>
+            <div style="height:48px;border:1px solid #1E1E1E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)"><span class="ph">{快捷方式}</span></div>
+            <div style="height:48px;border:1px solid #1E1E1E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)"><span class="ph">{快捷方式}</span></div>
+            <div style="height:48px;border:1px solid #1E1E1E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)"><span class="ph">{快捷方式}</span></div>
+            <div style="height:48px;border:1px solid #1E1E1E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--op)"><span class="ph">{快捷方式}</span></div>
+            <div style="height:48px;border:1px dashed #2A2A2A;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--fg3)">+ 从机器上选</div>
+            <div style="height:48px;border:1px dashed #2A2A2A;border-radius:9px;grid-column:span 2;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--fg3)">可挑正在运行的进程，也可挑桌面上的文件与文件夹</div>
+          </div>
+          <div style="display:flex;align-items:center;margin:18px 0 10px;">
+            <span style="font-size:11px;color:var(--fg3)">正在运行</span><span style="margin-left:auto;font-size:11px;color:var(--fg3)"><span class="ph">{项数}</span> 项</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;background:var(--cream);margin-bottom:4px;">
+            <div style="min-width:0;flex:1;"><div style="font-size:12px;"><span class="ph">{进程名}</span> <span style="color:var(--fg3);font-size:11px"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span></div><div style="font-size:11px;color:var(--fg2);margin-top:2px"><span class="ph">{窗口标题}</span></div></div>
+            <span class="cta">关闭</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;margin-bottom:4px;">
+            <div style="min-width:0;flex:1;"><div style="font-size:12px;color:var(--op)"><span class="ph">{进程名}</span> <span style="color:var(--fg3);font-size:11px"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span></div><div style="font-size:11px;color:var(--fg2);margin-top:2px"><span class="ph">{窗口标题}</span></div></div>
+            <span class="cta">关闭</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;opacity:.4;">
+            <div style="min-width:0;flex:1;"><div style="font-size:12px;"><span class="ph">{进程名}</span> <span style="color:var(--fg3);font-size:11px"><span class="ph">{pid}</span> · <span class="ph">{内存}</span></span> <span class="tag">系统</span></div><div style="font-size:11px;color:var(--fg2);margin-top:2px">不可关闭</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="win" style="padding:16px;display:flex;flex-direction:column;height:100%;">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px;border:1px dashed #2A2A2A;border-radius:10px;">
+          <span style="font-size:13px;color:var(--fg3)">接管画面</span><span style="margin-left:auto;font-size:11px;color:var(--fg3)">未实现</span>
+        </div>
+        <div style="margin-top:14px;padding:14px;border:1px solid #1E1E1E;border-radius:10px;font-size:12px;color:var(--op);line-height:2;">
+          <div>画面传输待接入 WebRTC</div>
+          <div style="color:var(--fg3)">当前仅缩略图轮询（约 2 秒一帧）</div>
+        </div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:18px;padding-top:14px;border-top:1px solid #141414;line-height:2;">
+          未接入会影响：<br>
+          · 展板格子里只能放低频缩略图<br>
+          · 接管时鼠标跟手度不足<br>
+          · 多人同看一台时的并发<br><br>
+          入口先留位，等接入后原地启用，不改版式。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>10 · 设计令牌</h2>
+  <p class="cap">灰阶三级 + 反白；不使用 5 级灰</p>
+  <table>
+    <tr><th>用途</th><th>色值</th><th>说明</th></tr>
+    <tr><td>窗口底</td><td><span class="swatch" style="background:#0A0A0A"></span><code>#0A0A0A</code></td><td>默认黑</td></tr>
+    <tr><td>面板 / 选中底</td><td><span class="swatch" style="background:#101010"></span><code>#101010</code> · <span class="swatch" style="background:#141414"></span><code>#141414</code></td><td>卡片 / 选中行</td></tr>
+    <tr><td>分隔 / 描边</td><td><span class="swatch" style="background:#161616"></span><code>#161616</code> · <span class="swatch" style="background:#242424"></span><code>#242424</code></td><td>1px</td></tr>
+    <tr><td>主体</td><td><span class="swatch" style="background:#FAFAFA"></span><code>#FAFAFA</code></td><td>当前设备名、画面信息、数字</td></tr>
+    <tr><td>操作</td><td><span class="swatch" style="background:#C8C8C8"></span><code>#C8C8C8</code></td><td>按钮文字、未选中的设备名</td></tr>
+    <tr><td>辅助 / 禁用</td><td><span class="swatch" style="background:#5A5A5A"></span><code>#5A5A5A</code> · <span class="swatch" style="background:#3A3A3A"></span><code>#3A3A3A</code></td><td>帧率、标签、未做项</td></tr>
+    <tr><td>反白</td><td><span class="swatch" style="background:#F0F0F0"></span><code>#F0F0F0</code></td><td>主按钮、选中胶囊</td></tr>
+  </table>
+  <table style="margin-top:18px">
+    <tr><th>尺寸</th><th>值</th></tr>
+    <tr><td>顶条 / 底标签</td><td>44px / 42px</td></tr>
+    <tr><td>左栏 / 右栏</td><td>168px / 196px（主体 ≥60%）</td></tr>
+    <tr><td>控件高 / 圆角</td><td>按钮 30px · 窗口 16 · 卡片 12 · 控件 8</td></tr>
+    <tr><td>主次分档</td><td>主体 15px/主色 → 操作 12–13px/操作色 → 辅助 11px/辅助色</td></tr>
+    <tr><td>字号</td><td>标题 15 / 正文 13 / 辅助 12 / 注 11</td></tr>
+    <tr><td>数字</td><td>等宽数字 tabular-nums</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>11 · 占位字段与数据来源</h2>
+  <p class="cap">稿集中形如 <span class="ph">{xxx}</span> 的都是占位符。<b>这些字段在实现时全部由运行数据绑定，不写死；本表随实现进展动态更新。</b></p>
+  <table>
+    <tr><th>占位符</th><th>含义</th><th>数据来源</th><th>更新时机</th></tr>
+    <tr><td><span class="ph">{在线数}</span></td><td>在线设备台数</td><td>云端设备表</td><td>定时刷新（当前云端每 2s 推一次）</td></tr>
+    <tr><td><span class="ph">{班级}</span> / <span class="ph">{当前班级}</span></td><td>设备所属班级</td><td>站点班级与设备绑定关系</td><td>登录时 / 绑定变更时</td></tr>
+    <tr><td><span class="ph">{帧率}</span></td><td>画面实际帧率</td><td>管理端按收到的帧统计</td><td>每秒统计一次</td></tr>
+    <tr><td><span class="ph">{帧大小}</span> / <span class="ph">{帧数}</span></td><td>最近一帧体积 / 累计帧数</td><td>帧头 <code>bytes</code> / 本地计数</td><td>每帧</td></tr>
+    <tr><td><span class="ph">{音量}</span></td><td>被控端主音量</td><td>指令回执的 <code>data.volume</code></td><td>下发后收到回执时</td></tr>
+    <tr><td><span class="ph">{n}</span></td><td>概览的三个计数</td><td>云端设备表 / 站点待办</td><td>定时刷新</td></tr>
+    <tr><td><span class="ph">{课程}</span> <span class="ph">{教师}</span> <span class="ph">{时间}</span></td><td>课表条目</td><td>站点课表数据（当前 Qt 端未接入）</td><td>拉取时</td></tr>
+    <tr><td><span class="ph">{用户名}</span> <span class="ph">{首字}</span> <span class="ph">{绑定班级}</span></td><td>登录用户</td><td>站点账号会话</td><td>登录时</td></tr>
+    <tr><td><span class="ph">{云端地址}</span></td><td>云端 WS 地址</td><td>配置项（当前站点侧配置为本地回环地址）</td><td>启动时读配置（非用户输入）</td></tr>
+    <tr><td><span class="ph">{版本}</span> / <span class="ph">{框架版本}</span></td><td>程序版本 / 框架版本</td><td>构建时注入</td><td>每次构建</td></tr>
+    <tr><td><span class="ph">{日志路径}</span> / <span class="ph">{日志行}</span> / <span class="ph">{行数}</span></td><td>日志位置与内容</td><td>运行时确定的日志文件</td><td>实时</td></tr>
+    <tr><td><span class="ph">{进程名}</span> <span class="ph">{pid}</span> <span class="ph">{内存}</span> <span class="ph">{窗口标题}</span> <span class="ph">{项数}</span></td><td>进程列表条目</td><td>被控端 <code>process_list</code> 回执</td><td>每次查询</td></tr>
+    <tr><td><span class="ph">{公告正文}</span> <span class="ph">{发布方}</span></td><td>公告内容</td><td>站点公告（当前 Qt 端未接入）</td><td>拉取时</td></tr>
+    <tr><td><span class="ph">{通知标题}</span> <span class="ph">{通知正文}</span></td><td>通知内容</td><td>发送方在「发通知」表单输入</td><td>发送时</td></tr>
+    <tr><td><span class="ph">{发送方}</span> <span class="ph">{时间}</span></td><td>来源与时刻</td><td>随消息带回</td><td>收到时</td></tr>
+    <tr><td><span class="ph">{文件名}</span> <span class="ph">{大小}</span> <span class="ph">{保存路径}</span></td><td>文件信息</td><td>发送端选择 + 被控端落盘结果</td><td>传输时 / 落盘后</td></tr>
+    <tr><td><span class="ph">{总数}</span></td><td>设备总数</td><td>站点设备台账</td><td>定时刷新</td></tr>
+    <tr><td><span class="ph">{快捷方式}</span></td><td>软件快捷方式（进程 / 桌面文件与文件夹）</td><td>从被控端候选清单里选，存站点库</td><td>由管理员添加时</td></tr>
+    <tr><td><span class="ph">{缩略图}</span></td><td>展板格子里的画面</td><td>与 <span class="ph">{帧率}</span> 同一路（当前约 2 秒一帧）</td><td>每帧</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>12 · 核实记录（逐项）</h2>
+  <p class="cap">按 IA 方案 §0「真实闭环 / 诚实 UI」与 §7「零演示成功」，对上一版稿集逐项核过。</p>
+  <table>
+    <tr><th>#</th><th>上一版稿集写的</th><th>核实结果</th><th>处置</th></tr>
+    <tr><td>1</td><td class="bad">wss://cloud.stelarith.cn</td><td><b>不实</b>：站点 .env 实际为 <code>ws://127.0.0.1:8788</code>；站点源码中不存在该域名</td><td>删具体域名 → <span class="ph">{云端地址}</span></td></tr>
+    <tr><td>2</td><td class="bad">协议 v1 · 严格模式</td><td><b>不实</b>：云端 .env 未设 <code>CLOUD_PROTOCOL_MODE</code>，当前为默认 <code>v1-compat</code>，不是 strict</td><td>整行删除（不出现具体模式）</td></tr>
+    <tr><td>3</td><td class="bad">版本 0.5.0</td><td><b>不实</b>：管理端源码中<b>没有版本号定义</b>；被控端为 <code>0.4.0-v1</code>，云端自报 <code>stelarith-cloud-ws/0.4.0</code></td><td>→ <span class="ph">{版本}</span>（构建时注入）</td></tr>
+    <tr><td>4</td><td class="bad">日志 %LOCALAPPDATA%\xingjikong\viewer.log</td><td><b>不实</b>：管理端日志实际写死在 <code>stelarith-viewer-qt/viewer.log</code>（源码 <code>kLogFile</code>）</td><td>→ <span class="ph">{日志路径}</span></td></tr>
+    <tr><td>5</td><td class="bad">12 fps</td><td><b>不实</b>：被控端 <code>kFrameIntervalMs = 2000</code>，即 <b>0.5 fps</b>；且与"截图＝2 秒一帧"的既有定案自相矛盾</td><td>→ <span class="ph">{帧率}</span></td></tr>
+    <tr><td>6</td><td class="bad">12 台在线 · 高一(3)班 · 王老师 · 227 KB · 1,284 帧 · 30% · 09:41 · 50 项 · pid 14332 · 12 MB</td><td><b>无法验证</b>：全部为我编造的示例值</td><td>全部 → 占位符</td></tr>
+    <tr><td>7</td><td>Qt 6.8.1</td><td><b>可核实</b>：<code>D:\Qt\6.8.1\msvc2022_64</code> 存在，含 <code>Qt6Quick</code>／<code>Qt6Qml</code> 与 <code>qml.exe</code>／<code>qmllint.exe</code></td><td>保留（已在 03 节标注为占位以便构建时注入）</td></tr>
+    <tr><td>8</td><td>8 个动作按钮（锁屏/音量/截图/程序/日志/探活/重启/关机）</td><td><b>可核实</b>：与已真机验证的 12 个动作对应（批次 1 共 13/13 通过）</td><td>保留</td></tr>
+    <tr><td>9</td><td>今日课表 / 公告（概览页与被控端大屏）</td><td><b>未实现</b>：Qt 端尚无课表与公告数据源</td><td>所在屏标注「未实现 · 目标态」/「部分可用」；数据换占位符</td></tr>
+    <tr><td>10</td><td>未做项（通知/文件）用虚线框</td><td><b>可核实</b>：确实未实现</td><td>保留</td></tr>
+    <tr><td>11</td><td>（本版新增四屏）多设备展板 / 消息通知 / 文件传输 / 软件管理与远程控制</td><td><b>均未实现</b>，仅"关闭进程"与"打开程序"两个动作已可用</td><td>按实测标注实现状态：展板／通知／文件标「未实现 · 目标态」，软件与远控标「部分可用」；远程控制的未接入影响已写明</td></tr>
+  </table>
+  <p class="note" style="margin-top:16px">
+    本轮修正共 <b>5 项不实</b>（第 1–5 条）、<b>1 类无法验证</b>（第 6 条，已全部占位符化）。
+    另按用户列出的业务缺口补了 <b>4 屏</b>：多设备展板、消息通知、文件传输、软件管理与远程控制（第 11 条）。<br>
+    仍未决、留给你定的：黑白方案下"失败"没有颜色（是否给失败开一个红色例外）。
+  </p>
+</section>
+
+</body>
+</html>

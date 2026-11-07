@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星集控 · 班级工作台 — 界面方案</title>
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --ink:#111827; --ink2:#6B7280; --ink3:#9CA3AF;
+    --line:#EEF0F3; --soft:#F1F3F6;
+    --green:#22C55E; --green-d:#16A34A; --green-soft:#E9FBF0;
+    --blue:#3B82F6; --blue-soft:#EAF2FE;
+    --purple:#8B5CF6; --purple-soft:#F1EBFE;
+    --orange:#F59E0B; --orange-soft:#FDF3E3;
+    --pink:#EC4899; --pink-soft:#FCEAF3;
+    --red:#EF4444;
+    --sh:0 2px 10px rgba(16,24,40,.04);
+    --sh2:0 10px 30px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+    background:#E8ECF1;color:var(--ink);min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::-webkit-scrollbar{display:none}
+  svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  svg.ic.s{width:15px;height:15px}
+  svg.ic.l{width:22px;height:22px}
+
+  /* ── 顶部方案选择器 ── */
+  .pick{position:sticky;top:0;z-index:50;display:flex;justify-content:center;padding:16px}
+  .pick .bar{background:#fff;border-radius:999px;padding:6px;display:flex;gap:4px;align-items:center;box-shadow:var(--sh2)}
+  .pick .ttl{font-size:12.5px;color:var(--ink2);font-weight:600;padding:0 12px 0 16px}
+  .pick .bar button{border:0;background:transparent;padding:9px 16px;border-radius:999px;font-size:12.5px;color:var(--ink2);cursor:pointer;font-weight:500;transition:.15s}
+  .pick .bar button.on{background:var(--green);color:#fff;font-weight:600}
+  .pick .bar button:hover:not(.on){background:var(--soft)}
+
+  .stage{padding:0 24px 28px}
+  .variant{display:none}
+  .variant.on{display:block;animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ── 通用件 ── */
+  .frame{background:var(--bg);border-radius:26px;overflow:hidden;box-shadow:0 24px 70px rgba(16,24,40,.14);display:flex;height:min(800px,calc(100vh - 128px));min-height:540px}
+  .card{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600;border:0;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+  .btn.p{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(34,197,94,.30)}
+  .btn.p:hover{background:var(--green-d)}
+  .btn.q{background:var(--soft);color:#374151}
+  .btn.q:hover{background:#E9ECF1}
+  .btn.g{background:transparent;color:var(--ink2)}
+  .btn.g:hover{background:var(--soft)}
+  .btn.g.dg{color:var(--red)}
+  .btn.s{height:32px;padding:0 13px;font-size:12.5px}
+
+  .rail{width:86px;background:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 0 16px;flex:none}
+  .rail .logo{font-size:13px;font-weight:800;color:var(--green);letter-spacing:.5px;margin-bottom:18px}
+  .rail nav{display:flex;flex-direction:column;gap:4px;width:100%;align-items:center}
+  .rail a{width:62px;padding:9px 0 7px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink2);text-decoration:none;transition:.15s}
+  .rail a:hover{background:var(--soft)}
+  .rail a.on{background:var(--green-soft);color:var(--green-d);font-weight:600}
+  .rail .ava{margin-top:auto;width:34px;height:34px;border-radius:50%;background:var(--green-soft);color:var(--green-d);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+  .cls-col{width:212px;background:#fff;padding:20px 14px;display:flex;flex-direction:column;flex:none}
+  .col-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink3);font-weight:600;padding:0 6px 10px}
+  .col-head .cnt{background:var(--soft);border-radius:999px;padding:1px 8px;font-size:10.5px}
+  .cls{padding:10px 12px;border-radius:14px;cursor:pointer;transition:.15s;margin-bottom:4px}
+  .cls:hover{background:var(--soft)}
+  .cls.on{background:var(--green-soft)}
+  .cls .nm{font-size:13px;font-weight:600;color:var(--ink)}
+  .cls.on .nm{color:var(--green-d)}
+  .cls .sub{font-size:11px;color:var(--ink3);margin-top:2px}
+  .cls.new{margin-top:auto;border:1.5px dashed #D8DDE4;background:transparent;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink2);font-weight:500}
+  .cls.new:hover{border-color:var(--green);color:var(--green-d);background:var(--green-soft)}
+
+  .main{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .top h1{font-size:19px;font-weight:800;letter-spacing:-.2px}
+  .top .acts{display:flex;align-items:center;gap:6px}
+  .sw{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 14px;box-shadow:var(--sh);font-size:12.5px;color:var(--ink2)}
+  .sw b{color:var(--ink);font-weight:600}
+  .sw .sep{width:1px;height:12px;background:#E3E6EB}
+  .tabs{display:inline-flex;background:var(--soft);border-radius:13px;padding:3px;gap:2px}
+  .tabs button{border:0;background:transparent;padding:7px 15px;border-radius:10px;font-size:12.5px;color:var(--ink2);font-weight:500;cursor:pointer;font-family:inherit;transition:.15s}
+  .tabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(16,24,40,.10)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .dev{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh);transition:.18s;cursor:pointer}
+  .dev:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .shot{height:110px;position:relative;overflow:hidden}
+  .shot.live{background:linear-gradient(135deg,#DFF3E8,#C9EBD9)}
+  .shot.live .win{position:absolute;left:14%;right:14%;top:16%;bottom:28%;background:rgba(255,255,255,.82);border-radius:7px;box-shadow:0 2px 10px rgba(22,80,58,.08)}
+  .shot.live .bar{position:absolute;left:14%;right:14%;bottom:12%;height:7px;border-radius:4px;background:rgba(255,255,255,.6)}
+  .shot.off{background:#F1F3F6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink3);font-size:11px}
+  .shot.off svg{opacity:.55}
+  .dev .meta{padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+  .dev .dn{font-size:13px;font-weight:600}
+  .dev .dv{font-size:11px;color:var(--ink3);margin-top:2px}
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink3);font-weight:500}
+  .st i{width:7px;height:7px;border-radius:50%;background:#D1D5DB}
+  .st.on{color:var(--green-d)}
+  .st.on i{background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+
+  .side{width:284px;padding:20px 18px;display:flex;flex-direction:column;gap:14px;overflow:hidden;flex:none}
+  .sc-h{font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+  .sc-h .cnt{font-size:11px;color:var(--ink3);font-weight:500}
+  .cur-row{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:12px 14px;margin:12px 0}
+  .cur-row .k{font-size:11.5px;color:var(--ink2)}
+  .cur-row .v{font-size:15px;font-weight:700}
+  .adm-btns{display:flex;flex-direction:column;gap:8px}
+  .adm-btns .btn{width:100%}
+  .tl-i{display:flex;gap:10px;align-items:flex-start;padding:9px 2px}
+  .tl-i + .tl-i{border-top:1px solid #F4F5F7}
+  .tl-i .dot{width:7px;height:7px;border-radius:50%;background:#D1D5DB;margin-top:6px;flex:none}
+  .tl-i .dot.g{background:var(--green)}
+  .tl-i p{font-size:12.5px;font-weight:500;line-height:1.45}
+  .tl-i span{font-size:11px;color:var(--ink3);display:block;margin-top:1px}
+  .voice-card{display:flex;align-items:center;gap:12px}
+  .mic{width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 18px rgba(34,197,94,.32)}
+  .voice-card .vt{font-size:13px;font-weight:600}
+  .voice-card .vs{font-size:11px;color:var(--ink3);margin-top:2px}
+
+  .strip{display:flex;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:14px 8px}
+  .strip .it{flex:1;text-align:center;padding:0 8px}
+  .strip .it + .it{border-left:1px solid #F1F2F5}
+  .strip .k{font-size:11px;color:var(--ink3)}
+  .strip .v{font-size:15px;font-weight:700;margin-top:3px}
+
+  .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px}
+  .mrow + .mrow{border-top:1px solid #F4F5F7}
+  .mrow .nm{font-size:13px;font-weight:600}
+  .mrow .sub{font-size:11px;color:var(--ink3);margin-top:2px}
+  .mrow .acts{display:flex;gap:2px;flex:none}
+  .lnk{border:0;background:transparent;font-size:12px;color:var(--ink2);font-weight:500;cursor:pointer;font-family:inherit;padding:6px 9px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+  .lnk:hover{background:var(--soft);color:var(--ink)}
+  .lnk.dg:hover{background:#FDEBEB;color:var(--red)}
+
+  /* ── 方案 C：竖屏卡片流 ── */
+  .phone{width:430px;height:min(846px,calc(100vh - 128px));min-height:540px;margin:0 auto;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 24px 70px rgba(16,24,40,.16);display:flex;flex-direction:column;position:relative}
+  .ph-head{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 14px}
+  .ph-head h1{font-size:23px;font-weight:800;letter-spacing:-.3px}
+  .ph-head .sub{font-size:12px;color:var(--ink2);margin-top:3px}
+  .ph-body{flex:1;overflow-y:auto;padding:0 18px 130px}
+  .hero{background:linear-gradient(135deg,#22C55E,#16A34A);border-radius:24px;padding:20px;color:#fff;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(22,163,74,.22)}
+  .hero .deco{position:absolute;right:-18px;top:-18px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .hero .k{font-size:12px;color:#DFF6E8}
+  .hero h2{font-size:19px;font-weight:800;margin-top:3px}
+  .hero .s{font-size:11.5px;color:#D2F3DE;margin-top:8px}
+  .hero .btn-w{background:#fff;color:var(--green-d);border:0;border-radius:999px;height:36px;padding:0 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(6,40,20,.18)}
+  .sec-h{font-size:15px;font-weight:800;margin:20px 4px 12px;display:flex;justify-content:space-between;align-items:center}
+  .sec-h .cnt{font-size:11.5px;color:var(--ink3);font-weight:500}
+  .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qcard{background:#fff;border-radius:20px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:var(--sh);cursor:pointer;transition:.18s}
+  .qcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .qcard .qi{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .qcard .qt{font-size:13px;font-weight:600}
+  .lrow{display:flex;align-items:center;gap:12px;padding:11px 4px}
+  .lrow + .lrow{border-top:1px solid #F4F5F7}
+  .thumb{width:58px;height:40px;border-radius:10px;flex:none;position:relative;overflow:hidden}
+  .thumb.live{background:linear-gradient(135deg,#DFF3E8,#C9EBD9)}
+  .thumb.off{background:#F1F3F6}
+  .lrow .nm{font-size:13px;font-weight:600}
+  .lrow .sub{font-size:11px;color:var(--ink3);margin-top:2px}
+  .lrow .grow{flex:1;min-width:0}
+  .fab-zone{position:absolute;left:0;right:0;bottom:0;padding:16px 22px 22px;background:linear-gradient(transparent,rgba(247,248,250,.92) 38%);display:flex;flex-direction:column;align-items:center;gap:8px}
+  .fab{width:62px;height:62px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(34,197,94,.42);cursor:pointer;transition:.15s;border:0}
+  .fab:hover{background:var(--green-d);transform:scale(1.04)}
+  .fab-zone .fl{font-size:11.5px;color:var(--ink2);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ── 图标库 ── -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.7.4 4.4 2.3 4.4 4.8"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6.5L13.5 18l2.5-6H21"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17.5 7H20M4 17h3.5M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.2-4L17.5 3.7a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.2 18.8 4 20z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5h5v2M6.5 7l.8 12.1a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v11M7 4L4 7M7 4l3 3M17 20V9M17 20l-3-3M17 20l3-3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8.5 21h7"/></symbol>
+  <symbol id="i-cast" viewBox="0 0 24 24"><rect x="3" y="4.5" width="12" height="10" rx="1.8"/><path d="M15 8a4.5 4.5 0 0 1 0 7M18.5 5.5a8 8 0 0 1 0 12"/><path d="M8 19.5h2"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l13.5 8-6 1.6L10 19.5 5 3z"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M9.5 9.5V20"/></symbol>
+</svg>
+
+<!-- ── 选择器 ── -->
+<div class="pick">
+  <div class="bar">
+    <span class="ttl">班级工作台 · 界面方案</span>
+    <button data-v="a" class="on">A · 横屏三栏</button>
+    <button data-v="b">B · 横屏二栏</button>
+    <button data-v="c">C · 竖屏卡片流</button>
+  </div>
+</div>
+
+<div class="stage">
+
+<!-- ═══════════ 方案 A · 横屏三栏 ═══════════ -->
+<section class="variant on" id="v-a">
+  <div class="frame">
+    <aside class="rail">
+      <div class="logo">星集控</div>
+      <nav>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-dash"/></svg><span>仪表盘</span></a>
+        <a href="javascript:void(0)" class="on"><svg class="ic"><use href="#i-users"/></svg><span>班级看板</span></a>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-monitor"/></svg><span>设备集控</span></a>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-pulse"/></svg><span>运行监控</span></a>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-sliders"/></svg><span>系统设置</span></a>
+      </nav>
+      <div class="ava">师</div>
+    </aside>
+
+    <div class="cls-col">
+      <div class="col-head"><span>班级</span><span class="cnt">3</span></div>
+      <div class="cls on"><div class="nm">测试班</div><div class="sub">2 台 · 1 在线</div></div>
+      <div class="cls"><div class="nm">一班</div><div class="sub">1 台 · 0 在线</div></div>
+      <div class="cls"><div class="nm">二班</div><div class="sub">3 台 · 2 在线</div></div>
+      <div class="cls new"><svg class="ic s"><use href="#i-plus"/></svg>新建班级</div>
+    </div>
+
+    <div class="main">
+      <div class="top">
+        <h1>班级看板</h1>
+        <div class="sw"><b>测试班</b><i class="sep"></i><span>切换</span><svg class="ic s"><use href="#i-chev"/></svg></div>
+      </div>
+      <div class="tabs">
+        <button class="on">设备网格</button><button>班级展板</button><button>成员管理</button>
+      </div>
+      <div class="grid2">
+        <div class="dev">
+          <div class="shot live"><div class="win"></div><div class="bar"></div></div>
+          <div class="meta"><div><div class="dn">N7-20091211</div><div class="dv">v0.6.47-rc.4 · 已绑班</div></div><div class="st on"><i></i>在线</div></div>
+        </div>
+        <div class="dev">
+          <div class="shot off"><svg class="ic l"><use href="#i-monitor"/></svg><span>暂无画面</span></div>
+          <div class="meta"><div><div class="dn">WIN-111QI5VOL3V</div><div class="dv">未开机</div></div><div class="st"><i></i>离线</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card" style="padding:16px">
+        <div class="sc-h">班级管理</div>
+        <div class="cur-row"><span class="k">当前班</span><span class="v">测试班</span></div>
+        <div class="adm-btns">
+          <button class="btn p"><svg class="ic s"><use href="#i-plus"/></svg>新建班级</button>
+          <button class="btn q"><svg class="ic s"><use href="#i-pencil"/></svg>修改班名</button>
+          <button class="btn g dg"><svg class="ic s"><use href="#i-trash"/></svg>删除班级</button>
+        </div>
+      </div>
+      <div class="card voice-card" style="padding:14px">
+        <div class="mic"><svg class="ic l"><use href="#i-mic"/></svg></div>
+        <div><div class="vt">按住说话</div><div class="vs">发往本班全部设备</div></div>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        <div class="sc-h">班级动态</div>
+        <div class="tl-i"><span class="dot g"></span><div><p>N7-20091211 上线</p><span>11:35</span></div></div>
+        <div class="tl-i"><span class="dot"></span><div><p>测试班 修改班名</p><span>11:02</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 方案 B · 横屏二栏 ═══════════ -->
+<section class="variant" id="v-b">
+  <div class="frame">
+    <aside class="rail">
+      <div class="logo">星集控</div>
+      <nav>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-dash"/></svg><span>仪表盘</span></a>
+        <a href="javascript:void(0)" class="on"><svg class="ic"><use href="#i-users"/></svg><span>班级看板</span></a>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-monitor"/></svg><span>设备集控</span></a>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-pulse"/></svg><span>运行监控</span></a>
+        <a href="javascript:void(0)"><svg class="ic"><use href="#i-sliders"/></svg><span>系统设置</span></a>
+      </nav>
+      <div class="ava">师</div>
+    </aside>
+
+    <div class="main">
+      <div class="top">
+        <div style="display:flex;align-items:center;gap:14px">
+          <h1>班级看板</h1>
+          <div class="sw"><b>测试班</b><i class="sep"></i><span>切换</span><svg class="ic s"><use href="#i-chev"/></svg></div>
+        </div>
+        <div class="acts">
+          <button class="btn p s"><svg class="ic s"><use href="#i-mic"/></svg>按住说话</button>
+          <button class="btn q s"><svg class="ic s"><use href="#i-plus"/></svg>新建班级</button>
+          <button class="btn g s"><svg class="ic s"><use href="#i-pencil"/></svg>修改班名</button>
+          <button class="btn g s dg"><svg class="ic s"><use href="#i-trash"/></svg>删除班级</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="on">设备网格</button><button>班级展板</button><button>成员管理</button>
+      </div>
+      <div style="display:flex;gap:14px;flex:1;min-height:0">
+        <div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div class="strip">
+            <div class="it"><div class="k">当前班</div><div class="v">测试班</div></div>
+            <div class="it"><div class="k">设备</div><div class="v">2 台</div></div>
+            <div class="it"><div class="k">在线</div><div class="v" style="color:var(--green-d)">1 台</div></div>
+            <div class="it"><div class="k">创建</div><div class="v">10-21</div></div>
+          </div>
+          <div class="grid2">
+            <div class="dev">
+              <div class="shot live"><div class="win"></div><div class="bar"></div></div>
+              <div class="meta"><div><div class="dn">N7-20091211</div><div class="dv">v0.6.47-rc.4 · 已绑班</div></div><div class="st on"><i></i>在线</div></div>
+            </div>
+            <div class="dev">
+              <div class="shot off"><svg class="ic l"><use href="#i-monitor"/></svg><span>暂无画面</span></div>
+              <div class="meta"><div><div class="dn">WIN-111QI5VOL3V</div><div class="dv">未开机</div></div><div class="st"><i></i>离线</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="side" style="width:300px;padding:0">
+          <div class="card" style="padding:14px 16px">
+            <div class="sc-h">成员管理<span class="cnt">2</span></div>
+            <div class="mrow">
+              <div><div class="nm">N7-20091211</div><div class="sub">v0.6.47-rc.4</div></div>
+              <div class="acts"><button class="lnk"><svg class="ic s"><use href="#i-swap"/></svg>换到…</button><button class="lnk dg"><svg class="ic s"><use href="#i-out"/></svg>移出本班</button></div>
+            </div>
+            <div class="mrow">
+              <div><div class="nm">WIN-111QI5VOL3V</div><div class="sub">未开机</div></div>
+              <div class="acts"><button class="lnk"><svg class="ic s"><use href="#i-swap"/></svg>换到…</button><button class="lnk dg"><svg class="ic s"><use href="#i-out"/></svg>移出本班</button></div>
+            </div>
+          </div>
+          <div class="card" style="padding:14px 16px">
+            <div class="sc-h">班级动态</div>
+            <div class="tl-i"><span class="dot g"></span><div><p>N7-20091211 上线</p><span>11:35</span></div></div>
+            <div class="tl-i"><span class="dot"></span><div><p>测试班 修改班名</p><span>11:02</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 方案 C · 竖屏卡片流 ═══════════ -->
+<section class="variant" id="v-c">
+  <div class="phone">
+    <div class="ph-head">
+      <div><h1>测试班</h1><div class="sub">设备在线 1 / 2</div></div>
+      <div class="ava" style="margin:0">师</div>
+    </div>
+    <div class="ph-body">
+      <div class="hero">
+        <div class="deco"></div>
+        <div>
+          <div class="k">当前模式</div>
+          <h2>正常上课中</h2>
+          <div class="s">无异常告警</div>
+        </div>
+        <button class="btn-w">一键广播</button>
+      </div>
+
+      <div class="sec-h">快捷功能</div>
+      <div class="qgrid">
+        <div class="qcard"><div class="qi" style="background:var(--blue-soft);color:var(--blue)"><svg class="ic l"><use href="#i-cast"/></svg></div><div class="qt">屏幕广播</div></div>
+        <div class="qcard"><div class="qi" style="background:var(--green-soft);color:var(--green-d)"><svg class="ic l"><use href="#i-mic"/></svg></div><div class="qt">语音对讲</div></div>
+        <div class="qcard"><div class="qi" style="background:var(--orange-soft);color:var(--orange)"><svg class="ic l"><use href="#i-cursor"/></svg></div><div class="qt">远程控制</div></div>
+        <div class="qcard"><div class="qi" style="background:var(--purple-soft);color:var(--purple)"><svg class="ic l"><use href="#i-sliders"/></svg></div><div class="qt">班级管理</div></div>
+      </div>
+
+      <div class="sec-h">设备<span class="cnt">2 台</span></div>
+      <div class="card" style="padding:6px 14px">
+        <div class="lrow">
+          <div class="thumb live"></div>
+          <div class="grow"><div class="nm">N7-20091211</div><div class="sub">v0.6.47-rc.4 · 已绑班</div></div>
+          <div class="st on"><i></i>在线</div>
+          <button class="lnk">远控</button>
+        </div>
+        <div class="lrow">
+          <div class="thumb off"></div>
+          <div class="grow"><div class="nm">WIN-111QI5VOL3V</div><div class="sub">未开机</div></div>
+          <div class="st"><i></i>离线</div>
+        </div>
+      </div>
+
+      <div class="sec-h">成员管理<span class="cnt">2</span></div>
+      <div class="card" style="padding:6px 14px">
+        <div class="lrow">
+          <div class="grow"><div class="nm">N7-20091211</div><div class="sub">v0.6.47-rc.4</div></div>
+          <button class="lnk"><svg class="ic s"><use href="#i-swap"/></svg>换到…</button>
+          <button class="lnk dg"><svg class="ic s"><use href="#i-out"/></svg>移出</button>
+        </div>
+        <div class="lrow">
+          <div class="grow"><div class="nm">WIN-111QI5VOL3V</div><div class="sub">未开机</div></div>
+          <button class="lnk"><svg class="ic s"><use href="#i-swap"/></svg>换到…</button>
+          <button class="lnk dg"><svg class="ic s"><use href="#i-out"/></svg>移出</button>
+        </div>
+      </div>
+
+      <div class="sec-h">班级动态</div>
+      <div class="card" style="padding:8px 16px">
+        <div class="tl-i"><span class="dot g"></span><div><p>N7-20091211 上线</p><span>11:35</span></div></div>
+        <div class="tl-i"><span class="dot"></span><div><p>测试班 修改班名</p><span>11:02</span></div></div>
+      </div>
+    </div>
+    <div class="fab-zone">
+      <button class="fab"><svg class="ic" style="width:26px;height:26px"><use href="#i-mic"/></svg></button>
+      <div class="fl">按住说话 · 发往本班</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+  var btns = document.querySelectorAll('.pick .bar button');
+  var secs = document.querySelectorAll('.variant');
+  function show(v){
+    btns.forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
+    secs.forEach(function(s){ s.classList.toggle('on', s.id === 'v-' + v); });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.v); }); });
+  document.addEventListener('keydown', function(e){
+    if(e.key >= '1' && e.key <= '3') show('abc'[+e.key - 1]);
+  });
+</script>
+</body>
+</html>

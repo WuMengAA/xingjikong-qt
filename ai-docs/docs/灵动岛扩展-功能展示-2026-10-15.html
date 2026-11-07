@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星集控 · 灵动岛扩展 — 功能展示与待办台账（2026-10-15）</title>
+<style>
+  :root{
+    --bg:#0e1116; --surf:#161a21; --surf2:#1d222b; --surf3:#252b36;
+    --line:#2e3542; --txt:#e6e1e9; --txt2:#aeb6c4; --txt3:#7d8797;
+    --pri:#cbb8ff; --pri-c:#6750a4; --pri-d:#2b2440;
+    --ok:#7ddba0; --ok-bg:#12291d; --warn:#ffd27d; --warn-bg:#2b2415;
+    --bad:#ffb4ab; --bad-bg:#2e1a18; --quiet:#9fb7ff;
+    --r:16px; --r2:12px; --r3:999px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Noto Sans SC",sans-serif;
+    font-size:15px; line-height:1.68; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:40px 28px 80px}
+
+  /* ── 页头 ── */
+  header.hero{
+    background:linear-gradient(140deg,#1b1630 0%,#141821 62%);
+    border:1px solid var(--line); border-radius:24px;
+    padding:34px 32px 30px; margin-bottom:22px; position:relative; overflow:hidden;
+  }
+  header.hero::after{
+    content:""; position:absolute; right:-70px; top:-90px; width:260px; height:260px;
+    background:radial-gradient(circle,rgba(203,184,255,.20),transparent 68%); pointer-events:none;
+  }
+  .eyebrow{font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--pri); font-weight:600}
+  h1{margin:10px 0 8px; font-size:31px; line-height:1.28; font-weight:700; letter-spacing:-.01em}
+  .sub{color:var(--txt2); font-size:15px; max-width:760px}
+  .stats{display:flex; flex-wrap:wrap; gap:12px; margin-top:22px}
+  .stat{
+    background:rgba(255,255,255,.04); border:1px solid var(--line);
+    border-radius:var(--r2); padding:10px 16px; min-width:104px;
+  }
+  .stat b{display:block; font-size:21px; font-weight:700; color:var(--pri); letter-spacing:-.02em}
+  .stat span{font-size:12.5px; color:var(--txt3)}
+
+  /* ── 区块 ── */
+  section{margin-top:44px}
+  h2.sec{
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--txt3);
+    font-weight:600; margin:0 0 6px; display:flex; align-items:center; gap:10px;
+  }
+  h2.sec::after{content:""; flex:1; height:1px; background:var(--line)}
+  .sec-sub{color:var(--txt2); font-size:14px; margin:0 0 20px}
+
+  /* ── 组件卡 ── */
+  .card{
+    background:var(--surf); border:1px solid var(--line); border-radius:var(--r);
+    padding:24px 26px; margin-bottom:20px;
+  }
+  .card-head{display:flex; align-items:flex-start; gap:14px; margin-bottom:6px}
+  .badge{
+    flex:0 0 auto; width:34px; height:34px; border-radius:10px;
+    background:var(--pri-d); color:var(--pri); border:1px solid #3d3560;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:15px; font-variant-numeric:tabular-nums;
+  }
+  .card-head h3{margin:2px 0 0; font-size:19.5px; font-weight:650; letter-spacing:-.005em}
+  .card-head .tag{
+    display:inline-block; margin-left:10px; vertical-align:2px;
+    font-size:11.5px; padding:2px 9px; border-radius:var(--r3);
+    background:var(--ok-bg); color:var(--ok); border:1px solid #1d4030; font-weight:600;
+  }
+  .lead{color:var(--txt2); font-size:14.5px; margin:0 0 16px; padding-left:48px}
+  .lead code{background:var(--surf3); padding:1px 6px; border-radius:5px; font-size:13px; color:var(--quiet)}
+
+  .shots{display:flex; flex-wrap:wrap; gap:14px; margin:16px 0 4px}
+  .shot{flex:1 1 300px; min-width:270px}
+  .shot img{
+    width:100%; display:block; border-radius:10px;
+    border:1px solid var(--line); background:#0a0c10;
+  }
+  .shot figcaption{font-size:12.5px; color:var(--txt3); margin-top:8px; padding-left:2px}
+
+  .facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 22px; margin:18px 0 0}
+  .facts div{font-size:13.5px; color:var(--txt2); padding-left:16px; position:relative}
+  .facts div::before{
+    content:""; position:absolute; left:2px; top:9px; width:5px; height:5px;
+    border-radius:50%; background:var(--pri-c);
+  }
+  .facts b{color:var(--txt); font-weight:600}
+
+  .evi{
+    margin-top:18px; background:#0b0e13; border:1px solid var(--line);
+    border-left:3px solid var(--ok); border-radius:8px; padding:11px 15px;
+    font-family:"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:12.5px; color:#9fb0a6; line-height:1.72; word-break:break-word;
+  }
+  .evi b{color:var(--ok); font-weight:600}
+  .evi .f{color:var(--txt3)}
+
+  /* 架构示意 */
+  .flow{
+    margin-top:16px; background:#0b0e13; border:1px solid var(--line);
+    border-radius:10px; padding:18px 16px; overflow-x:auto;
+  }
+  .flow pre{margin:0; font-family:"Cascadia Mono",Consolas,monospace; font-size:12.5px;
+    line-height:1.85; color:#a9b6c8; white-space:pre}
+  .flow pre b{color:var(--pri); font-weight:600}
+  .flow pre i{color:var(--ok); font-style:normal}
+  .flow pre s{color:var(--warn); text-decoration:none}
+
+  /* ── 待办台账 ── */
+  .band{margin-bottom:22px}
+  .band-h{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+  .band-h .dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+  .d-a{background:var(--pri)} .d-b{background:var(--warn)} .d-c{background:var(--txt3)} .d-d{background:var(--bad)}
+  .band-h h3{margin:0; font-size:16.5px; font-weight:650}
+  .band-h .n{font-size:12.5px; color:var(--txt3); margin-left:auto}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  thead th{
+    text-align:left; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--txt3); font-weight:600; padding:0 12px 9px; border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:11px 12px; border-bottom:1px solid #232935; vertical-align:top; color:var(--txt2)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td:first-child{color:var(--txt); font-weight:600; white-space:nowrap}
+  .pill{
+    display:inline-block; font-size:11.5px; padding:2px 9px; border-radius:var(--r3);
+    font-weight:600; white-space:nowrap;
+  }
+  .p-wait{background:var(--pri-d); color:var(--pri); border:1px solid #3d3560}
+  .p-hold{background:var(--warn-bg); color:var(--warn); border:1px solid #4a3d1d}
+  .p-old{background:var(--surf3); color:var(--txt3); border:1px solid var(--line)}
+  .p-debt{background:var(--bad-bg); color:var(--bad); border:1px solid #4d2925}
+  .cb{font-family:"Cascadia Mono",Consolas,monospace; font-size:12.5px; color:var(--quiet)}
+
+  .note{
+    margin-top:14px; background:var(--surf2); border:1px solid var(--line);
+    border-left:3px solid var(--warn); border-radius:8px; padding:12px 16px;
+    font-size:13px; color:var(--txt2);
+  }
+  .note b{color:var(--warn)}
+
+  footer{
+    margin-top:52px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:12.5px; color:var(--txt3); line-height:1.85;
+  }
+  footer b{color:var(--txt2)}
+  footer code{font-family:"Cascadia Mono",Consolas,monospace; color:var(--quiet)}
+
+  @media (max-width:720px){
+    .wrap{padding:22px 15px 56px}
+    h1{font-size:24px}
+    .lead{padding-left:0}
+    .card{padding:19px 17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">星集控 · 灵动岛扩展</div>
+    <h1>功能展示与待办台账</h1>
+    <p class="sub">
+      被控端「灵动岛」从纯通知胶囊扩展为<b>课堂互动终端</b>：播放呈现、点歌、投稿、点赞、祝福弹幕，
+      外加一条云端互动数据链路。本页汇总 6 个组件的成品形态与验收证据，并把散落在各处的待办收成一张台账。
+    </p>
+    <div class="stats">
+      <div class="stat"><b>6 / 7</b><span>组件已完成</span></div>
+      <div class="stat"><b>#276–#301</b><span>工作编号区间</span></div>
+      <div class="stat"><b>7</b><span>加减归档文档</span></div>
+      <div class="stat"><b>0</b><span>qmllint Error</span></div>
+      <div class="stat"><b>20 / 20</b><span>云端回归断言</span></div>
+    </div>
+  </header>
+
+  <!-- ═══════════ 功能展示 ═══════════ -->
+  <section>
+    <h2 class="sec">一 · 功能展示</h2>
+    <p class="sec-sub">每张卡片：成品形态截图 + 关键机制 + 验收证据（截图来自离屏探针实拍，非设计稿）。</p>
+
+    <!-- 组件1 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">1</div>
+        <h3>播放呈现与互动骨架<span class="tag">已完成</span></h3>
+      </div>
+      <p class="lead">
+        收起态是一条媒体胶囊，点一下原地展开成互动区——这是整个扩展的「地基」与容器。
+      </p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="./island-showcase-assets/island-c1-collapsed.png" alt="收起态媒体胶囊">
+          <figcaption>收起态：歌名 + 进度条 + 「点按展开互动」（320×56）</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./island-showcase-assets/island-c1-expanded.png" alt="展开态互动区">
+          <figcaption>展开态：媒体行 / 点赞数 / 好听 / 点歌 / 祝福输入行（640×320）</figcaption>
+        </figure>
+      </div>
+      <div class="facts">
+        <div><b>岛宽由 C++ 定</b>：QML <span class="cb">implicitWidth</span> 从不直接生效，尺寸走 <span class="cb">geometryForContent</span></div>
+        <div><b>展开即互动</b>：一句话点单「点歌」钮原地变形开页，不弹新窗口</div>
+        <div><b>收起态专用宽</b>：320 / 640 两档硬顶</div>
+        <div><b>鲸鱼娘</b>：右下角 SVG 矢量图标（教室机无 emoji 字体，符号字形会成豆腐块）</div>
+      </div>
+      <div class="evi">
+        <b>验收</b> 收起 320×56 / 展开 640×320 · <span class="f">_probe/shots/island-c1-*.png</span>
+      </div>
+    </div>
+
+    <!-- 组件2 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">2</div>
+        <h3>点歌搜索页<span class="tag">已完成</span></h3>
+      </div>
+      <p class="lead">
+        「点歌」钮原地变形打开搜索页，五态齐备：空态 → 骨架 → 结果 → 无结果 → 超额禁用。
+        本地配额 3 首，输入 400 ms 防抖。
+      </p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="./island-showcase-assets/island-c2-search-p1.png" alt="搜索骨架态">
+          <figcaption>加载中：骨架条逐行渐显（不转圈，避免整页闪动）</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./island-showcase-assets/island-c2-search-results.png" alt="搜索结果页">
+          <figcaption>结果态：命中数 + 曲目 / 时长 / 逐行「点歌」</figcaption>
+        </figure>
+      </div>
+      <div class="facts">
+        <div><b>五态状态机</b>：空 / 骨架 / 结果 / 无结果 / 超额</div>
+        <div><b>配额闸门</b>：本机 3 首，超额转态 4 并禁用入口</div>
+        <div><b>防抖 400 ms</b>：输入停止后才发查询</div>
+        <div><b>热门直点</b>：热门行原本是空 TODO，组件 6 补成「上报 + 计配额」真实现</div>
+      </div>
+      <div class="evi">
+        <b>验收</b> 搜「周」得 3 首 · 骨架/结果/无结果/超额四态截图齐全 · <span class="f">_probe/shots/island-c2-search-*.png</span>
+      </div>
+    </div>
+
+    <!-- 组件3 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">3</div>
+        <h3>祝福投稿页<span class="tag">已完成</span></h3>
+      </div>
+      <p class="lead">
+        输入行 + 发送钮原地变形打开投稿页。四态：编辑（0/50 字计数）→ 超限（红字 + 禁用）→ 提交中 → 成功 / 失败 + 重试。
+        <b>CJK 一字一计</b>，emoji 按 2 计。
+      </p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="./island-showcase-assets/_c3_c6.png" alt="投稿页编辑态">
+          <figcaption>编辑态：草稿就位，「发送」可用</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./island-showcase-assets/_c3_p2.png" alt="投稿页超限态">
+          <figcaption>超限态：<span class="cb">51/50 已超出 1 字</span> 红字 + 投稿钮禁用</figcaption>
+        </figure>
+      </div>
+      <div class="facts">
+        <div><b>结果码驱动</b>：失败原因由真实返回码决定（敏感词 / 冷却 / 空内容 / 网络）</div>
+        <div><b>旧假开关已删</b>：<span class="cb">submitSimFail</span> 演示用开关移除，改真链路</div>
+        <div><b>重试即真发</b>：重试钮走同一条提交路径，冷却中重试会拿到「冷却中」码而非假成功</div>
+        <div><b>高度自适应</b>：面板高度按同一公式预算，避免行被 320 硬顶裁掉</div>
+      </div>
+      <div class="evi">
+        <b>验收</b> 编辑态 / 51 字超限红字禁用 / 提交成功 ✓ / 敏感词拦截 / 冷却中禁用 · <span class="f">_probe/shots/_c3_ev_*.txt</span>
+      </div>
+    </div>
+
+    <!-- 组件4 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">4</div>
+        <h3>点赞动效<span class="tag">已完成</span></h3>
+      </div>
+      <p class="lead">
+        「好听」钮单击即赞：计数 +1、飘心 600 ms 上飘淡出、计数 150 ms 回弹，一次制——赞过即置灰为「已好听」。
+      </p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="./island-showcase-assets/_c4_likefly.png" alt="点赞动效横切">
+          <figcaption>点赞后横切：浮心 + 计数 23→24 + 钮变「已好听」置灰</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="./island-showcase-assets/island-agent.png" alt="互动区总览">
+          <figcaption>互动区一隅（搜索无结果态，可见媒体行与输入行共存）</figcaption>
+        </figure>
+      </div>
+      <div class="facts">
+        <div><b>双层动画结构</b>：外层锚定位、内层自由 <span class="cb">y</span>——单层加锚会让注入的位移被重置</div>
+        <div><b>双击飘心不做</b>：250 ms 判别延迟按设计裁决放弃</div>
+        <div><b>上报点赞</b>：组件 6 接上云端旁路，本地动效不受网络影响</div>
+        <div><b>一次制</b>：<span class="cb">likeOn</span> 置位后不再响应，防刷</div>
+      </div>
+      <div class="evi">
+        <b>验收</b> likeCount 23 → 24 · 飘心归位 · 已好听置灰 · <span class="f">_probe/shots/_c4_ev_*.txt</span>
+      </div>
+    </div>
+
+    <!-- 组件5 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">5</div>
+        <h3>祝福弹幕全屏浮层<span class="tag">已完成</span></h3>
+      </div>
+      <p class="lead">
+        祝福不画在岛上，而是滚过<b>独立全屏浮层</b>（与既有通知弹幕共用同一条通道，但规则完全不同）。
+        「同一个窗口，两套规矩」——规则差异做成<b>两个入口</b>，而不是一个入口加 flag（漏传 flag 就是安全事故）。
+      </p>
+      <div class="flow"><pre>           <b>通知弹幕</b>（管理端 · 可信源）        <b>祝福弹幕</b>（学生 · 不可信源）
+           ────────────────────────        ────────────────────────
+长度       80 字                              30 字截断
+速度       120 px/s                          100 px/s
+颜色       可指定                             默认（不让学生指定）
+过滤       不过滤                             敏感词过滤
+冷却       无                                 30 s 本机冷却
+入口       push()  ——— 签名未动 ———           sendBlessingLocal()  ← 新增
+                    │                                  │
+                    └──────►  <i>同一弹幕层 / 同一窗口</i>  ◄──────┘
+
+<big>祝福结果码</big>  0 已入队  1 敏感词被拦  2 冷却中  3 内容无效</pre></div>
+      <div class="facts">
+        <div><b>逐条携带色/速</b>：旧实现是「最后一条的全局值」，双来源下祝福会把排队中的通知也改成 100 px/s</div>
+        <div><b>被拦不冷却</b>：敏感词命中不计入 30 s，避免学生被反复冻结</div>
+        <div><b>倒计时 1 Hz</b>：计时器实测 1 s 一跳（<span class="cb">emit(30)@t0 → emit(29)@t0+1000 ms</span>）</div>
+        <div><b>禁用钮不穿透</b>：点禁用控件不会穿透到背景把岛误收起</div>
+      </div>
+      <div class="evi">
+        <b>验收六轮全绿</b> 真发送 / 敏感词拦截且不冷却 / 冷却守卫 / 回归四连 / 浅色 / 编译+qmllint ·
+        <span class="f">_probe/shots/_c5_ev_*.txt</span>
+      </div>
+    </div>
+
+    <!-- 组件6 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">6</div>
+        <h3>云端互动数据模型与管理端审批<span class="tag">已完成</span></h3>
+      </div>
+      <p class="lead">
+        组件 1–5 全在本地闭环：点歌只动本地计数、点赞只飘个心、祝福只在本机滚一条——<b>没有一条数据离开教室机</b>。
+        组件 6 补上云端一半。
+      </p>
+      <div class="flow"><pre>学生端  点歌 / 好听 / 投稿
+   │
+   │  CloudReporter（函数对象注入，<s>岛不认识网络层</s>）
+   ▼
+agent WS 三分支 ──► <b>interact.js 三表</b> ──► 落库 + 限额闸门
+   song_request        song_requests            点歌 60 / 时
+   feedback            feedback                 反馈 120 / 时
+   blessing            danmaku                  祝福 20  / 时
+   │                        │
+   │  *-new 实时广播         │  待审：pending 永不扫（学生内容丢了找不回）
+   ▼                        ▼
+管理端                <b>审批 approve</b>
+                        │
+                        └──► notify kind=danmaku ──► 该班在线设备
+                             <i>（复用组件 5 既有的可信弹幕通道：80 字 / 120 px/s）</i></pre></div>
+      <div class="facts">
+        <div><b>独立成库</b>：不并进指令队列——否则 24 h 强 TTL 会把待审祝福当垃圾删掉</div>
+        <div><b>降级不装收</b>：库不可用时如实回「暂不可用」+ 本地照常，绝不假装收下学生内容</div>
+        <div><b>云端不做敏感词</b>：与学生内容的判定职责分离——云端管长度与限额，该不该播交人工审批</div>
+        <div><b>状态机只进不退</b>：重复审批返回错误，不覆盖已决记录</div>
+      </div>
+      <div class="evi">
+        <b>验收</b> 云端回归 <b>20 / 20</b> · 设备真收到 <span class="cb">instruction/notify</span>（kind=danmaku，含祝福原文）·
+        端侧探针四组 <span class="cb">found=1 sent=1</span> · <span class="f">_probe/shots/_c6_ev_*.txt</span>
+      </div>
+    </div>
+
+    <!-- 未做 -->
+    <div class="card" style="border-style:dashed">
+      <div class="card-head">
+        <div class="badge" style="background:var(--surf3);color:var(--txt3);border-color:var(--line)">7</div>
+        <h3 style="color:var(--txt2)">播放四态细化</h3>
+      </div>
+      <p class="lead" style="margin-bottom:0">
+        设计文档里的第 7 个组件，<b>尚未开工</b>——细化播放的四种呈现状态（待点单）。
+      </p>
+    </div>
+
+  </section>
+
+  <!-- ═══════════ 待办台账 ═══════════ -->
+  <section>
+    <h2 class="sec">二 · 其他待办台账</h2>
+    <p class="sec-sub">从指挥台、各批次归档的「未验证 / 顺带发现」以及待办清单交叉盘点，按「要谁动手」分四档。</p>
+
+    <!-- 档 A -->
+    <div class="band">
+      <div class="band-h">
+        <span class="dot d-a"></span><h3>档 A · 本线等你点单</h3><span class="n">3 项</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:24%">事项</th><th style="width:14%">状态</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>组件 7 · 播放四态细化</td>
+            <td><span class="pill p-wait">等点单</span></td>
+            <td>灵动岛扩展设计文档 §三 表第 7 行。做完这条，整条扩展线的主线组件就齐了。</td>
+          </tr>
+          <tr>
+            <td>管理端审批面板 UI</td>
+            <td><span class="pill p-wait">等点名</span></td>
+            <td>组件 6 只交付了云端数据模型与协议（含 5 个 WS 审批指令 + 4 个 HTTP 查询端点），<b>面板界面尚未做</b>。归属管理端工程，属另一条线，需单独点名。</td>
+          </tr>
+          <tr>
+            <td>.gitignore 白名单修复</td>
+            <td><span class="pill p-wait">等点单</span></td>
+            <td>被控端 <span class="cb">.gitignore:14</span> 的 <span class="cb">*.png</span> 通配把鲸鱼娘素材挡在版本库外（<span class="cb">git check-ignore</span> 已实锤；同文件在管理端仓库是入库的）。<b>后果</b>：干净 clone 后编译，被控端灵动岛鲸鱼娘是空白。修法：加白名单 + 强制入库。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 档 B -->
+    <div class="band">
+      <div class="band-h">
+        <span class="dot d-b"></span><h3>档 B · 挂起（等环境 / 等你操作）</h3><span class="n">3 项</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:24%">事项</th><th style="width:14%">状态</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>三仓 commit + push</td>
+            <td><span class="pill p-hold">等指令</span></td>
+            <td>被控端（组件 1–6 接线）与管理端、云端在途改动未提交、未推送、未发 OTA。按惯例等一个「发」字。</td>
+          </tr>
+          <tr>
+            <td>真机验证</td>
+            <td><span class="pill p-hold">本机避让</span></td>
+            <td>组件 1–6 的验收全部走<b>离屏探针</b>（合成点击 + 截图比对）。真实教室机上的观感与真输入行为<b>未验证</b>——本机不跑被控端是既定红线，需真机清单。</td>
+          </tr>
+          <tr>
+            <td>更早批次隔离验证</td>
+            <td><span class="pill p-hold">挂起</span></td>
+            <td>考试模式内核闸门实杀、灵动岛观感复核、终端 <span class="cb">cd</span> 真机、文件推送打不开目标文件——均为早期批次挂起项，等窗口一并跑。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 档 C -->
+    <div class="band">
+      <div class="band-h">
+        <span class="dot d-c"></span><h3>档 C · 历史 backlog（需按最新状态复核）</h3><span class="n">取自 10-10 待办清单</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:24%">事项</th><th style="width:14%">清单状态</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>通知链路真机验证</td><td><span class="pill p-old">未开始</span></td><td>弹幕 / 循环提醒 / 考试静默的实机观感</td></tr>
+          <tr><td>语音对讲回传实测</td><td><span class="pill p-old">未开始</span></td><td>管理端收帧 → 播放全链路，真机对讲</td></tr>
+          <tr><td>QML 热更闭环</td><td><span class="pill p-old">进行中</span></td><td>手机端热更真机闭环 + 桌面主界面移动分支</td></tr>
+          <tr><td>WebRTC 真机双进程联调</td><td><span class="pill p-old">进行中</span></td><td>10-12 已重审计并落地摄像头第二轨，<b>需复核当前是否已闭环</b></td></tr>
+          <tr><td>绿包瘦身验证</td><td><span class="pill p-old">未开始</span></td><td>去浏览器内核后的包体对比</td></tr>
+          <tr><td>鲸鱼娘动图 / 音效增强</td><td><span class="pill p-old">未开始</span></td><td>—</td></tr>
+          <tr><td>手机端发版</td><td><span class="pill p-old">未开始</span></td><td>打包流程产物已就绪</td></tr>
+          <tr><td>D 盘空间</td><td><span class="pill p-old">进行中</span></td><td>够用但紧</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <b>⚠️ 这张表基于 2026-10-10 的待办清单</b>。10-11 之后陆续发布了 0.6.25 → 0.6.31 → <b>0.6.33</b>，期间做了大量 UI 评审、
+        代码审计与生产事故修复，其中若干条很可能已经顺带闭环（例：被控端「管理界面响应慢」已在 10-12 定位修复）。
+        <b>我没逐条 grep 复核</b>——若您要推进其中某项，我先做一次状态核实再动手，避免重做已完成的事。
+      </div>
+    </div>
+
+    <!-- 档 D -->
+    <div class="band">
+      <div class="band-h">
+        <span class="dot d-d"></span><h3>档 D · 技术债与顺带发现</h3><span class="n">5 项</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:24%">事项</th><th style="width:14%">性质</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>播放条跨父级锚告警</td><td><span class="pill p-debt">既有代码</span></td>
+            <td><span class="cb">IslandRoot.qml</span> 里 <span class="cb">csTitle</span> 的跨父级锚（早期批次引入，非本次扩展）。跨父级锚在 QML 里会被<b>静默丢弃</b>，只是告警不报错，但仍属隐患。</td>
+          </tr>
+          <tr>
+            <td>敏感词仍是占位词表</td><td><span class="pill p-debt">占位实现</span></td>
+            <td>端侧敏感词只有 3 个占位词。<b>注</b>：云端是<i>刻意</i>不做敏感词判定的——职责分工是「云管长度与限额、人工管该不该播」，所以这里最终可能不是「补词表」而是「保持占位 + 依赖审批」。</td>
+          </tr>
+          <tr>
+            <td>限额默认值未压测</td><td><span class="pill p-debt">参数待定</span></td>
+            <td>点歌 60 / 祝福 20 / 反馈 120（每台每小时）是拍出来的默认值，<b>没有真实班级数据支撑</b>，需要一期真实使用数据回填。</td>
+          </tr>
+          <tr>
+            <td>通知弹幕路径未跑实景回归</td><td><span class="pill p-debt">未覆盖</span></td>
+            <td>组件 5 改的是「共用一条弹幕层」——祝福一侧验得很足，<b>通知一侧（80 字可信路径）只做了静态审查 + 编译通过</b>，没跑实景回归。</td>
+          </tr>
+          <tr>
+            <td>合成点击 ≠ 真实输入</td><td><span class="pill p-debt">验证方式</span></td>
+            <td>探针用合成鼠标事件驱动 QML，与真人点击存在时序差异（合成事件经控件异步投递，回调晚约 400 ms）。已用延时与 trace 对齐，但<b>不能等同于真机手感</b>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <b>证据来源</b>：离屏探针实拍 + 云端回归脚本输出，均在 <code>D:/Stelarith/_probe/shots/</code>；<br>
+    <b>加减归档</b>：<code>docs/灵动岛扩展-*-2026-10-15.md</code>（设计 + 组件 1–6 + 规范落地，共 7 份）；<br>
+    <b>状态基准</b>：2026-10-15 23:1x · 与指挥台「在办」条目同步。<br>
+    <b>本页只做汇总展示，未改任何代码</b>——所有在途改动仍在各仓工作区，等「发」。
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+[
+  {
+    "repo": "ClassIsland/ClassIsland",
+    "stars": 2898,
+    "lang": "C#",
+    "license": "GPL-3.0",
+    "desc": "一款功能强、可定制、跨平台，适用于班级多媒体屏幕的课表信息显示工具，可以一目了然地显示各种信息。",
+    "updated": "2026-11-01",
+    "topics": [
+      "automation",
+      "avalonia",
+      "classisland",
+      "classroom",
+      "dotnet",
+      "education"
+    ]
+  },
+  {
+    "repo": "veyon/veyon",
+    "stars": 2015,
+    "lang": "C++",
+    "license": "GPL-2.0",
+    "desc": "Cross-platform computer monitoring and classroom management",
+    "updated": "2026-10-30",
+    "topics": []
+  },
+  {
+    "repo": "LizardByte/Sunshine",
+    "stars": 42876,
+    "lang": "C++",
+    "license": "GPL-3.0",
+    "desc": "Self-hosted game stream host for Moonlight.",
+    "updated": "2026-10-31",
+    "topics": [
+      "cpm",
+      "cpp",
+      "docker",
+      "flathub-pkg",
+      "game-stream",
+      "game-streaming"
+    ]
+  },
+  {
+    "repo": "rustdesk/rustdesk",
+    "stars": 127782,
+    "lang": "Rust",
+    "license": "AGPL-3.0",
+    "desc": "An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer.",
+    "updated": "2026-11-01",
+    "topics": [
+      "android",
+      "anydesk",
+      "dart",
+      "flatpak",
+      "flutter",
+      "flutter-apps"
+    ]
+  },
+  {
+    "repo": "Genymobile/scrcpy",
+    "stars": 153740,
+    "lang": "C",
+    "license": "Apache-2.0",
+    "desc": "Display and control your Android device",
+    "updated": "2026-10-26",
+    "topics": [
+      "android",
+      "c",
+      "ffmpeg",
+      "genyteam-system",
+      "libav",
+      "mirroring"
+    ]
+  },
+  {
+    "repo": "PulseSpace/PulseSpace"
+  }
+]

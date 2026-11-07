@@ -1,0 +1,96 @@
+// mobilebackend 协议验证探针（2026-10-09 · _probe）
+// 复刻手机端 backend 的 WS 握手（与 viewerbackend 同协议，独立实现）：
+//   连接 ws://127.0.0.1:8095/ws/viewer → auth 信封（静态令牌）→ 收 devices
+//   → 发一条 ping 指令 → 收回执 → 断言
+// 跑前需隔离云端（8095）已起。隔离启动：
+//   $env:CLOUD_WS_PORT=8095; CLOUD_WS_HOST=127.0.0.1; CLOUD_WS_TOKEN=dev-cloud-token;
+//   CLOUD_VIEWER_TOKEN=dev-viewer-token; CLOUD_VIEWER_SECRET=it-secret;
+//   CLOUD_QUEUE_DB_FILE=<临时db>; CLOUD_RECORDINGS_DIR=<临时目录>
+#include <QCoreApplication>
+#include <QWebSocket>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QTimer>
+#include <cstdio>
+
+static int g_pass = 0, g_fail = 0;
+#define CHECK(name, cond) do { if (cond) { ++g_pass; std::printf("  OK   %s\n", name); } \
+  else { ++g_fail; std::printf("  FAIL %s\n", name); } } while (0)
+
+// v1 信封（与 viewerbackend makeEnvelope 同结构）
+static QString makeEnvelope(const QString &type, const QJsonObject &payload)
+{
+    QJsonObject o;
+    o.insert(QStringLiteral("v"), 1);
+    o.insert(QStringLiteral("type"), type);
+    o.insert(QStringLiteral("id"), QString());
+    o.insert(QStringLiteral("ts"), QJsonValue(QDateTime::currentMSecsSinceEpoch()));
+    o.insert(QStringLiteral("payload"), payload);
+    return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+}
+
+int main(int argc, char* argv[])
+{
+    QCoreApplication app(argc, argv);
+    std::printf("[mobile backend protocol probe]\n");
+
+    QWebSocket ws;
+    ws.open(QUrl(QStringLiteral("ws://127.0.0.1:8095/ws/viewer")));
+
+    bool gotDevices = false;
+    bool gotReceipt = false;
+    QString receiptAction;
+
+    QObject::connect(&ws, &QWebSocket::connected, [&]() {
+        CHECK("已连上隔离云端", true);
+        // auth 首消息（静态令牌，与 viewerbackend pickTicketOrToken 令牌通道同）
+        QJsonObject p;
+        p.insert(QStringLiteral("token"), QStringLiteral("dev-viewer-token"));
+        p.insert(QStringLiteral("role"), QStringLiteral("viewer"));
+        ws.sendTextMessage(makeEnvelope(QStringLiteral("auth"), p));
+        std::printf("  ...已发 auth 信封\n");
+    });
+
+    QObject::connect(&ws, &QWebSocket::textMessageReceived, [&](const QString &msg) {
+        const QJsonObject o = QJsonDocument::fromJson(msg.toUtf8()).object();
+        const QString type = o.value(QStringLiteral("type")).toString();
+        if (type == QLatin1String("devices")) {
+            gotDevices = true;
+            const int n = o.value(QStringLiteral("payload")).toObject()
+                              .value(QStringLiteral("devices")).toArray().size();
+            std::printf("  ...收到 devices 表（%d 台）\n", n);
+            CHECK("收到设备表", n >= 0);
+            // 发 ping（无打扰，复刻手机端轻指令）
+            QJsonObject p;
+            p.insert(QStringLiteral("uid"), QStringLiteral("TEST1"));
+            p.insert(QStringLiteral("action"), QStringLiteral("ping"));
+            p.insert(QStringLiteral("params"), QJsonObject());
+            ws.sendTextMessage(makeEnvelope(QStringLiteral("instruction"), p));
+            std::printf("  ...已发 ping 指令\n");
+        } else if (type == QLatin1String("instruction-result")) {
+            gotReceipt = true;
+            receiptAction = o.value(QStringLiteral("payload")).toObject()
+                                .value(QStringLiteral("action")).toString();
+            std::printf("  ...收到回执 action=%s\n", receiptAction.toUtf8().constData());
+        } else if (type == QLatin1String("authed")) {
+            std::printf("  ...云端确认鉴权通过\n");
+        }
+    });
+
+    QObject::connect(&ws, &QWebSocket::errorOccurred, [&](QAbstractSocket::SocketError e) {
+        std::printf("  FAIL WS 错误 %d: %s\n", (int)e, ws.errorString().toUtf8().constData());
+        ++g_fail;
+        app.exit(1);
+    });
+
+    QTimer::singleShot(8000, [&]() {
+        CHECK("收到设备表（8s 内）", gotDevices);
+        CHECK("收到 ping 回执（8s 内）", gotReceipt);
+        if (gotReceipt) CHECK("回执是 ping", receiptAction == QLatin1String("ping"));
+        std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+        app.exit(g_fail ? 1 : 0);
+    });
+
+    return app.exec();
+}

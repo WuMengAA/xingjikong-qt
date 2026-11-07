@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星集控 V1.0 P1 · 班级看板与详情页效果预览</title>
+<style>
+:root{
+  --cPrimary:#6750A4; --cOnPrimary:#FFFFFF; --cSurface:#FFFBFE; --cOnSurface:#1C1B1B;
+  --cSurfaceVar:#E7E0EC; --cOnSurfaceVar:#49454F; --cOutline:#79747E; --cOutlineVar:#CAC4D0;
+  --cContLowest:#FFFFFF; --cContLow:#F7F2FA; --cCont:#F3EDF7; --cContHigh:#ECE6F0; --cContHighest:#E6E0E9;
+  --cOk:#1B7A43; --cErr:#B3261E; --cWarn:#A87C0A; --cOnSurfaceVar:#49454F;
+}
+body[data-theme="dark"]{
+  --cPrimary:#D0BCFF; --cOnPrimary:#381E72; --cSurface:#1C1B1F; --cOnSurface:#E6E1E5;
+  --cSurfaceVar:#49454F; --cOnSurfaceVar:#CAC4D0; --cOutline:#938F99; --cOutlineVar:#49454F;
+  --cContLowest:#0F0D13; --cContLow:#1D1B20; --cCont:#211F26; --cContHigh:#2B2930; --cContHighest:#36343B;
+  --cOk:#4CC38A; --cErr:#F2B8B5; --cWarn:#D4A017;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--cSurface);color:var(--cOnSurface);padding:20px}
+.wrap{max-width:1180px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:16px;font-weight:500;margin-right:6px}
+.sub{font-size:12px;color:var(--cOutline)}
+.spacer{flex:1}
+.btn{border:none;height:40px;padding:0 24px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn.tonal{background:var(--cSurfaceVar);color:var(--cOnSurfaceVar)}
+.btn.filled{background:var(--cPrimary);color:var(--cOnPrimary)}
+.btn.err{background:var(--cErr);color:#fff}
+.btn.outlined{background:transparent;border:1px solid var(--cOutline);color:var(--cPrimary)}
+.btn.text{background:transparent;color:var(--cPrimary);padding:0 12px}
+.btn.sm{height:36px;font-size:13px;padding:0 16px;border-radius:12px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--cOutlineVar);padding-bottom:10px}
+.tab{padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;background:var(--cContLow);color:var(--cOnSurfaceVar)}
+.tab.on{background:var(--cPrimary);color:var(--cOnPrimary)}
+.card{background:var(--cContHigh);border-radius:12px;padding:16px}
+.grid{display:grid;gap:12px}
+.periods{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+.devices{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.period{height:116px;display:flex;flex-direction:column;gap:6px}
+.pname{font-size:14px;font-weight:500;color:var(--cOnSurface)}
+.pnum{font-size:12px;color:var(--cOnSurfaceVar)}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.dot{width:6px;height:6px;border-radius:3px}
+.on{background:var(--cOk)}
+.off{background:var(--cOutline)}
+.empty{font-size:12px;color:var(--cOutline)}
+.dev{height:84px;display:flex;flex-direction:column;gap:4px;padding:10px}
+.drow{display:flex;align-items:center;gap:6px}
+.dname{font-size:13px;color:var(--cOnSurface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmeta{font-size:12px;color:var(--cOnSurfaceVar)}
+.sel{outline:2px solid var(--cPrimary)}
+.bulk{margin-top:14px;background:var(--cContHigh);border:1px solid var(--cOutlineVar);border-radius:12px;height:56px;display:flex;align-items:center;gap:8px;padding:0 10px}
+.hint{font-size:12px;color:var(--cOutline);margin-top:8px;line-height:1.6}
+.split{display:grid;grid-template-columns:1fr 420px;gap:12px}
+.panel{background:var(--cContLow);border:1px solid var(--cOutlineVar);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.frame{height:260px;border-radius:12px;background:var(--cContLowest);border:1px solid var(--cContHighest);display:flex;align-items:center;justify-content:center;position:relative}
+.badge{position:absolute;top:8px;right:8px;font-size:12px;color:var(--cOutline)}
+.ph{font-size:13px;color:var(--cOutline)}
+.phsub{font-size:12px;color:var(--cOutline)}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.cam{height:120px;border:1px dashed var(--cOutlineVar);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.note{font-size:12px;color:var(--cOutline);line-height:1.6;margin-top:6px}
+.hidden{display:none}
+.legend{font-size:12px;color:var(--cOutline);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <h1>V1.0 P1 效果预览</h1>
+    <span class="sub">班级看板 AdminDashboard · 班级详情 ClassDetailPage</span>
+    <span class="spacer"></span>
+    <button class="btn tonal" onclick="toggleTheme()">切换深/浅外观</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" id="tabA" onclick="show('A')">班级看板</div>
+    <div class="tab" id="tabB" onclick="show('B')">班级详情</div>
+  </div>
+
+  <!-- ══ A 班级看板 ══ -->
+  <div id="viewA">
+    <div class="bar">
+      <span style="font-size:16px;font-weight:500">班级看板</span>
+      <span class="sub">6 个班 · 268 台设备 · 251 台在线</span>
+      <span class="spacer"></span>
+      <button class="btn tonal" id="multiBtn" onclick="toggleMulti()">进入多选模式</button>
+    </div>
+
+    <div class="grid periods">
+      <div class="card period">
+        <div class="pname">高三 8 班</div>
+        <div class="pnum">45 / 48 台在线</div>
+        <div class="dots">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span>
+        </div>
+      </div>
+      <div class="card period">
+        <div class="pname">高三 9 班</div>
+        <div class="pnum">47 / 47 台在线</div>
+        <div class="dots">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span>
+        </div>
+      </div>
+      <div class="card period">
+        <div class="pname">高二 3 班</div>
+        <div class="pnum">42 / 45 台在线</div>
+        <div class="dots">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span>
+        </div>
+      </div>
+      <div class="card period">
+        <div class="pname">高一 12 班</div>
+        <div class="pnum">38 / 44 台在线</div>
+        <div class="dots">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span>
+        </div>
+      </div>
+      <div class="card period">
+        <div class="pname">高一 13 班</div>
+        <div class="pnum">44 / 44 台在线</div>
+        <div class="dots">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span>
+        </div>
+      </div>
+      <div class="card period">
+        <div class="pname">高二 7 班</div>
+        <div class="pnum">35 / 40 台在线</div>
+        <div class="dots">
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span><span class="dot off"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bulk hidden" id="bulkBar">
+      <span style="font-size:13px;font-weight:500">已选 2 个班</span>
+      <span class="spacer"></span>
+      <button class="btn tonal sm">锁定选中设备</button>
+      <button class="btn err sm">关闭选中设备</button>
+      <button class="btn text sm" onclick="toggleMulti()">取消选择</button>
+    </div>
+
+    <div class="legend">多选模式下卡片左侧出现复选框；勾选后底部升起批量条，按钮清单来自 ActionDefs.js（bulk:true）。</div>
+  </div>
+
+  <!-- ══ B 班级详情 ══ -->
+  <div id="viewB" class="hidden">
+    <div class="bar">
+      <button class="btn text">返回看板</button>
+      <span style="font-size:16px;font-weight:500">高三 8 班</span>
+      <span class="sub">48 台 · 45 台在线</span>
+      <span class="spacer"></span>
+      <button class="btn outlined" disabled title="课表入口待接入">课表</button>
+      <button class="btn tonal">锁定全班桌面</button>
+    </div>
+
+    <div class="split">
+      <div class="grid devices">
+        <div class="card dev sel">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-01</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-02</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-03</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-04</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-05</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-06</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot off"></span><span class="dname">SX-08-07</span></div>
+          <span class="dmeta">12 分前</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-08</span></div>
+          <span class="dmeta">0.6.45</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-09</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+        <div class="card dev">
+          <div class="drow"><span class="dot on"></span><span class="dname">SX-08-10</span></div>
+          <span class="dmeta">0.6.46</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="bar"><span style="font-size:14px;font-weight:500">SX-08-01</span><span class="spacer"></span><button class="btn text">关闭</button></div>
+        <div class="frame"><span class="badge">实时</span><div style="text-align:center"><div class="ph">VNC 实时画面</div><div class="phsub">image://vnc/live?tick</div></div></div>
+        <div class="row"><button class="btn tonal">屏幕截图</button><button class="btn err">锁定桌面</button><button class="btn err">远程重启</button></div>
+        <div class="hint">鼠标键盘操作请到「集控」页：那里才有一套稳定的坐标换算，复制过来就是两份要修的 bug。</div>
+        <button class="btn outlined">在集控页打开</button>
+        <div class="cam"><div style="text-align:center"><div class="ph">摄像头画面</div><div class="phsub">待接入：被控端暂无摄像头采集通道</div></div></div>
+      </div>
+    </div>
+
+    <div class="legend">设备网格按班级过滤（不用 filteredDevices —— 它叠了在线/离线筛选）；点一台右侧滑出面板。</div>
+  </div>
+</div>
+
+<script>
+function show(k){
+  document.getElementById('viewA').classList.toggle('hidden', k !== 'A');
+  document.getElementById('viewB').classList.toggle('hidden', k !== 'B');
+  document.getElementById('tabA').classList.toggle('on', k === 'A');
+  document.getElementById('tabB').classList.toggle('on', k === 'B');
+}
+function toggleMulti(){
+  const on = document.getElementById('multiBtn').textContent.indexOf('进入') === 0;
+  document.getElementById('multiBtn').textContent = on ? '退出多选' : '进入多选模式';
+  document.getElementById('multiBtn').className = on ? 'btn filled' : 'btn tonal';
+  document.getElementById('bulkBar').classList.toggle('hidden', !on);
+}
+function toggleTheme(){
+  const b = document.body;
+  b.dataset.theme = b.dataset.theme === 'dark' ? 'light' : 'dark';
+}
+</script>
+</body>
+</html>
