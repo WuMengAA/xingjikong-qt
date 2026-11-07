@@ -32,14 +32,29 @@ Item {
     property bool wide: false        // 需要更宽（课表横条）
     property bool isClock: false     // 时钟槽：文案由 IslandClock 自己滴答（C++ 不逐秒 emit）
     property int scalePercent: 100   // 设置页 −/+ 缩放（80~140），与展开面同一个口径
+    /** 宿主分给本槽的最大宽度（0 = 不限）。2026-11-07 用户报「灵动岛的宽度你还没做适配，
+     *  不可能上课有人滑动组件来看没显示到的组件吧？」——收起条不再横滑，改为按槽数
+     *  均分可用宽度，超出的文本 elide（教室大屏前没人会去拖横条）。 */
+    property real maxWidth: 0
     signal picked(int id)
     signal longPressed(int id)
 
     // 缩放只动字号与药丸内边距/高度，不动布局位置 —— 否则整条会随缩放跳动。
     readonly property real k: scalePercent ? Math.max(0.6, Math.min(1.6, scalePercent / 100.0)) : 1.0
+    // 被 maxWidth 夹住时主文案可分到的宽度（-1 = 不限，走隐式宽度）。
+    readonly property real _textCap: {
+        if (maxWidth <= 0) return -1
+        let used = 20 * k
+        if (icon !== "") used += 13 * k + 6
+        if (sub !== "") used += 6 + 30
+        return Math.max(24, maxWidth - used)
+    }
 
-    implicitWidth: wide ? Math.min(360, contentRow.implicitWidth + 20 * k)
-                        : contentRow.implicitWidth + 20 * k
+    implicitWidth: {
+        const raw = wide ? Math.min(360, contentRow.implicitWidth + 20 * k)
+                         : contentRow.implicitWidth + 20 * k
+        return (maxWidth > 0 && raw > maxWidth) ? maxWidth : raw
+    }
     implicitHeight: 26 * k
 
     // 药丸底：收起条本身就是深色横条，槽底再深一档形成"按钮"层次。
@@ -84,7 +99,9 @@ Item {
             color: slot.accent ? (th ? th.accent : "#D0BCFF") : (th ? th.fg : "#FAFAFA")
             font.pixelSize: (th ? th.fsBody : 13) * slot.k
             font.weight: slot.accent ? Font.Medium : Font.Normal
-            elide: slot.wide ? Text.ElideNone : Text.ElideRight
+            // 2026-11-07：被 maxWidth 夹窄时不再依赖横条滚动，直接 elide 保读得清
+            width: slot._textCap > 0 ? Math.min(implicitWidth, slot._textCap) : implicitWidth
+            elide: Text.ElideRight
             maximumLineCount: 1
         }
 

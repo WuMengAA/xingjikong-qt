@@ -2,16 +2,13 @@ import QtQuick 2.15
 import "."
 
 // 灵动岛 · 顶部菜单栏面部（macOS 菜单栏风格 · 2026-11-04 组件化重写）
-//
-// 结构照 ClassIsland 实测主界面（一条常驻横条，每个组​件是一个并排单元）：
-//   左：应用标识 + 班级名（身份）｜中：组件槽横排（时钟/日期/课表/倒计时…，序由 C++ 布局模型定）
-//   右：铃铛 + 未读角标 + 「收起最小化」按钮
-//
+// 结构照 ClassIsland 实测主界面（一条常驻横条，每个组件是一个并排单元）：左：应用标识 + 班级名
+//   （身份）｜中：组件槽横排（时钟/日期/课表/倒计时…，序由 C++ 布局模型定）｜右：铃铛 + 未读
+//   角标 + 「收起最小化」按钮
 // 交互（m16757）：点槽 → 展开那一面；长按槽 → 进编辑；点空白 → 笼统展开。
 // 2026-11-04（m18334）：右侧「收起最小化」→ 整条缩成 112×26 小胶囊，撑到本时段结束自动弹回；
-//   点胶囊只回到本条（**不**展开整页）。
-//
-// 依赖一律显式声明成 property（隐式作用域不跟着搬进独立文件 —— D 档拆分踩过）
+//   点胶囊只回到本条（**不**展开整页）。依赖一律显式声明成 property（隐式作用域不跟着搬进独立
+//   文件 —— D 档拆分踩过）。
 Item {
     id: face
 
@@ -153,10 +150,12 @@ Item {
         }
     }
 
-    // ── 中：组件槽横排（本版核心）────────────────────────────
-    // 宽度不够时允许横滑 —— 宁可少显示一个槽，也不把字压成豆腐块。
-    Flickable {
-        id: slotFlick
+    // ── 中：组件槽（2026-11-07 去掉横滑）────────────────────────
+    // 用户报「宽度你还没做适配，不可能上课有人滑动组件来看没显示到的」：原 Flickable 超宽才可滑，
+    // 教室大屏前没人会拖一条贴顶横条找组件 ⇒ 改为按槽数均分可用宽度、每槽自带 elide
+    // （IslandIdleSlot.maxWidth），任何屏宽下所有已启用槽都在视野内。下限 56 = 再窄只剩图标。
+    Item {
+        id: slotArea
         visible: !face._mini
         anchors.left: leftRow.right
         anchors.right: rightRow.left
@@ -164,13 +163,9 @@ Item {
         anchors.bottom: parent.bottom
         anchors.leftMargin: 14
         anchors.rightMargin: 12
-        contentWidth: slotRow.implicitWidth
-        contentHeight: height
         clip: true
-        // 只有在真的很窄时才允许横滑；宽屏上让槽全部平铺（滑动的横条很反直觉）
-        interactive: slotRow.implicitWidth > width
-        boundsBehavior: Flickable.StopAtBounds
-        flickableDirection: Flickable.HorizontalFlick
+        readonly property int _n: face._slotsNow.length
+        readonly property real _perSlot: _n > 0 ? Math.max(56, (width - (_n - 1) * 6) / _n) : width
 
         Row {
             id: slotRow
@@ -181,20 +176,25 @@ Item {
                 model: face._slotsNow
                 delegate: IslandIdleSlot {
                     required property var modelData
-                    th: face.th
-                    faceId: modelData.id !== undefined ? modelData.id : -1
-                    icon: modelData.icon || ""
-                    text: modelData.text || ""
-                    sub: modelData.sub || ""
-                    accent: modelData.accent === true
-                    wide: modelData.wide === true
+                    th: face.th; faceId: modelData.id !== undefined ? modelData.id : -1
+                    icon: modelData.icon || ""; text: modelData.text || ""; sub: modelData.sub || ""
+                    accent: modelData.accent === true; wide: modelData.wide === true
                     isClock: modelData.isClock === true
                     scalePercent: modelData.scale !== undefined ? modelData.scale : 100
+                    maxWidth: slotArea._perSlot
                     anchors.verticalCenter: parent.verticalCenter
                     onPicked: (id) => face.slotPicked(id)
                     onLongPressed: (id) => face.slotLongPressed(id)
                 }
             }
+        }
+
+        // 四槽全关（合法状态）：留一句空态提示，别让老师以为 UI 坏了。
+        Text {
+            visible: slotArea._n === 0; anchors.centerIn: parent
+            text: "组件已全部关闭 · 长按岛可重新开启"
+            color: face.th ? face.th.sub : "#C8C8C8"
+            font.pixelSize: face.th ? face.th.fsNote : 12
         }
     }
 }
