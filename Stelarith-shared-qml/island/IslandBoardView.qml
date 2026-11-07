@@ -91,7 +91,10 @@ Item {
                     required property int index
 
                     // 一行 = 若干节点横排；行高由内容撑开（不拍固定值，否则加高组件被裁）
-                    readonly property var flat: view.board ? view.board.flatRow(rowBox.index).slice() : []
+                    // 2026-11-08：显式读 count（NOTIFY boardChanged），保证规则/拖拽变更后
+                    // 重算扁平表 —— 与设置页 IslandBoardRowItem.qml:45 同一口径。
+                    readonly property var flat: (view.board && view.board.count > rowBox.index)
+                        ? view.board.flatRow(rowBox.index).slice() : []
                     readonly property string rowLabel: view.board
                         ? (rowBox.index === view.board.primaryRow ? "主行" : "") : ""
 
@@ -121,6 +124,13 @@ Item {
                                     id: nodeBox
                                     required property var modelData
 
+                                    // 2026-11-08 第四批：显隐由 C++ flatRow 算好（node.props.hideRule
+                                    // 走 island_rules::eval）。QML 只绑 visible，不 eval、不拼 JSON（§10.9）。
+                                    // 隐藏不删节点（CI 语义）；宽高一并归零，Row 不留空位。
+                                    readonly property bool nodeVisible:
+                                        (modelData && modelData.visible !== undefined) ? modelData.visible : true
+                                    visible: nodeBox.nodeVisible
+
                                     readonly property bool isContainer:
                                         !!(modelData && modelData.isContainer === true)
                                     // 真节点取自 `raw`（JSON 快照）；`node` 键只是给人看的类型名
@@ -139,8 +149,8 @@ Item {
                                     // 否则宽度 0 ⇒ 一个字都画不出来（本月第 N 次同一个坑）
                                     implicitWidth: cv.implicitWidth > 0 ? cv.implicitWidth : 60
                                     implicitHeight: cv.implicitHeight > 0 ? cv.implicitHeight : 26
-                                    width: implicitWidth
-                                    height: implicitHeight
+                                    width: nodeBox.nodeVisible ? implicitWidth : 0
+                                    height: nodeBox.nodeVisible ? implicitHeight : 0
 
                                     IslandContainerView {
                                         id: cv
