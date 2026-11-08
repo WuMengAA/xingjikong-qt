@@ -32,7 +32,8 @@ const F = {
   bridge:   'Stelarith-control-qt/src/plugin/plugin_api_bridge.cpp',
   agentUi:  'Stelarith-control-qt/src/agent_ui.h',
   pages:    'Stelarith-control-qt/qml/shell/AgentPages.js',
-  page:     'Stelarith-control-qt/qml/shell/pages/PluginUiPage.qml',
+  page:     'Stelarith-control-qt/qml/shell/pages/plugins/PluginsUiSection.qml',
+  pluginsPage: 'Stelarith-control-qt/qml/shell/pages/AgentPluginsPage.qml',
   row:      'Stelarith-control-qt/qml/shell/pages/PluginUiRow.qml',
   cells:    'Stelarith-control-qt/qml/shell/pages/PluginUiCells.qml',
   cmake:    'Stelarith-control-qt/CMakeLists.txt',
@@ -84,6 +85,7 @@ const bridgeCpp = stripComments(read(F.bridge));
 const agentUi = stripComments(read(F.agentUi));
 const pagesJs = stripComments(read(F.pages));
 const pageQml = stripComments(read(F.page));
+const pluginsPageQml = stripComments(read(F.pluginsPage));
 const rowQml = stripComments(read(F.row));
 const cellsQml = stripComments(read(F.cells));
 const cmake = stripComments(read(F.cmake));
@@ -191,15 +193,12 @@ check(/setContextProperty\s*\(\s*QStringLiteral\("pluginUi"\)\s*,\s*PluginUiStor
         .test(agentUi), 'agent_ui.h 注册 context property pluginUi');
 check((agentUi.match(/setContextProperty\s*\(\s*QStringLiteral\("pluginUi"\)/g) || []).length === 1,
       'pluginUi 只注册一次（第二份 = 两套真源必然漂移）');
-check(/id:\s*"pluginui"/.test(pagesJs), 'AgentPages.js 声明 pluginui 页');
-check(/entry:\s*"pages\/PluginUiPage\.qml"/.test(pagesJs), '声明 entry 指向 PluginUiPage.qml');
-// scope 必写，否则被门控全过滤（2026-10-16 真机漏检那条）
-{
-  const at = pagesJs.indexOf('id: "pluginui"');
-  const seg = at >= 0 ? pagesJs.slice(at, at + 400) : '';
-  check(/scope:\s*\[[^\]]*"agent"/.test(seg), 'pluginui 声明带 scope:["agent"]');
-  check(/surfaces:\s*\[[^\]]*"page"/.test(seg), 'pluginui 声明带 surfaces:["page"]');
-}
+// 2026-11-08（用户 m02698 红批注 B）：独立的 pluginui 页**已并入「插件」页**。
+// 门禁跟着改成"不许再冒出来"——两格导航是现场分不清该点哪个的根源。
+check(!/id:\s*"pluginui"/.test(pagesJs), 'AgentPages.js 不再声明独立 pluginui 页（已并入 plugins）');
+check(/entry:\s*"pages\/AgentPluginsPage\.qml"/.test(pagesJs), 'plugins 页 entry 仍指向 AgentPluginsPage.qml');
+check(/PluginsUiSection\s*\{/.test(pluginsPageQml), '插件页挂载 PluginsUiSection（界面渲染区）');
+check(/import\s+"plugins"/.test(pluginsPageQml), '插件页 import "plugins" 目录');
 for (const [f, label] of [['plugin_ui.cpp', 'plugin_ui.cpp'], ['plugin_ui.h', 'plugin_ui.h（含 Q_OBJECT，不列不生成 moc）'],
                           ['plugin_ui_store.cpp', 'plugin_ui_store.cpp']]) {
   check(cmake.includes(f), `CMakeLists 注册 ${label}`);

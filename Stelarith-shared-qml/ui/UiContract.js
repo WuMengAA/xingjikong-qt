@@ -62,6 +62,10 @@ var FIELDS = [
     { name: "icon",     type: "string", dflt: "" },
     { name: "scope",    type: "list",   dflt: ["viewer"] },
     { name: "order",    type: "int",    dflt: 100 },
+    // 2026-11-08（用户 m02698 红批注 A）：**是否进底导航**。
+    // 为什么不能靠"从清单里删"：UiPageHost 的 goToId 只认 pages 里的 id，删掉就跳不到了。
+    // 「自检」「时段」仍要有页（设置页里的入口按钮要能跳过去），只是不占底导航格子。
+    { name: "nav",      type: "bool",   dflt: true },
     { name: "surfaces", type: "list",   dflt: ["panel"] },
     { name: "perm",     type: "string", dflt: "" },
     { name: "caps",     type: "list",   dflt: [] },

@@ -2,32 +2,18 @@ import QtQuick
 
 // 整屏页宿主（U5 · 「两端同 shell」的**页**扩展面）
 //
-// 与 `UiPanelHost` 同构，区别只在于装的东西：
-//   · `UiPanelHost` 装**浮层/弹窗** —— 同一时刻只可能有一个，按需创建、开关即显隐
-//   · `UiPageHost`  装**整屏页**   —— 同一时刻只显示一个，**其余页保留实例**（切回来状态还在）
-//
-// 为什么现在才做它：契约里的「页」面（`UiContract.js`：`{ name:"page", type:"int", dflt:-1 }`）
-// **U2 就定义了，但一直零使用** —— viewer 的三页还是 `Main.qml` 里的内联 `Item`，
-// 靠 `StackLayout { currentIndex: root.page }` 切。要把 shell 抽成可复用件（让被控端也能装），
-// 页就必须和面板一样**声明化**。本文件把那一步落地。
+// 与 `UiPanelHost` 同构，区别只在装的东西：前者装浮层（同时最多一个，按需建、开关即显隐），
+// 本件装整屏页（同时只显示一个，**其余页保留实例** —— 切回来状态还在）。
 //
 // 契约（ui/UiContract.js）：
 //   · 声明 `surfaces: ["page"]` + `entry`（缺 entry 会被 `validate` 报错）
 //   · entry 根对象自己 `anchors.fill: parent`，并声明 `property var ctx` 收上下文
-//   · ctx 字段与面板一致（`CTX_FIELDS`）：window / theme / registry / host / scope /
-//     open / close / closePanels —— 其中 `host` 是**本页宿主**；`open/close/closePanels`
-//     转发给 `panelHost`（页里要开面板时才有意义）
-//   · ⚠️ entry 别在 `Component.onCompleted` 里读 `ctx` —— 宿主是 `createObject` 时注入的，
-//     那一刻已经就绪；但若改用 Loader 装载则 `onLoaded` 晚于 `onCompleted`。照本宿主的
-//     写法（createObject 带属性）是安全的，直接用属性绑定即可。
+//   · ctx 字段 = `CTX_FIELDS`：window / theme / registry / host / scope / open / close /
+//     closePanels（host 是本页宿主；open/close 转发给 panelHost）
+//   · ⚠️ entry 别在 `Component.onCompleted` 里读 `ctx`：本件用 createObject 注入属性所以
+//     安全；若改用 Loader 则 onLoaded 晚于 onCompleted。
 //
-// 用法（各端）：
-//   UiPageHost {
-//       registry: reg                 // UiRegistry 实例
-//       scope: "viewer"               // viewer | agent
-//       window: root                  // 主窗口（ctx.window，页面够不到 id 时用）
-//       panelHost: panelHostRef       // 选填：页里的 open() 往这儿转发
-//   }
+// 用法：UiPageHost { registry: reg; scope: "viewer"; window: root; panelHost: panelHostRef }
 Item {
     id: pageHost
 
@@ -176,10 +162,13 @@ Item {
     function next() { return goTo(currentIndex + 1) }
     function prev() { return goTo(currentIndex - 1) }
 
-    /** 导航栏模型：把"有哪些页、现在在第几页"一次性给出，避免消费方自己算。 */
+    /** 导航栏模型：哪些页上导航、现在停在第几页，一次性给出（消费方不用自己算）。
+     *  nav === false 的页**不进导航但仍可 goToId** —— 那是"隐藏在导航里"，不是"删页"
+     *  （2026-11-08 用户红批注：底导航去掉「自检」「时段」，页本身还要留，设置页有入口）。 */
     function navModel() {
         var out = []
         for (var i = 0; i < count; i++) {
+            if (pages[i].nav === false) continue
             out.push({
                 index: i,
                 id: pages[i].id,
@@ -189,6 +178,13 @@ Item {
             })
         }
         return out
+    }
+
+    /** 当前页在导航里的位置（-1 = 当前页不上导航，如自检/时段 —— 此时导航不高亮任何格）。 */
+    function navIndexOf(id) {
+        var m = navModel()
+        for (var i = 0; i < m.length; i++) if (m[i].id === id) return i
+        return -1
     }
 
     /** 已建实例的 id（自检/日志用）。 */

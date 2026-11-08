@@ -94,6 +94,25 @@ t("bool / int 归一", () => {
 	const p = C.normalize({ id: "x", danger: 1, admin: 0, order: "42" });
 	eq(p.danger, true); eq(p.admin, false); eq(p.order, 42);
 });
+// 2026-11-08（用户 m02698 红批注 A）：nav 字段必须真的过 normalize —— 没登记进 FIELDS
+// 的话会被静默丢弃，defaults().nav 就是 undefined，navModel 里 `=== false` 永远不成立，
+// 「自检/时段不上底导航」会静默失效（这正是契约门禁要拦的那类事故）。
+t("nav 字段登记且默认 true，显式 false 保留", () => {
+	const d = C.defaults();
+	eq(d.nav, true, "nav 默认值");
+	eq(C.normalize({ id: "x" }).nav, true, "不写 nav = 上导航");
+	eq(C.normalize({ id: "x", nav: false }).nav, false, "nav:false 必须保留");
+	eq(C.normalize({ id: "x", nav: 0 }).nav, false, "bool 归一（0 → false）");
+});
+t("nav:false 的页仍在 forSurface(page) 里（隐藏导航 ≠ 删页）", () => {
+	const list = C.normalizeAll([
+		{ id: "a", scope: ["agent"], surfaces: ["page"], entry: "A.qml", nav: false },
+		{ id: "b", scope: ["agent"], surfaces: ["page"], entry: "B.qml" }
+	]);
+	eq(C.forSurface(list, "page", { scope: "agent", permissions: [], caps: [] })
+		.map((p) => p.id), ["a", "b"], "两页都还在");
+	eq(C.byId(list, "a").nav, false, "按 id 仍能取回");
+});
 t("未知字段被丢弃（不让脏字段混进模型）", () => {
 	ok(!("whatever" in C.normalize({ id: "x", whatever: 1 })));
 });
