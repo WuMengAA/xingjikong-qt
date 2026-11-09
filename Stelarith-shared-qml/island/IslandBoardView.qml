@@ -113,8 +113,15 @@ Item {
                             font.pixelSize: 10
                         }
 
-                        Row {
+                        // 2026-11-09（用户 m05666「组件字看不见，重叠了」）：
+                        // 每个节点独占一整行。Face 组件是按 200~520px 固定槽位
+                        // 设计的，实测宽（72/64/1…）远小于它们自己的内容宽；
+                        // Row/Flow 把 5 个塞进一行，内容必然横向溢出互相压字。
+                        // 独占整行 = 结构上零重叠、每个组件都有完整画布。
+                        // 岛展开画布本就是纵向可滚（外层 Flickable），多几行不裁内容。
+                        Column {
                             id: nodeFlow
+                            width: rowBox.width
                             spacing: 8
 
                             Repeater {
@@ -149,8 +156,10 @@ Item {
                                     // 否则宽度 0 ⇒ 一个字都画不出来（本月第 N 次同一个坑）
                                     implicitWidth: cv.implicitWidth > 0 ? cv.implicitWidth : 60
                                     implicitHeight: cv.implicitHeight > 0 ? cv.implicitHeight : 26
-                                    width: nodeBox.nodeVisible ? implicitWidth : 0
-                                    height: nodeBox.nodeVisible ? implicitHeight : 0
+                                    // 整行宽 = 组件拿到完整画布；高度仍由内容撑开。
+                                    width: nodeBox.nodeVisible ? rowBox.width : 0
+                                    height: nodeBox.nodeVisible
+                                            ? Math.max(26, nodeBox.implicitHeight) : 0
 
                                     IslandContainerView {
                                         id: cv

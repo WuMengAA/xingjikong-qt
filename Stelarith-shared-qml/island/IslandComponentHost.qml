@@ -51,8 +51,17 @@ Item {
     // 且 QML 一句错不报（2026-11-07 渲染探针抓到的第四个"静默全空"根因：
     // 抓图里只剩背景色 + 容器标题，组件区空白）。
     // 正解：Host 自己算尺寸，Loader 用 anchor.fill 填满，谁也不必等谁。
-    implicitWidth: contentLoader.item ? contentLoader.item.implicitWidth : 0
-    implicitHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
+    // 2026-11-09（用户 m05666「组件字看不见，重叠了」）：光把量到的尺寸写进
+    // width/height **不够** —— 父级 Row/Flow 定位子项读的是 implicitWidth，
+    // 且只有 implicitWidth 变化才会触发重新排布。旧版这里绑的是 item 的
+    // implicitWidth（多数面组件根级是 0），于是每个宿主在父级眼里都宽 0，
+    // 全叠在 x=0；Timer 把 width 撑到 200~520 也不重排 ⇒ 内容互相压字。
+    // 正解：Timer 量完把尺寸发布到 sizeSync，本绑定读它，父级才排得开。
+    // ⚠️ measuredW <= 1 = 这个组件当前没量到内容（探针没注入 bridge/dashboard，
+    // 或面本身就是空态）。这时**回落 0**，让上层 nodeBox 走 60px 兜底 —— 若把 1
+    // 发布上去，nodeBox 会跟着缩成 1px，内容被裁光（2026-11-09 实测全黑帧）。
+    implicitWidth: sizeSync.measuredW > 1 ? sizeSync.measuredW : 0
+    implicitHeight: sizeSync.measuredH > 1 ? sizeSync.measuredH : 0
     // Host 的尺寸**直接**取 item 的隐式尺寸（不经 implicit→width 那条绑定链：
     // Loader 用 anchors.fill 填满 Host，Host 又反向等 Loader.item 的尺寸，
     // 两段绑定互相等 ⇒ 解成 0×0）。
@@ -67,6 +76,8 @@ Item {
     QtObject {
         id: sizeSync
         property var it: null
+        property real measuredW: 0
+        property real measuredH: 0
     }
     Timer {
         interval: 0
@@ -84,8 +95,10 @@ Item {
             var h = it.childrenRect.height
             if (w <= 0) w = it.implicitWidth
             if (h <= 0) h = it.implicitHeight
-            host.width = Math.max(1, w) * host.scaleF
-            host.height = Math.max(1, h) * host.scaleF
+            sizeSync.measuredW = Math.max(1, w) * host.scaleF
+            sizeSync.measuredH = Math.max(1, h) * host.scaleF
+            host.width = sizeSync.measuredW
+            host.height = sizeSync.measuredH
         }
     }
 

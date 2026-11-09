@@ -21,6 +21,8 @@ import "."
 //   本文件只画 + 收点击。QML 不解析业务数据（§10.9）。
 Item {
     id: slot
+    // 兜底：任何一拍量不准都不许把字铺到邻槽上（宁可裁自己）。
+    clip: true
 
     // ── 接口 ──────────────────────────────────────────────
     property var th: null
@@ -42,14 +44,23 @@ Item {
     // 缩放只动字号与药丸内边距/高度，不动布局位置 —— 否则整条会随缩放跳动。
     readonly property real k: scalePercent ? Math.max(0.6, Math.min(1.6, scalePercent / 100.0)) : 1.0
     // 被 maxWidth 夹住时主文案可分到的宽度（-1 = 不限，走隐式宽度）。
-    readonly property real _textCap: {
-        if (maxWidth <= 0) return -1
-        let used = 20 * k
-        if (icon !== "") used += 13 * k + 6
-        if (sub !== "") used += 6 + 30
-        return Math.max(24, maxWidth - used)
+    // 宽度分账（2026-11-09 · 用户 m05666「组件字看不见，重叠了」）：
+    // 旧版 _textCap 把 sub 按固定 30px 估，真实 sub（「第 10 周」「距离下课 12:34」）
+    // 远超 30，而 sub Text 自己没有 width/elide ⇒ 窄槽下撑出边界、contentRow 居中
+    // 溢出压到邻槽。现在主文案拿 60% 并 elide；副文案由 contentRow 夹宽 + clip
+    // 兜底，不越界到邻槽（不给子项显式 width，见 contentRow 处注释）。
+    readonly property real _fixedUsed: {
+        let u = 20 * k
+        if (icon !== "") u += 13 * k + 6
+        if (sub !== "") u += 6
+        return u
     }
-
+    readonly property real _avail: maxWidth > 0 ? Math.max(0, maxWidth - slot._fixedUsed) : -1
+    readonly property real _textCap: {
+        if (slot._avail < 0) return -1
+        return sub !== "" ? Math.max(24, Math.floor(slot._avail * 0.6))
+                          : Math.max(24, slot._avail)
+    }
     implicitWidth: {
         const raw = wide ? Math.min(360, contentRow.implicitWidth + 20 * k)
                          : contentRow.implicitWidth + 20 * k
@@ -81,6 +92,12 @@ Item {
         id: contentRow
         anchors.centerIn: parent
         spacing: 6
+        // 2026-11-09：夹住整行宽度并裁尾。给 subText 加显式 width（哪怕是条件
+        // Binding）会让 Row 的 implicitWidth 多一条待 polish 的绑定链，maxWidth
+        // 变 0 那一拍读不到新的自然宽（探针 A4 实测卡在 100、下一拍才 552）。
+        // 改由 Row 自己夹宽 + clip 兜底，所有子项保持隐式宽，同拍即准。
+        width: slot.maxWidth > 0 ? Math.min(implicitWidth, slot.maxWidth) : implicitWidth
+        clip: true
 
         SvgIcon {
             visible: slot.icon !== ""
@@ -115,11 +132,14 @@ Item {
         }
 
         Text {
+            id: subText
             visible: slot.sub !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: slot.sub
             color: th ? th.sub : "#C8C8C8"
             font.pixelSize: (th ? th.fsNote : 12) * slot.k
+            elide: Text.ElideRight
+            maximumLineCount: 1
         }
     }
 
