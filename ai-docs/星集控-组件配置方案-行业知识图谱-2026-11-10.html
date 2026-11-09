@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一份配置 · 一条判据 · 一个优先级 —— 星集控「组件配置方案」行业知识图谱</title>
+<style>
+:root{
+  --bg:#0d1117; --bg2:#131a24; --surface:#182130; --surface2:#1e2938; --surface3:#26344a;
+  --fg:#e8edf5; --fg2:#a8b6c8; --fg3:#71829a; --line:#2b3a50;
+  --accent:#2fb8c6; --accent2:#6ee7de; --accentBg:rgba(47,184,198,.14);
+  --warm:#f2b263; --violet:#a99bf5; --rose:#e88ba0; --green:#79d3a6;
+  --r:18px; --r2:12px; --sp:8px; --shadow:0 8px 32px rgba(0,0,0,.35);
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb; --bg2:#eaf0f7; --surface:#ffffff; --surface2:#f2f6fb; --surface3:#e3ebf5;
+  --fg:#1b2637; --fg2:#4c5d74; --fg3:#78899f; --line:#d7e0ec;
+  --accent:#0a7f8c; --accent2:#0a7f8c; --accentBg:rgba(10,127,140,.10);
+  --warm:#a96312; --violet:#6854c9; --rose:#b34a68; --green:#2b8a5c;
+  --shadow:0 8px 28px rgba(30,50,80,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.7;
+  -webkit-font-smoothing:antialiased;transition:background .35s,color .35s}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 96px}
+a{color:var(--accent2);text-decoration:none;border-bottom:1px dotted currentColor}
+a:hover{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface3);padding:2px 6px;border-radius:6px;color:var(--accent2)}
+.mono{font-family:var(--mono)}
+/* ── top bar ── */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+.top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.top b{font-size:14px;letter-spacing:.5px}
+.top .sub{font-size:12px;color:var(--fg3);margin-left:auto;font-family:var(--mono)}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface2);color:var(--fg2);
+  border-radius:999px;padding:6px 14px;font-size:12px;font-family:var(--sans);transition:.2s}
+.btn:hover{border-color:var(--accent);color:var(--accent2);background:var(--accentBg)}
+.btn.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent2)}
+/* ── hero ── */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;padding:72px 0 48px}
+.hero .kicker{font:600 12px/1 var(--mono);letter-spacing:2.4px;color:var(--accent);text-transform:uppercase;margin-bottom:22px}
+h1{font-size:clamp(30px,4.4vw,54px);line-height:1.24;margin:0 0 20px;font-weight:750;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--accent2);background:linear-gradient(transparent 68%,var(--accentBg) 68%)}
+.hero p{color:var(--fg2);font-size:16px;max-width:640px;margin:0 0 26px}
+.hero .chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 11px/1 var(--mono);padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg3);background:var(--surface)}
+.chip b{color:var(--accent2);font-weight:600}
+.clockbox{display:flex;justify-content:center}
+svg.clock{width:250px;height:250px;filter:drop-shadow(0 10px 30px rgba(47,184,198,.25))}
+/* ── section ── */
+section{margin-top:74px;scroll-margin-top:70px}
+.sechead{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sechead .no{font:700 12px/1 var(--mono);color:var(--accent);letter-spacing:2px}
+h2{font-size:clamp(22px,2.8vw,32px);margin:0;font-weight:700;letter-spacing:-.5px}
+.sechead .en{font:400 12px/1 var(--mono);color:var(--fg3);margin-left:auto;letter-spacing:1px}
+.lead{color:var(--fg2);max-width:820px;margin:10px 0 30px;font-size:15px}
+.rule{height:1px;background:linear-gradient(90deg,var(--accent),var(--line) 22%,transparent);margin:0 0 30px}
+/* ── quote ── */
+blockquote{margin:0;padding:24px 28px;background:var(--surface);border-left:3px solid var(--accent);
+  border-radius:0 var(--r2) var(--r2) 0;font-size:17px;color:var(--fg);position:relative}
+blockquote .src{display:block;margin-top:12px;font:500 11px/1 var(--mono);color:var(--fg3)}
+blockquote .mark{position:absolute;right:20px;top:8px;font:700 54px/1 Georgia,serif;color:var(--accentBg)}
+/* ── cards ── */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.card .idx{font:700 11px/1 var(--mono);color:var(--fg3);letter-spacing:1px}
+.card .yr{font:700 12px/1 var(--mono);color:var(--accent2);float:right}
+.card h3{font-size:18px;margin:14px 0 10px;font-weight:700}
+.card .tag{display:inline-block;font:600 10px/1 var(--mono);padding:5px 9px;border-radius:6px;
+  background:var(--accentBg);color:var(--accent2);margin-bottom:12px;letter-spacing:.5px}
+.card p{font-size:13.5px;color:var(--fg2);margin:0 0 12px}
+.card .map{font-size:12px;color:var(--fg3);border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+.card .map b{color:var(--green);font-weight:600}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c,var(--accent));opacity:.8}
+/* ── lineage ── */
+.lineage{display:flex;align-items:stretch;gap:0;margin:30px 0 6px;overflow-x:auto;padding-bottom:8px}
+.ln{flex:1;min-width:160px;position:relative;padding:18px 14px 0;border-top:2px solid var(--line)}
+.ln::before{content:"";position:absolute;top:-7px;left:14px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent)}
+.ln .y{font:700 12px/1 var(--mono);color:var(--accent2)}
+.ln .t{font-size:13px;font-weight:650;margin:8px 0 4px}
+.ln .d{font-size:11.5px;color:var(--fg3);line-height:1.55}
+/* ── matrix ── */
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:13px}
+th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface2);font:650 11px/1.4 var(--mono);letter-spacing:.6px;color:var(--fg3);text-transform:uppercase}
+td:first-child{font-weight:650;color:var(--fg)}
+tr:last-child td{border-bottom:0}
+td .yes{color:var(--green)} td .no{color:var(--fg3)} td .part{color:var(--warm)}
+tr.me td{background:var(--accentBg)}
+/* ── simulator ── */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
+.simrow{display:grid;grid-template-columns:1.05fr .95fr;gap:26px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:18px}
+.panel h4{margin:0 0 14px;font-size:13px;letter-spacing:.5px;color:var(--fg2);font-weight:650}
+.panel h4 small{float:right;font:400 10px/1 var(--mono);color:var(--fg3)}
+.ctl{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ctl label{font:600 11px/1 var(--mono);color:var(--fg3);min-width:52px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.days{display:flex;gap:5px;flex-wrap:wrap}
+.day{width:36px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--fg3);cursor:pointer;font:600 12px/1 var(--mono);transition:.18s}
+.day:hover{border-color:var(--accent)}
+.day.on{background:var(--accent);color:#06171b;border-color:var(--accent)}
+.timenow{font:700 26px/1 var(--mono);color:var(--accent2);letter-spacing:1px;margin:6px 0 2px}
+.ctxline{font:500 11px/1.6 var(--mono);color:var(--fg3)}
+/* heat grid */
+.heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;margin-top:6px}
+.heat .hh{font:500 9px/1 var(--mono);color:var(--fg3);display:flex;align-items:center;justify-content:center}
+.heat .dl{font:600 10px/1 var(--mono);color:var(--fg3);display:flex;align-items:center}
+.heat .cell{height:16px;border-radius:3px;cursor:pointer;border:1px solid transparent;transition:.15s;position:relative}
+.heat .cell:hover{transform:scale(1.35);z-index:3;border-color:var(--fg)}
+.heat .cell.cur{outline:2px solid var(--fg);outline-offset:1px;z-index:2}
+.heat .blank{height:16px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font:500 11px/1 var(--mono);color:var(--fg3)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* profiles */
+.prof{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:9px 10px;margin-bottom:8px;transition:.2s}
+.prof.win{border-color:var(--accent);background:var(--accentBg)}
+.prof.skip{opacity:.5}
+.prof .ord{font:700 12px/1 var(--mono);color:var(--fg3);width:20px;text-align:center}
+.prof .nm{flex:1;font-size:13px;font-weight:650}
+.prof .rl{font:500 10px/1 var(--mono);color:var(--fg3);margin-top:3px}
+.prof select{background:var(--surface2);color:var(--fg2);border:1px solid var(--line);border-radius:7px;
+  padding:5px 6px;font:500 11px var(--mono);outline:none}
+.prof .mv{cursor:pointer;border:1px solid var(--line);background:var(--surface2);color:var(--fg3);
+  width:24px;height:24px;border-radius:6px;font:700 12px/1 var(--mono)}
+.prof .mv:hover{color:var(--accent2);border-color:var(--accent)}
+.prof .st{font:700 10px/1 var(--mono);padding:4px 7px;border-radius:6px;white-space:nowrap}
+.st.hit{background:rgba(121,211,166,.18);color:var(--green)}
+.st.miss{background:var(--surface3);color:var(--fg3)}
+.st.skip{background:rgba(242,178,99,.14);color:var(--warm)}
+/* result */
+.result{margin-top:18px;border-radius:var(--r2);padding:18px 20px;background:var(--surface2);border:1px solid var(--line)}
+.result .big{font-size:19px;font-weight:700;margin:0 0 4px}
+.result .big b{color:var(--accent2)}
+.result .why{font:500 12px/1.7 var(--mono);color:var(--fg2);white-space:pre-wrap;margin-top:10px;
+  border-top:1px dashed var(--line);padding-top:12px}
+.toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--fg2);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--accent);width:15px;height:15px}
+.manualbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.manualbar .btn{font-size:11px;padding:5px 11px}
+/* evidence */
+.ev{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.evc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:20px;text-align:center}
+.evc .n{font:750 30px/1 var(--mono);color:var(--accent2);letter-spacing:-1px}
+.evc .l{font-size:11.5px;color:var(--fg3);margin-top:8px}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.tstep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:18px}
+.tstep .s{font:700 10px/1 var(--mono);color:var(--accent);letter-spacing:1px}
+.tstep .v{font:750 22px/1 var(--mono);margin:10px 0 8px}
+.tstep p{font-size:12px;color:var(--fg2);margin:0}
+.tstep.bad{border-color:var(--rose)} .tstep.bad .v{color:var(--rose)}
+.tstep.good{border-color:var(--green)} .tstep.good .v{color:var(--green)}
+/* source / footer */
+.srcs{columns:2;column-gap:36px;font-size:12.5px;color:var(--fg2)}
+.srcs li{margin-bottom:9px;break-inside:avoid}
+.srcs .u{font:400 10.5px/1.5 var(--mono);color:var(--fg3);display:block;word-break:break-all}
+footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:400 11.5px/1.9 var(--mono);color:var(--fg3)}
+.note{background:var(--surface2);border:1px dashed var(--line);border-radius:var(--r2);padding:16px 20px;
+  font-size:12.5px;color:var(--fg2);margin-top:18px}
+@media(max-width:900px){.hero,.simrow{grid-template-columns:1fr}.g4,.ev{grid-template-columns:repeat(2,1fr)}.clockbox{order:-1}}
+@media(max-width:600px){.g2,.g4,.ev,.timeline,.srcs{grid-template-columns:1fr}.wrap{padding:0 16px 60px}.top{padding:10px 16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · control-qt c45f731</span>
+  <button class="btn" id="themeBtn">切换浅色</button>
+</div>
+
+<div class="wrap">
+
+<!-- ═══════ HERO ═══════ -->
+<div class="hero">
+  <div>
+    <div class="kicker">Context → Configuration → Priority</div>
+    <h1>一份配置，<br>一条<em>判据</em>，<br>一个<em>优先级顺序</em>。</h1>
+    <p>五个互不相干的行业——班级大屏软件、数字标牌、普适计算、操作系统专注模式、内容寻址专利——
+    在四十年里各自撞上了同一个问题：<b>同一块屏幕，在不同时刻该显示什么，由谁说了算？</b>
+    它们的答案收敛成同一个形状。本报告把这个形状拆开，再让你亲手拨动它。</p>
+    <div class="chips">
+      <span class="chip"><b>4</b> 条技术谱系</span>
+      <span class="chip"><b>5</b> 个一手来源</span>
+      <span class="chip"><b>168</b> 个情境格</span>
+      <span class="chip"><b>1</b> 个可交互判定器</span>
+      <span class="chip">纯单文件 · 零依赖</span>
+    </div>
+  </div>
+  <div class="clockbox">
+    <!-- 情境钟：24 小时刻度 + 三层环，示意「时间是最古老的情境」 -->
+    <svg class="clock" viewBox="0 0 250 250" aria-label="情境钟示意图">
+      <defs>
+        <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2fb8c6"/><stop offset="1" stop-color="#a99bf5"/>
+        </linearGradient>
+        <radialGradient id="gB"><stop offset="0" stop-color="#2fb8c6" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#2fb8c6" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="125" cy="125" r="118" fill="url(#gB)"/>
+      <circle cx="125" cy="125" r="104" fill="none" stroke="#2b3a50" stroke-width="1"/>
+      <circle cx="125" cy="125" r="86" fill="none" stroke="url(#gA)" stroke-width="7"
+              stroke-dasharray="160 380" stroke-linecap="round" opacity=".9"/>
+      <circle cx="125" cy="125" r="68" fill="none" stroke="#a99bf5" stroke-width="3"
+              stroke-dasharray="90 337" stroke-linecap="round" opacity=".65"/>
+      <circle cx="125" cy="125" r="50" fill="none" stroke="#79d3a6" stroke-width="2"
+              stroke-dasharray="200 114" stroke-linecap="round" opacity=".55"/>
+      <g id="ticks"></g>
+      <circle cx="125" cy="125" r="4" fill="#e8edf5"/>
+      <text x="125" y="60" text-anchor="middle" fill="#71829a" font-family="monospace" font-size="9">08:00 上课时段</text>
+      <text x="125" y="198" text-anchor="middle" fill="#71829a" font-family="monospace" font-size="9">18:00 · weekday · cron</text>
+      <text x="125" y="128" text-anchor="middle" fill="#2fb8c6" font-family="monospace" font-size="11" font-weight="700">CTX</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ═══════ 01 官方原文 ═══════ -->
+<section id="official">
+  <div class="sechead"><span class="no">01</span><h2>被对齐的那一句原文</h2><span class="en">PRIMARY SOURCE · docs.classisland.tech</span></div>
+  <div class="rule"></div>
+  <p class="lead">不是「参考风格」，是把官方产品说明逐字读回来，找出我们缺的那一项能力。
+  ClassIsland 是班级大屏课表工具；它的《组件》页在讲完多行组件与四型容器之后，补了这一句：</p>
+  <blockquote>
+    <span class="mark">“</span>
+    组件配置方案：您可以在右上角创建、切换、导出和导入不同的组件配置方案。<br>
+    <b>同一时刻只能使用一种组件配置方案。</b>
+    <span class="src">— ClassIsland 官方文档《组件》· docs.classisland.tech/app/component/ （联网实读 HTTP 200）</span>
+  </blockquote>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card" style="--c:var(--violet)">
+      <span class="idx">配套 · 编辑模式</span><span class="yr">EDIT MODE</span>
+      <div class="tag">快捷切换档案</div>
+      <h3>入口长在「编辑」里，不长在「设置」里</h3>
+      <p>官方《编辑模式》页：「添加组件右侧的按钮能够打开组件配置页面，在该页面您可以快捷地切换当前启用的档案配置」；
+      另有「包裹到新容器（轮播/滚动/分组/堆叠）」「创建副本」等更多设置。</p>
+      <div class="map"><b>→ 本项目映射：</b>方案条挂在「外观与灵动岛」设置卡的看板编辑器内部，与结构编辑同屏，不另起第二套页面。</div>
+    </div>
+    <div class="card" style="--c:var(--warm)">
+      <span class="idx">配套 · 自动化</span><span class="yr">AUTOMATION</span>
+      <div class="tag">行动 / 规则集 / 触发器</div>
+      <h3>方案本身是一个「行动」</h3>
+      <p>官方《自动化》页把「组件配置方案」列为可执行行动（可修改的配置方案是不同的 json 文件）；
+      规则集含「当前时间状态是 / 科目是 / 天气是 / 前台窗口类名」等判据；触发器含「上课时 / 下课时 / 放学时 / cron / 规则集更新时」，并有「设置叠层 SettingsOverlay」与「恢复」机制。</p>
+      <div class="map"><b>→ 本项目映射：</b>方案 = 一份看板快照；判据复用既有 <code>island_rules::eval()</code>；触发器先用 60s 轮询 + 时间/星期判据，恢复机制（sticky 手动优先）先落地。</div>
+    </div>
+  </div>
+  <div class="note"><b>缺口判定（本轮唯一收敛点）：</b>前四批已做完「多行 × 四型容器 × 八种组件 × 按规则隐藏 × 外观覆盖链 × 拖拽排序 × 第三形态 board 接管岛展开态」——
+  结构能力齐了，但<b>只有一套看板</b>。没有配置方案，没有自动切换。所以这一批只补这两件事，不重构、不扩样式。</div>
+</section>
+
+<!-- ═══════ 02 行业四镜 ═══════ -->
+<section id="lenses">
+  <div class="sechead"><span class="no">02</span><h2>行业四镜：四个领域，同一个形状</h2><span class="en">FOUR LENSES · 1994 → 2026</span></div>
+  <div class="rule"></div>
+  <p class="lead">它们彼此不引用、不认识，却在「配置单元 / 判据 / 优先级 / 手动覆盖」四格上给出了几乎相同的答案。
+  这种收敛本身就是最硬的行业证据： invented 一次不算，独立撞上四次才算规律。</p>
+
+  <div class="grid g4">
+    <div class="card" style="--c:var(--accent)">
+      <span class="idx">LENS Ⅰ</span><span class="yr">2010s—</span>
+      <div class="tag">DIGITAL SIGNAGE</div>
+      <h3>时段编排 <small style="font-weight:400;color:var(--fg3);font-size:12px">dayparting</small></h3>
+      <p>Screenly 把播放内容组织成 <b>playlist + schedule</b>：一条播放列表在「什么时间段、哪些天」生效，官方《Scheduling overview / Common patterns》
+      直接把「按一天中的时段切内容」「工作日与周末不同」列为标准模式。屏幕不决定内容，<b>时间表决定内容</b>。</p>
+      <div class="map"><b>→</b> 方案 = 一份看板快照；<code>timeRange 08:00–18:00</code> 与 <code>weekday days[6,7]</code> 就是我们的 daypart 规则。</div>
+    </div>
+    <div class="card" style="--c:var(--violet)">
+      <span class="idx">LENS Ⅱ</span><span class="yr">1994 / 2001</span>
+      <div class="tag">CONTEXT-AWARE COMPUTING</div>
+      <h3>情境不是「时间」的同义词</h3>
+      <p>Schilit &amp; Theimer(1994) 提出 context-aware；Dey(2001) 给出被广泛引用的定义：
+      「<b>Context is any information that can be used to characterize the situation of an entity</b>」——
+      实体可以是人、地点或对象。时间只是其中一个维度，星期、位置、科目、前台窗口、天气都是。</p>
+      <div class="map"><b>→</b> 判据层不写死「时间」，而是 <code>EvalContext{vars, now, firedSignals}</code>；今天注入 <code>minuteOfDay / weekday / hour</code>，明天可注入科目与天气而不动方案结构。</div>
+    </div>
+    <div class="card" style="--c:var(--warm)">
+      <span class="idx">LENS Ⅲ</span><span class="yr">2020s</span>
+      <div class="tag">OS FOCUS MODES</div>
+      <h3>人 > 时间表（sticky）</h3>
+      <p>Apple 支持页「Turn on or schedule a Focus」与 Samsung「Modes and Routines」都允许按时间表自动开启专注模式，
+      但<b>手动开启会临时压住自动</b>——否则用户刚手动切过去，下一分钟被时间表抢回去，会像屏幕在跟人打架。</p>
+      <div class="map"><b>→</b> <code>switchSchemeInternal(id, manual=true)</code> 里 <code>autoSwitch=false</code>；QML 点方案即压自动，点「自动：关」才恢复。<b>手动优先是可用性的下限，不是锦上添花。</b></div>
+    </div>
+    <div class="card" style="--c:var(--rose)">
+      <span class="idx">LENS Ⅳ</span><span class="yr">US2018</span>
+      <div class="tag">CONTENT ADDRESSING</div>
+      <h3>条件绑定到内容文件</h3>
+      <p>专利 <b>US20180089717A1</b> 把这套机制写成权利要求式的一句话：
+      「<b>Display Criteria are User conditions assigned to specific Content files to determine what Content to display and when</b>」。
+      注意它把「条件」与「内容文件」显式分开——配置是可交换的数据，不是代码。</p>
+      <div class="map"><b>→</b> 方案库存独立 JSON 信封 <code>stelarith.island.board.schemes</code>；导出/导入<b>只带方案定义，不带本机运行态</b>（activeId / autoSwitch 不随包走）。</div>
+    </div>
+  </div>
+
+  <div class="lineage" aria-label="技术谱系时间轴">
+    <div class="ln"><div class="y">1994</div><div class="t">情境感知被命名</div><div class="d">Schilit &amp; Theimer：软件应感知「在哪、和谁、附近有什么」。</div></div>
+    <div class="ln"><div class="y">2001</div><div class="t">Dey 给出定义</div><div class="d">任何可用来刻画实体处境的信息都是 context，维度开放。</div></div>
+    <div class="ln"><div class="y">2010s</div><div class="t">数字标牌 dayparting</div><div class="d">播放列表 + 时段/星期排程成为行业标配，条件与内容分离。</div></div>
+    <div class="ln"><div class="y">2018</div><div class="t">条件→内容写进专利</div><div class="d">US20180089717A1：Display Criteria 绑定到 Content files。</div></div>
+    <div class="ln"><div class="y">2020s</div><div class="t">OS 专注模式</div><div class="d">按时间表自动开启，手动优先；规则集进入消费级 UI。</div></div>
+    <div class="ln" style="border-top-color:var(--accent)"><div class="y">2026</div><div class="t">班级大屏收敛</div><div class="d">ClassIsland「组件配置方案」+ 自动化规则集；星集控第五批对齐。</div></div>
+  </div>
+</section>
+
+<!-- ═══════ 03 交互模拟器 ═══════ -->
+<section id="sim">
+  <div class="sechead"><span class="no">03</span><h2>把规律拨动起来：情境切换模拟器</h2><span class="en">LIVE · selectByRule 的可执行镜像</span></div>
+  <div class="rule"></div>
+  <p class="lead">下面的判定器<b>逐条复刻本批 C++ 语义</b>（不是示意动画）：数组顺序 = 优先级、首个命中即返回、
+  <code>null</code> 规则跳过、全不命中<b>保持现状</b>、<code>timeRange</code> 支持跨零点、<code>weekday</code> 用 ISO 1=Mon..7=Sun。
+  拖动时间、点星期、点热力格、改规则、上下调优先级，右侧立刻给出「命中哪一套」和逐条求值轨迹。</p>
+
+  <div class="sim">
+    <div class="simrow">
+      <!-- 左：情境输入 -->
+      <div>
+        <div class="panel">
+          <h4>① 情境输入 <small>EvalContext</small></h4>
+          <div class="ctl">
+            <label>时刻</label>
+            <input type="range" id="hourRange" min="0" max="1439" step="10" value="600">
+          </div>
+          <div class="timenow" id="timeNow">10:00</div>
+          <div class="ctxline" id="ctxLine">minuteOfDay=600 · weekday=1 (Mon) · hour=10</div>
+          <div class="ctl" style="margin-top:16px;margin-bottom:6px"><label>星期</label></div>
+          <div class="days" id="days"></div>
+          <div class="ctl" style="margin-top:18px">
+            <label class="toggle"><input type="checkbox" id="manualChk"> 手动优先（sticky）</label>
+          </div>
+          <div class="manualbar" id="manualBar"></div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h4>② 情境热力图 <small>7 天 × 24 时 = 168 格 · 点格子即跳到该情境</small></h4>
+          <div class="heat" id="heat"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+
+      <!-- 右：方案与结果 -->
+      <div>
+        <div class="panel">
+          <h4>③ 方案栈 <small>数组顺序 = 优先级 · ↑↓ 调序</small></h4>
+          <div id="profList"></div>
+          <div style="font:400 11px/1.6 var(--mono);color:var(--fg3);margin-top:10px">
+            规则词表来自 <code>hideRulePreset()</code>：off=Null / classTime=timeRange 08:00–18:00 /
+            weekend=weekday[6,7] / always={"kind":"always"}（兜底放最后）。
+          </div>
+        </div>
+        <div class="result">
+          <div class="big">当前生效：<b id="winName">—</b></div>
+          <div class="ctxline" id="winSub">—</div>
+          <div class="why" id="trace"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>为什么热力图比截图更能说明问题：</b>一条规则在「周三 10:00」命中，不代表它在「周六 10:00」也命中。
+  168 格把一整周的判定结果一次摊开——这正是 <code>weekday</code> 与 <code>timeRange</code> 叠加后的真实形状，
+  也是「全不命中保持现状」那几块深色空白的来历（不跳默认、不闪）。</div>
+</section>
+
+<!-- ═══════ 04 对标矩阵 ═══════ -->
+<section id="matrix">
+  <div class="sechead"><span class="no">04</span><h2>对标矩阵：谁把哪几格填上了</h2><span class="en">CROSS-INDUSTRY MATRIX</span></div>
+  <div class="rule"></div>
+  <table>
+    <thead><tr><th style="width:19%">维度</th><th>ClassIsland<br><small>班级大屏</small></th><th>Screenly<br><small>数字标牌</small></th><th>Apple / Samsung<br><small>OS 专注</small></th><th>星集控 · 本批<br><small>灵动岛 board</small></th></tr></thead>
+    <tbody>
+      <tr><td>配置单元</td><td>组件配置方案<br><span class="part">不同 json 文件</span></td><td>playlist<br><span class="part">内容列表</span></td><td>Focus / Mode<br><span class="part">系统状态</span></td><td>看板快照 + 方案信封<br><span class="part">Profile{id,label,board,rule}</span></td></tr>
+      <tr><td>判据来源</td><td>规则集：时间状态 / 科目 / 天气 / 前台窗口</td><td>时段 + 星期 + 优先级</td><td>时间表 / 位置 / App / 连接</td><td>复用 <code>island_rules::eval()</code><br><span class="part">timeRange / weekday / always + 可扩展 vars</span></td></tr>
+      <tr><td>触发器</td><td class="yes">上课 / 下课 / 放学 / cron / 规则集更新</td><td class="yes">排程时钟</td><td class="yes">系统计时 + 传感器</td><td class="part">60s QTimer 轮询（只建不启）<br>+ setHideRuleVar 即时重判</td></tr>
+      <tr><td>优先级</td><td class="part">行动列表顺序 / 恢复机制</td><td class="yes">排程优先级显式</td><td class="yes">手动 &gt; 自动</td><td class="yes"><b>数组顺序 = 优先级，首个命中即返回</b></td></tr>
+      <tr><td>手动覆盖</td><td class="yes">右上角快捷切换 + SettingsOverlay 恢复</td><td class="no">运维覆盖偏人工</td><td class="yes">sticky 手动优先</td><td class="yes">点方案即压自动（manual=true）</td></tr>
+      <tr><td>无一命中</td><td class="part">叠层恢复</td><td class="part">回落到默认播放列表</td><td class="part">回到常态</td><td class="yes"><b>保持现状，不跳默认、不闪</b></td></tr>
+      <tr><td>交换 / 迁移</td><td class="yes">导出 / 导入配置方案</td><td class="part">控制台下发</td><td class="no">账户同步</td><td class="yes">导出定义 + mergeImport（同 id 覆盖、新 id 追加）</td></tr>
+      <tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>三条单一真源决策（本批没有另起炉灶）：</b>
+  ① 判据<b>不新写求值器</b>，复用 <code>island_rules::eval()</code>——与「按规则隐藏」「自动化条件」同词表同红线（未知判假 / 空表达式判真 / 深度&gt;16 整棵判假 / 跨零点）；
+  ② 规则形状<b>不新写词表</b>，取 <code>IslandBoardVisibility::hideRulePreset()</code>，本层只换中文名；
+  ③ 判定时间由门面注入 <code>JudgementClock::now()</code>，与 <code>flatRow</code> 显隐同一 ctx。
+  两条真源必然漂移——这条纪律比功能本身更值钱。</div>
+</section>
+
+<!-- ═══════ 05 证据墙 ═══════ -->
+<section id="evidence">
+  <div class="sechead"><span class="no">05</span><h2>证据墙：知识要能落回可执行的断言</h2><span class="en">PROBE WALL · 全部实跑</span></div>
+  <div class="rule"></div>
+  <div class="ev">
+    <div class="evc"><div class="n">237/0</div><div class="l">纯逻辑探针<br>_island_board_probe.py<br><span class="mono" style="color:var(--accent2)">原 169 + S 组 68</span></div></div>
+    <div class="evc"><div class="n">171/0</div><div class="l">离屏上屏探针<br>_island_board_card_probe.py<br><span class="mono" style="color:var(--accent2)">原 105 + R12 组</span></div></div>
+    <div class="evc"><div class="n">12<span style="font-size:16px">/14</span></div><div class="l">node 门禁绿<br>2 红均属他线 / 历史欠账<br><span class="mono" style="color:var(--accent2)">已实证归属</span></div></div>
+    <div class="evc"><div class="n">45</div><div class="l">方案条可见 Text 全上屏<br>前景像素 7372 · 卡片高 216<br><span class="mono" style="color:var(--accent2)">grabWindow 抓帧</span></div></div>
+  </div>
+
+  <div class="timeline">
+    <div class="tstep"><div class="s">STEP 1 · 断言先红</div><div class="v">169 / 2</div>
+      <p>R12-13b「交换文件可被回读」、R12-13c「删掉 daily 后导入仍能合并」双双判红。不是探针写错，是<b>真实 C++ bug</b>。</p></div>
+    <div class="tstep bad"><div class="s">STEP 2 · 根因</div><div class="v" style="font-size:15px;line-height:1.4">activeId = "daily"</div>
+      <p><code>transferSchemes(true)</code> 把导出包活性写死为默认 id；删掉「日常」后包里只剩 exam，
+      <code>Store::fromJson</code> 的 <code>!has(s, s.activeId)</code> 把整个信封判坏 ⇒ 导入恒返 <code>-1</code>。</p></div>
+    <div class="tstep good"><div class="s">STEP 3 · 修复后全绿</div><div class="v">171 / 0</div>
+      <p><code>def.activeId = def.profiles.isEmpty() ? kDefaultId : def.profiles.first().id</code>——
+      取包内第一套：既不带本机「哪套在用」的运行态，又保证信封合法。<code>mergeImport</code> 只读 profiles，中性语义不变。</p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="note" style="margin:0"><b>门禁 2 红归属（按撞车铁律不碰、只在提交信息记账）：</b><br>
+      · <code>test-file-size</code> 3 项全在 <b>Stelarith-viewer-qt</b>：<code>viewerbackend.cpp</code> 登记 2282→现在 2405、<code>.h</code> 登记 1098→现在 1126、<code>ClassDeviceTile.qml</code> 210 行 / 红线 200。<br>
+      · <code>test-module-registry</code> 9/1「没解析出 kActionNames」：门禁脚本 <code>test-module-registry.mjs:167</code> 在 <code>src/main.cpp</code> 找 <code>kActionNames[]</code>，真定义早已拆到 <code>src/action/action_caps.cpp:7</code>；<code>git show HEAD:src/main.cpp</code> 同样 0 命中 ⇒ 门禁自身没跟上 domain 拆分的历史欠账。</div>
+    <div class="note" style="margin:0"><b>未验证（如实记账）：</b><br>
+      真机方案条红/绿高亮、果冻动效、深浅两色未肉眼核验；真实 60s timer 跨情境切换未跑长钟（用 <code>JudgementClock::install</code> 时间旅行 + 直接 <code>evaluateAutoSwitch()</code> 等价覆盖）；
+      <code>%LOCALAPPDATA%</code> 跨会话 / 多实例并发写未验（探针隔离到 <code>build/_board_card_schemes</code>）；跨设备文件交换未验；未出安装包、未动生产部署、未跑 OTA 全链路。</div>
+  </div>
+</section>
+
+<!-- ═══════ 06 来源 ═══════ -->
+<section id="sources">
+  <div class="sechead"><span class="no">06</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+  <div class="rule"></div>
+  <ul class="srcs">
+    <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
+      <span class="u">https://docs.classisland.tech/app/component/</span></li>
+    <li>ClassIsland 官方文档《编辑模式》——快捷切换档案 / 包裹到新容器 / 创建副本
+      <span class="u">https://docs.classisland.tech/app/component/editmode.html</span></li>
+    <li>ClassIsland 官方文档《自动化》——行动：组件配置方案 / 规则集 / 触发器 / SettingsOverlay 恢复
+      <span class="u">https://docs.classisland.tech/app/automation.html</span></li>
+    <li>Screenly《Scheduling overview · Common patterns》与《What scheduling is》——dayparting / 时段 playlist
+      <span class="u">https://stage.screenly.io/docs/scheduling/overview/common-patterns/ · https://www.screenly.io/concepts/scheduling/what-scheduling-is/</span></li>
+    <li>Dey, A. K.(2001) 情境感知定义 —— 「Context is any information that can be used to characterize the situation of an entity」
+      <span class="u">theses.hal.science / theses.fr（定义原文与佐证）</span></li>
+    <li>Apple 支持《Turn on or schedule a Focus》· Samsung《Modes and Routines》——按时间表自动开启、手动优先
+      <span class="u">support.apple.com / samsung.com</span></li>
+    <li>专利 US20180089717A1 —— 「Display Criteria are User conditions assigned to specific Content files to determine what Content to display and when」
+      <span class="u">patents.google.com/patent/US20180089717A1</span></li>
+    <li>本地实证：本仓 <code>IslandBoardProfiles.h</code> / <code>IslandBoardModel.cpp</code> / <code>IslandBoardVisibility.h</code> / <code>IslandRuleExpr.h</code> 与两枚探针日志（237/0、171/0）</li>
+  </ul>
+  <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
+  改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。</div>
+</section>
+
+<footer>
+  星集控 · 中程开发第五批 · 组件配置方案 + 情境自动切换<br>
+  control-qt <b>c45f731</b>（8 文件 / +1338 −13）· 指挥台指针已回写 · 单文件报告零外部依赖<br>
+  本报告中的模拟器是 <code>selectByRule(store, ctx)</code> 的 JavaScript 镜像，用于把行业规律变成可拨动的东西；真值以 C++ 探针断言为准。
+</footer>
+</div>
+
+<script>
+/* ═══════════ 情境钟刻度 ═══════════ */
+(function(){
+  const g=document.getElementById('ticks');
+  for(let i=0;i<24;i++){
+    const a=(i/24)*Math.PI*2-Math.PI/2, r1=98, r2=i%6===0?88:93;
+    const x1=125+r1*Math.cos(a), y1=125+r1*Math.sin(a);
+    const x2=125+r2*Math.cos(a), y2=125+r2*Math.sin(a);
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.setAttribute('stroke',i%6===0?'#2fb8c6':'#2b3a50');l.setAttribute('stroke-width',i%6===0?2:1);
+    g.appendChild(l);
+  }
+})();
+
+/* ═══════════ 判定器：IslandBoardProfiles::selectByRule 的 JS 镜像 ═══════════ */
+const DAY_NAMES=['一','二','三','四','五','六','日'];         // index 0..6 → ISO 1..7
+const RULE_LABEL={off:'不自动',classTime:'上课时段',weekend:'周末',always:'始终兜底'};
+const COLORS={daily:'#2fb8c6',exam:'#f2b263',night:'#a99bf5',spare:'#79d3a6',none:'#33445c'};
+let profiles=[
+  {id:'daily', label:'日常',   rule:'weekend'},
+  {id:'exam',  label:'考试模式', rule:'classTime'},
+  {id:'night', label:'放学后',  rule:'off'},
+  {id:'spare', label:'兜底',    rule:'always'}
+];
+let state={minute:600, day:1, manual:false, pinned:null, current:'daily'};
+
+function pad(n){return n<10?'0'+n:''+n;}
+function hhmm(m){return pad(Math.floor(m/60))+':'+pad(m%60);}
+function parseHH(s){const p=s.split(':');return (+p[0])*60+(+p[1]);}
+
+/* 复刻 island_rules::evalNode 的相关分支：未知判假 / 空判真 / timeRange 跨零点 / weekday 空集合判假 */
+function evalRule(kind, ctx){
+  if(kind==='off'||kind===null||kind===undefined) return {skip:true,ok:false,why:'null 规则 → 跳过（不参与命中）'};
+  if(kind==='always') return {skip:false,ok:true,why:'{"kind":"always"} → 恒真（兜底）'};
+  if(kind==='classTime'){
+    const a=parseHH('08:00'), b=parseHH('18:00');              // hideRulePreset(classTime)
+    const t=ctx.minute, ok=(a<=b)?(t>=a&&t<b):(t>=a||t<b);     // 支持跨零点
+    return {skip:false,ok,why:'timeRange 08:00–18:00 → minuteOfDay='+t+(ok?' 落在区间内':' 不在区间内')};
+  }
+  if(kind==='weekend'){
+    const days=[6,7], ok=days.indexOf(ctx.weekday)>=0;         // ISO 6=Sat 7=Sun
+    return {skip:false,ok,why:'weekday days[6,7] → weekday='+ctx.weekday+(ok?' 命中周末':' 工作日')};
+  }
+  return {skip:false,ok:false,why:'未知 kind → 判假（红线）'};
+}
+
+/* 数组顺序 = 优先级；首个命中即返回；全不命中返回空串（保持现状） */
+function selectByRule(ctx){
+  const trace=[];
+  for(let i=0;i<profiles.length;i++){
+    const p=profiles[i], r=evalRule(p.rule,ctx);
+    trace.push((i+1)+'. ['+p.id+'] '+RULE_LABEL[p.rule]+' → '+(r.skip?'跳过':(r.ok?'命中':''))+'  '+r.why);
+    if(r.skip) continue;
+    if(r.ok){ trace.push('   ⇒ 首个命中，返回 "'+p.id+'"，其后不再求值'); return {win:p.id,trace}; }
+  }
+  trace.push('   ⇒ 全不命中 → 返回空串，保持现状（不跳默认、不闪）');
+  return {win:'',trace};
+}
+function ctxOf(minute,day){return {minute:minute,weekday:day,hour:Math.floor(minute/60),now:{minute:minute,weekday:day}};}
+
+/* ═══════════ UI ═══════════ */
+const $=id=>document.getElementById(id);
+function renderDays(){
+  const box=$('days');box.innerHTML='';
+  for(let d=1;d<=7;d++){
+    const b=document.createElement('button');
+    b.className='day'+(state.day===d?' on':'');b.textContent=DAY_NAMES[d-1];
+    b.onclick=()=>{state.day=d;renderAll();};
+    box.appendChild(b);
+  }
+}
+function renderProfiles(ctx,result){
+  const box=$('profList');box.innerHTML='';
+  profiles.forEach((p,i)=>{
+    const r=evalRule(p.rule,ctx);
+    const isWin=result.win===p.id && !state.manual;
+    const row=document.createElement('div');
+    row.className='prof'+(isWin?' win':'')+(r.skip?' skip':'');
+    const st=r.skip?'<span class="st skip">跳过</span>':(r.ok?'<span class="st hit">命中</span>':'<span class="st miss">未中</span>');
+    row.innerHTML='<span class="ord">'+(i+1)+'</span>'+
+      '<div style="flex:1"><div class="nm">'+p.label+' <span style="font:400 10px var(--mono);color:var(--fg3)">'+p.id+'</span></div>'+
+      '<div class="rl">'+RULE_LABEL[p.rule]+'</div></div>'+ st +
+      '<select data-i="'+i+'">'+
+        Object.keys(RULE_LABEL).map(k=>'<option value="'+k+'"'+(p.rule===k?' selected':'')+'>'+RULE_LABEL[k]+'</option>').join('')+
+      '</select>'+
+      '<button class="mv" data-mv="up" data-i="'+i+'" title="上移（提高优先级）">↑</button>'+
+      '<button class="mv" data-mv="down" data-i="'+i+'" title="下移">↓</button>';
+    box.appendChild(row);
+  });
+  box.querySelectorAll('select').forEach(s=>s.onchange=e=>{
+    profiles[+e.target.dataset.i].rule=e.target.value;renderAll();
+  });
+  box.querySelectorAll('.mv').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,j=b.dataset.mv==='up'?i-1:i+1;
+    if(j<0||j>=profiles.length)return;
+    const t=profiles[i];profiles[i]=profiles[j];profiles[j]=t;renderAll();
+  });
+}
+function colorOf(win){
+  if(!win) return COLORS.none;
+  const p=profiles.find(x=>x.id===win);
+  return COLORS[p?p.id:'none']||COLORS.none;
+}
+function renderHeat(){
+  const box=$('heat');box.innerHTML='';
+  const head=document.createElement('div');head.className='blank';box.appendChild(head);
+  for(let h=0;h<24;h++){
+    const c=document.createElement('div');c.className='hh';c.textContent=h%3===0?pad(h):'';box.appendChild(c);
+  }
+  for(let d=1;d<=7;d++){
+    const lab=document.createElement('div');lab.className='dl';lab.textContent=DAY_NAMES[d-1];box.appendChild(lab);
+    for(let h=0;h<24;h++){
+      const m=h*60, res=selectByRule(ctxOf(m,d));
+      const cell=document.createElement('div');
+      cell.className='cell'+(state.day===d&&Math.floor(state.minute/60)===h?' cur':'');
+      cell.style.background=colorOf(res.win);
+      cell.title=DAY_NAMES[d-1]+' '+pad(h)+':00 → '+(res.win?profiles.find(p=>p.id===res.win).label:'保持现状');
+      cell.onclick=()=>{state.day=d;state.minute=h*60;$('hourRange').value=m;renderAll();};
+      box.appendChild(cell);
+    }
+  }
+  const lg=$('legend');lg.innerHTML='';
+  const items=[['日常','daily'],['考试模式','exam'],['放学后','night'],['兜底','spare'],['保持现状','none']];
+  items.forEach(([name,key])=>{
+    const s=document.createElement('span');s.innerHTML='<i style="background:'+colorOf(key==='none'?'':key)+'"></i>'+name;lg.appendChild(s);
+  });
+}
+function renderManualBar(){
+  const box=$('manualBar');box.innerHTML='';
+  profiles.forEach(p=>{
+    const b=document.createElement('button');
+    b.className='btn'+(state.pinned===p.id?' on':'');
+    b.textContent='手动 · '+p.label;
+    b.onclick=()=>{state.pinned=p.id;state.manual=true;$('manualChk').checked=true;renderAll();};
+    box.appendChild(b);
+  });
+  const clr=document.createElement('button');clr.className='btn';clr.textContent='恢复自动';
+  clr.onclick=()=>{state.manual=false;state.pinned=null;$('manualChk').checked=false;renderAll();};
+  box.appendChild(clr);
+}
+function renderAll(){
+  const ctx=ctxOf(state.minute,state.day);
+  const res=selectByRule(ctx);
+  const autoWin=res.win;
+  /* 手动优先：pinned 压住自动；自动不命中则保持现状 */
+  const win=state.manual&&state.pinned?state.pinned:(autoWin||state.current);
+  if(autoWin) state.current=autoWin;
+  $('hourRange').value=state.minute;
+  $('timeNow').textContent=hhmm(state.minute);
+  $('ctxLine').textContent='minuteOfDay='+state.minute+' · weekday='+state.day+' ('+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][state.day-1]+') · hour='+ctx.hour;
+  renderDays();renderProfiles(ctx,res);renderHeat();renderManualBar();
+  const p=profiles.find(x=>x.id===win);
+  $('winName').textContent=p?p.label:'（保持现状）';
+  $('winSub').textContent=state.manual
+    ? '手动优先已生效 → 压住自动切换；自动本会选中「'+(autoWin?(profiles.find(x=>x.id===autoWin)||{}).label:'保持现状')+'」'
+    : (autoWin?'自动命中第 '+(profiles.findIndex(x=>x.id===autoWin)+1)+' 条规则 · 情境自动：开':'自动全不命中 → 保持现状（不跳默认）');
+  let tr='判定轨迹（数组顺序 = 优先级，首个命中即返回）\n'+res.trace.join('\n');
+  if(state.manual) tr+='\n\n[sticky] manual=true → autoSwitch=false，跳过自动结果';
+  $('trace').textContent=tr;
+}
+$('hourRange').oninput=e=>{state.minute=+e.target.value;renderAll();};
+$('manualChk').onchange=e=>{state.manual=e.target.checked;if(!state.manual)state.pinned=null;renderAll();};
+$('themeBtn').onclick=()=>{
+  const light=document.documentElement.getAttribute('data-theme')==='light';
+  document.documentElement.setAttribute('data-theme',light?'dark':'light');
+  $('themeBtn').textContent=light?'切换浅色':'切换深色';
+};
+renderAll();
+</script>
+</body>
+</html>
