@@ -161,6 +161,42 @@ input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
 .tstep p{font-size:12px;color:var(--fg2);margin:0}
 .tstep.bad{border-color:var(--rose)} .tstep.bad .v{color:var(--rose)}
 .tstep.good{border-color:var(--green)} .tstep.good .v{color:var(--green)}
+/* ── 08 档案交换 · 解剖台 ── */
+.exg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.exp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:20px;box-shadow:var(--shadow)}
+.exp h4{margin:0 0 4px;font-size:15px;font-weight:700}
+.exp .hint{font:500 11px/1.6 var(--mono);color:var(--fg3);margin:0 0 14px}
+.exentry{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;margin-bottom:9px;cursor:pointer;transition:.18s}
+.exentry:hover{border-color:var(--accent)}
+.exentry.on{border-color:var(--accent);background:var(--accentBg)}
+.exentry .pk{font:700 13px/1 var(--mono);color:var(--accent2);width:22px}
+.exentry .nm{flex:1;font:600 12px/1.3 var(--mono);word-break:break-all}
+.exentry .sz{font:500 10px/1 var(--mono);color:var(--fg3)}
+.exjson{font:500 11px/1.7 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--fg2);
+  background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px;min-height:150px;max-height:260px;overflow:auto}
+.exgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:12px}
+.excell{height:34px;border-radius:6px;border:1px solid var(--line);background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;font:600 11px/1 var(--sans);
+  color:var(--fg2);cursor:pointer;transition:.15s;user-select:none}
+.excell.head{font:700 10px/1 var(--mono);color:var(--fg3);background:transparent;border-color:transparent;cursor:default}
+.excell.slot{font:600 10px/1 var(--mono);color:var(--fg3);background:transparent;border-color:transparent;cursor:default}
+.excell.has{background:var(--accentBg);color:var(--accent2);border-color:var(--accent)}
+.excell.bad{background:rgba(232,139,160,.16);color:var(--rose);border-color:var(--rose)}
+.exlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font:500 11px/1 var(--mono);color:var(--fg3)}
+.exlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.exbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px;align-items:center}
+.exbar .btn.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent2)}
+.exout{font:500 11.5px/1.8 var(--mono);color:var(--fg2);white-space:pre-wrap;
+  background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px;min-height:132px;max-height:230px;overflow:auto}
+.exflow{display:flex;gap:0;align-items:stretch;overflow-x:auto;margin:22px 0 6px;padding-bottom:8px}
+.exstep{flex:1;min-width:150px;padding:16px 14px 0;border-top:2px solid var(--line);position:relative}
+.exstep::before{content:"";position:absolute;top:-7px;left:12px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent)}
+.exstep .n{font:700 11px/1 var(--mono);color:var(--accent2)}
+.exstep .t{font-size:12.5px;font-weight:650;margin:8px 0 5px}
+.exstep .d{font-size:11px;color:var(--fg3);line-height:1.55}
+@media(max-width:900px){.exg{grid-template-columns:1fr}.exgrid{grid-template-columns:repeat(8,1fr)}}
 /* source / footer */
 .srcs{columns:2;column-gap:36px;font-size:12.5px;color:var(--fg2)}
 .srcs li{margin-bottom:9px;break-inside:avoid}
@@ -220,7 +256,7 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 <body>
 <div class="top">
   <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
-  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第六批 · 触发与恢复</span>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第 4 批 · 档案交换格式</span>
   <button class="btn" id="themeBtn">切换浅色</button>
 </div>
 
@@ -238,7 +274,8 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
       <span class="chip"><b>6</b> 条技术谱系</span>
       <span class="chip"><b>11</b> 个一手来源</span>
       <span class="chip"><b>168 + 8</b> 个情境格 / 故事板步</span>
-      <span class="chip"><b>2</b> 个可交互判定器</span>
+      <span class="chip"><b>3</b> 个可交互判定器</span>
+       <span class="chip"><b>4</b> 页官方开发文档</span>
       <span class="chip">纯单文件 · 零依赖</span>
     </div>
   </div>
@@ -468,6 +505,13 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <b>反向验证</b>：把 <code>advance()</code> 的 <code>Revert</code> 临时改成 <code>None</code> ⇒ <b>203 / 3</b>（R13-6f / 6h / 8f 精确判红），改回 ⇒ <b>206 / 0</b>。
     门禁 <b>12 / 14</b> 绿（2 红仍为他线 / 历史欠账，逐字同第五批）；<code>Q_INVOKABLE</code> 恰好 30、cpp 598/600、.h 280/300、纯头 283/300、QML 198/200，无一触线。</div>
 
+
+  <div class="note" style="margin-top:18px"><b>第 4 批增量（CLES + Excel 课表导入导出 · 纯函数地基）：</b>
+    C++ 探针 <b>54 / 0</b>（Z 组 8 / X 组 10 / E 组 12 / C 组 7 的归并终值：zip 往返 + crc32 对照 Python <code>zlib.crc32</code>=0x4dae969f + wbits=−15 + XML 转义 + 表头定位 + 列换序 + 未知课程不静默丢 + manifest/版本拒/缺件/空档案）；
+    <b>真读器交叉验证 12 条全 PASS</b>：openpyxl 3.1.5 打开单表「课表」、表头 A1/B1/C1/I1、C2=语文、E3=数学、空格 None、<code>数学 &lt;必修&gt; &amp; "A"</code> 特殊字符完整往返；Python <code>zipfile.testzip()</code> 验 CRC、两条目、manifest <code>format=stelarith-cles</code>/<code>version=1</code>。
+    <b>反向验证 8 / 8 精确 HIT</b>：crc32 归零→Z3、wbits 改 15→Z2(18 fails)、不转义尖括号→X3、全角括号不归一→E9、表头判定卡死→E2(11 fails)、cles 不校验版本→C3、cles 不写本体→C2、周日改名→E1c ⇒ 证明 54 条不是恒真假绿。
+    <b>门禁 12 / 14</b>（2 红逐字同历史欠账，见下）；三纯头 <b>226 / 220 / 280</b> 行全在 300 红线内、零新增构建依赖、零 moc、<code>src/main.cpp</code> 与 <code>CMakeLists.txt</code> 均未动。
+     HTML 报告用 <code>node vm</code> + DOM stub 实跑内联脚本 <b>92 / 0</b>（A–H 旧 54 条 + I 第 07 章静态抽查 16 条 + J 解剖台语义 22 条），并出 <b>三张 headless Edge 视觉证据</b>：官方原文与四件配套 / 解剖台真实运行态 / 浅色主题。</div>
   <div class="grid g2" style="margin-top:18px">
     <div class="note" style="margin:0"><b>门禁 2 红归属（按撞车铁律不碰、只在提交信息记账）：</b><br>
       · <code>test-file-size</code> 3 项全在 <b>Stelarith-viewer-qt</b>：<code>viewerbackend.cpp</code> 登记 2282→现在 2405、<code>.h</code> 登记 1098→现在 1126、<code>ClassDeviceTile.qml</code> 210 行 / 红线 200。<br>
@@ -636,8 +680,111 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 </section>
 
 <!-- ═══════ 07 来源 ═══════ -->
+<!-- ═══════ 07 档案交换：一份档案怎么在软件之间旅行 ═══════ -->
+<section id="exchange">
+  <div class="sechead"><span class="no">07</span><h2>一份档案，怎么在软件之间旅行</h2><span class="en">ARCHIVE EXCHANGE · CSES / 集控 / 备份 / 纯头地基</span></div>
+  <div class="rule"></div>
+  <p class="lead">前面六章都在讲「同一台机器上，配置怎么随情境切换」。这一章换一个轴：<b>同一份课表，怎么离开这台机器、到另一台机器上还是它自己</b>。
+  这是 ClassIsland 官方《迁移课表 / 档案编辑 / 应用数据备份 / 集控》四页共同回答的问题，也是第 4 批「CLES + Excel 导入导出」真正对齐的那一层。</p>
+
+  <div class="grid g2" style="margin-top:18px">
+    <blockquote><span class="mark">“</span>
+      ClassIsland 软件内提供有导入入口，可以从 <b>CSES（仅课表）</b>、ClassIsland 1.x、Class Widgets 1.2 快捷导入课程表数据。
+      <b>CSES</b>：全名 <b>The Course Schedule Exchange Schema</b>，一种通用的课程表交换格式，用于在不同软件之间交换课程表。
+      <span class="src">docs.classisland.tech/app/migrate.html《迁移课表》· 官方原文 · HTTP 200 实读</span>
+    </blockquote>
+    <div class="note" style="margin:0"><b>一次查证纠偏（写进代码头注释）：</b><br>
+      点单原话「支持 <b>CLES</b> 文件」。按官方开发文档复核后确认：官方名称是 <b>CSES</b>（字母换位笔误）。
+      但 <code>migrate.html</code> 的全部非 asset 外链里<b>没有任何指向 CSES 规范的站点</b>——
+      <code>cseschema.org</code> / <code>cses.dev</code> / GitHub 仓库 / <code>r.jina.ai</code> 在本环境均不可达，
+      官方只给名字、全称、用途，<b>不给 schema 正文</b>。
+      ⇒ 星集控 <code>*.cles</code> 是<b>自定义窄交换包</b>，只借「交换格式」这个概念定位，<b>不冒充 CSES</b>；
+      将来 spec 可取时另做真正导入器，而不是把包改名充数。</div>
+  </div>
+
+  <h3 style="margin:30px 0 12px;font-size:17px">四件配套件：官方怎么让一份档案流动起来</h3>
+  <div class="grid g4">
+    <div class="card" style="--c:var(--accent)">
+      <span class="idx">OFFICIAL Ⅰ</span><div class="tag">PROFILE</div>
+      <h3>档案＝一个文件</h3>
+      <p>《档案编辑》原文：「课表、时间表和科目信息<b>都存储在一个文件中</b>，称为"档案"」。
+      档案管理可新建 / 打开文件夹 / <b>复制 U 盘转移到另一台电脑</b>；切换档案需重启应用。</p>
+      <div class="map"><b>→</b> 「一个文件装全部」是交换的物理前提；星集控 <code>*.cles</code> 里 <code>timetable.json</code> 原样透传归一化信封，不另发明一套。</div>
+    </div>
+    <div class="card" style="--c:var(--violet)">
+      <span class="idx">OFFICIAL Ⅱ</span><div class="tag">CSES</div>
+      <h3>跨软件的交换格式名</h3>
+      <p>导入路径＝托盘 → 档案编辑 → 右上角「导入/导出」→ 左侧「<b>从 CSES 导入</b>」→ 选文件 → 选导入模式 → 导入。
+      官方点名「<b>仅课表</b>」：交换的粒度是课表数据，不是整份档案。</p>
+      <div class="map"><b>→</b> 本批 <code>*.cles</code> 固定两条目（manifest + 本体），粒度对齐「只带课表」；spec 未公开 ⇒ 不编造字段。</div>
+    </div>
+    <div class="card" style="--c:var(--warm)">
+      <span class="idx">OFFICIAL Ⅲ</span><div class="tag">BACKUP</div>
+      <h3>备份 = 目录快照</h3>
+      <p>《应用数据备份》：备份目录 <code>./Backups/Backup_&lt;时间&gt;</code>，含 <code>Settings.json</code> +
+      <code>Config/</code> + <code>Profiles/</code>（课表、时间表、科目等）；默认每 7 天自动、仅保留最近 16 次。</p>
+      <div class="map"><b>→</b> 备份是「整机快照」，交换是「单份档案」——两种粒度别混。星集控导出只带方案/课表定义，<b>不带本机运行态</b>（第五批同款纪律）。</div>
+    </div>
+    <div class="card" style="--c:var(--rose)">
+      <span class="idx">OFFICIAL Ⅳ</span><div class="tag">MANAGEMENT</div>
+      <h3>集控 = URL 模板引用档案</h3>
+      <p>《集控配置文件》：清单里 <code>ClassPlanSource</code> / <code>TimeLayoutSource</code> / <code>SubjectsSource</code>
+      都是 <code>ReVersionString{Version, Value}</code> 的 <b>url 模板</b>；「格式为档案文件格式……直接在清单引用这些文件」。
+      改 Value 必须升 Version，否则实例不更新。</p>
+      <div class="map"><b>→</b> 官方「一处档案、到处引用」；星集控是云端归一化信封 + QSettings/本地文件，路径不同但<b>同构</b>。</div>
+    </div>
+  </div>
+
+  <div class="exflow" aria-label="档案流动谱系">
+    <div class="exstep"><div class="n">1990s</div><div class="t">PKZIP / deflate</div><div class="d">「把一堆文件装进一个包」成为通用容器，.xlsx / .cles 都建立在这上面。</div></div>
+    <div class="exstep"><div class="n">2000s</div><div class="t">ECMA-376 OOXML</div><div class="d">Office 把表格拆成 zip 里的若干 XML 部件：内容、关系、类型声明各司其职。</div></div>
+    <div class="exstep"><div class="n">2010s</div><div class="t">OneRoster / CSES 类交换格式</div><div class="d">教育数据用「一份文件 + 公开 schema」跨系统流动；粒度是课表，不是整应用状态。</div></div>
+    <div class="exstep"><div class="n">2020s</div><div class="t">ClassIsland 档案 / 集控清单</div><div class="d">一个文件装课表+时间表+科目；集控用 url 模板 + 版本号分发。</div></div>
+    <div class="exstep" style="border-top-color:var(--accent)"><div class="n">2026 · 本批</div><div class="t">星集控纯头地基</div><div class="d">ZipArchive / XlsxSheet / TimetableExchange 三纯头，零新增依赖、零 moc、可复跑探针。</div></div>
+  </div>
+
+  <div class="note"><b>行业侧受限如实记账：</b>本环境 <code>web_search</code> 报 HTTP 502（<code>cannot resolve tunnel destination api.deepseek.com (ETIMEDOUT)</code>）、
+  外网普遍不可达，OOXML / ZIP APPNOTE / OneRoster 的 <b>规范正文都没取到</b>——唯一可达一手站点是 <code>docs.classisland.tech</code>。
+  所以下面不引「外部规范第几页」，只用<b>本地 Qt 自带 zlib + 源码注释里已写清的 ECMA-376 最小集结构</b>做实证说明，并明确标注「受限未取到正文，不编造」。
+  工程依据：<code>QtZlib/zlib.h</code> 由 Qt6Core.lib 导出（零新增构建依赖）；不用 <code>QZipWriter/QZipReader</code> 因属 Qt Core private 需 <code>Qt6::CorePrivate</code> + 改 CMakeLists，而该文件被另一条线 WIP 占用（AGENTS §5）。</div>
+
+  <h3 style="margin:30px 0 6px;font-size:17px">档案交换解剖台 · 把 .cles 包和 .xlsx 表拆开看</h3>
+  <p class="lead" style="margin-bottom:18px">左边是一份真实产出的包结构（点条目看内容），右边是一张能被 Excel 真读器打开的周课表（点格子改课、看导入器怎么定位表头/列/节次）。
+  两件事都是第 4 批 C++ 纯函数的 JavaScript 镜像：<code>zipmin::build/parse</code> 与 <code>timetable_exchange::rowsToCells</code>。</p>
+  <div class="exg">
+    <div class="exp">
+      <h4>① *.cles = zip 包，固定两条目</h4>
+      <p class="hint">zipmin::build → EOCM + central directory + local header；点条目查看内容</p>
+      <div id="exEntries"></div>
+      <div class="exjson" id="exJson">（点上方条目查看）</div>
+      <div class="exlegend"><span><i style="background:var(--accent)"></i>manifest.json · 人话元信息</span>
+        <span><i style="background:var(--violet)"></i>timetable.json · 课表本体（原样透传）</span></div>
+    </div>
+    <div class="exp">
+      <h4>② *.xlsx = 一张「靠表头定位」的周课表</h4>
+      <p class="hint">点格子切换科目 / 清空；拖动「表头行」按钮看插空行不错位</p>
+      <div class="exbar">
+        <button class="btn" id="exHeadBtn">表头下插一行空行</button>
+        <button class="btn" id="exShuffleBtn">把周一/周三列换序</button>
+        <button class="btn" id="exUnknownBtn">写入一门目录里没有的课</button>
+        <button class="btn on" id="exRunBtn">▶ 跑导入器 rowsToCells</button>
+      </div>
+      <div class="exgrid" id="exGrid"></div>
+      <div class="exlegend"><span><i style="background:var(--accentBg);border:1px solid var(--accent)"></i>能匹配到科目 id</span>
+        <span><i style="background:rgba(232,139,160,.16);border:1px solid var(--rose)"></i>unknownNames（不静默丢课）</span></div>
+      <div class="exout" id="exOut">（点「跑导入器」看判定轨迹）</div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:18px"><b>这层为什么做成「纯函数地基」而不是直接接进 Hub：</b>
+    只读取证（2026-11-10）显示 <code>TimetableHub</code> / <code>TimetablePage.qml</code> 里 xlsx/cles 导入导出入口 <b>0 命中</b>，
+    三个头目前仅被探针 include。接进产品链路属 AGENTS §10.8 结构性改动（须明确点单），且会碰被另一条线 WIP 占用的文件——
+    按纪律<b>不擅自扩</b>。接入契约已写进 <code>TimetableExchange.h</code> 头注释（都是核实过的真实 API 名：
+    <code>chooseLocalFile()</code> / <code>applySubjectToCell()</code> / <code>TimetableApply::applyEnvelope()</code>），
+    将来单点接入即可，不造第二路径。</div>
+</section>
+
 <section id="sources">
-  <div class="sechead"><span class="no">07</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+  <div class="sechead"><span class="no">08</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
   <div class="rule"></div>
   <ul class="srcs">
     <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
@@ -670,16 +817,31 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <li>Apache Flink CEP 官方文档（正文无 NFA / state machine 字样，grep 0 命中，如实标注）
       <span class="u">https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/</span></li>
     <li>第六批本地实证：<code>IslandAutomationOverlay.h</code>（283 行纯头）、两枚探针终值 <b>290/0</b> 与 <b>206/0</b>、反向验证 203/3 → 206/0、门禁 12/14</li>
-  </ul>
+      <li><b>第 4 批新增 ·</b> ClassIsland 官方《迁移课表》——「CSES：全名 The Course Schedule Exchange Schema，一种通用的课程表交换格式」+「从 CSES 导入」路径（<b>本轮查证纠偏的关键一手</b>）
+      <span class="u">https://docs.classisland.tech/app/migrate.html</span></li>
+    <li>ClassIsland 官方《档案编辑》《课表》《时间表》《科目》——「课表、时间表和科目信息都存储在一个文件中，称为档案」/ 临时课表 / 换课 / 时间点四类型
+      <span class="u">https://docs.classisland.tech/app/profile/ · .../profile/classplan.html · .../profile/time-layout.html · .../profile/subject.html</span></li>
+    <li>ClassIsland 官方《应用数据备份》——Backups/Backup_&lt;时间&gt; = Settings.json + Config/ + Profiles/；每 7 天自动、保留 16 次
+      <span class="u">https://docs.classisland.tech/app/backup.html</span></li>
+    <li>ClassIsland 官方《集控》《集控配置文件》——ReVersionString{Version, Value} url 模板；「课表、时间表与科目文件……格式为档案文件格式。您可以直接将含有这些信息的档案文件导出，并直接在清单引用这些文件」
+      <span class="u">https://docs.classisland.tech/management/ · https://docs.classisland.tech/management/configure.html</span></li>
+    <li>ClassIsland 官方《开发文档》首页 / 《课程服务》 / 《Uri 导航》/《自动化》全文 —— .NET 8 / C# / Avalonia；LessonsService；classisland://app/api/automation/run/xxx 与 revert/xxx；自动化仅 1.6.X / 1.7.0.X 支持、2.0 测试版暂不支持
+      <span class="u">https://docs.classisland.tech/dev/ · .../dev/lessons-service.html · https://docs.classisland.tech/app/uri-navigation.html · https://docs.classisland.tech/app/automation.html</span></li>
+    <li>第 4 批本地实证：<code>src/schedule/ZipArchive.h</code>（226 行）/ <code>XlsxSheet.h</code>（220 行）/ <code>TimetableExchange.h</code>（280 行）三纯头 + <code>scripts/_timetable_exchange_probe.cpp</code>（54 条断言）+ <code>scripts/_run_exchange_probe.py</code>（openpyxl / zipfile 交叉验证 + --reverse 8 变体）；HTML vm 验证器 <code>build/_verify_html_lab.cjs</code>（92/0）+ headless Edge 三张视觉证据 PNG</li>
+</ul>
   <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
   改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。
-   <b>第六批受限如实记账：</b>Adobe PLRM 官方 PDF 7+ 个 URL 全 404 / 超时 ⇒ 只标「最接近一手 Ghostscript」，绝不谎称 PLRM 正文；registry.khronos.org 全 403 Cloudflare ⇒ 改 Khronos 官方仓库 CDN + Microsoft Learn；Wikipedia / Britannica / AllAboutCircuits 000 / 403 ⇒ 改厂商 datasheet 与大学讲义；arXiv 2006.08211 超时不引用；web_search 中后期 HTTP 402 Insufficient Balance ⇒ 改走直接 URL 探测，未编造任何措辞。</div>
+   <b>第六批受限如实记账：</b>Adobe PLRM 官方 PDF 7+ 个 URL 全 404 / 超时 ⇒ 只标「最接近一手 Ghostscript」，绝不谎称 PLRM 正文；registry.khronos.org 全 403 Cloudflare ⇒ 改 Khronos 官方仓库 CDN + Microsoft Learn；Wikipedia / Britannica / AllAboutCircuits 000 / 403 ⇒ 改厂商 datasheet 与大学讲义；arXiv 2006.08211 超时不引用；web_search 中后期 HTTP 402 Insufficient Balance ⇒ 改走直接 URL 探测，未编造任何措辞。
+    <b>第 4 批受限如实记账：</b>本轮 <code>web_search</code> 端 DNS 故障（HTTP 502 <code>cannot resolve tunnel destination api.deepseek.com (ETIMEDOUT)</code>），
+    <code>r.jina.ai/*</code> / <code>github.com/*</code> / <code>api.github.com/*</code> / cseschema.org / cses.dev / 1edtech.org / MS openspecs 猜的 GUID / Wikipedia OOXML·ZIP / IMS OneRoster <b>全部 fetch failed 或 404</b> ⇒
+    OOXML / ZIP APPNOTE / OneRoster 的规范正文<b>均未取到</b>，报告不引「外部规范第几页」，只用本地 Qt 自带 zlib 与源码注释里的 ECMA-376 最小集做实证说明；
+    唯一可达一手站点是 <code>docs.classisland.tech</code>（VuePress 2 / CC BY-NC-SA 4.0 / 津ICP备2025035356号），落盘 14 个官网正文到 <code>build/_doc_*.txt</code>。</div>
 </section>
 
 <footer>
-  星集控 · 中程开发第五批（组件配置方案 + 情境自动切换）+ 第六批（触发与恢复 / SettingsOverlay）<br>
+  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）<br>
   control-qt <b>c45f731</b> → 第六批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
-  两个实验台分别是 <code>selectByRule(store, ctx)</code> 与 <code>IslandAutomationOverlay::cycle()</code> 的 JavaScript 镜像，用于把行业规律变成可拨动的东西；真值以 C++ 探针断言（290/0、206/0）为准。
+  三个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code> 与 <code>zipmin/rowsToCells</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0 + 交叉验证 12 条 + 反向 8/8）为准；HTML 侧另有 vm 92/0 与三张 headless Edge 视觉证据（含浅色主题实证）。
 </footer>
 </div>
 
@@ -1107,6 +1269,163 @@ renderAll();
     ovStopPlay();ovScene=e.target.value;ovGoTo(-1);
   };
   ovGoTo(-1);
+})();
+
+/* ═══════════ 档案交换解剖台（第 4 批 · zipmin / rowsToCells 的可执行镜像）═══════════ */
+(function(){
+  const $x=id=>document.getElementById(id);
+  // ── 左：*.cles 的固定两条目（复刻 clesManifest / buildCles / readCles 的形状）──
+  const EX_MANIFEST={
+    "format":"stelarith-cles","version":1,"exportedAt":"2026-11-10T06:00:00",
+    "className":"3班","schema":"classisland/v1","slotCount":2,"lessonCount":2,
+    "note":"星集控课表交换格式：manifest.json 描述本包，timetable.json 是课表本体（原样透传，勿手改）"
+  };
+  const EX_TIMETABLE={
+    "schema":"classisland/v1","group":"新课表群",
+    "Subjects":[{"Id":"s-yw","Name":"语文"},{"Id":"s-sx","Name":"数学"}],
+    "TimeLayouts":[{"Layouts":[{"StartSecond":28800,"EndSecond":31500,"Type":0}]}],
+    "ClassPlans":[{"Name":"默认课表","Classes":[{"SubjectId":"s-yw"},{"SubjectId":"s-sx"}]}]
+  };
+  const EX_ENTRIES=[
+    {name:"manifest.json", sz:"~380 B", color:"var(--accent)", obj:EX_MANIFEST},
+    {name:"timetable.json", sz:"~260 B", color:"var(--violet)", obj:EX_TIMETABLE}
+  ];
+  let exSel=0;
+  function exRenderEntries(){
+    const box=$x('exEntries');box.innerHTML='';
+    EX_ENTRIES.forEach(function(e,i){
+      const d=document.createElement('div');
+      d.className='exentry'+(i===exSel?' on':'');
+      d.innerHTML='<span class="pk">PK</span><span class="nm">'+e.name+'</span><span class="sz">'+e.sz+'</span>';
+      d.onclick=function(){exSel=i;exRenderEntries();exRenderJson();};
+      box.appendChild(d);
+    });
+  }
+  function exRenderJson(){
+    $x('exJson').textContent=JSON.stringify(EX_ENTRIES[exSel].obj,null,2);
+  }
+
+  // ── 右：周课表 + rowsToCells 语义镜像 ──
+  const EX_CATALOG=[['s-yw','语文'],['s-sx','数学'],['s-yy','英语']];
+  const EX_DAY_NAMES=['周一','周二','周三','周四','周五','周六','周日'];
+  // 唯一数据源：所有按钮都改它；插空行 / 换列只是「视图变换」，绝不回写源数据
+  // （渲染器与导入器各变换一次会互相抵消 —— 这类漂移正是本批探针要抓的东西）
+  let exRows,exHeaderInset=false,exSwapped=false,exUnknown=false,exUnknownPrev=null;
+  function exSeed(){
+    exRows=[
+      ['节次','时间','周一','周二','周三','周四','周五','周六','周日'],
+      ['第一节','08:00–08:45','语文','','数学','','','',''],
+      ['第二节','08:55–09:40','','','英语','','','','']
+    ];
+    exHeaderInset=false;exSwapped=false;exUnknown=false;exUnknownPrev=null;
+  }
+  function exBuildView(){
+    const v=exRows.map(function(r){return r.slice();});
+    if(exHeaderInset)v.unshift(['','','','','','','','','']);
+    if(exSwapped)v.forEach(function(r){const t=r[2];r[2]=r[4];r[4]=t;});
+    return v;
+  }
+  // 视图 (ri,ci) → 源 (row,col)：插空行 / 换列都要反算回去，点击才真正落在数据上
+  function exSrcIndex(ri,ci){
+    const headRi=exHeaderInset?1:0;
+    if(ri<=headRi)return null;
+    const row=exHeaderInset?(ri-1):ri;
+    const col=exSwapped?(ci===2?4:(ci===4?2:ci)):ci;
+    return {row:row,col:col};
+  }
+  function exNorm(s){
+    return String(s).replace(/（/g,'(').replace(/）/g,')').replace(/[ \t]/g,'').trim();
+  }
+  // 复刻 rowsToCells：靠表头定位 day 1..7，靠表头之后第几行定位节次，未知名收进 unknownNames
+  function exRowsToCells(rows){
+    const byName={};EX_CATALOG.forEach(function(p){const n=exNorm(p[1]);if(n&&!byName[n])byName[n]=p[0];});
+    let head=-1;
+    for(let r=0;r<rows.length&&head<0;r++){
+      let hit=0;rows[r].forEach(function(c){if(EX_DAY_NAMES.indexOf(exNorm(c))>=0)hit++;});
+      if(hit>=3)head=r;
+    }
+    const trace=[];
+    if(!Object.keys(byName).length)
+      return {ok:false,error:'课程目录是空的，先把课程加进右侧列表再导入',cells:[],unknown:[],head:-1,trace:['课程目录空 → 拒绝导入']};
+    if(head<0)
+      return {ok:false,error:'表里找不到表头（需要「周一」到「周日」）',cells:[],unknown:[],head:-1,trace:['表头判定：0 命中 → 拒绝导入（红线：不猜行号）']};
+    trace.push('表头判定：第 '+head+' 行命中 ≥3 个星期名 ⇒ headerRow='+head+'（不认固定行号）');
+    const colToDay={};
+    for(let c=0;c<rows[head].length;c++){
+      const d=EX_DAY_NAMES.indexOf(exNorm(rows[head][c]))+1;
+      if(d>=1&&Object.values(colToDay).indexOf(d)<0)colToDay[c]=d;
+    }
+    trace.push('列映射：'+Object.keys(colToDay).map(function(c){return 'C'+c+'→day'+colToDay[c];}).join(' · ')+'（靠表头文字，不靠列序）');
+    const cells=[],unknown=[];
+    for(let r=head+1;r<rows.length;r++){
+      const slot=r-head-1;
+      for(const c in colToDay){
+        const raw=String(rows[r][c]||'').trim();
+        if(!raw||raw==='—'||raw==='-')continue;
+        const id=byName[exNorm(raw)];
+        if(!id){if(unknown.indexOf(raw)<0)unknown.push(raw);trace.push('第'+(slot+1)+'节 day'+colToDay[c]+'「'+raw+'」→ unknownNames（不静默丢）');continue;}
+        cells.push({row:slot,day:colToDay[c],subjectId:id});
+        trace.push('第'+(slot+1)+'节 day'+colToDay[c]+'「'+raw+'」→ '+id);
+      }
+    }
+    trace.push('结果：'+cells.length+' 格落位 / '+unknown.length+' 门未知课程');
+    return {ok:true,error:'',cells:cells,unknown:unknown,head:head,trace:trace};
+  }
+  function exRenderGrid(){
+    const g=$x('exGrid');g.innerHTML='';
+    const view=exBuildView(),headRi=exHeaderInset?1:0;
+    view.forEach(function(row,ri){
+      row.forEach(function(cell,ci){
+        const d=document.createElement('div');
+        const isHead=(ri===headRi),isSlot=(ci<2),isBlank=(exHeaderInset&&ri===0);
+        let cls='excell';
+        if(isHead)cls+=' head';
+        else if(isSlot||isBlank)cls+=' slot';
+        else if(cell&&cell!=='—'&&cell!=='-')cls+=(/必修|物理/.test(cell)?' bad':' has');
+        d.className=cls;d.textContent=cell||'';
+        if(!isHead&&!isSlot&&!isBlank){
+          d.onclick=function(){
+            const s=exSrcIndex(ri,ci);if(!s)return;
+            const pool=['','语文','数学','英语','物理（必修）','—'];
+            const i=pool.indexOf(exRows[s.row][s.col]);
+            exRows[s.row][s.col]=pool[(i+1)%pool.length];
+            exRenderGrid();exRun();
+          };
+        }
+        g.appendChild(d);
+      });
+    });
+  }
+  function exRun(){
+    const r=exRowsToCells(exBuildView());
+    const out=r.trace.join('\n')+(r.ok?'\n\n✅ 导入成功：'+r.cells.length+' 格 → 逐格 applySubjectToCell；unknownNames='+
+      (r.unknown.length?r.unknown.join('、'):'（无）'):'\n\n❌ '+r.error);
+    $x('exOut').textContent=out;
+    return r;
+  }
+  $x('exHeadBtn').onclick=function(){exHeaderInset=!exHeaderInset;this.classList.toggle('on',exHeaderInset);exRenderGrid();exRun();};
+  $x('exShuffleBtn').onclick=function(){exSwapped=!exSwapped;this.classList.toggle('on',exSwapped);exRenderGrid();exRun();};
+  $x('exUnknownBtn').onclick=function(){
+    if(exUnknown){exRows[1][2]=exUnknownPrev;exUnknown=false;}
+    else{exUnknownPrev=exRows[1][2];exRows[1][2]='物理（必修）';exUnknown=true;}
+    this.classList.toggle('on',exUnknown);exRenderGrid();exRun();
+  };
+  $x('exRunBtn').onclick=exRun;
+  exSeed();exRenderEntries();exRenderJson();exRenderGrid();exRun();
+  // 暴露给验证器（vm 里可断言语义，不影响页面）
+  window.__exLab={seed:exSeed,rowsToCells:exRowsToCells,run:exRun,buildView:exBuildView,
+    setInset:function(v){exHeaderInset=v;exRenderGrid();},
+    setSwap:function(v){exSwapped=v;exRenderGrid();},
+    setUnknown:function(v){
+      if(v&&!exUnknown){exUnknownPrev=exRows[1][2];exRows[1][2]='物理（必修）';exUnknown=true;}
+      if(!v&&exUnknown){exRows[1][2]=exUnknownPrev;exUnknown=false;}
+      exRenderGrid();
+    },
+    grid:function(){return $x('exGrid').children.length;},
+    entries:function(){return EX_ENTRIES.length;},
+    json:function(){return $x('exJson').textContent;},
+    clickEntry:function(i){exSel=i;exRenderEntries();exRenderJson();},
+    out:function(){return $x('exOut').textContent;}};
 })();
 </script>
 </body>
