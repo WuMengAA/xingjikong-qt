@@ -170,12 +170,57 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
   font-size:12.5px;color:var(--fg2);margin-top:18px}
 @media(max-width:900px){.hero,.simrow{grid-template-columns:1fr}.g4,.ev{grid-template-columns:repeat(2,1fr)}.clockbox{order:-1}}
 @media(max-width:600px){.g2,.g4,.ev,.timeline,.srcs{grid-template-columns:1fr}.wrap{padding:0 16px 60px}.top{padding:10px 16px}}
+/* ── 06 触发与恢复 · 叠层实验台 ── */
+.g3{grid-template-columns:repeat(3,1fr)}
+.ovgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ovbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.ovbar .btn{font-size:11px;padding:5px 11px}
+.ovbar .btn.act{background:var(--accentBg);border-color:var(--accent);color:var(--accent2)}
+.ovstack{min-height:152px;display:flex;flex-direction:column-reverse;gap:6px;
+  background:var(--bg2);border:1px dashed var(--line);border-radius:var(--r2);padding:12px}
+.ovlayer{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--surface);
+  font:500 11.5px/1.6 var(--mono);color:var(--fg2);display:flex;align-items:center;gap:10px;
+  animation:ovin .3s ease both}
+@keyframes ovin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ovlayer .lv{font:700 10px/1 var(--mono);color:var(--fg3);width:30px}
+.ovlayer .w{color:var(--accent2);font-weight:700}
+.ovlayer .r{color:var(--warm)}
+.ovlayer .t{margin-left:auto;font:700 10px/1 var(--mono);padding:3px 7px;border-radius:6px;
+  background:rgba(232,139,160,.16);color:var(--rose)}
+.ovempty{font:500 11.5px/1.6 var(--mono);color:var(--fg3);text-align:center;padding:46px 0}
+.ovpill{display:inline-block;font:600 10.5px/1 var(--mono);padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--fg2);margin:0 5px 6px 0}
+.ovpill b{color:var(--accent2)}
+.ovpill.lock{border-color:var(--violet);color:var(--violet)}
+.ovpill.on{border-color:var(--green);color:var(--green)}
+.ovpill.off{border-color:var(--rose);color:var(--rose)}
+.ovtrace{font:500 11.5px/1.75 var(--mono);color:var(--fg2);white-space:pre-wrap;
+  background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;
+  max-height:196px;overflow:auto;margin-top:12px}
+.story{display:grid;gap:6px;margin-top:12px;max-height:330px;overflow:auto;padding-right:4px}
+.srow{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 12px;
+  font:500 11.5px/1.5 var(--mono);color:var(--fg2);transition:.2s}
+.srow.cur{border-color:var(--accent);background:var(--accentBg);color:var(--fg)}
+.srow .k{font:700 11px/1 var(--mono);color:var(--accent);text-align:center}
+.srow .op{font:700 10px/1 var(--mono);padding:4px 8px;border-radius:6px;background:var(--surface3);color:var(--fg3);white-space:nowrap}
+.srow .op.Trigger{background:rgba(242,178,99,.16);color:var(--warm)}
+.srow .op.Revert{background:rgba(121,211,166,.16);color:var(--green)}
+.srow .op.Release{background:rgba(232,139,160,.16);color:var(--rose)}
+.srow .op.Latch,.srow .op.Guard{background:rgba(169,155,245,.16);color:var(--violet)}
+.flowbar{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.flowbar .btn{font-size:11px}
+.ovnote{font:500 11px/1.7 var(--mono);color:var(--fg3);margin-top:10px}
+.ovselect{background:var(--surface2);color:var(--fg2);border:1px solid var(--line);border-radius:7px;
+  padding:5px 7px;font:500 11px var(--mono);outline:none}
+@media(max-width:900px){.ovgrid{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="top">
   <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
-  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · control-qt c45f731</span>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第六批 · 触发与恢复</span>
   <button class="btn" id="themeBtn">切换浅色</button>
 </div>
 
@@ -190,10 +235,10 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     在四十年里各自撞上了同一个问题：<b>同一块屏幕，在不同时刻该显示什么，由谁说了算？</b>
     它们的答案收敛成同一个形状。本报告把这个形状拆开，再让你亲手拨动它。</p>
     <div class="chips">
-      <span class="chip"><b>4</b> 条技术谱系</span>
-      <span class="chip"><b>5</b> 个一手来源</span>
-      <span class="chip"><b>168</b> 个情境格</span>
-      <span class="chip"><b>1</b> 个可交互判定器</span>
+      <span class="chip"><b>6</b> 条技术谱系</span>
+      <span class="chip"><b>11</b> 个一手来源</span>
+      <span class="chip"><b>168 + 8</b> 个情境格 / 故事板步</span>
+      <span class="chip"><b>2</b> 个可交互判定器</span>
       <span class="chip">纯单文件 · 零依赖</span>
     </div>
   </div>
@@ -384,6 +429,7 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
       <tr><td>手动覆盖</td><td class="yes">右上角快捷切换 + SettingsOverlay 恢复</td><td class="no">运维覆盖偏人工</td><td class="yes">sticky 手动优先</td><td class="yes">点方案即压自动（manual=true）</td></tr>
       <tr><td>无一命中</td><td class="part">叠层恢复</td><td class="part">回落到默认播放列表</td><td class="part">回到常态</td><td class="yes"><b>保持现状，不跳默认、不闪</b></td></tr>
       <tr><td>交换 / 迁移</td><td class="yes">导出 / 导入配置方案</td><td class="part">控制台下发</td><td class="no">账户同步</td><td class="yes">导出定义 + mergeImport（同 id 覆盖、新 id 追加）</td></tr>
+      <tr><td>触发与恢复</td><td class="yes"><b>SettingsOverlay 叠层</b><br><span class="part">锁定 / 手动优先 / 自动恢复</span></td><td class="part">排程结束回落默认列表</td><td class="part">定时结束回常态</td><td class="yes"><b>cycle() 一个入口收两条路径</b><br><span class="part">边沿触发 + 栈底恢复 + Release</span></td></tr>
       <tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
     </tbody>
   </table>
@@ -416,6 +462,12 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
       取包内第一套：既不带本机「哪套在用」的运行态，又保证信封合法。<code>mergeImport</code> 只读 profiles，中性语义不变。</p></div>
   </div>
 
+  <div class="note" style="margin-top:18px"><b>第六批增量（触发与恢复）：</b>
+    纯逻辑探针 <b>237 → 290 / 0</b>（新增 T1–T14 共 53 条：State 信封 / 坏文件 / 电平逐值等价 / 上升沿压栈 / 三次叠层 / 下降沿栈底恢复 / 手动 Release / 文件 IO / signal 投影 / 回归）；
+    离屏上屏探针 <b>171 → 206 / 0</b>（新增 R13 共 35 条：升级零变化 / 坏叠层兜底 / 重启回读 / QML「恢复：关」全链 / 上升沿+锁定+下降沿自动恢复 / 手动 Release / 一次性信号全链）。
+    <b>反向验证</b>：把 <code>advance()</code> 的 <code>Revert</code> 临时改成 <code>None</code> ⇒ <b>203 / 3</b>（R13-6f / 6h / 8f 精确判红），改回 ⇒ <b>206 / 0</b>。
+    门禁 <b>12 / 14</b> 绿（2 红仍为他线 / 历史欠账，逐字同第五批）；<code>Q_INVOKABLE</code> 恰好 30、cpp 598/600、.h 280/300、纯头 283/300、QML 198/200，无一触线。</div>
+
   <div class="grid g2" style="margin-top:18px">
     <div class="note" style="margin:0"><b>门禁 2 红归属（按撞车铁律不碰、只在提交信息记账）：</b><br>
       · <code>test-file-size</code> 3 项全在 <b>Stelarith-viewer-qt</b>：<code>viewerbackend.cpp</code> 登记 2282→现在 2405、<code>.h</code> 登记 1098→现在 1126、<code>ClassDeviceTile.qml</code> 210 行 / 红线 200。<br>
@@ -426,9 +478,166 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
   </div>
 </section>
 
-<!-- ═══════ 06 来源 ═══════ -->
+<!-- ═══════ 06 触发与恢复：六种技术，一个叠层 ═══════ -->
+<section id="overlay">
+  <div class="sechead"><span class="no">06</span><h2>另一半答案：切换完了，怎么自己走回来</h2><span class="en">TRIGGER & REVERT · ClassIsland SettingsOverlay</span></div>
+  <div class="rule"></div>
+  <p class="lead">第五批解决了「此刻该用哪一套」，但留了一个洞：<b>上课自动切到「考试模式」，下课后仍然停在那儿</b>——
+  电平式轮询每 60s 重判一次，命中就切，不命中就「保持现状」，永远不会自己走回来。
+  ClassIsland 官方《自动化》用整整一节「触发与恢复」回答它，我们把它逐字对齐成第六批。</p>
+
+  <blockquote>
+    <span class="mark">“</span>
+    修改应用内置设置的「行动」会创建一个<b>设置叠层 (SettingsOverlay)</b>，以对应用设置进行临时更改，以便于多个行动的恢复。
+    不过在临时更改期间，<b>如果您手动修改了某个设置，那么该设置项将遵循手动的修改，不会再被恢复</b>。
+    「恢复」功能默认启用。当规则集不再满足时，已经执行的行动会自动恢复……
+    自动化的恢复功能包含一种<b>「锁定」机制</b>，启用「恢复」功能会使自动化流程触发时，该自动化流程无法再次被触发，直到被「恢复」。
+    <span class="src">— ClassIsland 官方文档《自动化》· docs.classisland.tech/app/automation.html （联网实读 HTTP 200）</span>
+  </blockquote>
+  <div class="note" style="margin-top:16px">官方还给了两件配套件，一并落地、没另起炉灶：
+  <b>①「收到信号时」触发器</b>——把本拍信号灌进 <code>EvalContext.firedSignals</code> 并投影成 <code>vars["signal.&lt;name&gt;"]</code>，
+  既有的 <code>exists</code> / <code>compare</code> 节点就能判，不新增表达式 kind；
+  <b>② URI 触发/恢复</b>——<code>classisland://app/api/automation/run/xxx</code> 与 <code>/revert/xxx</code>，
+  在本项目里等价为 <code>firedSignal</code> 属性写入与 <code>cycle()</code> 的下降沿收尾。</div>
+
+  <h3 style="margin:34px 0 8px;font-size:17px">六个领域，四十年前就各自撞上了同一个形状</h3>
+  <p class="lead" style="margin-bottom:20px">把「进入临时作用域前压一份可回退的状态、条件消失时丢弃临时改动覆盖回来」这句话，
+  翻译成六种技术各自的词，会看到它们其实是同一台机器。以下全部是联网实读的一手原文，抓不到逐字的绝不编造。</p>
+  <div class="grid g3">
+    <div class="card" style="--c:var(--violet)">
+      <span class="idx">DATABASE · 1970s</span><span class="yr">SAVEPOINT</span>
+      <div class="tag">事务内的可回退标记</div>
+      <h3>PostgreSQL SAVEPOINT / ROLLBACK TO</h3>
+      <p>「A savepoint is a special mark inside a transaction that allows all commands that are executed after it was established to be rolled back,
+      <b>restoring the transaction state to what it was at the time of the savepoint</b>.」</p>
+      <p>「ROLLBACK TO SAVEPOINT implicitly destroys all savepoints that were established after the named savepoint.」
+      同名 savepoint 是「新层遮旧层，释放新层后旧层重新可访问」——这就是叠层。</p>
+      <div class="map"><b>→ 映射：</b><code>State.stack</code> 的 <code>Layer{restoreId}</code>；下降沿一次性清栈回<b>栈底</b>，不逐层弹（避免屏幕闪中间态）。</div>
+    </div>
+    <div class="card" style="--c:var(--accent)">
+      <span class="idx">PAGE DESCRIPTION · 1982</span><span class="yr">save / restore</span>
+      <div class="tag">图形状态栈</div>
+      <h3>PostScript 的 save / restore</h3>
+      <p>Adobe PLRM 官方 PDF 七个 URL 全 404 / 超时 ⇒ <b>抓不到逐字就不引用</b>。最接近一手是 Artifex Ghostscript 官方语言文档：
+      「Beginning and ending groups <b>must nest properly with respect to save and restore</b>」，并警告「an unbalanced restore could potentially restore back to a point where SAFER was not in operation」。</p>
+      <div class="map"><b>→ 映射：</b>配对纪律。栈深守卫 =「不许 unbalanced restore」；<code>manualTouched</code> = 不把人工意图误当临时改动恢复掉。</div>
+    </div>
+    <div class="card" style="--c:var(--warm)">
+      <span class="idx">GRAPHICS · 1992</span><span class="yr">glPushMatrix</span>
+      <div class="tag">矩阵栈的上下溢</div>
+      <h3>OpenGL 矩阵栈</h3>
+      <p>「glPushMatrix <b>pushes the current matrix stack down by one, duplicating the current matrix</b>…… glPopMatrix pops the current matrix stack,
+      replacing the current matrix with the one below it on the stack.」「GL_STACK_OVERFLOW … GL_STACK_UNDERFLOW …」</p>
+      <p>Khronos registry 被 Cloudflare 403 拦下 ⇒ 改用 Khronos 官方仓库 CDN 的 Refpages XML + Microsoft Learn，两个都是一手。</p>
+      <div class="map"><b>→ 映射：</b>「压栈 / 弹栈 / 栈空不许再弹」三条边界；本项目里栈空下降沿产出 <code>None</code> 而不是越界。</div>
+    </div>
+    <div class="card" style="--c:var(--green)">
+      <span class="idx">HOME AUTOMATION · 2013</span><span class="yr">snapshot</span>
+      <div class="tag">先存现状，再改，再还原</div>
+      <h3>Home Assistant Scenes</h3>
+      <p>官方给的范式：「Automation: <b>turn things off while a window is open, and restore them afterwards</b>」——
+      「When the window opens, the first one <b>saves the current states</b> … When the window closes, the second one activates that scene,
+      <b>so everything goes back to how it was</b>.」</p>
+      <p>「To store the states the entities have right now, use a <b>snapshot</b> instead」；「A scene doesn't have an on or off state」——场景不是开关，是一次快照。</p>
+      <div class="map"><b>→ 映射：</b>上课铃 = window opens，下课铃 = window closes；<code>restoreId</code> 就是那张 snapshot。</div>
+    </div>
+    <div class="card" style="--c:var(--rose)">
+      <span class="idx">DIGITAL LOGIC · 1960s</span><span class="yr">RISING / FALLING</span>
+      <div class="tag">边沿 vs 电平</div>
+      <h3>上升沿触发的 D 触发器</h3>
+      <p>Arduino 官方 <code>attachInterrupt</code>：「<b>RISING</b> to trigger when the pin goes from low to high」「<b>FALLING</b> for when the pin goes from high to low」。
+      TI SN74HC74 datasheet：「Dual D-Type <b>Positive-Edge-Triggered</b> Flip-Flops With Clear and Preset」。</p>
+      <p>UMBC CS313 讲义把区别说透：「Circuits that change state on the <b>rising edge, or falling edge</b> of the clock pulse are called edge-triggered.」
+      「<b>Level-triggered</b> circuits change state when the clock voltage reaches its highest or lowest level.」</p>
+      <div class="map"><b>→ 映射：</b>第五批 = 电平（每拍都判），第六批 = 边沿（上升沿才 Trigger，下降沿才 Revert）；「锁定」= 触发后不再响应同一电平。</div>
+    </div>
+    <div class="card" style="--c:var(--accent)">
+      <span class="idx">CLASSROOM SOFTWARE · 2026</span><span class="yr">SettingsOverlay</span>
+      <div class="tag">被对齐的那一句</div>
+      <h3>ClassIsland 官方叠层</h3>
+      <p>「设置叠层会遵循<b>先来后到的顺序依次往上叠加</b>」——所以多个行动的恢复必须是一次性、确定性的，而不是逐层倒放。</p>
+      <p>「如果您手动修改了某个设置，那么该设置项<b>将遵循手动的修改，不会再被恢复</b>」——人 > 自动化，和第五批的 sticky 是同一条优先级轴。</p>
+      <div class="map"><b>→ 映射：</b><code>advance()</code> 四分支 + <code>markManualTouch()</code> ⇒ <code>Release</code>；恢复默认关 = 升级零变化。</div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:18px"><b>六域共性一句话：</b>
+  进入临时作用域前把当前状态压入可回退的「层」（savepoint / save / push / snapshot / SettingsOverlay / 状态节点），
+  作用域内只改层之上的副本；触发条件消失（ROLLBACK TO / restore / pop / scene.turn_on / 规则集不再满足 / 边沿跳变）时
+  丢弃临时改动用保存状态覆盖回来，并用「配对 / 栈深 / 锁定 / 手动优先」保证不越界、不重复触发、不覆盖人工意图。
+  （补充：Apache Flink CEP 官方把模式序列描述为「transitions from one pattern to the next occur based on user-specified conditions」，
+  正文并无 NFA / state machine 字样——如实标注，不替它补词。）</div>
+
+  <h3 style="margin:36px 0 8px;font-size:17px">叠层实验台：亲手把一次「上课 → 下课 → 手动介入」走完</h3>
+  <p class="lead" style="margin-bottom:20px">这是 <code>IslandAutomationOverlay::cycle()</code> 的 JavaScript 镜像，<b>不是示意动画</b>：
+  恢复关 = 第五批电平语义逐值等价；恢复开 = 上升沿 Trigger 压栈、同一电平 Latch 锁定、下降沿按栈底 Revert、
+  期间手动改过则 Release 不抢回、手动 sticky 期间 Guard 不触发。点「下一步」或点故事板任意一步即可回放。</p>
+
+  <div class="sim">
+    <div class="ovgrid">
+      <div>
+        <div class="panel">
+          <h4>① 控制 <small>restoreEnabled / autoSwitch / manualPinned</small></h4>
+          <div class="ovbar" id="ovCtl"></div>
+          <div style="margin-top:14px">
+            <span class="ovpill" id="ovPillRestore">恢复：关</span>
+            <span class="ovpill" id="ovPillAuto">自动：关</span>
+            <span class="ovpill" id="ovPillManual">手动：否</span>
+          </div>
+          <div class="ovnote">「恢复」默认关 ⇒ 升级零变化；打开后自动从「电平」升级为「边沿 + 叠层」。</div>
+          <div class="flowbar">
+            <button class="btn" id="ovStep">下一步 ▶</button>
+            <button class="btn" id="ovPlay">自动播放</button>
+            <button class="btn" id="ovReset">重置</button>
+            <select class="ovselect" id="ovSceneSel">
+              <option value="story">故事：上课 → 下课 → 手动介入</option>
+              <option value="triple">故事：A→B→C 三层叠</option>
+              <option value="signal">故事：一次性信号</option>
+            </select>
+          </div>
+          <div class="ovnote" id="ovCaption">—</div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h4>② 叠层栈 <small>栈底 = 自动化开始前在用方案</small></h4>
+          <div class="ovstack" id="ovStack"></div>
+          <div class="ovnote">顶部为最新压入的层（<code>stack.last()</code>）；下降沿清空并回到<b>栈底</b> <code>restoreId</code>。</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h4>③ 判定轨迹 <small>每次 evaluateAutoSwitch() 一行</small></h4>
+          <div class="ovtrace" id="ovTrace"></div>
+          <div class="ovnote">轨迹文案直接复刻 <code>traceOf()</code> 的中文：<code>opName()</code> + 「→ 目标」+「→ 改回 栈底」。</div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h4>④ 故事板 <small>点任意一步即跳到那一刻</small></h4>
+          <div class="story" id="ovStory"></div>
+        </div>
+      </div>
+    </div>
+    <div class="result" style="margin-top:20px">
+      <div class="big">当前生效方案：<b id="ovCurrent">日常</b></div>
+      <div class="ctxline" id="ovStatus">叠层 0 层 · 恢复：关 · 锁定：否</div>
+      <div class="why" id="ovWhy">—</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="note" style="margin:0"><b>为什么把两条路径收进一个 <code>cycle()</code>：</b>
+    恢复关时探针能对同一个函数做「关恢复 = 老行为 / 开恢复 = 新行为」的逐值对照断言，
+    不怕两处实现悄悄漂移。这也是 T4「第四批电平语义逐值等价」与 T5–T9「边沿与恢复」能写在同一枚探针里的原因。</div>
+    <div class="note" style="margin:0"><b>★ 抓到并修复的一个真 bug：</b>
+    <code>advance()</code> 原先把 <code>wanted == s.lastWanted</code> 一律当 Latch 提前返回，
+    在「wanted 空 + lastWanted 已被重算清空 + stack 残留」时下降沿永远走不到恢复分支 ⇒
+    <b>手动介入后重开自动，叠层永久残留</b>。改为「仅当 wanted 非空且相等才 Latch」，并让
+    <code>setSchemeAutoSwitch(on)</code> 只清 lastWanted、保留 stack 与 manualTouched。T14b 与 R13-7c 专测这条回归。</div>
+  </div>
+</section>
+
+<!-- ═══════ 07 来源 ═══════ -->
 <section id="sources">
-  <div class="sechead"><span class="no">06</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+  <div class="sechead"><span class="no">07</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
   <div class="rule"></div>
   <ul class="srcs">
     <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
@@ -446,15 +655,31 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <li>专利 US20180089717A1 —— 「Display Criteria are User conditions assigned to specific Content files to determine what Content to display and when」
       <span class="u">patents.google.com/patent/US20180089717A1</span></li>
     <li>本地实证：本仓 <code>IslandBoardProfiles.h</code> / <code>IslandBoardModel.cpp</code> / <code>IslandBoardVisibility.h</code> / <code>IslandRuleExpr.h</code> 与两枚探针日志（237/0、171/0）</li>
+    <li><b>第六批新增 ·</b> PostgreSQL 官方《SAVEPOINT》《ROLLBACK TO SAVEPOINT》《RELEASE SAVEPOINT》三层叠层与回滚
+      <span class="u">https://www.postgresql.org/docs/current/sql-savepoint.html · https://www.postgresql.org/docs/current/sql-rollback-to.html · https://www.postgresql.org/docs/current/sql-release-savepoint.html</span></li>
+    <li>Artifex Ghostscript 官方《PostScript Language》（<b>非 Adobe PLRM 正文</b>，原 PDF 全部 404 / 超时，如实标注）——save/restore 嵌套配对与 unbalanced restore 风险
+      <span class="u">https://ghostscript.readthedocs.io/en/latest/Language.html</span></li>
+    <li>Khronos 官方 Refpages CDN（registry.khronos.org 被 403 拦）+ Microsoft Learn —— glPushMatrix / glPopMatrix 矩阵栈与上下溢
+      <span class="u">https://cdn.jsdelivr.net/gh/KhronosGroup/OpenGL-Refpages@main/gl2.1/xhtml/glPushMatrix.xml · https://learn.microsoft.com/en-us/windows/win32/opengl/glpushmatrix</span></li>
+    <li>Home Assistant 官方《Scene》集成与《scene.create》动作 —— 开窗关设备 / 关窗用 snapshot 场景还原
+      <span class="u">https://www.home-assistant.io/integrations/scene/ · https://www.home-assistant.io/actions/scene.create/</span></li>
+    <li>Arduino 官方 <code>attachInterrupt()</code> 语言参考 · TI SN74HC74 datasheet · UMBC CS313 讲义 —— RISING / FALLING 边沿与电平触发之别
+      <span class="u">https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/ · https://www.ti.com/lit/ds/symlink/sn74hc74.pdf · https://userpages.cs.umbc.edu/chang/cs313.f12/topics/Slides23.pdf</span></li>
+    <li>ClassIsland 官方《自动化》「触发与恢复」整段 + URI <code>run/xxx</code> / <code>revert/xxx</code> + 「设置叠层先来后到依次往上叠加」
+      <span class="u">https://docs.classisland.tech/app/automation.html</span></li>
+    <li>Apache Flink CEP 官方文档（正文无 NFA / state machine 字样，grep 0 命中，如实标注）
+      <span class="u">https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/</span></li>
+    <li>第六批本地实证：<code>IslandAutomationOverlay.h</code>（283 行纯头）、两枚探针终值 <b>290/0</b> 与 <b>206/0</b>、反向验证 203/3 → 206/0、门禁 12/14</li>
   </ul>
   <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
-  改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。</div>
+  改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。
+   <b>第六批受限如实记账：</b>Adobe PLRM 官方 PDF 7+ 个 URL 全 404 / 超时 ⇒ 只标「最接近一手 Ghostscript」，绝不谎称 PLRM 正文；registry.khronos.org 全 403 Cloudflare ⇒ 改 Khronos 官方仓库 CDN + Microsoft Learn；Wikipedia / Britannica / AllAboutCircuits 000 / 403 ⇒ 改厂商 datasheet 与大学讲义；arXiv 2006.08211 超时不引用；web_search 中后期 HTTP 402 Insufficient Balance ⇒ 改走直接 URL 探测，未编造任何措辞。</div>
 </section>
 
 <footer>
-  星集控 · 中程开发第五批 · 组件配置方案 + 情境自动切换<br>
-  control-qt <b>c45f731</b>（8 文件 / +1338 −13）· 指挥台指针已回写 · 单文件报告零外部依赖<br>
-  本报告中的模拟器是 <code>selectByRule(store, ctx)</code> 的 JavaScript 镜像，用于把行业规律变成可拨动的东西；真值以 C++ 探针断言为准。
+  星集控 · 中程开发第五批（组件配置方案 + 情境自动切换）+ 第六批（触发与恢复 / SettingsOverlay）<br>
+  control-qt <b>c45f731</b> → 第六批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
+  两个实验台分别是 <code>selectByRule(store, ctx)</code> 与 <code>IslandAutomationOverlay::cycle()</code> 的 JavaScript 镜像，用于把行业规律变成可拨动的东西；真值以 C++ 探针断言（290/0、206/0）为准。
 </footer>
 </div>
 
@@ -627,6 +852,262 @@ $('themeBtn').onclick=()=>{
   $('themeBtn').textContent=light?'切换浅色':'切换深色';
 };
 renderAll();
+
+
+/* ═══════════ 06 叠层实验台：IslandAutomationOverlay::cycle() 的 JS 镜像 ═══════════ */
+(function(){
+  const OV_NAMES={daily:'日常',exam:'考试模式',spare:'兜底',night:'放学后'};
+  const OV_OP={None:'无动作',Latch:'锁定（不重复触发）',Trigger:'触发',Revert:'恢复',
+               Release:'释放（手动改过，不再恢复）',Guard:'手动优先（不触发）'};
+  const $o=id=>document.getElementById(id);
+
+  function ovSeed(restore,auto){
+    return {restoreEnabled:!!restore, autoSwitch:!!auto, current:'daily',
+            lastWanted:'', stack:[]};
+  }
+  /* advance(): 与 C++ 逐分支对齐（含第六批真 bug 修复：仅 wanted 非空且相等才 Latch）*/
+  function ovAdvance(s,wanted,currentId,manualPinned){
+    if(!s.restoreEnabled) return [];
+    if(wanted!=='' && wanted===s.lastWanted) return [{op:'Latch',wanted:wanted}];
+    if(wanted!==''){
+      s.lastWanted=wanted;
+      if(manualPinned) return [{op:'Guard',wanted:wanted}];
+      s.stack.push({wanted:wanted,restoreId:currentId,manualTouched:false});
+      return [{op:'Trigger',wanted:wanted,restoreId:currentId}];
+    }
+    s.lastWanted='';
+    if(s.stack.length===0) return [{op:'None'}];
+    const touched=s.stack.some(L=>L.manualTouched);
+    const original=s.stack[0].restoreId;      // 栈底 = 自动化开始前
+    s.stack=[];
+    return touched?[{op:'Release'}]:[{op:'Revert',restoreId:original}];
+  }
+  /* cycle(): 恢复关 = 第五批电平语义逐值等价；恢复开 = 边沿 + 叠层 */
+  function ovCycle(s,wanted,autoOn){
+    if(!s.restoreEnabled){
+      if(!autoOn || !wanted || wanted===s.current) return [];
+      return [{op:'Trigger',wanted:wanted,restoreId:s.current}];
+    }
+    return ovAdvance(s,wanted,s.current,!autoOn);
+  }
+  function ovTraceOf(ds){
+    return ds.map(d=>{
+      let t=OV_OP[d.op];
+      if(d.wanted) t+=' → '+d.wanted;
+      if(d.restoreId) t+=' → 改回 '+d.restoreId;
+      return t;
+    }).join(' ｜ ');
+  }
+  function ovStatusOf(s){
+    return '叠层 '+s.stack.length+' 层 · 恢复：'+(s.restoreEnabled?'开':'关')+
+           ' · 锁定：'+(s.lastWanted===''?'否':'是');
+  }
+  function ovApply(s,ds){
+    ds.forEach(d=>{
+      if(d.op==='Trigger') s.current=d.wanted;
+      else if(d.op==='Revert') s.current=d.restoreId;
+    });
+  }
+
+  const OV_STORIES={
+    story:{label:'上课 → 下课 → 手动介入',steps:[
+      {cap:'第五批「电平」：恢复关、自动开 → 上课切「考试模式」，不压栈',restore:false,auto:true,wanted:'exam'},
+      {cap:'第五批「电平」：下课全不命中 → 保持现状，永远走不回来（本批要补的洞）',restore:false,auto:true,wanted:''},
+      {cap:'新的一天：打开「恢复」并从「日常」重新起算',restore:true,auto:true,wanted:'',resetAll:true},
+      {cap:'上课铃 · 上升沿 → 触发并压栈（restoreId=日常）',restore:true,auto:true,wanted:'exam'},
+      {cap:'同一节课持续命中 → 锁定，不重复触发（栈不增）',restore:true,auto:true,wanted:'exam'},
+      {cap:'下课铃 · 规则集不再满足（下降沿）→ 自动恢复到栈底「日常」',restore:true,auto:true,wanted:''},
+      {cap:'第二天上课 · 又一个上升沿',restore:true,auto:true,wanted:'exam'},
+      {cap:'老师手动切回「日常」→ 叠层打标 + sticky 压住自动',restore:true,auto:false,wanted:'exam',manualTo:'daily'},
+      {cap:'重开自动（只清 lastWanted，保留 stack 与打标）+ 下课 → Release 不抢回',restore:true,auto:true,wanted:'',reopenAuto:true},
+      {cap:'再一拍 · 栈已空 → 无动作（栈深守卫，不越界）',restore:true,auto:true,wanted:''}
+    ]},
+    triple:{label:'A→B→C 三层叠',steps:[
+      {cap:'打开「恢复」+「自动」，从「日常」起算',restore:true,auto:true,wanted:'',resetAll:true},
+      {cap:'上课 → A=考试模式（栈底 restoreId=日常）',restore:true,auto:true,wanted:'exam'},
+      {cap:'换自习 → B=兜底（压第 2 层，restoreId=考试模式）',restore:true,auto:true,wanted:'spare'},
+      {cap:'放学 → C=放学后（压第 3 层）',restore:true,auto:true,wanted:'night'},
+      {cap:'条件消失 · 下降沿 → 一次性清空三层，直接回栈底「日常」（不闪中间态）',restore:true,auto:true,wanted:''},
+      {cap:'栈空后再下降沿 → 无动作（栈深守卫）',restore:true,auto:true,wanted:''}
+    ]},
+    signal:{label:'一次性信号 + 手动优先',steps:[
+      {cap:'打开「恢复」+「自动」，从「日常」起算',restore:true,auto:true,wanted:'',resetAll:true},
+      {cap:'QML 点「触发·上课时」→ firedSignal=classStart → 上升沿触发考试模式',restore:true,auto:true,wanted:'exam'},
+      {cap:'信号是瞬时的（判完即清）→ 下一拍全不命中 → 自动恢复「日常」',restore:true,auto:true,wanted:''},
+      {cap:'再发一次信号 → 又是一个上升沿（可重复触发）',restore:true,auto:true,wanted:'exam'},
+      {cap:'信号消失 → 再次恢复（一次性信号的完整闭环）',restore:true,auto:true,wanted:''},
+      {cap:'老师手动切「考试模式」→ sticky 压住自动（门面提前返回，不进 cycle）',restore:true,auto:false,wanted:'exam',manualTo:'exam'}
+    ]}
+  };
+
+  let ovS=ovSeed(false,false);
+  let ovScene='story', ovStep=-1, ovTraceLines=[], ovLastTrace='—', ovTimer=null;
+  let ovWantedVal='exam';   // 本拍命中选择（不靠 DOM 读回，避免初始态歧义）
+
+  function ovApplyStep(s,st){
+    if(st.resetAll) Object.assign(s,ovSeed(st.restore,st.auto));
+    if(st.restore!==undefined) s.restoreEnabled=st.restore;
+    if(st.auto!==undefined) s.autoSwitch=st.auto;
+    if(st.reopenAuto){ s.autoSwitch=true; s.lastWanted=''; }   // 保留 stack 与打标
+    if(st.manualTo){ s.stack.forEach(L=>L.manualTouched=true); s.current=st.manualTo; s.autoSwitch=false; }
+    let ds=[];
+    if(s.autoSwitch) ds=ovCycle(s,st.wanted===undefined?'':st.wanted,true);
+    ovApply(s,ds);
+    return {text:ovTraceOf(ds), gate:!s.autoSwitch};
+  }
+
+  function ovGoTo(i){
+    const steps=OV_STORIES[ovScene].steps;
+    i=Math.max(-1,Math.min(steps.length-1,i));
+    ovStep=i;
+    let s=ovSeed(false,false); const lines=[];
+    let last='—';
+    for(let k=0;k<=i;k++){
+      const st=steps[k];
+      const r=ovApplyStep(s,st);
+      last=r.text||'无动作';
+      /* 忠实区分两种「没有动作」：门面 autoSwitch=false 提前返回 vs cycle 返回空 / None */
+      const tag=r.gate?'门面提前返回（sticky 压住自动），未进入 cycle':last;
+      lines.push(String(k+1).padStart(2,'0')+'  '+st.cap+'\n     ⇒ '+tag);
+    }
+    ovS=s; ovTraceLines=lines; ovLastTrace=i>=0?last:'—';
+    ovRender();
+  }
+
+  function ovStopPlay(){ if(ovTimer){clearInterval(ovTimer);ovTimer=null;$o('ovPlay').textContent='自动播放';} }
+  function ovFree(){
+    ovStopPlay(); ovStep=-1;
+    const el=$o('ovWanted');
+    const w=el?el.value:ovWantedVal;
+    let ds=[];
+    if(ovS.autoSwitch) ds=ovCycle(ovS,w,true);
+    ovApply(ovS,ds);
+    const t=ovTraceOf(ds)||'无动作';
+    ovLastTrace=t;
+    ovTraceLines.push('·  [自由操作] 本拍命中='+(w||'（不命中）')+' ⇒ '+t+'\n     '+ovStatusOf(ovS));
+    if(ovTraceLines.length>40) ovTraceLines=ovTraceLines.slice(-40);
+    ovRender();
+  }
+  function ovSetRestore(on){
+    ovStopPlay(); ovStep=-1;
+    /* setRestoreEnabled(): 重新起算 —— 清栈 / 清 lastWanted，保留 current */
+    ovS.stack=[]; ovS.lastWanted=''; ovS.restoreEnabled=on;
+    if(on && !ovS.autoSwitch) ovS.autoSwitch=true;
+    ovFree();
+  }
+  function ovSetAuto(on){
+    ovStopPlay(); ovStep=-1;
+    if(on) ovS.lastWanted='';        // 只清 lastWanted，保留 stack 与 manualTouched
+    ovS.autoSwitch=on;
+    ovFree();
+  }
+  function ovManual(id){
+    ovStopPlay(); ovStep=-1;
+    ovS.stack.forEach(L=>L.manualTouched=true);
+    ovS.current=id; ovS.autoSwitch=false;
+    ovFree();
+  }
+  function ovSignal(){
+    ovStopPlay(); ovStep=-1;
+    /* fireSignal(name): 信号是瞬时的，判完这一拍即清 */
+    let ds=[];
+    if(ovS.autoSwitch) ds=ovCycle(ovS,'exam',true);   // exists("signal.classStart") 命中
+    ovApply(ovS,ds);
+    const t=ovTraceOf(ds)||'无动作';
+    ovLastTrace='[信号 classStart] '+t+'（本拍判完即清）';
+    ovTraceLines.push('·  [收到信号时] signal.classStart ⇒ '+t);
+    if(ovTraceLines.length>40) ovTraceLines=ovTraceLines.slice(-40);
+    ovRender();
+  }
+
+  function ovMkBtn(label,act,fn){
+    const b=document.createElement('button');
+    b.className='btn'+(act?' act':''); b.textContent=label; b.onclick=fn;
+    return b;
+  }
+  function ovRenderCtl(){
+    const keep=ovWantedVal;
+    const box=$o('ovCtl'); box.innerHTML='';
+    box.appendChild(ovMkBtn('恢复：'+(ovS.restoreEnabled?'开':'关'),ovS.restoreEnabled,()=>ovSetRestore(!ovS.restoreEnabled)));
+    box.appendChild(ovMkBtn('自动：'+(ovS.autoSwitch?'开':'关'),ovS.autoSwitch,()=>ovSetAuto(!ovS.autoSwitch)));
+    box.appendChild(ovMkBtn('手动·日常','',()=>ovManual('daily')));
+    box.appendChild(ovMkBtn('手动·考试模式','',()=>ovManual('exam')));
+    box.appendChild(ovMkBtn('发信号 classStart','',ovSignal));
+    box.appendChild(ovMkBtn('下一拍 ▶','',ovFree));
+    const sel=document.createElement('select'); sel.className='ovselect'; sel.id='ovWanted';
+    [['','本拍：不命中'],['exam','本拍：考试模式'],['spare','本拍：兜底'],['night','本拍：放学后']]
+      .forEach(function(p){const o=document.createElement('option');o.value=p[0];o.textContent=p[1];sel.appendChild(o);});
+    sel.value=keep;
+    sel.onchange=e=>{ovWantedVal=e.target.value;ovFree();};
+    box.appendChild(sel);
+  }
+  function ovRenderStack(){
+    const box=$o('ovStack'); box.innerHTML='';
+    if(ovS.stack.length===0){
+      const e=document.createElement('div');e.className='ovempty';
+      e.textContent='（空栈 · 没有临时改动需要恢复）';box.appendChild(e);return;
+    }
+    ovS.stack.forEach(function(L,i){
+      const d=document.createElement('div');d.className='ovlayer';
+      d.innerHTML='<span class="lv">L'+(i+1)+'</span>'+
+        '<span>触发 <span class="w">'+OV_NAMES[L.wanted]+'</span> · 改回 <span class="r">'+OV_NAMES[L.restoreId]+'</span></span>'+
+        (L.manualTouched?'<span class="t">已手动改过</span>':'');
+      box.appendChild(d);
+    });
+  }
+  function ovRenderStory(){
+    const box=$o('ovStory'); box.innerHTML='';
+    OV_STORIES[ovScene].steps.forEach(function(st,i){
+      const r=document.createElement('div');
+      r.className='srow'+(i===ovStep?' cur':'');
+      const k=document.createElement('span');k.className='k';k.textContent=i+1;
+      const c=document.createElement('span');c.textContent=st.cap;
+      /* 预演这一步会产出什么 op，用作行尾标签（重放前 i 步再算一步）*/
+      let s=ovSeed(false,false);
+      for(let j=0;j<i;j++) ovApplyStep(s,OV_STORIES[ovScene].steps[j]);
+      const ds0=(function(){let d=[]; if(s.autoSwitch)d=ovCycle(s,st.wanted===undefined?'':st.wanted,true);return d;})();
+      const op=ds0.length?ds0[0].op:'None';
+      const o=document.createElement('span');o.className='op '+op;o.textContent=ds0.length?OV_OP[op]:'—';
+      r.appendChild(k);r.appendChild(c);r.appendChild(o);
+      r.onclick=function(){ovStopPlay();ovGoTo(i);};
+      box.appendChild(r);
+    });
+  }
+  function ovRender(){
+    ovRenderCtl(); ovRenderStack(); ovRenderStory();
+    $o('ovPillRestore').textContent='恢复：'+(ovS.restoreEnabled?'开':'关');
+    $o('ovPillRestore').className='ovpill '+(ovS.restoreEnabled?'on':'off');
+    $o('ovPillAuto').textContent='自动：'+(ovS.autoSwitch?'开':'关');
+    $o('ovPillAuto').className='ovpill '+(ovS.autoSwitch?'on':'off');
+    $o('ovPillManual').textContent='手动：'+(!ovS.autoSwitch?'是（sticky）':'否');
+    $o('ovPillManual').className='ovpill '+(!ovS.autoSwitch?'lock':'');
+    $o('ovCurrent').textContent=OV_NAMES[ovS.current]+'（'+ovS.current+'）';
+    $o('ovStatus').textContent=ovStatusOf(ovS);
+    $o('ovWhy').textContent=ovLastTrace;
+    $o('ovTrace').textContent=ovTraceLines.length?ovTraceLines.join('\n'):'（尚未判定 · 点「下一步」或自由操作开始）';
+    $o('ovTrace').scrollTop=$o('ovTrace').scrollHeight;
+    const steps=OV_STORIES[ovScene].steps;
+    $o('ovCaption').textContent=ovStep>=0
+      ? ('第 '+(ovStep+1)+' / '+steps.length+' 步 · '+steps[ovStep].cap)
+      : '自由操作模式 · 点「下一拍」按当前情境判定，或用故事板回到引导流程';
+  }
+
+  $o('ovStep').onclick=function(){ovStopPlay();ovGoTo(ovStep+1);};
+  $o('ovReset').onclick=function(){ovStopPlay();ovGoTo(-1);};
+  $o('ovPlay').onclick=function(){
+    if(ovTimer){ovStopPlay();return;}
+    $o('ovPlay').textContent='暂停';
+    if(ovStep>=OV_STORIES[ovScene].steps.length-1) ovGoTo(-1);
+    ovTimer=setInterval(function(){
+      if(ovStep>=OV_STORIES[ovScene].steps.length-1){ovStopPlay();return;}
+      ovGoTo(ovStep+1);
+    },1100);
+  };
+  $o('ovSceneSel').onchange=function(e){
+    ovStopPlay();ovScene=e.target.value;ovGoTo(-1);
+  };
+  ovGoTo(-1);
+})();
 </script>
 </body>
 </html>
