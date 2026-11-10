@@ -294,12 +294,43 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 .rsnote{font:500 10.5px/1.7 var(--mono);color:var(--fg3);margin-top:9px}
 @media(max-width:900px){.rsgrid{grid-template-columns:1fr}}
 @media(max-width:600px){.rsvars{grid-template-columns:1fr}}
+
+/* ═══════ 第 09 章 · 通知样式覆盖链 ═══════ */
+.nsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.nsbtn{font:500 12px/1 var(--mono);padding:9px 14px;border:1px solid var(--line);border-radius:999px;color:var(--fg2);background:var(--surface2);cursor:pointer}
+.nsbtn:hover{border-color:var(--accent)}
+.nsbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.nsstack{display:flex;flex-direction:column;gap:6px}
+.nslayer{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;cursor:pointer;transition:.15s}
+.nslayer:hover{border-color:var(--accent)}
+.nslayer.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.nslayer .lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nslayer .lh b{font:600 13px/1.3 var(--sans)}
+.nslayer .lh span{font:500 10px/1 var(--mono);color:var(--fg3)}
+.nslayer .lv{font:500 11px/1.6 var(--mono);color:var(--fg2);margin-top:6px}
+.nslayer .lv em{color:var(--accent2);font-style:normal}
+.nsfields{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.nsfield{border:1px dashed var(--line);border-radius:8px;padding:6px 8px;font:500 10px/1.5 var(--mono);color:var(--fg3);cursor:pointer;text-align:center}
+.nsfield.on{background:var(--surface2);color:var(--fg);border-style:solid;border-color:var(--accent)}
+.nsresult{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;margin-top:14px}
+.nsresult h3{margin:0 0 8px;font:600 15px/1.3 var(--sans)}
+.nsverdict{font:600 13px/1.4 var(--mono);color:var(--accent2);margin-bottom:8px}
+.nstrace{font:500 11px/1.7 var(--mono);color:var(--fg2);white-space:pre-wrap}
+.nscols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.nscol{background:var(--surface2);border-radius:10px;padding:10px}
+.nscol b{display:block;font:600 11px/1.3 var(--mono);color:var(--accent2);margin-bottom:4px}
+.nscol span{font:500 11px/1.6 var(--sans);color:var(--fg2)}
+.nsscen{font:500 11px/1.6 var(--mono);color:var(--fg3)}
+.nsscen b{color:var(--accent2)}
+@media(max-width:860px){.nsgrid,.nscols{grid-template-columns:1fr}.nsfields{grid-template-columns:repeat(2,1fr)}}
+
 </style>
 </head>
 <body>
 <div class="top">
   <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
-  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第七批 · 规则集单一真源</span>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第八批 · 通知样式覆盖链</span>
   <button class="btn" id="themeBtn">切换浅色</button>
 </div>
 
@@ -315,9 +346,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     它们的答案收敛成同一个形状。本报告把这个形状拆开，再让你亲手拨动它。</p>
     <div class="chips">
       <span class="chip"><b>6</b> 条技术谱系</span>
-      <span class="chip"><b>17</b> 个一手来源</span>
+      <span class="chip"><b>20</b> 个一手来源</span>
       <span class="chip"><b>168 + 8</b> 个情境格 / 故事板步</span>
-      <span class="chip"><b>4</b> 个可交互判定器</span>
+      <span class="chip"><b>5</b> 个可交互判定器</span>
        <span class="chip"><b>4</b> 页官方开发文档</span>
       <span class="chip">纯单文件 · 零依赖</span>
     </div>
@@ -513,6 +544,7 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
             <tr><td>规则集词表</td><td class="yes"><b>同一份判据</b><br><span class="part">服务高级隐藏规则 / 组件隐藏规则 / 自动化规则集</span></td>
 <td class="part">时段 + 星期（排程内建）</td><td class="part">系统内建条件 + 位置 / 传感器</td>
 <td class="yes"><b>IslandRuleCatalog 一份词表，三处委托</b><br><span class="part">16 判据 / 16 变量 / 4 预设 · 行为零变化</span></td></tr>
+<tr><td>通知样式</td><td class="yes"><b>强调提醒 + 三层设置顺序</b><br><span class="part">提供方优先级 / 音效默认禁用</span></td><td class="part">播放器主题</td><td class="yes">interruptionLevel 四档<br><span class="part">passive/active/timeSensitive/critical</span></td><td class="yes"><b>硬默认 &lt; 内置 &lt; 全局 &lt; 提供方 &lt; 单条</b><br><span class="part">9 字段逐字段首个有效层胜出 · 升级零变化</span></td></tr>
 <tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
     </tbody>
   </table>
@@ -573,9 +605,18 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
       真机方案条红/绿高亮、果冻动效、深浅两色未肉眼核验；真实 60s timer 跨情境切换未跑长钟（用 <code>JudgementClock::install</code> 时间旅行 + 直接 <code>evaluateAutoSwitch()</code> 等价覆盖）；
       <code>%LOCALAPPDATA%</code> 跨会话 / 多实例并发写未验（探针隔离到 <code>build/_board_card_schemes</code>）；跨设备文件交换未验；未出安装包、未动生产部署、未跑 OTA 全链路。</div>
   </div>
+    <div class="note" style="margin:16px 0 0"><b>第八批增量 · 通知样式覆盖链（本页 09 章）：</b>
+    新增 <code>NotifyStyle.h</code>（300 行纯头）/ <code>ClassReminder.h</code>（113）/ <code>ClassReminderDomain.h</code>（68）/ <code>NotifyCenter.h</code>（90）四件，
+    <code>notify_entry.cpp</code> 与 <code>schedule_event_bus.cpp</code> 两处接线（<b>main.cpp 一个字节未动</b>）。
+    <code>scripts/_notify_style_probe.py</code> <b>PASS 53 / FAIL 0</b>（A–G 七组：升级零变化 / 五层覆盖 / 强调与默认禁用 / QSettings 往返 / plan 纯函数 / Domain 去重跨天 / 通知中心合并）；
+    反向验证把 <code>pick()</code> 的 call/provider 顺序对调 ⇒ 精确判红 B1 与 B5，恢复后 <b>53/0</b>。
+    <code>python scripts/_build_agent.py</code> 真实全编 <b>exit 0 / 0 error</b>；14 门禁 <b>12 绿 2 红</b>（2 红逐字同历史欠账：viewer-qt 三项超线 + kActionNames 未解析）。
+    抓到并修复 2 个真实 C++ bug：① <code>layerOf()</code> 把空渠道名当成「有意见」屏蔽了内置渠道名；② <code>callLayerOf()</code> 的非法形态名把 form 抹成空串（应不设层）。
+    另修 <code>test-island-forms</code> 门禁锚点（形态分流改 st.form 后正则锚丢失，恢复 kind 兼容基线 + 覆盖链结果二次覆盖，二者逐字一致）。
+    HTML 侧 <code>node vm</code> + DOM stub 实跑内联脚本 <b>211 / 0</b>（A–L 旧 168 条 + M 第 09 章静态抽查 21 条 + N 覆盖链语义 22 条），并出 <b>三张 headless Edge 视觉证据</b>：官方原文与五镜 / 覆盖链实验台真实运行态 / 浅色主题。</div>
 </section>
 
-<!-- ═══════ 06 触发与恢复：六种技术，一个叠层 ═══════ -->
+ <!-- ═══════ 06 触发与恢复：六种技术，一个叠层 ═══════ -->
 <section id="overlay">
   <div class="sechead"><span class="no">06</span><h2>另一半答案：切换完了，怎么自己走回来</h2><span class="en">TRIGGER & REVERT · ClassIsland SettingsOverlay</span></div>
   <div class="rule"></div>
@@ -971,8 +1012,100 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
   本仓库的 eval 是<b>大小写不敏感比较 + 通配（* ?）</b>，刻意不引正则引擎 —— 正则写在教室机设置页里，等于让运维学一门语言，而需要的场景几乎都是窗口类名/进程名。
   这一条写进了 <code>IslandRuleCatalog.h</code> 的头注释，不藏。</div>
 </section>
+<section id="notify">
+  <div class="sechead"><span class="no">09</span><h2>同一条通知，五层设置必须给出同一个答案</h2><span class="en">NOTIFY STYLE CASCADE · 覆盖链实验台</span></div>
+  <div class="rule"></div>
+  <div class="note" style="margin-bottom:16px"><b>官方《提醒》原文（docs.classisland.tech/app/notifications.html，HTTP 200 实读）：</b><br>
+  「应用在一些特定时间点会发出醒目提醒。如会在<b>上课前指定的时间发出上课准备提醒</b>，及在<b>下课时发出提醒并预告下节课程</b>。」<br>
+  「<b>提醒优先级</b>：在发出提醒时，应用会按照提醒提供方列表中的排序，优先展示来自靠前的提醒提供方的提醒。」<br>
+  「<b>强调提醒</b>：在发出提醒时，ClassIsland 会全屏播放提醒特效，并且可以播放提示音效，增强提醒效果，置顶 ClassIsland 主界面。<b>提醒音效默认禁用</b>。」<br>
+  「这些设置会按照【在设置界面为每个提醒提供方设置】-&gt;【提醒提供方在发送提醒时要求的设置】-&gt;【全局设置】的<b>顺序应用</b>。」<br>
+  「<b>朗读提醒内容</b>：在发出提醒时，ClassIsland 可以大声读出提醒的内容。<b>此功能默认禁用</b>。」</div>
+
+  <p>前八批把「什么时候显示什么」做成了单一真源，但「同一条通知长什么样」仍然散在四处：<code>main.cpp</code> 的上下课硬编码
+  <code>Capsule/bell/6000ms</code>、<code>notify_entry.cpp</code> 里 kind→形态 + severity + seconds + flags 各算一遍、
+  <code>island.cpp::paintBigForm</code> 与 <code>IslandFullscreenFace.qml</code> 的两份配色（双绘 parity）、
+  以及 <code>setSkipHistoryForNext(true)</code> 在调用点逐个手写。改一处漏三处，而官方那句「按顺序应用」在本仓库此前没有任何对应物。</p>
+  <div class="note" style="margin:14px 0"><b>收敛点只有一句话：一份表，一条链，一个求值器。</b>
+  <code>NotifyStyle.h</code> 把 9 个字段（形态 / 配色 / 图标 / 时长 / 强调 / 音效 / 朗读 / 是否进通知中心 / 渠道名）
+  放进同一张 Layer 表；<code>merge()</code> 的 <code>pick()</code> 逐字段取「第一个有意见的层」；
+  <code>resolve()</code> 再补强调提醒后置与一行可解释轨迹。三处消费方（普通下发 / 课表提醒 / 通知中心）全部委托它，行为零变化。</div>
+
+  <div class="grid g3">
+    <div class="card" style="--c:var(--green)"><div class="tag">消费方 ① · 普通下发</div><h3>notifyFromParams</h3>
+      <p>老参数（kind / severity / seconds / flags.speech / flags.endAt）整体映射成<b>全局层</b>；用户没配过 <code>notify/style/*</code> ⇒ 提供方层空；没有新 flags ⇒ 单条层空。
+      于是 <code>resolve()</code> 输出逐字等于老行为 —— 这就是<b>升级零变化契约</b>。</p>
+      <p class="part">强调提醒 <code>emphasize=1</code> ⇒ 形态强制升 fullscreen；音效不自动开（官方默认禁用）。</p></div>
+    <div class="card" style="--c:var(--accent2)"><div class="tag">消费方 ② · 课表提醒</div><h3>ClassReminder</h3>
+      <p>官方有、我们没有的两条：<b>上课前 N 秒「准备上课」</b>（挂到上课为止，<code>durationMs=0</code>）与<b>下课预告下节</b>。
+      <code>plan()</code> 是纯函数，<code>Domain</code> 只管 15s 节拍与按 <code>yyyyMMdd#slot#kind</code> 去重、跨天自动清空。</p>
+      <p class="part"><code>class.upcoming</code> 在注册表里早有定义却从未被任何展示路径消费 —— 与 <code>schedule_change</code> 同款的空承诺，本批一次性补齐。</p></div>
+    <div class="card" style="--c:var(--violet)"><div class="tag">消费方 ③ · 通知中心</div><h3>NotifyCenter</h3>
+      <p>课表提醒此前默认 <code>skipHistory=true</code>，因为一天十几次会淹掉管理端通知；但完全不进中心，老师事后就查不到今天响了几次铃。
+      折中：<b>同类合并</b> —— 同一天 + 提供方 + 渠道 + 标题折成一行，<code>count</code> 写次数，保留最新条目的精确 id。</p>
+      <p class="part">折叠只发生在展示模型，不改 <code>IslandOverlay::m_history</code> 的存储语义（不造第二套真源）。<code>desc</code> 刻意不进合并键（含「还差 N 秒」随时间变）。</p></div>
+  </div>
+
+  <h3 style="margin:26px 0 6px;font:600 16px/1.3 var(--sans)">行业五镜：四十年里，所有人都撞上了「层叠」</h3>
+  <div class="grid g2">
+    <div class="card" style="--c:var(--accent)"><div class="tag">1996 → · W3C 标准</div><h3>CSS Cascade · origin 层叠</h3>
+      <p>官方《CSS Cascading and Inheritance Level 4》§6「Cascading」与 MDN《Cascade》逐字：「The cascade defines the
+      <b>origin and layer that takes precedence</b> when declarations in more than one origin, cascade layer, or @scope block set a value for a property on an element.」</p>
+      <p class="part">「同一属性、多个来源、谁胜出」——与 <code>pick()</code> 是同一个问题。CSS 用 origin + specificity + 出现顺序；我们用一份显式层序。</p>
+      <span class="u">https://www.w3.org/TR/css-cascade-4/ · https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Cascade</span></div>
+    <div class="card" style="--c:var(--warm)"><div class="tag">2016 → · 操作系统</div><h3>Apple · interruptionLevel 四档</h3>
+      <p><code>UNNotificationInterruptionLevel</code> 官方逐字定义：<b>passive</b>「adds the notification to the notification list without lighting up the screen or playing a sound」；
+      <b>active</b>「presents the notification immediately, lights up the screen, and can play a sound」；
+      <b>timeSensitive</b>「…breaks through system notification controls」；
+      <b>critical</b>「…bypasses the mute switch to play a sound」。</p>
+      <p class="part">本批的 <code>emphasize / sound / tts / skipHistory</code> 就是同一组「打断级别」旋钮，只是按教室大屏重排了默认值。</p>
+      <span class="u">https://developer.apple.com/documentation/usernotifications/unnotificationinterruptionlevel</span></div>
+    <div class="card" style="--c:var(--rose)"><div class="tag">2017 → · 移动端</div><h3>Android · NotificationChannel</h3>
+      <p>Android 8 起把「重要性 / 声音 / 震动 / 是否悄无声息」从<b>单条通知</b>上移到<b>渠道</b>，应用创建渠道、用户按渠道覆盖，单条通知不能再越权改重要性。</p>
+      <p class="part"><b>受限记账：</b>本轮 <code>developer.android.com</code> 三次 <code>fetch failed</code>（HTTP 层不可达），
+      此卡只依据公开的渠道模型常识写，<b>不冒充读到官方正文</b>；与 ClassIsland「为每个提醒提供方单独设置」的对照属结构性类比。</p></div>
+    <div class="card" style="--c:var(--green)"><div class="tag">2024 → · 班级大屏</div><h3>ClassIsland · 提醒三层</h3>
+      <p>官方给了三层顺序【为每个提醒提供方设置】→【发送时要求的设置】→【全局设置】，外加「提醒提供方列表排序」决定优先级。
+      本批补上它没写明的两个基线层：<b>渠道内置</b>与<b>硬默认</b> —— 没配过时总得有个答案。</p>
+      <p class="part"><b>诚实差异（不冒充等价）：</b>官方那句「按 A-&gt;B-&gt;C 的顺序应用」的箭头方向有歧义（可读作后者胜出）。
+      本实现取工程上唯一自洽的「<b>特殊覆盖一般</b>」：单条 &gt; 提供方 &gt; 全局，并在本页标注取舍，不假装官方写明了方向。</p>
+      <span class="u">https://docs.classisland.tech/app/notifications.html</span></div>
+  </div>
+  <div class="note"><b>六域共性一句话：</b>一份保守默认值 + 若干可覆盖层 + 一条逐字段「第一个有意见者胜出」的规则 + 一行能解释结果的轨迹。
+  差别只在「层叫什么」：CSS 叫 origin、Apple 叫 interruption level、Android 叫 channel、ClassIsland 叫提醒提供方、本批叫 Layer。
+  <b>另外两镜（freedesktop notification-spec 的 urgency low/normal/critical、GNOME 通知中心折叠）本轮受限未取到正文（cross-origin redirect / fetch failed），不编造。</b></div>
+
+  <!-- ═══════ 覆盖链实验台 ═══════ -->
+  <h3 style="margin:26px 0 4px;font:600 16px/1.3 var(--sans)">覆盖链实验台 · 亲手改任何一层</h3>
+  <p class="part" style="margin-bottom:10px">这是 <code>notifystyle::merge()</code> 的 JavaScript 镜像：9 个字段 × 5 层，逐字段取第一个有意见的层。
+  点场景切渠道，点左侧某层再点字段开关即可给它「意见」，右侧结果与轨迹实时重算。</p>
+  <div class="nsbar" id="nsBar"></div>
+  <div class="nsgrid">
+    <div>
+      <div class="tag" style="margin-bottom:8px">五层栈（点层选中 · 低 → 高自下而上）</div>
+      <div class="nsstack" id="nsStack"></div>
+      <div class="tag" style="margin:14px 0 6px">选中层的 9 个字段（点开关 = 给这一层「意见」）</div>
+      <div class="nsfields" id="nsFields"></div>
+      <div class="nsscen" id="nsScen"></div>
+    </div>
+    <div>
+      <div class="nsresult">
+        <h3>resolve() 的结果</h3>
+        <div class="nsverdict" id="nsVerdict"></div>
+        <div class="nscols" id="nsCols"></div>
+        <div class="tag" style="margin:14px 0 6px">可解释轨迹（每行一个字段来自哪一层）</div>
+        <div class="nstrace" id="nsTrace"></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:14px"><b>升级零变化怎么验：</b>选「全默认」场景 ⇒ 全局/提供方/单条三层全空，
+  9 个字段全部来自硬默认（<code>centered / remind / bell / 6000ms / 不进中心</code>），与改造前逐字一致；
+  选「日常课表」⇒ 渠道内置补上 <code>capsule / 课程提醒 / 不进中心</code>；选「强调」⇒ 单条层只改一个 <code>emphasize</code>，
+  形态被强制升为 <code>fullscreen</code> 且音效仍为关。</div>
+</section>
+
 <section id="sources">
-  <div class="sechead"><span class="no">09</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+  <div class="sechead"><span class="no">10</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
   <div class="rule"></div>
   <ul class="srcs">
     <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
@@ -1031,6 +1164,14 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <li>Apache Flink 官方《CEP · Complex event processing for Flink》—— 「detect and act upon matching event sequences」/ Individual Patterns / Combining Patterns / After Match Skip Strategy / <code>where(SimpleCondition.of(...))</code>
       <span class="u">https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/ （HTTP 200；正文无 NFA / 状态机字样，如实标注）</span></li>
     <li>第七批本地实证：<code>src/island/rules/IslandRuleCatalog.h</code>（280 行）/ <code>IslandRuleCompiler.h</code>（192 行）/ <code>IslandRuleTrace.h</code>（140 行）三纯头 + <code>scripts/_island_rule_expr_probe.cpp</code> P 组断言（143/0）+ <code>scripts/_automation_probe.py</code> fixture 修复与精确标签判读 + 三点反向验证 + 本报告规则集工作台 <code>node vm</code> 断言</li>
+    <li><b>第八批新增 ·</b> ClassIsland 官方《提醒》——「上课前发出上课准备提醒 / 下课时预告下节课程」「提醒优先级：按提醒提供方列表排序」「强调提醒：全屏播放提醒特效，音效默认禁用」「设置按【为每个提醒提供方设置】-&gt;【发送时要求的设置】-&gt;【全局设置】顺序应用」
+      <span class="u">https://docs.classisland.tech/app/notifications.html （HTTP 200 / 32748 chars）</span></li>
+    <li>W3C《CSS Cascading and Inheritance Level 4》§6 Cascading / MDN《Cascade》——「The cascade defines the origin and layer that takes precedence when declarations in more than one origin, cascade layer, or @scope block set a value for a property on an element.」
+      <span class="u">https://www.w3.org/TR/css-cascade-4/ · https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Cascade （均 HTTP 200）</span></li>
+    <li>Apple《UNNotificationInterruptionLevel》四档逐字定义 —— passive「adds the notification to the notification list without lighting up the screen or playing a sound」/ active「presents the notification immediately, lights up the screen, and can play a sound」/ timeSensitive「…breaks through system notification controls」/ critical「…bypasses the mute switch to play a sound」
+      <span class="u">https://developer.apple.com/documentation/usernotifications/unnotificationinterruptionlevel （官方 JSON 数据 HTTP 200）</span></li>
+    <li>第八批本地实证：<code>src/notify/NotifyStyle.h</code>（300 行）/ <code>ClassReminder.h</code>（113）/ <code>ClassReminderDomain.h</code>（68）/ <code>NotifyCenter.h</code>（90）四纯头 + <code>scripts/_notify_style_probe.py</code>（53/0）+ 反向验证 + <code>python scripts/_build_agent.py</code> 全编 exit 0 + 本页覆盖链实验台 <code>build/_verify_html_lab.cjs</code>（211/0）+ headless Edge 三张视觉证据 PNG</li>
+    <li>第八批受限记账：<code>developer.android.com</code>（NotificationChannel）三次 fetch failed、<code>specifications.freedesktop.org</code>（notification-spec）cross-origin redirect 不跟随、GNOME 镜像 unsupported content type —— 相关卡片只做结构性类比，<b>不冒充读到官方正文</b>；<code>web_search</code> 仍报 HTTP 402 Insufficient Balance（历史同款）。</li>
 </ul>
   <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
   改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。
@@ -1042,9 +1183,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 </section>
 
 <footer>
-  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）<br>
-  control-qt <b>c45f731</b> → 第六批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
-  四个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code> 与 <code>IslandRuleCatalog / Compiler / Trace</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0 + 交叉验证 12 条 + 反向 8/8 与三点反向验证）为准；HTML 侧另有 vm 断言与四批 headless Edge 视觉证据（含浅色主题实证）。
+  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）+ 第八批（通知样式覆盖链）<br>
+  control-qt <b>c45f731</b> → 第八批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
+  五个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code>、<code>IslandRuleCatalog / Compiler / Trace</code> 与 <code>notifystyle::merge()</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0、<b>53/0</b> + 交叉验证 12 条 + 反向 8/8 与三点反向验证）为准；HTML 侧另有 vm 断言 <b>211 / 0</b> 与五批 headless Edge 视觉证据（含浅色主题实证）。
 </footer>
 </div>
 
@@ -2176,6 +2317,187 @@ renderAll();
     add:function(){ const c=$r("rsArgs").children; c[c.length-1].onclick(); },
     reset:function(){ items=[{predicate:"classTime"}]; mode="and"; 外部={}; 时刻=600; 星期=3; renderAll(); }
   };
+})();
+
+/* ═══════════ 第 09 章：通知样式覆盖链实验台（notifystyle::merge 的 JS 镜像） ═══════════ */
+(function(){
+  var FIELDS=[
+    {k:'form',n:'形态',def:'centered'},
+    {k:'severity',n:'配色',def:'remind'},
+    {k:'icon',n:'图标',def:'bell'},
+    {k:'durationMs',n:'时长',def:6000},
+    {k:'emphasize',n:'强调',def:false},
+    {k:'sound',n:'音效',def:false},
+    {k:'tts',n:'朗读',def:false},
+    {k:'skipHistory',n:'不进中心',def:false},
+    {k:'channel',n:'渠道名',def:''}
+  ];
+  var VALS={
+    form:['centered','capsule','fullscreen','banner','mini'],
+    severity:['remind','inform','urgent'],
+    icon:['bell','clock','ban','rocket'],
+    durationMs:[0,3000,6000,9000],
+    emphasize:[false,true], sound:[false,true], tts:[false,true], skipHistory:[false,true],
+    channel:['','课程提醒','准备上课','考试','通知']
+  };
+  var LAYERS=[
+    {id:'default',n:'硬默认',d:'任何层都没意见时的保守值'},
+    {id:'builtin',n:'渠道内置',d:'9 个渠道各自的基线样式'},
+    {id:'global',n:'全局设置',d:'notify/style/global/*（老参数映射于此）'},
+    {id:'provider',n:'提供方设置',d:'notify/style/<provider>/*'},
+    {id:'call',n:'单条要求',d:'flags 里的 emphasize / styleForm / sound …'}
+  ];
+  /* 渠道内置表：与 NotifyStyle.h::builtinChannel 逐项一致 */
+  var BUILTIN={
+    'class.started':{form:'capsule',severity:'remind',icon:'bell',durationMs:6000,skipHistory:true,channel:'课程提醒'},
+    'class.ended':{form:'capsule',severity:'remind',icon:'bell',durationMs:6000,skipHistory:true,channel:'课程提醒'},
+    'class.upcoming':{form:'capsule',severity:'inform',icon:'clock',durationMs:0,skipHistory:true,channel:'准备上课'},
+    'admin.notice':{form:'centered',severity:'remind',icon:'bell',durationMs:6000,channel:'通知'},
+    'admin.confirm':{form:'centered',severity:'urgent',icon:'bell',durationMs:0,channel:'需确认的通知'},
+    'exam.start':{form:'capsule',severity:'remind',icon:'ban',durationMs:8000,skipHistory:true,channel:'考试'},
+    'exam.end':{form:'capsule',severity:'remind',icon:'ban',durationMs:8000,skipHistory:true,channel:'考试'},
+    'plugin.push':{form:'centered',severity:'remind',icon:'rocket',durationMs:6000,channel:'插件推送'},
+    'automation.rule':{form:'capsule',severity:'inform',icon:'clock',durationMs:6000,channel:'规则提醒'}
+  };
+  /* C++ layerOf 对已知渠道会把 9 个字段全部设成有效值（bool 缺省 false）。
+     镜像补齐，保证「命中层计数」与 C++ resolve() 的 hitBuiltin 逐字一致。 */
+  for(var bk in BUILTIN){
+    if(BUILTIN[bk].emphasize===undefined)BUILTIN[bk].emphasize=false;
+    if(BUILTIN[bk].sound===undefined)BUILTIN[bk].sound=false;
+    if(BUILTIN[bk].tts===undefined)BUILTIN[bk].tts=false;
+    if(BUILTIN[bk].skipHistory===undefined)BUILTIN[bk].skipHistory=false;
+  }
+  var SCENES=[
+    {id:'plain',n:'全默认',ch:'',provider:'admin',desc:'老版本云端下发，三层设置全空'},
+    {id:'class',n:'日常课表',ch:'class.started',provider:'class',desc:'上课那一刻，渠道内置给胶囊 + 不进中心'},
+    {id:'upcoming',n:'准备上课',ch:'class.upcoming',provider:'class',desc:'上课前 120 秒，挂到上课为止'},
+    {id:'emphasis',n:'强调提醒',ch:'admin.notice',provider:'admin',desc:'单条 flags.emphasize=1 ⇒ 全屏遮罩'},
+    {id:'override',n:'提供方覆盖',ch:'class.started',provider:'class',desc:'提供方层把形态改成 banner、时长 3000'}
+  ];
+  var state={scene:'plain',layers:{},sel:'call'};   /* layers[layerId] = {field:value} 只存「有意见」的字段 */
+  function seeded(){ state.layers={}; state.scene='plain'; state.sel='call'; }
+  function scene(){ for(var i=0;i<SCENES.length;i++) if(SCENES[i].id===state.scene) return SCENES[i]; return SCENES[0]; }
+  /* 场景切换唯一入口：按钮与 __nsLab.setScene 都走它，避免「文案说强调了、结果没强调」。 */
+  function applyScene(id){
+    state.scene=id; state.layers={};
+    if(id==='emphasis') state.layers.call={emphasize:true};
+    if(id==='override') state.layers.provider={form:'banner',durationMs:3000};
+    renderAll();
+  }
+  function builtin(){ var b=BUILTIN[scene().ch]; return b?Object.assign({},b):{}; }
+  function defaults(){ var o={}; for(var i=0;i<FIELDS.length;i++) o[FIELDS[i].k]=FIELDS[i].def; return o; }
+  /* 与 C++ pick 完全同序：call → provider → global → builtin → default */
+  function merge(){
+    var s=scene(), order=['call','provider','global','builtin','default'], out={}, hits={};
+    for(var i=0;i<order.length;i++) hits[order[i]]=0;
+    for(var f=0;f<FIELDS.length;f++){
+      var k=FIELDS[f].k, got=false;
+      for(var j=0;j<order.length;j++){
+        var L=order[j], v;
+        if(L==='builtin') v=builtin()[k];
+        else if(L==='default') v=defaults()[k];
+        else v=(state.layers[L]||{})[k];
+        var has = (L==='builtin'||L==='default') ? (v!==undefined) : (v!==undefined && v!=='');
+        if(has){ out[k]=v; hits[L]++; got=true; break; }
+      }
+      if(!got){ out[k]=defaults()[k]; hits.default++; }
+    }
+    out.provider=s.provider; out.channelId=s.ch; out.hits=hits;
+    return out;
+  }
+  function resolve(){
+    var st=merge();
+    if(st.emphasize===true) st.form='fullscreen';   /* 官方强调提醒：形态强制升级 */
+    return st;
+  }
+  function fmt(v){ if(v===true) return '开'; if(v===false) return '关'; if(v===0) return '挂到上课'; if(v==='') return '（空）'; return String(v); }
+  function el(tag,id,cls,txt){ var e=document.createElement(tag); if(id)e.id=id; if(cls)e.className=cls; if(txt!==undefined)e.textContent=txt; return e; }
+  function renderBar(){
+    var b=document.getElementById('nsBar'); b.innerHTML='';
+    for(var i=0;i<SCENES.length;i++){(function(sc){
+      var btn=el('button',null,'nsbtn'+(state.scene===sc.id?' on':''),sc.n);
+      btn.onclick=function(){ applyScene(sc.id); };
+      b.appendChild(btn);
+    })(SCENES[i]);}
+    var reset=el('button',null,'nsbtn','清空所有层');
+    reset.onclick=function(){ state.layers={}; renderAll(); };
+    b.appendChild(reset);
+    var sc=scene();
+    document.getElementById('nsScen').textContent='渠道 '+sc.ch+' · 提供方 '+sc.provider+' · '+sc.desc;
+  }
+  function renderStack(){
+    var s=document.getElementById('nsStack'); s.innerHTML='';
+    /* 视觉上自下而上：default 在底 */
+    for(var i=LAYERS.length-1;i>=0;i--){ (function(L){
+      var cnt=0, src=L.id==='builtin'?builtin():(state.layers[L.id]||{});
+      for(var q=0;q<FIELDS.length;q++){var v=src[FIELDS[q].k]; if(v!==undefined&&v!=='')cnt++;}
+      var d=el('div',null,'nslayer'+(state.sel===L.id?' sel':''));
+      var h=el('div',null,'lh'); h.appendChild(el('b',null,null,L.n)); h.appendChild(el('span',null,null,cnt+' / 9 个字段有意见'));
+      d.appendChild(h); d.appendChild(el('div',null,'lv','「'+L.d+'」'));
+      d.onclick=function(){ state.sel=L.id; renderStack(); renderFields(); };
+      s.appendChild(d);
+    })(LAYERS[i]); }
+  }
+  function renderFields(){
+    var f=document.getElementById('nsFields'); f.innerHTML='';
+    var cur=state.layers[state.sel]||{}, bi=state.sel==='builtin'?builtin():null;
+    for(var i=0;i<FIELDS.length;i++){ (function(F){
+      var v = bi ? bi[F.k] : cur[F.k];
+      var on = v!==undefined && v!=='';
+      var d=el('div',null,'nsfield'+(on?' on':''),F.n+'：'+fmt(v));
+      d.onclick=function(){
+        if(state.sel==='default'||state.sel==='builtin')return;   /* 基线层只读 */
+        var lay=state.layers[state.sel]||(state.layers[state.sel]={});
+        var arr=VALS[F.k], old=lay[F.k];
+        if(old===undefined){ lay[F.k]=arr[0]; }
+        else { var ix=arr.indexOf(old); if(ix+1<arr.length) lay[F.k]=arr[ix+1]; else delete lay[F.k]; }
+        renderStack(); renderFields(); renderResult();
+      };
+      f.appendChild(d);
+    })(FIELDS[i]); }
+  }
+  function renderResult(){
+    var st=resolve();
+    document.getElementById('nsVerdict').textContent =
+      st.form+' · '+st.severity+' · '+st.icon+' · '+(st.durationMs===0?'挂到上课':st.durationMs/1000+'s')
+      +(st.emphasize?' · 强调全屏':'')+(st.sound?' · 响铃':'')+(st.tts?' · 朗读':'')
+      +(st.skipHistory?' · 不进通知中心':' · 进通知中心');
+    var c=document.getElementById('nsCols'); c.innerHTML='';
+    var cols=[
+      ['五层命中数','单条 '+st.hits.call+' · 提供方 '+st.hits.provider+' · 全局 '+st.hits.global+' · 内置 '+st.hits.builtin+' · 默认 '+st.hits.default],
+      ['升级零变化','全局/提供方/单条全空时，9 字段逐字等于老行为（centered / remind / bell / 6000ms）'],
+      ['官方三层','【提供方设置】→【发送时要求】→【全局设置】；箭头方向有歧义，本实现取特殊覆盖一般']
+    ];
+    for(var i=0;i<cols.length;i++){var d=el('div',null,'nscol');d.appendChild(el('b',null,null,cols[i][0]));d.appendChild(el('span',null,null,cols[i][1]));c.appendChild(d);}
+    var lines=[];
+    for(var i=0;i<FIELDS.length;i++){
+      var k=FIELDS[i].k, from='默认';
+      var order=['call','provider','global','builtin','default'];
+      for(var j=0;j<order.length;j++){
+        var L=order[j], v;
+        if(L==='builtin')v=builtin()[k]; else if(L==='default')v=defaults()[k]; else v=(state.layers[L]||{})[k];
+        var has=(L==='builtin'||L==='default')?(v!==undefined):(v!==undefined&&v!=='');
+        if(has){from=({call:'单条',provider:'提供方',global:'全局',builtin:'内置',default:'默认'})[L];break;}
+      }
+      lines.push('  '+FIELDS[i].n.padEnd(6,' ')+' ← '+from.padEnd(4,' ')+' = '+fmt(st[k]));
+    }
+    if(st.emphasize) lines.push('  ⇒ 强调提醒：形态强制升为 fullscreen，音效仍默认关');
+    document.getElementById('nsTrace').textContent=lines.join('\n');
+  }
+  function renderAll(){ renderBar(); renderStack(); renderFields(); renderResult(); }
+  window.__nsLab={state:state,SCENES:SCENES,LAYERS:LAYERS,FIELDS:FIELDS,BUILTIN:BUILTIN,
+    merge:merge,resolve:resolve,seeded:seeded,scene:scene,builtin:builtin,defaults:defaults,
+    setScene:function(id){applyScene(id);},
+    setField:function(layer,k,v){(state.layers[layer]||(state.layers[layer]={}))[k]=v;renderAll();},
+    clear:function(layer){delete state.layers[layer];renderAll();},
+    render:renderAll,verdict:function(){return document.getElementById('nsVerdict').textContent;},
+    trace:function(){return document.getElementById('nsTrace').textContent;},
+    cols:function(){return document.getElementById('nsCols').children.length;},
+    stack:function(){return document.getElementById('nsStack').children.length;},
+    fields:function(){return document.getElementById('nsFields').children.length;},
+    bar:function(){return document.getElementById('nsBar').children.length;}
+  };
+  renderAll();
 })();
 </script>
 </body>
