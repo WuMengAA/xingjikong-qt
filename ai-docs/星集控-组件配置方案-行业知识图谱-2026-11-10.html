@@ -355,12 +355,45 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 .aunote{font:500 10.5px/1.7 var(--mono);color:var(--fg3);margin-top:9px}
 @media(max-width:900px){.augrid{grid-template-columns:1fr}}
 
+/* ══ 第 11 章 · 规则上下文实验台 ══ */
+.rxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.rxbar .rxbtn{cursor:pointer;border:1px solid var(--line);background:var(--surface2);color:var(--fg);
+  border-radius:999px;padding:6px 13px;font-size:12px;font-family:var(--sans);transition:.18s}
+.rxbar .rxbtn:hover{border-color:var(--accent);color:var(--accent)}
+.rxbar .rxbtn.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent);font-weight:700}
+.rxgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.rxgrid{grid-template-columns:1fr}}
+.rxpanel{background:var(--surface2);border-radius:var(--r);padding:16px}
+.rxpanel h4{margin:0 0 10px;font-size:13px;color:var(--fg2);letter-spacing:.04em}
+.rxrow{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:12px}
+.rxrow label{width:96px;flex:none;color:var(--fg3)}
+.rxrow input,.rxrow select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);
+  color:var(--fg);border-radius:8px;padding:5px 9px;font-size:12px;font-family:var(--mono)}
+.rxnow{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.rxvars{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:26px}
+.rxvar{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:7px;
+  background:var(--bg2);border:1px solid var(--line);color:var(--fg2)}
+.rxvar.new{border-color:var(--green);color:var(--green)}
+.rxvar.gone{opacity:.42;text-decoration:line-through}
+.rxfinger{font-family:var(--mono);font-size:11px;color:var(--fg3);word-break:break-all;
+  background:var(--bg);border-radius:8px;padding:9px;margin-top:9px;min-height:34px}
+.rxchain{margin-top:12px}
+.rxstep{display:flex;gap:10px;align-items:flex-start;font-size:12px;padding:6px 9px;
+  border-radius:8px;margin:4px 0;background:var(--bg)}
+.rxstep .dp{font-family:var(--mono);font-size:10px;color:var(--fg3);flex:none;width:26px;padding-top:2px}
+.rxstep .ok{color:var(--green)}.rxstep .no{color:var(--rose)}
+.rxstep.same{opacity:.55}
+.rxstep.hit{border-left:3px solid var(--accent)}
+.rxverdict{margin-top:10px;padding:11px 13px;border-radius:9px;font-size:13px;font-weight:700;
+  background:var(--accentBg);color:var(--accent)}
+.rxverdict.quiet{background:var(--bg2);color:var(--fg3)}
+.rxnote{font-size:12px;color:var(--fg3);line-height:1.7;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="top">
   <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
-  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第九批 · 调用 URI 时触发器</span>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第十批 · 规则集数据源 + 内测发布</span>
   <button class="btn" id="themeBtn">切换浅色</button>
 </div>
 
@@ -376,9 +409,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     它们的答案收敛成同一个形状。本报告把这个形状拆开，再让你亲手拨动它。</p>
     <div class="chips">
       <span class="chip"><b>6</b> 条技术谱系</span>
-      <span class="chip"><b>26</b> 个一手来源</span>
+      <span class="chip"><b>32</b> 个一手来源</span>
       <span class="chip"><b>168 + 8</b> 个情境格 / 故事板步</span>
-      <span class="chip"><b>6</b> 个可交互判定器</span>
+      <span class="chip"><b>7</b> 个可交互判定器</span>
        <span class="chip"><b>4</b> 页官方开发文档</span>
       <span class="chip">纯单文件 · 零依赖</span>
     </div>
@@ -576,6 +609,7 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 <td class="yes"><b>IslandRuleCatalog 一份词表，三处委托</b><br><span class="part">16 判据 / 16 变量 / 4 预设 · 行为零变化</span></td></tr>
 <tr><td>通知样式</td><td class="yes"><b>强调提醒 + 三层设置顺序</b><br><span class="part">提供方优先级 / 音效默认禁用</span></td><td class="part">播放器主题</td><td class="yes">interruptionLevel 四档<br><span class="part">passive/active/timeSensitive/critical</span></td><td class="yes"><b>硬默认 &lt; 内置 &lt; 全局 &lt; 提供方 &lt; 单条</b><br><span class="part">9 字段逐字段首个有效层胜出 · 升级零变化</span></td></tr>
 <tr><td>外部 URI 触发</td><td class="yes"><b>classisland://app/api/automation/run/xxx</b><br><span class="part">revert/xxx（需启用「恢复」功能）</span></td><td class="part">控制台 API / 排程下发</td><td class="yes">URL Scheme / Deep Link<br><span class="part">application(_:open:options:)</span></td><td class="yes"><b>AutomationUri.h 一份 URI、两入口、一个出口</b><br><span class="part">OS 命令行 %1 + 回环鉴权 Webhook · 63/0 + 真 HTTP 26/0</span></td></tr>
+      <tr><td>规则数据源</td><td class="yes">规则集更新时 · 焦点窗口 / 时间状态 / 天气插件</td><td class="part">排程服务注入</td><td class="part">系统传感器</td><td class="yes"><b>RuleContextProviders 纯头 · 11 变量 / 差分指纹 / 1.5s 轮询</b><br><span class="part">升级零变化 · 不内置天气抓取器</span></td></tr>
 <tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
     </tbody>
   </table>
@@ -651,6 +685,7 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     全量构建 <code>python scripts/_build_agent.py</code> <b>exit 0 / 0 error</b>（两个 TU 真重编）；<code>_automation_uri_api_probe.py</code> 真起隔离壳 + 真发 HTTP <b>26 项 0 失败</b>（run 200 / revert 默认关 409 / 缺 u 与坏载荷 400 / 无 token 401 / POST 405 / 既有端点不回退）；14 门禁 <b>12 绿 2 红</b>（2 红逐字同历史欠账）。
     抓到并修复 2 个真实 C++ 缺陷：① <code>QUrl::fromPercentEncoding</code> Qt 6.12 直接返回 QString（C2665）；② <code>%2E%2E</code> 解出 <code>..</code> 而 <code>isValidId</code> 允许点号 ⇒ 在 URI 边界显式拒纯点段，不动共享真源一字。
     HTML 侧 <code>node vm</code> + DOM stub 实跑内联脚本 <b>PASS 288 / FAIL 0</b>（A–Q 组：A–O 旧 211 条 + O/P/Q 第 10 章 77 条）+ 三张 headless Edge 视觉证据。</div>
+    <div class="note"><b>第十批增量 · 官方规则集数据源 + 内测发布：</b>阶段一 <code>6e5cb17</code> 共 13 文件 / +1265 −14：新增 <code>RuleContextProviders.h</code>(286 行) / <code>RuleContextBridge.h</code>(136 行) 两纯头 + 4 探针，接线 <code>automation_events.cpp</code>（Win32 六 API 采集 + 1.5s 差分 + <code>rulesetUpdated</code> 边沿）/ <code>localapi_server.cpp</code>（天气插件注入端点）。五探针全绿：<code>_rule_context_probe.py</code> <b>80/0</b>、<code>_rule_context_reverse.py</code> 四坏版本精确判红、<code>_rule_context_api_probe.py</code> 真 HTTP <b>25 项 0 失败</b>、<code>_island_rule_expr_probe.py</code> <b>143/0</b>、<code>_automation_probe.py --batch10</code> <b>52/0</b>；14 门禁 <b>12 绿 2 红</b>（2 红逐字同 viewer-qt 三处超线与 kActionNames 历史欠账）。阶段二：版本 bump <code>145f15f</code>（git commit-tree 从 HEAD blob 只改两行，他线 67 行 WIP 零带入）→ <code>git archive</code> 隔离快照全编 <b>BUILD_EXIT=0</b>（三次修复：pip cmake 包装器缺 zipfile / 漏 cppwinrt / 裸 SDK 根抢投影头）→ Inno 出包 <b>37691591 B / sha256 2ce8cea2…</b> → <code>PUB_EXIT=0</code> 发 alpha → 公网 <code>web_fetch</code> + 本地 8788 <b>双通道自验</b> inAlpha=true / inBeta=false / inStable=false → 云端登记 <code>b0da826</code>。本章新增第七个实验台（<code>collectVars → fingerprint → diffVars</code> 的 JS 镜像）；HTML 侧 <code>node vm</code> + DOM stub 实跑重建后的 <code>build/_verify_html_lab.cjs</code> <b>PASS 180 / FAIL 0</b>（A–K 组：A–H 旧五台 + I 静态 14 + J 纯语义 30 + K 场景上屏 26） + 三张 headless Edge 视觉证据（官方原文与六镜 / 实验台 / 浅色主题）。</div>
 </section>
 
  <!-- ═══════ 06 触发与恢复：六种技术，一个叠层 ═══════ -->
@@ -1267,8 +1302,109 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
   而 <code>id.2</code> 这类合法方案 id 仍照常通过——纯点段守卫只加在 URI 边界，不动 <code>isValidId</code> 一字。</div>
 </section>
 
-<section id="sources">
-  <div class="sechead"><span class="no">11</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+ <!-- ══ 11 · 规则上下文：官方规则集的数据源 ══ -->
+<section id="rulectx">
+  <div class="sechead"><span class="no">11</span><h2>判据有源，规则方准</h2><span class="en">RULE CONTEXT · 数据源 → 指纹 → 边沿 → 发布</span></div>
+  <div class="rule"></div>
+
+  <blockquote>
+    <div class="mark">官方原文 · ClassIsland《自动化》</div>
+    规则集 (Ruleset) 可以定义一些行为的触发条件。<b>你也可以在主界面的高级隐藏规则和组件的隐藏规则等地方见到它</b>。
+    规则集包含若干个规则，<b>当规则集中的所有规则都满足时，规则集才算满足</b>……
+    <b>规则集更新时</b>，在任意规则集更新时，如焦点窗口变化、时间状态变化、主计时器启动等。
+    <div class="src">https://docs.classisland.tech/app/automation.html · HTTP 200 实读</div>
+  </blockquote>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card" style="--c:var(--accent)"><div class="idx">01 · 数据源</div><h4>11 条判据，13 个变量</h4>
+      <p>官方规则集里的「前台窗口类名 / 标题 / 状态 / 进程」「科目 / 上节课 / 下节课」「当前时间状态」「当前天气」「存在气象预警」「距离降水开始 / 结束还剩」，
+      在上一批只是<b>词表上的名字</b>——<code>setRuleVar()</code> 全仓 0 个生产调用者，判据永远静默判假。</p></div>
+    <div class="card" style="--c:var(--warm)"><div class="idx">02 · 收敛点</div><h4>一份快照，一条差分链</h4>
+      <p>本批不新建求值器、不新建上下文：新增 <code>RuleContextProviders.h</code> 纯头收三类数据源的纯函数，
+      <code>RuleContextBridge.h</code> 收稳定差分与天气注入契约；<code>automation_events.cpp</code> 每 1.5s 采集一次，
+      只有 <code>diffVars()</code> 真的变了才批量喂给三处消费方。</p></div>
+    <div class="card" style="--c:var(--violet)"><div class="idx">03 · 发布</div><h4>从干净 HEAD 出包</h4>
+      <p>版本两副本正被他线 WIP 占用 ⇒ 用 <code>git commit-tree</code> 从 HEAD blob 精确构造只含两行的 bump 提交，
+      再 <code>git archive</code> 导出隔离快照全编。发布到 alpha、beta(+5h)、stable(+24h) 三档按时间晋升，
+      与 SemVer 的预发布号是两套不同的事。</p></div>
+  </div>
+
+  <div class="note" style="margin-top:16px"><b>一句收敛：</b>规则的真值从来不在规则里，而在<b>「谁把现实世界喂进来」</b>。
+    官方把「规则集更新时」列为触发器，就是承认这是一条从 <b>采集 → 归一化 → 指纹 → 边沿 → 求值</b> 的链；
+    本批只补链头，链尾的 <code>island_rules::eval()</code> 一字未动。</div>
+
+  <h3 style="margin:26px 0 6px;font-size:16px">六面行业镜：同一件事的六种叫法</h3>
+  <div class="grid g3">
+    <div class="card" style="--c:var(--accent)"><div class="idx">1994 · 普适计算</div><h4>Dey：情境是刻画实体处境的任何信息</h4>
+      <p>「Context is any information that can be used to characterize the situation of an entity」——前台窗口、科目、天气都是情境；
+      规则集只是把「情境」投影成布尔值。<span class="yr">2001</span></p></div>
+    <div class="card" style="--c:var(--green)"><div class="idx">HTTP · 缓存校验</div><h4>RFC 2616 ETag：内容变了才算新</h4>
+      <p>「The ETag response-header field value, an entity tag, provides for an <b>"opaque" cache validator</b>」——
+      <code>fingerprint(vars)</code> 就是规则变量的 Compact JSON 实体标签，值不变不触发。<span class="yr">1999</span></p></div>
+    <div class="card" style="--c:var(--warm)"><div class="idx">持续交付</div><h4>Fowler：金丝雀先给小子集</h4>
+      <p>「Canary release is a technique to reduce the risk of introducing a new software version in production by
+      <b>slowly rolling out the change to a small subset of users</b>」——alpha 档即最小子集。<span class="yr">2010s</span></p></div>
+    <div class="card" style="--c:var(--rose)"><div class="idx">持续交付</div><h4>Feature Toggle：半成品不进主干发布</h4>
+      <p>「feature flags are a handy tool to deal with <b>half-implemented feature</b> on your releases」——
+      这正是不把他线 WIP 编进发布包的理由；本批用隔离快照而非开关。<span class="yr">2010s</span></p></div>
+    <div class="card" style="--c:var(--violet)"><div class="idx">版本规范</div><h4>SemVer：预发布号低于正式版</h4>
+      <p>「A pre-release version MAY be denoted by appending a hyphen and a series of dot separated identifiers」、
+      「Pre-release versions have a <b>lower precedence</b> than the associated normal version」。<span class="yr">2.0.0</span></p></div>
+    <div class="card" style="--c:var(--accent2)"><div class="idx">Linux 内核</div><h4>-stable 树：什么补丁才配进稳定版</h4>
+      <p>「It or an equivalent fix <b>must already exist in Linux mainline</b>」——渠道晋升不是等时间够久，
+      而是要有可追溯的上游实体；本批的实体是 git 提交 + 安装包 sha256。<span class="yr">Linux docs</span></p></div>
+  </div>
+
+  <div class="note"><b>六域共性：</b>一份<b>可判定</b>的输入（情境 / 实体标签 / 变更集）＋ 一条<b>不撒谎</b>的边界（差分 / 校验 / 准入）＋ 一个<b>可回滚</b>的顺序（小子集 / 预发布号 / 上游先行）——
+    本批把它压成一行代码：<code>diffVars(old, collectVars(...))</code> 非空才走批量喂值。<br>
+    <b>诚实差异：</b>ClassIsland 官方《天气》页写明天气由小米天气 API 提供，且「部分插件也可能提供天气信息」；
+    官方<b>未载</b>刷新周期 / 开发者端点 / 鉴权，故本仓库<b>不内置抓取器</b>，只留插件注入契约，天气取值保持开放字符串，不编造枚举。</div>
+
+  <h3 style="margin:26px 0 6px;font-size:16px">规则上下文实验台 · <code>collectVars → fingerprint → diffVars</code> 的 JS 镜像</h3>
+  <div class="rxbar" id="rxBar">
+    <button class="rxbtn on" data-sc="inclass">上课 · 数学</button>
+    <button class="rxbtn" data-sc="break">课间 · 换前台窗</button>
+    <button class="rxbtn" data-sc="weather">插件推天气预警</button>
+    <button class="rxbtn" data-sc="dirty">脏数据拒写</button>
+    <button class="rxbtn" data-sc="clean">清空快照</button>
+    <span style="flex:1"></span>
+    <button class="rxbtn" id="rxTick">拍一次（1.5s 轮询）</button>
+    <button class="rxbtn" id="rxReset">复位</button>
+  </div>
+  <div class="rxgrid">
+    <div class="rxpanel">
+      <h4>输入快照 · 三类数据源</h4>
+      <div class="rxrow"><label>判定时刻</label><input id="rxTime" value="10:05" maxlength="5"><span class="rxnow" id="rxNow"></span></div>
+      <div class="rxrow"><label>课表</label><select id="rxHasTt"><option value="1">有课表</option><option value="0">无课表</option></select></div>
+      <div class="rxrow"><label>前台有效</label><select id="rxFgValid"><option value="1">取到了</option><option value="0">取不到</option></select></div>
+      <div class="rxrow"><label>前台进程</label><input id="rxProc" value="C:\Program Files\App\code.exe"></div>
+      <div class="rxrow"><label>窗口类名</label><input id="rxCls" value="Chrome_WidgetWin_1"></div>
+      <div class="rxrow"><label>窗口标题</label><input id="rxTitle" value="数学 · 第三章"></div>
+      <div class="rxrow"><label>窗口状态</label><select id="rxState"><option>normal</option><option>maximized</option><option>minimized</option><option>fullscreen</option><option>bogus</option></select></div>
+      <div class="rxrow"><label>天气</label><input id="rxWeather" value=""></div>
+      <div class="rxrow"><label>预警（| 分隔）</label><input id="rxAlerts" value=""></div>
+      <div class="rxrow"><label>距降水(min)</label><input id="rxRain" value="-1"></div>
+      <div class="rxrow"><label>降水阶段</label><select id="rxPhase"><option>start</option><option>end</option><option>bogus</option></select></div>
+    </div>
+    <div class="rxpanel">
+      <h4>输出 · 11 个受管变量与稳定指纹</h4>
+      <div class="rxvars" id="rxVars"></div>
+      <div class="rxfinger" id="rxFinger"></div>
+      <div class="rxchain" id="rxChain"></div>
+      <div class="rxverdict" id="rxVerdict"></div>
+      <div class="rxnote" id="rxWhy"></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:14px"><b>升级零变化验法：</b>把 <code>island_automation_overlay.json</code> / 天气注入文件删掉再启动，
+    <code>restoreEnabled</code> 默认 false、天气快照 <code>present=false</code>、规则变量为空袋 ⇒ 与第十批之前逐值等价；
+    只有插件真的 POST 了合法快照，<code>weatherAlert</code> 才会存在、<code>exists</code> 判据才可能为真。<br>
+    <b>发布证据：</b><code>0.6.71-alpha.2</code> 从 <code>145f15f</code> 干净快照全编（BUILD_EXIT=0）→ Inno 出包
+    <code>37691591 B / sha256 2ce8cea2…</code> → <code>PUB_EXIT=0</code> → 公网与本地 8788 双通道均回
+    <code>inAlpha=true inBeta=false inStable=false</code> → 云端 <code>ota-builds.json</code> 登记 <code>b0da826</code>。</div>
+</section>
+
+ <section id="sources">
+  <div class="sechead"><span class="no">12</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
   <div class="rule"></div>
   <ul class="srcs">
     <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
@@ -1342,6 +1478,17 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <li>Apple《UIApplicationDelegate / application(_:open:options:)》——「Asks the delegate to open a resource specified by a URL」 <span class="u">https://developer.apple.com/documentation/uikit/uiapplicationdelegate/1623112-application （HTTP 200 / 19030 chars）</span></li>
     <li>第九批本地实证：<code>src/automation/AutomationUri.h</code>（300 行）+ <code>_automation_uri_probe.py</code>（63/0）+ 三点反向 + <code>python scripts/_build_agent.py</code> 全编 0 error + <code>_automation_uri_api_probe.py</code> 真 HTTP 26/0 + 本报告 URI 实验台 <code>build/_verify_html_lab.cjs</code>（288/0）+ headless Edge 三张视觉证据 PNG</li>
     <li>第九批受限记账：<code>electronjs.org</code>（deep linking / open-url）与 <code>cwe.mitre.org/data/definitions/939.html</code> 均 <code>fetch failed</code>、<code>web_search</code> HTTP 402 Insufficient Balance（历史同款）⇒ 相关卡片只做结构性类比，<b>不冒充读到官方正文</b>。</li>
+    <li>第十批 · SemVer 2.0.0 官方规范 —— 预发布标识符 / 优先级低于正式版 / 构建元数据忽略
+      <span class="u">https://semver.org/ （HTTP 200 / 30838 chars）</span></li>
+    <li>第十批 · Martin Fowler《Canary Release》—— 「slowly rolling out the change to a small subset of users」
+      <span class="u">https://martinfowler.com/bliki/CanaryRelease.html （HTTP 200 / 21077 chars）</span></li>
+    <li>第十批 · Martin Fowler《Feature Toggle》—— 「half-implemented feature on your releases」
+      <span class="u">https://martinfowler.com/bliki/FeatureToggle.html （HTTP 200 / 21694 chars）</span></li>
+    <li>第十批 · RFC 2616 §13.3.2 Entity Tag Cache Validators —— 「opaque cache validator」
+      <span class="u">https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html （HTTP 200 / 64647 chars）</span></li>
+    <li>第十批 · Linux 内核文档《Everything you ever wanted to know about Linux -stable releases》—— 「must already exist in Linux mainline」
+      <span class="u">https://www.kernel.org/doc/html/latest/process/stable-kernel-rules.html （HTTP 200 / 23861 chars）</span></li>
+    <li>第十批本地实证：<code>src/automation/RuleContextProviders.h</code>(286 行) / <code>RuleContextBridge.h</code>(136 行) + 五探针（80/0、25/0、143/0、52/0、反向四坏）+ 隔离发布链（<code>145f15f</code> → <code>b0da826</code>）+ 本报告第 11 章实验台 + 重建后的 <code>build/_verify_html_lab.cjs</code>（<b>180/0</b>）+ headless Edge 三张视觉证据 PNG</li>
 </ul>
   <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
   改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。
@@ -1353,9 +1500,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 </section>
 
 <footer>
-  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）+ 第八批（通知样式覆盖链）+ 第九批（调用 URI 时触发器）<br>
-  control-qt <b>c45f731</b> → 第九批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
-  六个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code>、<code>IslandRuleCatalog / Compiler / Trace</code>、<code>notifystyle::merge()</code> 与 <code>AutomationUri::handle()</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0、<b>53/0</b> + 交叉验证 12 条 + 反向 8/8 与三点反向验证）<b>及 URI 63/0、真 HTTP 26/0</b> 为准；HTML 侧另有 vm 断言 <b>288 / 0</b> 与六批 headless Edge 视觉证据（含浅色主题实证）。
+  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）+ 第八批（通知样式覆盖链）+ 第九批（调用 URI 时触发器）+ 第十批（官方规则集数据源 + 内测发布）<br>
+  control-qt <b>c45f731</b> → <b>2b2c240</b> → <b>fa39c82</b> → <b>b8fbb60</b> → <b>f06888b</b> → <b>6e5cb17 / 145f15f</b>；云端 <b>b0da826</b> · 单文件报告零外部依赖 · 深浅双主题<br>
+  七个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code>、<code>IslandRuleCatalog / Compiler / Trace</code>、<code>notifystyle::merge()</code>、<code>AutomationUri::handle()</code> 与 <code>rulectx::collectVars / fingerprint / diffVars</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0、<b>53/0</b> + 交叉验证 12 条、URI 63/0、真 HTTP 26/0、<b>80/0 + 25/0 + 52/0</b>）为准；HTML 侧另有重建后的 <code>node vm</code> 断言 <b>180 / 0</b> 与七批 headless Edge 视觉证据（含浅色主题实证）。
 </footer>
 </div>
 
@@ -2910,6 +3057,218 @@ renderAll();
     dispatched:function(){ return dispatchLog.length; }
   };
   renderAll();
+})();
+
+
+
+// ══ 第 11 章 · 规则上下文实验台：rulectx::collectVars / fingerprint / diffVars 的 JS 镜像 ══
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var MANAGED=['timeState','subject','nextSubject','prevSubject','fgWindowClass','fgWindowTitle','fgWindowProcess','fgWindowState','weather','weatherAlert','rainMinutes'];
+  var LABELS={timeState:'时间状态',subject:'科目',nextSubject:'下节',prevSubject:'上节',fgWindowProcess:'前台进程',fgWindowTitle:'标题',fgWindowClass:'类名',fgWindowState:'窗口状态',weather:'天气',weatherAlert:'预警',rainMinutes:'距降水(min)'};
+  // 四节课，固定课表；10:05 落在第二节「数学」内
+  var LESSONS=[{subject:'语文',start:480,end:525},{subject:'数学',start:590,end:635},{subject:'英语',start:645,end:690},{subject:'物理',start:700,end:745}];
+  var MAXW=64,MAXA=8,MAXAL=64,MAXRAIN=10080;
+  var WS=['normal','maximized','minimized','fullscreen'];
+
+  function parseMin(t){ if(!/^\d{1,2}:\d{2}$/.test(t)) return -1; var p=t.split(':'); var h=+p[0],m=+p[1]; if(h>23||m>59) return -1; return h*60+m; }
+  function fmtMin(v){ if(v<0) return '无效'; var h=Math.floor(v/60),m=v%60; return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; }
+
+  // ── 镜像：rulectx::deriveLessonContext ──
+  function derive(now,hasTt){
+    var out={state:'none',subject:'',nextSubject:'',prevSubject:'',activeSlot:-1};
+    if(!hasTt||now<0||LESSONS.length===0) return out;   // 没课表 ⇒ none，绝不谎报放学后
+    var active=-1;
+    for(var i=0;i<LESSONS.length;i++) if(now>=LESSONS[i].start&&now<LESSONS[i].end){active=i;break;}
+    if(active>=0){ out.state='inClass'; out.activeSlot=active; out.subject=LESSONS[active].subject;
+      if(active>0) out.prevSubject=LESSONS[active-1].subject;
+      if(active+1<LESSONS.length) out.nextSubject=LESSONS[active+1].subject;
+      return out; }
+    var firstStart=LESSONS[0].start,lastEnd=LESSONS[0].end;
+    for(var j=0;j<LESSONS.length;j++) if(LESSONS[j].end>lastEnd) lastEnd=LESSONS[j].end;
+    if(now<firstStart){ out.state='none'; out.nextSubject=LESSONS[0].subject; return out; }
+    if(now>=lastEnd){ out.state='afterSchool'; out.prevSubject=LESSONS[LESSONS.length-1].subject; return out; }
+    out.state='break';
+    for(var k=0;k<LESSONS.length;k++){
+      if(LESSONS[k].end<=now) out.prevSubject=LESSONS[k].subject;
+      if(LESSONS[k].start>now){ out.nextSubject=LESSONS[k].subject; break; }
+    }
+    return out;
+  }
+  function applyLesson(vars,lc){
+    if(lc.state) vars.timeState=lc.state;
+    if(lc.subject) vars.subject=lc.subject;
+    if(lc.nextSubject) vars.nextSubject=lc.nextSubject;
+    if(lc.prevSubject) vars.prevSubject=lc.prevSubject;
+  }
+  // ── 镜像：normalizeForeground / applyForeground ──
+  function basename(p){ var c=-1; for(var i=p.length-1;i>=0;i--) if(p[i]==='\\'||p[i]==='/'){c=i;break;} return c>=0?p.slice(c+1):p; }
+  function normalizeFg(raw){
+    return {valid:raw.valid, windowClass:(raw.windowClass||'').trim(), title:(raw.title||'').trim(),
+      process:basename((raw.process||'').trim()).trim(),
+      state:WS.indexOf(raw.state)>=0?raw.state:'normal', hwnd:raw.hwnd||0};
+  }
+  function applyFg(vars,raw){
+    var s=normalizeFg(raw);
+    if(!s.valid) return;                   // 取不到 ≠ 正常，整份不注入
+    if(s.windowClass) vars.fgWindowClass=s.windowClass;
+    if(s.title) vars.fgWindowTitle=s.title;
+    if(s.process) vars.fgWindowProcess=s.process;
+    if(s.state) vars.fgWindowState=s.state;
+  }
+  // ── 镜像：validateWeather / applyWeather ──
+  function validateW(w){
+    if((w.weather||'').length>MAXW) return '天气文本过长';
+    if((w.alerts||[]).length>MAXA) return '气象预警条数超限';
+    for(var i=0;i<(w.alerts||[]).length;i++) if(w.alerts[i].length>MAXAL) return '气象预警名过长';
+    if(w.rainMinutes<-1||w.rainMinutes>MAXRAIN) return '降水剩余分钟越界';
+    if(w.rainPhase!=='start'&&w.rainPhase!=='end') return '降水阶段只能是 start / end';
+    return '';
+  }
+  function applyW(vars,raw){
+    var weather=(raw.weather||'').trim(),clean=[];
+    for(var i=0;i<(raw.alerts||[]).length;i++){ var t=(raw.alerts[i]||'').trim(); if(t) clean.push(t); }
+    if(weather) vars.weather=weather;
+    if(clean.length) vars.weatherAlert=clean.join('|');   // 空列表 ⇒ 不插入 ⇒ exists 判假
+    if(raw.rainMinutes>=0) vars.rainMinutes=raw.rainMinutes;
+  }
+  function collect(lc,fg,w){ var v={}; applyLesson(v,lc); applyFg(v,fg); applyW(v,w); return v; }
+  // ── 镜像：fingerprint（QJsonObject 键有序 → Compact JSON 稳定）──
+  function fingerprint(vars){
+    var keys=Object.keys(vars).sort(),parts=[];
+    for(var i=0;i<keys.length;i++) parts.push(JSON.stringify(keys[i])+':'+JSON.stringify(vars[keys[i]]));
+    return '{'+parts.join(',')+'}';
+  }
+  function describe(v){
+    var parts=[];
+    for(var i=0;i<MANAGED.length;i++){ var k=MANAGED[i]; if(Object.prototype.hasOwnProperty.call(v,k)) parts.push(LABELS[k]+'='+String(v[k])); }
+    return parts.length?parts.join(' · '):'（无规则变量）';
+  }
+  // ── 镜像：RuleContextBridge::diffVars（只收 11 个受管键）──
+  function diffVars(oldv,newv){
+    var upsert={},remove=[];
+    for(var i=0;i<MANAGED.length;i++){ var k=MANAGED[i];
+      var a=Object.prototype.hasOwnProperty.call(oldv,k),b=Object.prototype.hasOwnProperty.call(newv,k);
+      if(!a&&b) upsert[k]=newv[k];
+      else if(a&&!b) remove.push(k);
+      else if(a&&b&&String(oldv[k])!==String(newv[k])) upsert[k]=newv[k];
+    }
+    return {upsert:upsert,remove:remove,empty:function(){return Object.keys(upsert).length===0&&remove.length===0;}};
+  }
+
+  // ── 状态与场景 ──
+  var st={time:'10:05',hasTt:1,fgValid:1,proc:'C:\\Program Files\\App\\code.exe',cls:'Chrome_WidgetWin_1',
+    title:'数学 · 第三章',state:'normal',weather:'',alerts:'',rain:-1,phase:'start'};
+  var prev={};      // 上一次批量喂值后的变量袋
+  var lastDelta=null, lastFp='', lastErr='', lastVars={};
+
+  function readInputs(){
+    st.time=$('rxTime').value; st.hasTt=+$('rxHasTt').value; st.fgValid=+$('rxFgValid').value;
+    st.proc=$('rxProc').value; st.cls=$('rxCls').value; st.title=$('rxTitle').value; st.state=$('rxState').value;
+    st.weather=$('rxWeather').value; st.alerts=$('rxAlerts').value;
+    st.rain=parseInt($('rxRain').value,10); if(isNaN(st.rain)) st.rain=-1;
+    st.phase=$('rxPhase').value;
+  }
+  function snapshot(){
+    return {valid:!!st.fgValid,windowClass:st.cls,title:st.title,process:st.proc,state:st.state,hwnd:0};
+  }
+  function weatherSnap(){
+    return {weather:st.weather,alerts:st.alerts?st.alerts.split('|'):[],rainMinutes:st.rain,rainPhase:st.phase};
+  }
+
+  // 一次 1.5s 轮询：采集 → 校验 → 归一化 → 指纹 → 差分 → 只在变了才喂
+  function tick(){
+    readInputs();
+    var err=validateW(weatherSnap());
+    lastErr=err;
+    var w=err?{weather:'',alerts:[],rainMinutes:-1,rainPhase:'start'}:weatherSnap();
+    var lc=derive(parseMin(st.time),!!st.hasTt);
+    var vars=collect(lc,snapshot(),w);
+    var fp=fingerprint(vars);
+    var d=diffVars(prev,vars);
+    lastDelta=d; lastFp=fp; lastVars=vars;
+    prev=Object.assign({},vars);
+    render();
+    return d;
+  }
+
+  // ── 渲染（全部 textContent，不用 innerHTML 拼轨迹）──
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function render(){
+    $('rxNow').textContent='→ '+fmtMin(parseMin(st.time))+' ('+parseMin(st.time)+' min)';
+    var vb=$('rxVars'); vb.textContent='';
+    if(Object.keys(lastVars).length===0) vb.appendChild(el('span','rxvar','（空袋 · 无规则变量）'));
+    for(var i=0;i<MANAGED.length;i++){ var k=MANAGED[i];
+      if(!Object.prototype.hasOwnProperty.call(lastVars,k)) continue;
+      var isNew=lastDelta&&!lastDelta.empty()&&Object.prototype.hasOwnProperty.call(lastDelta.upsert,k);
+      vb.appendChild(el('span','rxvar'+(isNew?' new':''),k+'='+String(lastVars[k]))); }
+    $('rxFinger').textContent='fingerprint(vars) = '+lastFp;
+    var chain=$('rxChain'); chain.textContent='';
+    if(lastDelta){
+      for(var i2=0;i2<MANAGED.length;i2++){ var k2=MANAGED[i2];
+        var u=Object.prototype.hasOwnProperty.call(lastDelta.upsert,k2),r=lastDelta.remove.indexOf(k2)>=0;
+        var line,cls2;
+        if(u){ line=(Object.prototype.hasOwnProperty.call(prev,k2)?'改 ':'新增 ')+k2+' = '+String(lastDelta.upsert[k2]); cls2='ok'; }
+        else if(r){ line='移除 '+k2; cls2='no'; }
+        else { line='不变 '+k2; cls2=''; }
+        var row=el('div','rxstep'+(u?' hit':'')+(u||r?'':' same'));
+        row.appendChild(el('span','dp',String(i2+1).padStart(2,'0')));
+        row.appendChild(el('span',cls2,(u||r?'● ':'○ ')+line)); chain.appendChild(row);
+      }
+    }
+    var v=$('rxVerdict');
+    if(lastErr){ v.className='rxverdict'; v.textContent='✗ 插件快照拒写：'+lastErr+' → store 一字不动，规则变量沿用上一拍'; }
+    else if(lastDelta&&lastDelta.empty()){ v.className='rxverdict quiet'; v.textContent='○ 无变化 · 不喂值、不发 rulesetUpdated（指纹未变）'; }
+    else if(lastDelta){ v.className='rxverdict'; v.textContent='● '+(Object.keys(lastDelta.upsert).length+lastDelta.remove.length)+' 项变更 → 批量喂三处 + 发一次 rulesetUpdated（指纹变化）'; }
+    $('rxWhy').textContent='describe(vars) = '+describe(lastVars)
+      +'\n判据侧一字未动：这些变量只是让 IslandRuleCatalog 的 exists / compare 判据第一次「有源」；'
+      +'未知判假、空表达式判真、深度>16 整棵判假等红线仍由 island_rules::eval() 独占。';
+  }
+
+  var SCENES={
+    inclass:function(){ st.time='10:05'; st.hasTt=1; st.fgValid=1; st.proc='C:\\Program Files\\App\\code.exe'; st.cls='Chrome_WidgetWin_1'; st.title='数学 · 第三章'; st.state='normal'; st.weather=''; st.alerts=''; st.rain=-1; st.phase='start'; },
+    break:function(){ st.time='10:40'; st.hasTt=1; st.fgValid=1; st.proc='C:\\Program Files\\App\\code.exe'; st.cls='Notepad'; st.title='课间笔记.txt'; st.state='maximized'; st.weather=''; st.alerts=''; st.rain=-1; st.phase='start'; },
+    weather:function(){ st.time='10:05'; st.hasTt=1; st.fgValid=1; st.proc='C:\\Program Files\\App\\code.exe'; st.cls='Chrome_WidgetWin_1'; st.title='数学 · 第三章'; st.state='normal'; st.weather='小雨'; st.alerts='暴雨蓝色预警|大风黄色预警'; st.rain=15; st.phase='start'; },
+    dirty:function(){ st.time='10:05'; st.hasTt=1; st.fgValid=1; st.proc='C:\\Program Files\\App\\code.exe'; st.cls='Chrome_WidgetWin_1'; st.title='数学 · 第三章'; st.state='normal'; st.weather=''; st.alerts=''; st.rain=15; st.phase='bogus'; },
+    clean:function(){ st.time='10:05'; st.hasTt=0; st.fgValid=0; st.proc=''; st.cls=''; st.title=''; st.state='normal'; st.weather=''; st.alerts=''; st.rain=-1; st.phase='start'; }
+  };
+  function syncInputs(){
+    $('rxTime').value=st.time; $('rxHasTt').value=String(st.hasTt); $('rxFgValid').value=String(st.fgValid);
+    $('rxProc').value=st.proc; $('rxCls').value=st.cls; $('rxTitle').value=st.title; $('rxState').value=st.state;
+    $('rxWeather').value=st.weather; $('rxAlerts').value=st.alerts; $('rxRain').value=String(st.rain); $('rxPhase').value=st.phase;
+  }
+  function setScene(name){ if(SCENES[name]) SCENES[name](); syncInputs(); return tick(); }
+
+  var bar=$('rxBar');
+  bar.onclick=function(ev){
+    var t=ev.target; if(!t||!t.getAttribute) return;
+    var sc=t.getAttribute('data-sc');
+    if(sc){ var btns=bar.querySelectorAll('.rxbtn'); for(var i=0;i<btns.length;i++) btns[i].classList.remove('on'); t.classList.add('on'); setScene(sc); return; }
+    if(t.id==='rxTick'){ tick(); return; }
+    if(t.id==='rxReset'){ prev={}; lastDelta=null; lastFp=''; lastErr=''; lastVars={}; var bs=bar.querySelectorAll('.rxbtn');
+      for(var j=0;j<bs.length;j++) bs[j].classList.remove('on'); bs[0].classList.add('on'); setScene('inclass'); return; }
+  };
+  // 输入改动只重算，不自动喂值（真实链路由 1.5s 轮询驱动）
+  var ids=['rxTime','rxHasTt','rxFgValid','rxProc','rxCls','rxTitle','rxState','rxWeather','rxAlerts','rxRain','rxPhase'];
+  for(var q=0;q<ids.length;q++){ var e=$(ids[q]); if(e) e.onchange=function(){ readInputs(); }; }
+
+  // 首屏：复位态（prev 空）→ 第一拍必然产生一次全量 upsert
+  setScene('inclass');
+
+  window.__rxLab={
+    MANAGED:MANAGED,LABELS:LABELS,LESSONS:LESSONS,
+    parseMin:parseMin,fmtMin:fmtMin,derive:derive,applyLesson:applyLesson,
+    basename:basename,normalizeFg:normalizeFg,applyFg:applyFg,
+    validateW:validateW,applyW:applyW,collect:collect,fingerprint:fingerprint,describe:describe,diffVars:diffVars,
+    state:st,SNAPSHOT:snapshot,WEATHER:weatherSnap,SCENES:SCENES,
+    tick:tick,setScene:setScene,render:render,
+    vars:function(){return lastVars;},fp:function(){return lastFp;},delta:function(){return lastDelta;},err:function(){return lastErr;},
+    prev:function(){return prev;},reset:function(){prev={};lastDelta=null;lastFp='';lastErr='';lastVars={};},
+    varsNodeCount:function(){var n=$('rxVars');return n?n.children.length:0;},
+    chainNodeCount:function(){var n=$('rxChain');return n?n.children.length:0;},
+    sceneBtnCount:function(){return bar.querySelectorAll('.rxbtn').length;},
+    verdict:function(){return $('rxVerdict').textContent;}
+  };
 })();
 
 </script>
