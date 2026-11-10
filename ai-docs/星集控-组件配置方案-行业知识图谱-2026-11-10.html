@@ -325,12 +325,42 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 .nsscen b{color:var(--accent2)}
 @media(max-width:860px){.nsgrid,.nscols{grid-template-columns:1fr}.nsfields{grid-template-columns:repeat(2,1fr)}}
 
+
+.aubar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.aubtn{font:500 11px/1 var(--mono);padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg2);background:var(--surface2);cursor:pointer;transition:.15s}
+.aubtn:hover{border-color:var(--accent);color:var(--accent2)}
+.aubtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.augrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.auinput{width:100%;font:500 12px/1.5 var(--mono);color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+.auinput:focus{border-color:var(--accent)}
+.auchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.auchip{font:500 10px/1 var(--mono);padding:6px 9px;border:1px dashed var(--line);border-radius:8px;color:var(--fg3);background:var(--surface);cursor:pointer}
+.auchip:hover{border-color:var(--accent);color:var(--accent2)}
+.auchip.on{border-style:solid;border-color:var(--accent);color:var(--accent2);background:var(--accentBg)}
+.austory{display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:auto}
+.ausrow{display:flex;gap:10px;align-items:baseline;border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:7px 10px;cursor:pointer;font:500 11px/1.5 var(--mono);color:var(--fg3)}
+.ausrow:hover{border-color:var(--accent)}
+.ausrow.on{border-color:var(--accent);background:var(--accentBg);color:var(--fg)}
+.ausrow b{color:var(--accent2);font-weight:700;flex:0 0 20px}
+.aubox{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;margin-bottom:12px}
+.aubox h3{margin:0 0 8px;font:600 14px/1.3 var(--sans)}
+.auverdict{font:600 13px/1.5 var(--mono);color:var(--accent2);margin-bottom:8px}
+.auchain{display:flex;flex-direction:column;gap:5px}
+.austep{display:flex;gap:8px;align-items:baseline;font:500 11px/1.5 var(--mono);color:var(--fg2);border-left:2px solid var(--line);padding:2px 0 2px 10px}
+.austep.ok{border-left-color:var(--green)}
+.austep.no{border-left-color:var(--rose)}
+.austep b{font-weight:700;color:var(--fg3);flex:0 0 62px}
+.autrace{font:500 11px/1.75 var(--mono);color:var(--fg2);white-space:pre-wrap;margin:0}
+.aujson{font:500 11px/1.7 var(--mono);color:var(--fg2);white-space:pre-wrap;margin:0}
+.aunote{font:500 10.5px/1.7 var(--mono);color:var(--fg3);margin-top:9px}
+@media(max-width:900px){.augrid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="top">
   <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
-  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第八批 · 通知样式覆盖链</span>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第九批 · 调用 URI 时触发器</span>
   <button class="btn" id="themeBtn">切换浅色</button>
 </div>
 
@@ -346,9 +376,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     它们的答案收敛成同一个形状。本报告把这个形状拆开，再让你亲手拨动它。</p>
     <div class="chips">
       <span class="chip"><b>6</b> 条技术谱系</span>
-      <span class="chip"><b>20</b> 个一手来源</span>
+      <span class="chip"><b>26</b> 个一手来源</span>
       <span class="chip"><b>168 + 8</b> 个情境格 / 故事板步</span>
-      <span class="chip"><b>5</b> 个可交互判定器</span>
+      <span class="chip"><b>6</b> 个可交互判定器</span>
        <span class="chip"><b>4</b> 页官方开发文档</span>
       <span class="chip">纯单文件 · 零依赖</span>
     </div>
@@ -545,6 +575,7 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 <td class="part">时段 + 星期（排程内建）</td><td class="part">系统内建条件 + 位置 / 传感器</td>
 <td class="yes"><b>IslandRuleCatalog 一份词表，三处委托</b><br><span class="part">16 判据 / 16 变量 / 4 预设 · 行为零变化</span></td></tr>
 <tr><td>通知样式</td><td class="yes"><b>强调提醒 + 三层设置顺序</b><br><span class="part">提供方优先级 / 音效默认禁用</span></td><td class="part">播放器主题</td><td class="yes">interruptionLevel 四档<br><span class="part">passive/active/timeSensitive/critical</span></td><td class="yes"><b>硬默认 &lt; 内置 &lt; 全局 &lt; 提供方 &lt; 单条</b><br><span class="part">9 字段逐字段首个有效层胜出 · 升级零变化</span></td></tr>
+<tr><td>外部 URI 触发</td><td class="yes"><b>classisland://app/api/automation/run/xxx</b><br><span class="part">revert/xxx（需启用「恢复」功能）</span></td><td class="part">控制台 API / 排程下发</td><td class="yes">URL Scheme / Deep Link<br><span class="part">application(_:open:options:)</span></td><td class="yes"><b>AutomationUri.h 一份 URI、两入口、一个出口</b><br><span class="part">OS 命令行 %1 + 回环鉴权 Webhook · 63/0 + 真 HTTP 26/0</span></td></tr>
 <tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
     </tbody>
   </table>
@@ -614,6 +645,12 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     抓到并修复 2 个真实 C++ bug：① <code>layerOf()</code> 把空渠道名当成「有意见」屏蔽了内置渠道名；② <code>callLayerOf()</code> 的非法形态名把 form 抹成空串（应不设层）。
     另修 <code>test-island-forms</code> 门禁锚点（形态分流改 st.form 后正则锚丢失，恢复 kind 兼容基线 + 覆盖链结果二次覆盖，二者逐字一致）。
     HTML 侧 <code>node vm</code> + DOM stub 实跑内联脚本 <b>211 / 0</b>（A–L 旧 168 条 + M 第 09 章静态抽查 21 条 + N 覆盖链语义 22 条），并出 <b>三张 headless Edge 视觉证据</b>：官方原文与五镜 / 覆盖链实验台真实运行态 / 浅色主题。</div>
+    <div class="note" style="margin:16px 0 0"><b>第九批增量 · 调用 URI 时触发器（本页 10 章）：</b>
+    新增 <code>src/automation/AutomationUri.h</code>（300 行贴红线纯头：parse 语法层 / plan 语义层 / handle 单一副作用出口），两处接线都落在<b>已注册 TU</b>（<code>automation_events.cpp</code> OS 协议处理器 <code>%1</code> + <code>localapi_server.cpp</code> 127.0.0.1 鉴权网关 <code>GET /v1/automation/uri?u=</code>），<b>main.cpp / CMakeLists.txt 一个字节未动</b>（§7 他线 WIP）。
+    <code>scripts/_automation_uri_probe.py</code> <b>PASS 63 / FAIL 0</b>（A 官方 URI 逐字 10 / B RFC 大小写 3 / C 脏值拒 15 / D plan 12 / E JSON 3 / F 分派槽 10 / G handle 11）；反向三坏版本（去纯点段守卫 / 恢复恒开 / run 不产 signal）精确判红 C3、9 条、D1·F5，还原后 63/0。
+    全量构建 <code>python scripts/_build_agent.py</code> <b>exit 0 / 0 error</b>（两个 TU 真重编）；<code>_automation_uri_api_probe.py</code> 真起隔离壳 + 真发 HTTP <b>26 项 0 失败</b>（run 200 / revert 默认关 409 / 缺 u 与坏载荷 400 / 无 token 401 / POST 405 / 既有端点不回退）；14 门禁 <b>12 绿 2 红</b>（2 红逐字同历史欠账）。
+    抓到并修复 2 个真实 C++ 缺陷：① <code>QUrl::fromPercentEncoding</code> Qt 6.12 直接返回 QString（C2665）；② <code>%2E%2E</code> 解出 <code>..</code> 而 <code>isValidId</code> 允许点号 ⇒ 在 URI 边界显式拒纯点段，不动共享真源一字。
+    HTML 侧 <code>node vm</code> + DOM stub 实跑内联脚本 <b>PASS 288 / FAIL 0</b>（A–Q 组：A–O 旧 211 条 + O/P/Q 第 10 章 77 条）+ 三张 headless Edge 视觉证据。</div>
 </section>
 
  <!-- ═══════ 06 触发与恢复：六种技术，一个叠层 ═══════ -->
@@ -1104,8 +1141,134 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
   形态被强制升为 <code>fullscreen</code> 且音效仍为关。</div>
 </section>
 
+
+<!-- ═══════ 10 调用 URI 时：外部 URI → 本机自动化 ═══════ -->
+<section id="uri">
+  <div class="sechead"><span class="no">10</span><h2>一份 URI，一条链，一个求值器</h2><span class="en">AUTOMATION URI · 两入口共用一个出口</span></div>
+  <div class="rule"></div>
+
+  <div class="note" style="margin-bottom:16px"><b>官方《自动化》原文（docs.classisland.tech/app/automation.html，HTTP 200 / 38410 chars 实读）：</b><br>
+  「调用uri时，在收到以下uri时触发：<code>classisland://app/api/automation/run/xxx</code>；在收到以下uri时『恢复』（需启用『恢复』功能）：<code>classisland://app/api/automation/revert/xxx</code>。」<br>
+  「自动化 (Automation)，曾称为 规则行动组 、 条件行动对 ，是一对【触发器】、【规则集】与【行动】的组合。」<br>
+  「基本逻辑：<b>触发器触发自动化流程 → 检测是否满足规则集（如有规则集）→ 执行行动</b>（不满足规则集时行动不会执行）。」<br>
+  「在 1.5.4.0 及以上版本中，<b>只有设置了触发器，规则集才能生效</b>。」</div>
+
+  <p class="lead">前八批把「什么时候显示什么」做成了单一真源，但触发器全在<b>进程内</b>：定时器、课表边沿、信号。
+  官方那两条 <code>classisland://</code> URI 是唯一能<b>从进程外敲进来</b>的入口。本批不新建第二套触发器引擎，
+  只把「外部名字 → 语法边界 → 语义判定 → 一个副作用出口 → 一条可回写的应答」收成一条链。</p>
+
+  <div class="grid g3">
+    <div class="card" style="--c:var(--accent)"><div class="tag">消费方 ① · OS 协议处理器</div><h3>automation_events.cpp</h3>
+      <p>注册表 URI Scheme 把 <code>%1</code> 送进命令行。<code>scanArgs(QCoreApplication::arguments())</code> 挑出 <code>classisland:</code> 前缀，
+      经 <code>QTimer::singleShot(0, qApp, ...)</code> 排到事件循环之后（等 <code>load()</code> 完成），再调 <code>AutomationUri::handle()</code>。</p>
+      <p class="part">副作用由 <code>setDispatcher</code> 注入：FireSignal ⇒ <code>islandBoardInstance()-&gt;fireSignal(id)</code> +
+      <code>AutomationEngine::onEvent(id)</code> 排队；Restore ⇒ <code>evaluateAutoSwitch()</code>（不注入信号，避免 <code>exists(signal.X)</code> 误判上升沿）。</p></div>
+    <div class="card" style="--c:var(--violet)"><div class="tag">消费方 ② · 回环鉴权网关</div><h3>localapi_server.cpp</h3>
+      <p><code>GET /v1/automation/uri?u=...</code> 带 <code>X-Local-Api-Token</code>，把 <code>u</code> 百分号解码后调<b>同一个</b> <code>handle()</code>，
+      再 <code>respond(sock, a.httpStatus, a.json.toUtf8())</code>。形状等价 Home Assistant 的 <code>/api/webhook/&lt;id&gt;</code>。</p>
+      <p class="part">只绑 127.0.0.1；<code>STE_LOCALAPI_PORT</code> 仅给隔离探针换端口，生产 8080 逐字不变。
+      <code>route()</code> 同时保留 <code>?</code> 后的 query，缺 <code>u</code> ⇒ 400 <code>missing_u</code>。</p></div>
+    <div class="card" style="--c:var(--green)"><div class="tag">求值器 · 纯头 300 行</div><h3>AutomationUri.h</h3>
+      <p><b>parse()</b> 语法层：scheme 大小写不敏感、authority=app、path 精确前缀、§2.1 百分号解码、脏 id 全拒；
+      <b>plan()</b> 语义层：run→一次性信号、revert→恢复（须已启用）、每步人话轨迹 + Compact JSON；
+      <b>handle()/dispatch()</b> 两入口共用单一副作用出口。</p>
+      <p class="part">零 QObject / 网络 / IO / 时间源，探针只链 Qt6Core。装配方注入副作用，纯头不认识 IslandBoardModel / QML（§10.9 纯净 UI）。
+      <code>restoreEnabledNow()</code> 未注入 ⇒ false ⇒ revert 恒 409。</p></div>
+  </div>
+
+  <div class="note" style="margin-top:16px"><b>收敛点只有一句话：一份 URI，一条链，一个求值器。</b>
+  两条入口（操作系统命令行 / 本地回环 Webhook）都只调 <code>handle()</code>，判断链零重复；
+  <code>revert</code> 的「恢复」复用第六批 <code>IslandAutomationOverlay</code> 叠层，不是新写一套恢复引擎；
+  <code>id</code> 复用 <code>IslandBoardProfiles::isValidId</code>（方案 id 单一真源）。
+  <b>为什么纯头不新建 TU：</b><code>CMakeLists.txt</code> 与 <code>src/main.cpp</code> 此刻是他线在途 WIP（§7 撞车铁律），
+  两接线点都落在<b>已注册的 TU</b> 里，一个字节不碰别人的文件。</div>
+
+  <h3 style="margin:28px 0 4px;font:600 16px/1.3 var(--sans)">行业六镜：外部入口，四十年里长成同一个形状</h3>
+  <p class="part" style="margin-bottom:12px">URI Scheme、Webhook、Deep Link、规则引擎——名字不同，都在回答同一个问题：
+  <b>进程外面递来一个名字，谁来判它合不合法、该干什么、干完怎么回话？</b></p>
+  <div class="grid g2">
+    <div class="card" style="--c:var(--accent)"><div class="tag">2005 → · IETF 标准</div><h3>RFC 3986 · scheme 与 pct-encoded</h3>
+      <p>「Each URI begins with a scheme name」「Scheme names consist of a sequence of characters beginning with a letter...」
+      「<b>Although schemes are case-insensitive, the canonical form is lowercase</b>」；§2.1「A percent-encoded octet is encoded as a character triplet...
+      <code>pct-encoded = "%" HEXDIG HEXDIG</code>」。</p>
+      <p class="part">对应 <code>parse()</code>：scheme/authority 大小写不敏感、canonical 小写；<code>%2F</code> 解出 <code>/</code>、
+      <code>%2E%2E</code> 解出 <code>..</code> 都必须<b>先解码再校验</b>，否则白名单会被绕过。</p>
+      <span class="u">https://www.rfc-editor.org/rfc/rfc3986 （HTTP 200）</span></div>
+    <div class="card" style="--c:var(--warm)"><div class="tag">Windows · 可插拔协议</div><h3>MS Learn · Registering an Application to a URI Scheme</h3>
+      <p>「To register an application to handle a particular URI scheme, add a new key... to <b>HKEY_CLASSES_ROOT</b>」
+      「<code>URL Protocol = ""</code>」「<code>(Default) = "C:\Program Files\Alert\alert.exe" "%1"</code>」。</p>
+      <p class="part">两条真坑写进了纯头注释：「<b>Internet Explorer percent-decodes the URI, but the Windows Run... command does not</b>」——
+      所以解码必须自己做完；文档单列「<b>Security Issues</b>」，对应本批拒 query/fragment、拒纯点段、只绑回环。</p>
+      <span class="u">https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa767914(v=vs.85) （HTTP 200 / 44191 chars）</span></div>
+    <div class="card" style="--c:var(--violet)"><div class="tag">2013 → · 智能家居</div><h3>Home Assistant · Webhook trigger</h3>
+      <p>「This runs when Home Assistant receives a request to <code>/api/webhook/YOUR_WEBHOOK_ID</code>」
+      「<b>By default, the webhook only accepts POST and PUT requests from your local network</b>」
+      「Triggers when Home Assistant receives a web request to a webhook address」。</p>
+      <p class="part">《Automation trigger》另写「Conditions are optional」——与官方「只有设置了触发器，规则集才能生效」是同一条优先级轴的两种说法。
+      本批的 <code>/v1/automation/uri</code> 是同一形状：一个可寻址路径 + 一层鉴权 + 一个入口函数。</p>
+      <span class="u">https://www.home-assistant.io/docs/automation/triggers/webhook/ · https://www.home-assistant.io/docs/automation/trigger/ （均 HTTP 200）</span></div>
+    <div class="card" style="--c:var(--rose)"><div class="tag">iOS / macOS · Deep Link</div><h3>Apple · application(_:open:options:)</h3>
+      <p>官方 UIApplicationDelegate 逐字：「<b>Asks the delegate to open a resource specified by a URL</b>」，
+      入口签名 <code>application(_:open:options:)</code>。</p>
+      <p class="part">操作系统把整个 URL 交给一个回调，由应用自己决定 scheme / host / path 怎么解释——
+      这正是 <code>setDispatcher</code> 注入槽的行业原型：<b>装配方给副作用，纯头给判定</b>。</p>
+      <span class="u">https://developer.apple.com/documentation/uikit/uiapplicationdelegate/1623112-application （HTTP 200 / 19030 chars）</span></div>
+    <div class="card" style="--c:var(--green)"><div class="tag">2024 → · 班级大屏</div><h3>ClassIsland · 调用 URI 时</h3>
+      <p>官方把「调用 URI 时」列为触发器，与「收到信号时」「cron」「上课时 / 下课时 / 放学时」并列；
+      <code>run/xxx</code> 触发、<code>revert/xxx</code> 恢复且「<b>需启用『恢复』功能</b>」。</p>
+      <p class="part"><b>诚实差异（不冒充等价）：</b>本批借的是 URI 形状与「恢复需启用」这条红线，
+      不是复刻 ClassIsland 的注册表项；<code>revert</code> 落到第六批叠层，<code>run</code> 落到第七批规则集词表信号。</p>
+      <span class="u">https://docs.classisland.tech/app/automation.html （HTTP 200 / 38410 chars）</span></div>
+    <div class="card" style="--c:var(--fg3)"><div class="tag">受限记账 · 不编造</div><h3>没取到的三手，就写没取到</h3>
+      <p><code>electronjs.org</code>（deep linking / <code>open-url</code>）<code>fetch failed</code>；
+      <code>cwe.mitre.org/data/definitions/939.html</code>（CWE-939 自定义 URL Scheme 鉴权）<code>fetch failed</code>；
+      <code>web_search</code> 报 HTTP <b>402 Insufficient Balance</b>（历史同款）。</p>
+      <p class="part">这三处本可以做很漂亮的卡片，但没读到官方正文就不引「原文第几段」，
+      只在来源清单里如实记一笔。报告的可信度来自<b>肯留白</b>，不来自铺满。</p></div>
+  </div>
+  <div class="note" style="margin-top:16px"><b>六域共性一句话：</b>一个外部可寻址的名字 → 一条语法边界（scheme / 前缀 / 解码 / 白名单）
+  → 一个语义判定（触发 / 恢复 / 拒绝，且优先级可断言）→ <b>一个</b>副作用出口 → 一条可直回写的应答。
+  差别只在「谁装副作用」：Windows 装注册表、Apple 装 delegate、HA 装 webhook handler、本批装 <code>setDispatcher</code>。</div>
+
+  <!-- ═══════ URI 实验台 ═══════ -->
+  <h3 style="margin:28px 0 4px;font:600 16px/1.3 var(--sans)">URI 实验台 · 亲手把一条 URI 送进两个入口</h3>
+  <p class="part" style="margin-bottom:10px">这是 <code>AutomationUri::handle()</code> 的 JavaScript 镜像：
+  <code>parse()</code> 逐条复刻 RFC 3986 边界与脏值拒绝，<code>plan()</code> 复刻 run / revert / 恢复开关，
+  <code>handle()</code> 复刻「只有 FireSignal / Restore 才 dispatch」。改 URI、换入口、拨恢复开关，
+  右侧四步链、可解释轨迹与 Compact JSON 实时重算。</p>
+
+  <div class="aubar" id="auBar"></div>
+  <div class="augrid">
+    <div>
+      <div class="tag" style="margin-bottom:8px">① 输入 URI（点预设，或自己编辑后按「重新送出」）</div>
+      <input class="auinput" id="auInput" type="text" spellcheck="false" autocomplete="off">
+      <div class="auchips" id="auChips"></div>
+      <div class="tag" style="margin:16px 0 4px">② 入口（两个入口只调同一个 handle）</div>
+      <div class="aubar" id="auEntry"></div>
+      <div class="tag" style="margin:14px 0 4px">③ 三个注入开关</div>
+      <div class="aubar" id="auRestore"></div>
+      <div class="tag" style="margin:14px 0 6px">故事板（点一行 = 重放那一步）</div>
+      <div class="austory" id="auStory"></div>
+    </div>
+    <div>
+      <div class="aubox"><h3>handle() 的判定</h3>
+        <div class="auverdict" id="auVerdict"></div>
+        <div class="auchain" id="auChain"></div></div>
+      <div class="aubox"><h3>可解释轨迹 · parse → plan → dispatch → respond</h3>
+        <div class="autrace" id="auTrace"></div></div>
+      <div class="aubox"><h3>送达方式与可直回写的 Compact JSON</h3>
+        <div class="aujson" id="auHttp"></div>
+        <div class="aunote" id="auNote"></div></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:14px"><b>升级零变化怎么验：</b>「恢复」默认关（第 4 步）⇒
+  <code>revert/xxx</code> 恒 <b>409 restore_disabled</b>，绝不会偷偷改看板；「恢复读数」未注入 ⇒ 恒 false，同上。
+  <b>安全边界怎么验：</b>第 6 步 <code>%2E%2E</code>、预设里的 <code>%2F</code> 与 query 注入都被 <code>parse()</code> 挡在 400，
+  而 <code>id.2</code> 这类合法方案 id 仍照常通过——纯点段守卫只加在 URI 边界，不动 <code>isValidId</code> 一字。</div>
+</section>
+
 <section id="sources">
-  <div class="sechead"><span class="no">10</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+  <div class="sechead"><span class="no">11</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
   <div class="rule"></div>
   <ul class="srcs">
     <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
@@ -1172,6 +1335,13 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
       <span class="u">https://developer.apple.com/documentation/usernotifications/unnotificationinterruptionlevel （官方 JSON 数据 HTTP 200）</span></li>
     <li>第八批本地实证：<code>src/notify/NotifyStyle.h</code>（300 行）/ <code>ClassReminder.h</code>（113）/ <code>ClassReminderDomain.h</code>（68）/ <code>NotifyCenter.h</code>（90）四纯头 + <code>scripts/_notify_style_probe.py</code>（53/0）+ 反向验证 + <code>python scripts/_build_agent.py</code> 全编 exit 0 + 本页覆盖链实验台 <code>build/_verify_html_lab.cjs</code>（211/0）+ headless Edge 三张视觉证据 PNG</li>
     <li>第八批受限记账：<code>developer.android.com</code>（NotificationChannel）三次 fetch failed、<code>specifications.freedesktop.org</code>（notification-spec）cross-origin redirect 不跟随、GNOME 镜像 unsupported content type —— 相关卡片只做结构性类比，<b>不冒充读到官方正文</b>；<code>web_search</code> 仍报 HTTP 402 Insufficient Balance（历史同款）。</li>
+<li><b>第九批新增 ·</b> ClassIsland 官方《自动化》「调用uri时」逐字 —— <code>classisland://app/api/automation/run/xxx</code> 触发 / <code>classisland://app/api/automation/revert/xxx</code>「恢复」（需启用「恢复」功能）+「只有设置了触发器，规则集才能生效」 <span class="u">https://docs.classisland.tech/app/automation.html （HTTP 200 / 38410 chars）</span></li>
+    <li>IETF《RFC 3986》§3.1 scheme / §2.1 pct-encoded —— 「Each URI begins with a scheme name」「Although schemes are case-insensitive, the canonical form is lowercase」「pct-encoded = "%" HEXDIG HEXDIG」 <span class="u">https://www.rfc-editor.org/rfc/rfc3986 （HTTP 200）</span></li>
+    <li>Microsoft Learn《Registering an Application to a URI Scheme》aa767914 —— HKEY_CLASSES_ROOT / <code>URL Protocol = ""</code> / <code>(Default) = "...alert.exe" "%1"</code> /「Internet Explorer percent-decodes the URI, but the Windows Run... command does not」/「Security Issues」 <span class="u">https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa767914(v=vs.85) （HTTP 200 / 44191 chars）</span></li>
+    <li>Home Assistant《Automation trigger · Webhook》——「This runs when Home Assistant receives a request to /api/webhook/YOUR_WEBHOOK_ID」「By default, the webhook only accepts POST and PUT requests from your local network」；另《Automation trigger》Conditions are optional <span class="u">https://www.home-assistant.io/docs/automation/triggers/webhook/ · https://www.home-assistant.io/docs/automation/trigger/ （均 HTTP 200）</span></li>
+    <li>Apple《UIApplicationDelegate / application(_:open:options:)》——「Asks the delegate to open a resource specified by a URL」 <span class="u">https://developer.apple.com/documentation/uikit/uiapplicationdelegate/1623112-application （HTTP 200 / 19030 chars）</span></li>
+    <li>第九批本地实证：<code>src/automation/AutomationUri.h</code>（300 行）+ <code>_automation_uri_probe.py</code>（63/0）+ 三点反向 + <code>python scripts/_build_agent.py</code> 全编 0 error + <code>_automation_uri_api_probe.py</code> 真 HTTP 26/0 + 本报告 URI 实验台 <code>build/_verify_html_lab.cjs</code>（288/0）+ headless Edge 三张视觉证据 PNG</li>
+    <li>第九批受限记账：<code>electronjs.org</code>（deep linking / open-url）与 <code>cwe.mitre.org/data/definitions/939.html</code> 均 <code>fetch failed</code>、<code>web_search</code> HTTP 402 Insufficient Balance（历史同款）⇒ 相关卡片只做结构性类比，<b>不冒充读到官方正文</b>。</li>
 </ul>
   <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
   改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。
@@ -1183,9 +1353,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 </section>
 
 <footer>
-  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）+ 第八批（通知样式覆盖链）<br>
-  control-qt <b>c45f731</b> → 第八批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
-  五个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code>、<code>IslandRuleCatalog / Compiler / Trace</code> 与 <code>notifystyle::merge()</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0、<b>53/0</b> + 交叉验证 12 条 + 反向 8/8 与三点反向验证）为准；HTML 侧另有 vm 断言 <b>211 / 0</b> 与五批 headless Edge 视觉证据（含浅色主题实证）。
+  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）+ 第八批（通知样式覆盖链）+ 第九批（调用 URI 时触发器）<br>
+  control-qt <b>c45f731</b> → 第九批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
+  六个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code>、<code>IslandRuleCatalog / Compiler / Trace</code>、<code>notifystyle::merge()</code> 与 <code>AutomationUri::handle()</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0、<b>53/0</b> + 交叉验证 12 条 + 反向 8/8 与三点反向验证）<b>及 URI 63/0、真 HTTP 26/0</b> 为准；HTML 侧另有 vm 断言 <b>288 / 0</b> 与六批 headless Edge 视觉证据（含浅色主题实证）。
 </footer>
 </div>
 
@@ -2499,6 +2669,249 @@ renderAll();
   };
   renderAll();
 })();
+
+// ===== 第 10 章 · URI 实验台：AutomationUri::handle() 的 JavaScript 镜像 =====
+(function(){
+  var K={scheme:'classisland',authority:'app',prefix:'/api/automation/',run:'run',revert:'revert'};
+  var ID_RE=/^[A-Za-z0-9._-]{1,48}$/;
+  function isHex(c){ return /[0-9A-Fa-f]/.test(c); }
+  function utf8Decode(bs){
+    var out='',i=0;
+    while(i<bs.length){
+      var b=bs[i++];
+      if(b<0x80) out+=String.fromCharCode(b);
+      else if(b>=0xC0&&b<0xE0&&i<bs.length) out+=String.fromCharCode(((b&31)<<6)|(bs[i++]&63));
+      else if(b>=0xE0&&b<0xF0&&i+1<bs.length) out+=String.fromCharCode(((b&15)<<12)|((bs[i++]&63)<<6)|(bs[i++]&63));
+      else if(b>=0xF0&&i+2<bs.length){ var cp=((b&7)<<18)|((bs[i++]&63)<<12)|((bs[i++]&63)<<6)|(bs[i++]&63); cp-=0x10000; out+=String.fromCharCode(0xD800+(cp>>10),0xDC00+(cp&1023)); }
+      else out+='\ufffd';
+    }
+    return out;
+  }
+  function percentDecode(s){
+    var out='',pending=[],i=0;
+    function flush(){ if(pending.length){ out+=utf8Decode(pending); pending=[]; } }
+    while(i<s.length){
+      if(s.charAt(i)==='%' && i+2<s.length && isHex(s.charAt(i+1)) && isHex(s.charAt(i+2))){
+        var b=parseInt(s.substr(i+1,2),16);
+        if(b<0x80){ flush(); out+=String.fromCharCode(b); } else pending.push(b);
+        i+=3;
+      } else { flush(); out+=s.charAt(i); i++; }
+    }
+    flush(); return out;
+  }
+  function isValidId(s){ return ID_RE.test(s); }
+  function parse(raw){
+    var r={ok:false,cmd:{op:'none',id:'',schemeCanonical:'',path:''},reason:''};
+    var uri=(raw||'').trim();
+    if(!uri){ r.reason='URI 为空'; return r; }
+    if(uri.indexOf('?')>=0||uri.indexOf('#')>=0){ r.reason='不接受 query / fragment（官方 URI 没有，收窄注入面）'; return r; }
+    var sep=uri.indexOf('://');
+    if(sep<=0){ r.reason='缺 scheme:// 分隔'; return r; }
+    var scheme=uri.substring(0,sep);
+    if(scheme.toLowerCase()!==K.scheme){ r.reason='scheme 不是 classisland'; return r; }
+    var rest=uri.substring(sep+3);
+    var slash=rest.indexOf('/');
+    if(slash<=0){ r.reason='缺 authority=app 或绝对路径'; return r; }
+    var authority=rest.substring(0,slash);
+    if(authority.toLowerCase()!==K.authority){ r.reason='authority 不是 app'; return r; }
+    var path=rest.substring(slash);
+    r.cmd.path=path; r.cmd.schemeCanonical=K.scheme;
+    if(path.indexOf(K.prefix)!==0){ r.reason='path 前缀不是 /api/automation/'; return r; }
+    var tail=path.substring(K.prefix.length);
+    var segSlash=tail.indexOf('/');
+    if(segSlash<=0){ r.reason='缺动作段 run/revert'; return r; }
+    var seg=tail.substring(0,segSlash), rawId=tail.substring(segSlash+1);
+    if(!rawId){ r.reason='缺自动化标识 xxx'; return r; }
+    if(rawId.indexOf('/')>=0){ r.reason='标识含多余路径段'; return r; }
+    if(seg.toLowerCase()===K.run) r.cmd.op='run';
+    else if(seg.toLowerCase()===K.revert) r.cmd.op='revert';
+    else { r.reason='动作段只能是 run 或 revert'; return r; }
+    var id=percentDecode(rawId);
+    if(id==='.'||id==='..'){ r.reason='标识是纯点段（路径穿越载荷）'; return r; }
+    if(!isValidId(id)){ r.reason='标识含非法字符或长度越界（解码后仍须 [A-Za-z0-9._-] 1..48）'; return r; }
+    r.cmd.id=id; r.ok=true; r.reason='OK'; return r;
+  }
+  function compactJson(o){
+    var keys=Object.keys(o).sort(), a=[];
+    for(var i=0;i<keys.length;i++) a.push('"'+keys[i]+'":'+JSON.stringify(o[keys[i]]));
+    return '{'+a.join(',')+'}';
+  }
+  function jsonOf(ok,op,id,signal,reason){
+    var o={ok:ok,op:op};
+    if(id) o.id=id;
+    if(signal) o.signal=signal;
+    if(!ok) o.error=op;
+    o.reason=reason;
+    return compactJson(o);
+  }
+  function plan(p,restoreEnabled){
+    var a={kind:'noop',id:'',signal:'',opName:'none',trace:'',httpStatus:200,json:''};
+    if(!p.ok){ a.kind='reject'; a.opName='bad_uri'; a.trace='拒绝 → '+p.reason; a.httpStatus=400; a.json=jsonOf(false,a.opName,'','',p.reason); return a; }
+    if(p.cmd.op==='none'){ a.kind='noop'; a.opName='none'; a.trace='无动作'; a.httpStatus=200; a.json=jsonOf(true,a.opName,'','','OK'); return a; }
+    a.opName=p.cmd.op; a.id=p.cmd.id;
+    if(p.cmd.op==='run'){
+      a.kind='fireSignal'; a.signal=p.cmd.id;
+      a.trace='触发信号 → '+p.cmd.id+' ｜ '+p.cmd.schemeCanonical+' '+p.cmd.path;
+      a.httpStatus=200; a.json=jsonOf(true,a.opName,p.cmd.id,p.cmd.id,'run：一次性信号已排入分派'); return a;
+    }
+    if(!restoreEnabled){
+      a.kind='reject';
+      a.trace='恢复被拒 → 未启用「恢复」功能 ｜ '+p.cmd.id;
+      a.httpStatus=409; a.json=jsonOf(false,'restore_disabled',p.cmd.id,'','恢复需先启用「恢复」功能（官方：需启用恢复）'); return a;
+    }
+    a.kind='restore';
+    a.trace='恢复 → '+p.cmd.id+' ｜ 下降沿按叠层改回';
+    a.httpStatus=200; a.json=jsonOf(true,a.opName,p.cmd.id,'','revert：恢复已启用，按叠层改回'); return a;
+  }
+  function describe(a){ return a.trace+' ｜ kind='+a.kind+' ｜ http='+a.httpStatus; }
+  function scanArgs(args){
+    var out=[];
+    for(var i=0;i<args.length;i++){ var t=String(args[i]).trim(); if(t.toLowerCase().indexOf(K.scheme+':')===0) out.push(t); }
+    return out;
+  }
+  var dispatchLog=[];
+  var state={uri:'classisland://app/api/automation/run/exam-mode',entry:'os',restoreEnabled:false,probeInstalled:true,dispatcherInstalled:true,story:-1};
+  function restoreEnabledNow(){ return state.probeInstalled ? state.restoreEnabled : false; }
+  function dispatch(a){ if(!state.dispatcherInstalled) return false; dispatchLog.push(a.opName+':'+a.id); return true; }
+  function handle(raw,restoreOn){
+    var a=plan(parse(raw),restoreOn);
+    if(a.kind==='fireSignal'||a.kind==='restore') dispatch(a);
+    return a;
+  }
+  var PRESETS=[
+    {id:'p1',label:'官方 run',uri:'classisland://app/api/automation/run/exam-mode'},
+    {id:'p2',label:'官方 revert',uri:'classisland://app/api/automation/revert/exam-mode'},
+    {id:'p3',label:'大写 scheme',uri:'CLASSISLAND://APP/api/automation/RUN/exam-mode'},
+    {id:'p4',label:'解码后 id',uri:'classisland://app/api/automation/run/exam%2Dmode'},
+    {id:'p5',label:'%2E%2E',uri:'classisland://app/api/automation/run/%2E%2E'},
+    {id:'p6',label:'%2F',uri:'classisland://app/api/automation/run/exam%2Fmode'},
+    {id:'p7',label:'query',uri:'classisland://app/api/automation/run/exam?x=1'},
+    {id:'p8',label:'错 scheme',uri:'https://app/api/automation/run/exam'}
+  ];
+  var STORY=[
+    {t:'官方 run（scheme/authority/动作段大小写不敏感）',uri:'CLASSISLAND://APP/api/automation/RUN/exam-mode',entry:'os',restore:false,probe:true,disp:true},
+    {t:'OS 命令行 %1 → scanArgs 挑出 classisland: URI',uri:'classisland://app/api/automation/run/classStart',entry:'os',restore:false,probe:true,disp:true},
+    {t:'本地 Webhook GET /v1/automation/uri?u= 送同一条 URI',uri:'classisland://app/api/automation/run/classStart',entry:'webhook',restore:false,probe:true,disp:true},
+    {t:'revert 但「恢复」未启用 ⇒ 409 restore_disabled',uri:'classisland://app/api/automation/revert/exam-mode',entry:'webhook',restore:false,probe:true,disp:true},
+    {t:'打开「恢复」⇒ revert 200 Restore（按叠层改回）',uri:'classisland://app/api/automation/revert/exam-mode',entry:'webhook',restore:true,probe:true,disp:true},
+    {t:'%2E%2E 路径穿越载荷 ⇒ parse 400（不动 isValidId）',uri:'classisland://app/api/automation/run/%2E%2E',entry:'os',restore:true,probe:true,disp:true},
+    {t:'query 注入被语法层收窄 ⇒ 400',uri:'classisland://app/api/automation/run/exam?x=1',entry:'webhook',restore:true,probe:true,disp:true},
+    {t:'未装配分派槽 ⇒ 有判定、零副作用',uri:'classisland://app/api/automation/run/exam-mode',entry:'os',restore:false,probe:true,disp:false}
+  ];
+  function mk(tag,cls,text){ var e=document.createElement(tag); e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function btn(label,on,fn){ var b=mk('button','aubtn'+(on?' on':''),label); b.onclick=fn; return b; }
+  function pill(label,on){ return mk('span','auchip'+(on?' on':''),label); }
+  function encodeU(s){
+    var out='';
+    for(var i=0;i<s.length;i++){ var c=s.charAt(i); if(/[A-Za-z0-9._~-]/.test(c)) out+=c; else { var h=s.charCodeAt(i).toString(16).toUpperCase(); out+='%'+(h.length<2?'0':'')+h; } }
+    return out;
+  }
+  function renderBar(){
+    var h=document.getElementById('auBar'); h.innerHTML='';
+    h.appendChild(btn('重新送出',false,function(){ renderAll(); }));
+    h.appendChild(btn('恢复默认设置',false,function(){ state.uri='classisland://app/api/automation/run/exam-mode'; state.entry='os'; state.restoreEnabled=false; state.probeInstalled=true; state.dispatcherInstalled=true; state.story=-1; renderAll(); }));
+    h.appendChild(pill('入口：'+(state.entry==='os'?'OS 命令行 %1':'本地 Webhook'),true));
+    h.appendChild(pill('恢复：'+(restoreEnabledNow()?'开':'关'),state.restoreEnabled));
+  }
+  function renderEntry(){
+    var h=document.getElementById('auEntry'); h.innerHTML='';
+    h.appendChild(btn('OS 命令行 %1',state.entry==='os',function(){ state.entry='os'; renderAll(); }));
+    h.appendChild(btn('本地 Webhook',state.entry==='webhook',function(){ state.entry='webhook'; renderAll(); }));
+  }
+  function renderRestore(){
+    var h=document.getElementById('auRestore'); h.innerHTML='';
+    h.appendChild(btn('恢复功能：'+(state.restoreEnabled?'开':'关'),state.restoreEnabled,function(){ state.restoreEnabled=!state.restoreEnabled; renderAll(); }));
+    h.appendChild(btn('恢复读数：'+(state.probeInstalled?'已注入':'未注入'),state.probeInstalled,function(){ state.probeInstalled=!state.probeInstalled; renderAll(); }));
+    h.appendChild(btn('分派槽：'+(state.dispatcherInstalled?'已装配':'未装配'),state.dispatcherInstalled,function(){ state.dispatcherInstalled=!state.dispatcherInstalled; renderAll(); }));
+  }
+  function renderChips(){
+    var h=document.getElementById('auChips'); h.innerHTML='';
+    for(var i=0;i<PRESETS.length;i++)(function(p){
+      var c=mk('span','auchip'+(state.uri===p.uri?' on':''),p.label);
+      c.title=p.uri;
+      c.onclick=function(){ state.uri=p.uri; state.story=-1; renderAll(); };
+      h.appendChild(c);
+    })(PRESETS[i]);
+  }
+  function renderStory(){
+    var h=document.getElementById('auStory'); h.innerHTML='';
+    for(var i=0;i<STORY.length;i++)(function(s,idx){
+      var row=mk('div','ausrow'+(state.story===idx?' on':''));
+      row.appendChild(mk('b','',String(idx+1)));
+      row.appendChild(mk('span','',s.t));
+      row.onclick=function(){ applyStep(idx); };
+      h.appendChild(row);
+    })(STORY[i],i);
+  }
+  function applyStep(i){
+    var s=STORY[i];
+    state.uri=s.uri; state.entry=s.entry; state.restoreEnabled=s.restore;
+    state.probeInstalled=s.probe; state.dispatcherInstalled=s.disp; state.story=i;
+    renderAll();
+  }
+  function addStep(host,name,ok,text){
+    var d=mk('div','austep '+(ok?'ok':'no'));
+    d.appendChild(mk('b','',name));
+    d.appendChild(mk('span','',text));
+    host.appendChild(d);
+  }
+  function renderResult(){
+    dispatchLog.length=0;
+    var p=parse(state.uri);
+    var a=handle(state.uri,restoreEnabledNow());
+    var did=dispatchLog.length>0;
+    document.getElementById('auInput').value=state.uri;
+    document.getElementById('auVerdict').textContent=a.httpStatus+' · '+a.kind+' · '+a.opName+' · '+(a.id||'—');
+    var ch=document.getElementById('auChain'); ch.innerHTML='';
+    addStep(ch,'parse',p.ok,p.ok?('scheme='+p.cmd.schemeCanonical+' · authority='+K.authority+' · path='+p.cmd.path):p.reason);
+    addStep(ch,'plan',(a.kind==='fireSignal'||a.kind==='restore'),a.trace.split(' ｜ ')[0]);
+    addStep(ch,'dispatch',did,did?('分派槽已装配 → 命中 '+dispatchLog.length+' 次'):'未分派（未装配 / 动作被拒 / 无副作用）');
+    addStep(ch,'respond',true,'http='+a.httpStatus+' · Compact JSON 直回写');
+    var L=[];
+    L.push('① parse   '+(p.ok?'OK':'REJECT')+'   '+(p.ok?('scheme='+p.cmd.schemeCanonical+' (canonical 小写) · authority=APP→app · path='+p.cmd.path):p.reason));
+    if(p.ok) L.push('          · 动作段 '+p.cmd.op+' · 标识解码 '+p.cmd.id+' · isValidId([A-Za-z0-9._-] 1..48)=OK');
+    L.push('② plan    '+a.trace);
+    L.push('③ handle  '+(did?'dispatch 命中 ':'零副作用 / 未分派 ')+dispatchLog.length+' 次 · restoreEnabledNow()='+(restoreEnabledNow()?'true':'false'));
+    L.push('④ 送达    '+(state.entry==='os'?('OS 命令行 %1 → scanArgs 挑出 '+scanArgs(['stelarith-agent-qt.exe',state.uri]).length+' 条 URI'):('GET /v1/automation/uri?u='+encodeU(state.uri))));
+    L.push('⑤ respond http='+a.httpStatus+' · '+describe(a));
+    document.getElementById('auTrace').textContent=L.join('\n');
+    var req;
+    if(state.entry==='os'){
+      req='[送达] OS 可插拔协议 · 命令行 %1\nstelarith-agent-qt.exe "'+state.uri+'"\nscanArgs(QCoreApplication::arguments()) → '+scanArgs(['stelarith-agent-qt.exe',state.uri]).length+' 条命中\nQTimer::singleShot(0, qApp, ...) → AutomationUri::handle()';
+    } else {
+      req='[送达] 本地回环鉴权网关\nGET /v1/automation/uri?u='+encodeU(state.uri)+' HTTP/1.1\nHost: 127.0.0.1:8080\nX-Local-Api-Token: <64hex>\nroute() → AutomationUri::handle()';
+    }
+    document.getElementById('auHttp').textContent=req+'\n\n[LocalAction] kind='+a.kind+' · op='+a.opName+' · http='+a.httpStatus+'\n'+a.json;
+    document.getElementById('auNote').textContent='两个入口产出的 LocalAction 逐字相同：判断链只有一份，送达方式只是外衣。';
+  }
+  function renderAll(){ renderBar(); renderEntry(); renderRestore(); renderChips(); renderStory(); renderResult(); }
+  window.__uriLab={
+    K:K,PRESETS:PRESETS,STORY:STORY,state:state,
+    parse:parse,plan:plan,handle:handle,dispatch:dispatch,scanArgs:scanArgs,
+    percentDecode:percentDecode,isValidId:isValidId,jsonOf:jsonOf,compactJson:compactJson,
+    describe:describe,restoreEnabledNow:restoreEnabledNow,
+    setUri:function(u){ state.uri=u; renderAll(); },
+    setEntry:function(e){ state.entry=e; renderAll(); },
+    setRestore:function(b){ state.restoreEnabled=b; renderAll(); },
+    setProbe:function(b){ state.probeInstalled=b; renderAll(); },
+    setDispatcherInstalled:function(b){ state.dispatcherInstalled=b; renderAll(); },
+    goStep:function(i){ applyStep(i); },
+    render:renderAll,
+    verdict:function(){ return document.getElementById('auVerdict').textContent; },
+    trace:function(){ return document.getElementById('auTrace').textContent; },
+    http:function(){ return document.getElementById('auHttp').textContent; },
+    input:function(){ return document.getElementById('auInput').value; },
+    chain:function(){ return document.getElementById('auChain').children.length; },
+    chips:function(){ return document.getElementById('auChips').children.length; },
+    storyRows:function(){ return document.getElementById('auStory').children.length; },
+    bar:function(){ return document.getElementById('auBar').children.length; },
+    entry:function(){ return document.getElementById('auEntry').children.length; },
+    restoreBar:function(){ return document.getElementById('auRestore').children.length; },
+    dispatched:function(){ return dispatchLog.length; }
+  };
+  renderAll();
+})();
+
 </script>
 </body>
 </html>
