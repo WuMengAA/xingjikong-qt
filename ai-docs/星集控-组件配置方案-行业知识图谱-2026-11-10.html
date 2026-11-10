@@ -251,12 +251,55 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
   padding:5px 7px;font:500 11px var(--mono);outline:none}
 @media(max-width:900px){.ovgrid{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.g3{grid-template-columns:1fr}}
+/* ── 08 规则集工作台 · IslandRuleCatalog / Compiler / Trace 的 JS 镜像 ── */
+.rsbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.rsbar .btn{font-size:11px;padding:5px 11px}
+.rsbar .btn.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent2)}
+.rsbar .ovselect,.rsrow .ovselect{background:var(--surface2);color:var(--fg2);border:1px solid var(--line);border-radius:7px;padding:5px 7px;font:500 11px var(--mono);outline:none}
+.rsgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px}
+.rspreds{display:flex;flex-wrap:wrap;gap:5px;max-height:168px;overflow:auto;padding:2px}
+.rspred{font:600 10.5px/1.4 var(--mono);padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid var(--line);background:var(--surface2);color:var(--fg2);transition:.18s}
+.rspred:hover{border-color:var(--accent);color:var(--accent2)}
+.rspred.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent2)}
+.rsrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.rsrow .btn{font-size:11px;padding:5px 11px}
+.rsitems{display:grid;gap:5px;min-height:46px}
+.rsitem{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font:500 11px/1.5 var(--mono);color:var(--fg2)}
+.rsitem .ix{font:700 10px/1 var(--mono);color:var(--accent);width:18px;text-align:center}
+.rsitem .tx{flex:1}
+.rsitem .rm{cursor:pointer;border:1px solid var(--line);background:var(--surface2);color:var(--rose);border-radius:6px;font:700 11px/1 var(--mono);padding:4px 8px}
+.rsempty{font:500 11px/1.6 var(--mono);color:var(--fg3);padding:12px 2px}
+.rsjson{font:500 11px/1.65 var(--mono);color:var(--fg2);white-space:pre-wrap;word-break:break-all;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;max-height:210px;overflow:auto;margin:0}
+.rsdesc{font:600 12px/1.7 var(--sans);color:var(--accent2);margin-top:10px}
+.rsctx{font:500 11px/1.7 var(--mono);color:var(--fg2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rsctx input[type=range]{width:210px;accent-color:var(--accent)}
+.rsdays{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.rsday{width:34px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface2);color:var(--fg2);font:600 10px/1 var(--mono);cursor:pointer}
+.rsday.on{background:var(--accentBg);border-color:var(--accent);color:var(--accent2)}
+.rsvars{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px}
+.rsvar{display:flex;align-items:center;gap:6px;font:500 10.5px/1.5 var(--mono);color:var(--fg3)}
+.rsvar b{color:var(--fg2);font-weight:600;min-width:74px}
+.rsvar input{flex:1;min-width:0;background:var(--surface2);color:var(--fg2);border:1px solid var(--line);border-radius:6px;padding:4px 7px;font:500 11px var(--mono);outline:none}
+.rsverdict{font:700 12.5px/1.7 var(--mono);border-radius:9px;padding:9px 13px;margin-top:12px;border:1px solid var(--line);background:var(--surface2);color:var(--fg2)}
+.rsverdict.hit{border-color:var(--green);color:var(--green);background:rgba(121,211,166,.10)}
+.rsverdict.miss{border-color:var(--rose);color:var(--rose);background:rgba(232,139,160,.10)}
+.rssteps{display:grid;gap:5px;margin-top:10px;max-height:232px;overflow:auto;padding-right:4px}
+.rsstep{border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);font:500 11px/1.55 var(--mono);color:var(--fg2)}
+.rsstep .dp{display:inline-block;color:var(--fg3);font:700 10px/1 var(--mono)}
+.rsstep .ok{color:var(--green);font-weight:700}
+.rsstep .no{color:var(--rose);font-weight:700}
+.rsstep .why{display:block;color:var(--fg3);font:400 10.5px/1.6 var(--mono);margin-top:3px}
+.rsstep.hit{border-left:3px solid var(--green)}
+.rsstep.miss{border-left:3px solid var(--rose)}
+.rsnote{font:500 10.5px/1.7 var(--mono);color:var(--fg3);margin-top:9px}
+@media(max-width:900px){.rsgrid{grid-template-columns:1fr}}
+@media(max-width:600px){.rsvars{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="top">
   <span class="dot"></span><b>星集控 · 灵动岛 / 组件配置方案</b>
-  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第 4 批 · 档案交换格式</span>
+  <span class="sub">INDUSTRY KNOWLEDGE MAP · 2026-11-10 · 第七批 · 规则集单一真源</span>
   <button class="btn" id="themeBtn">切换浅色</button>
 </div>
 
@@ -272,9 +315,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     它们的答案收敛成同一个形状。本报告把这个形状拆开，再让你亲手拨动它。</p>
     <div class="chips">
       <span class="chip"><b>6</b> 条技术谱系</span>
-      <span class="chip"><b>11</b> 个一手来源</span>
+      <span class="chip"><b>17</b> 个一手来源</span>
       <span class="chip"><b>168 + 8</b> 个情境格 / 故事板步</span>
-      <span class="chip"><b>3</b> 个可交互判定器</span>
+      <span class="chip"><b>4</b> 个可交互判定器</span>
        <span class="chip"><b>4</b> 页官方开发文档</span>
       <span class="chip">纯单文件 · 零依赖</span>
     </div>
@@ -467,7 +510,10 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
       <tr><td>无一命中</td><td class="part">叠层恢复</td><td class="part">回落到默认播放列表</td><td class="part">回到常态</td><td class="yes"><b>保持现状，不跳默认、不闪</b></td></tr>
       <tr><td>交换 / 迁移</td><td class="yes">导出 / 导入配置方案</td><td class="part">控制台下发</td><td class="no">账户同步</td><td class="yes">导出定义 + mergeImport（同 id 覆盖、新 id 追加）</td></tr>
       <tr><td>触发与恢复</td><td class="yes"><b>SettingsOverlay 叠层</b><br><span class="part">锁定 / 手动优先 / 自动恢复</span></td><td class="part">排程结束回落默认列表</td><td class="part">定时结束回常态</td><td class="yes"><b>cycle() 一个入口收两条路径</b><br><span class="part">边沿触发 + 栈底恢复 + Release</span></td></tr>
-      <tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
+            <tr><td>规则集词表</td><td class="yes"><b>同一份判据</b><br><span class="part">服务高级隐藏规则 / 组件隐藏规则 / 自动化规则集</span></td>
+<td class="part">时段 + 星期（排程内建）</td><td class="part">系统内建条件 + 位置 / 传感器</td>
+<td class="yes"><b>IslandRuleCatalog 一份词表，三处委托</b><br><span class="part">16 判据 / 16 变量 / 4 预设 · 行为零变化</span></td></tr>
+<tr class="me"><td>单一真源</td><td>组件设置页</td><td>排程服务</td><td>系统设置</td><td><b>QSettings island/board 仍是当前生效看板唯一真源</b><br>方案库另存，不 bump / 不迁移 / 不改键</td></tr>
     </tbody>
   </table>
   <div class="note"><b>三条单一真源决策（本批没有另起炉灶）：</b>
@@ -512,7 +558,14 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <b>反向验证 8 / 8 精确 HIT</b>：crc32 归零→Z3、wbits 改 15→Z2(18 fails)、不转义尖括号→X3、全角括号不归一→E9、表头判定卡死→E2(11 fails)、cles 不校验版本→C3、cles 不写本体→C2、周日改名→E1c ⇒ 证明 54 条不是恒真假绿。
     <b>门禁 12 / 14</b>（2 红逐字同历史欠账，见下）；三纯头 <b>226 / 220 / 280</b> 行全在 300 红线内、零新增构建依赖、零 moc、<code>src/main.cpp</code> 与 <code>CMakeLists.txt</code> 均未动。
      HTML 报告用 <code>node vm</code> + DOM stub 实跑内联脚本 <b>92 / 0</b>（A–H 旧 54 条 + I 第 07 章静态抽查 16 条 + J 解剖台语义 22 条），并出 <b>三张 headless Edge 视觉证据</b>：官方原文与四件配套 / 解剖台真实运行态 / 浅色主题。</div>
-  <div class="grid g2" style="margin-top:18px">
+    <div class="note" style="margin-top:18px"><b>第七批增量（规则集单一真源 · 官方《自动化》对齐）：</b>
+    纯逻辑探针 <code>_island_rule_expr_probe.py</code> <b>94 → 143 / 0</b>（新增 P 组：P-A 词表 15 / P-B 编译与人话 18 / P-C 可解释轨迹 6 / P-D 三处委托 9，加 P-B15b 恒值回归锁）；
+    <code>_automation_probe.py --reverse</code> <b>7 个坏版本全 True</b>：L1 四坏版本从 C1083 假红修成真判红（nodanger 139/9、noclamp 143/4、nocool 146/1、nomax 144/3），L2 三接线坏版本改为按精确标签判红（nowire→W06/W07、nostartup→W01、noedge→W18）；
+    四探针回归 <b>143/0 · 290/0 · 206/0 · 档案交换 0</b>。<b>三点反向验证全绿</b>：恒值分支改回旧路由（141/2，精确 P-B15 / P-B15b）、删 <code>using namespace island_rules</code>（编译期失败）、<code>exprAllows</code> 还原裸 vars（141/2，精确 P-D6 / P-D8）⇒ 干净 143/0。
+    <b>抓到并修复 2 个真实 C++ bug：</b>① <code>IslandRuleCatalog.h</code> 在 <code>island_catalog</code> 内用未限定 <code>cmp::</code> / <code>exprkind::</code> ⇒ 编译期 C2653（此前没有任何探针编译过这个头，生产构建同样会炸）；
+    ② <code>compileItem(never)</code> 被错误路由到 <code>presetExpr("never")</code> ⇒ 官方「总是为假」判据根本建不出来（P-B15 抓到）。
+    门禁 <b>12 / 14</b>（2 红逐字同历史欠账）；新增三纯头 <b>280 / 192 / 140</b> 行全在 .h≤300 内，<code>IslandBoardModel.h</code> 的 <code>Q_INVOKABLE</code> 恰好 30 不越 §10.6，<code>src/main.cpp</code> 未动。</div>
+<div class="grid g2" style="margin-top:18px">
     <div class="note" style="margin:0"><b>门禁 2 红归属（按撞车铁律不碰、只在提交信息记账）：</b><br>
       · <code>test-file-size</code> 3 项全在 <b>Stelarith-viewer-qt</b>：<code>viewerbackend.cpp</code> 登记 2282→现在 2405、<code>.h</code> 登记 1098→现在 1126、<code>ClassDeviceTile.qml</code> 210 行 / 红线 200。<br>
       · <code>test-module-registry</code> 9/1「没解析出 kActionNames」：门禁脚本 <code>test-module-registry.mjs:167</code> 在 <code>src/main.cpp</code> 找 <code>kActionNames[]</code>，真定义早已拆到 <code>src/action/action_caps.cpp:7</code>；<code>git show HEAD:src/main.cpp</code> 同样 0 命中 ⇒ 门禁自身没跟上 domain 拆分的历史欠账。</div>
@@ -783,8 +836,143 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     将来单点接入即可，不造第二路径。</div>
 </section>
 
+<!-- ═══════ 08 规则集：一份判据，三处同答 ═══════ -->
+<section id="ruleset">
+  <div class="sechead"><span class="no">08</span><h2>同一句判据，三个地方必须给出同一个答案</h2><span class="en">RULESET · IslandRuleCatalog / Compiler / Trace</span></div>
+  <div class="rule"></div>
+  <p class="lead">前七批复用了同一个求值器，但<b>词表本身</b>还是散的：按规则隐藏硬编码 4 条、方案切换又硬编码同 4 条、自动化那边是一个无类型字符串口袋。
+  官方这一句把问题挑明了 —— 同一份判据要在三个地方出现：</p>
+  <blockquote>
+    <span class="mark">“</span>
+    规则集 (Ruleset) 可以定义一些行为的触发条件。<b>你也可以在主界面的高级隐藏规则和组件的隐藏规则等地方见到它。</b><br>
+    在1.5.4.0及以上版本中，只有设置了触发器，规则集才能生效。
+    <span class="src">— ClassIsland 官方文档《自动化》· docs.classisland.tech/app/automation.html （联网实读 HTTP 200 / 38410 chars）</span>
+  </blockquote>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card" style="--c:var(--accent)">
+      <span class="idx">消费方 ①</span><span class="yr">VISIBILITY</span>
+      <div class="tag">按规则隐藏</div>
+      <h3>IslandBoardVisibility</h3>
+      <p>组件的 <code>hideRule</code> 判据。原来自己硬编码「显示 / 隐藏 / 上课隐藏 / 周末隐藏」4 条，形状另写一遍。</p>
+      <div class="map"><b>→ 现在：</b><code>hideRulePreset(id)</code> 直接委托 <code>presetExpr(id)</code>，反查走 <code>presetIdOf()</code>。</div>
+    </div>
+    <div class="card" style="--c:var(--warm)">
+      <span class="idx">消费方 ②</span><span class="yr">SCHEME</span>
+      <div class="tag">方案自动切换</div>
+      <h3>IslandBoardProfiles</h3>
+      <p>每套方案挂一条 <code>rule</code>，<code>selectByRule()</code> 按数组顺序取首个命中。同样是那 4 条判据，又抄了一遍。</p>
+      <div class="map"><b>→ 现在：</b><code>rulePresetOf()</code> 委托 <code>presetIdOf()</code>；<b>id / 顺序 / 中文名仍由本页自己定</b>（那是 UI 契约，不是判据）。</div>
+    </div>
+    <div class="card" style="--c:var(--rose)">
+      <span class="idx">消费方 ③</span><span class="yr">AUTOMATION</span>
+      <div class="tag">自动化规则集</div>
+      <h3>automationrules::exprAllows</h3>
+      <p><b>这里曾经真的有 bug：</b>它直接把裸 <code>vars</code> 塞进 <code>ctx</code>，既没算内置时间量，也没投影一次性信号。</p>
+      <div class="map"><b>→ 现在：</b>改走 <code>buildContext(vars, now)</code>。同一条「上课时段」规则，在组件隐藏侧成立、在自动化侧却静默失效 —— 这条裂缝补上了。</div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:18px"><b>收敛点只有一句话：一份词表，一个求值器。</b>
+  <code>IslandRuleCatalog.h</code> 提供 16 条判据 / 16 个变量 / 4 条既有预设 / 上下文装配；<code>IslandRuleCompiler.h</code> 把「人能选的条件」编译成<b>既有</b> eval 节点（零新 kind）；
+  <code>IslandRuleTrace.h</code> 把一棵树拆成人话轨迹，但<b>每个结论都去问同一个 <code>island_rules::eval()</code></b>，不复制逻辑。判据仍只有一份。</div>
+  <div class="ovgrid" style="margin-top:22px">
+    <div class="panel">
+      <h4>① 选判据 → 编译成 eval 节点 <small>compileItem()</small></h4>
+      <div class="rsbar" id="rsCtl"></div>
+      <div class="rspreds" id="rsPreds"></div>
+      <div class="rsrow" id="rsArgs"></div>
+      <div class="rsitems" id="rsItems"></div>
+      <p class="rsnote">点判据选一条 → 填值 → 加入。这里每一步都走 C++ 同款校验：未知判据、非法运算符、枚举越界、空文本<b>一律拒写</b>，不静默清规则。</p>
+    </div>
+    <div class="panel">
+      <h4>② 编译产物 · 人话 <small>compileRuleset / describeRuleset</small></h4>
+      <pre class="rsjson" id="rsJson"></pre>
+      <div class="rsdesc" id="rsDesc"></div>
+      <h4 style="margin-top:16px">③ 装配现场 <small>buildContext()</small></h4>
+      <div class="rsctx"><span>判定时刻</span><input type="range" id="rsHour" min="0" max="1439" step="5" value="600"><b id="rsHourLab">10:00</b></div>
+      <div class="rsdays" id="rsDays"></div>
+      <div class="rsvars" id="rsVars"></div>
+      <h4 style="margin-top:16px">④ 判定 · 可解释轨迹 <small>eval / explain</small></h4>
+      <div class="rsverdict" id="rsVerdict"></div>
+      <div class="rssteps" id="rsSteps"></div>
+    </div>
+  </div>
+  <h3 style="margin:36px 0 8px;font-size:17px">六个领域，各自回答过「条件」这一个问题</h3>
+  <p class="lead" style="margin-bottom:20px">判据一旦要做成<strong>可命名、可复用、可解释</strong>的东西，六个领域最后都走到了同一个形状：
+  一份带类型的词表 + 一个纯函数求值 + 一句人话。以下全部是联网实读的一手原文。</p>
+  <div class="grid g3">
+    <div class="card">
+      <span class="idx">AUTOMATION · 2007→</span><span class="yr">HOME ASSISTANT</span>
+      <div class="tag">条件是一次求值</div>
+      <p>「A condition checks whether something is true right now.」</p>
+      <p style="color:var(--fg3);font-size:12.5px">If they are met, the automation runs its actions. If not, the automation stops.</p>
+      <p>「此刻是不是真」——注意是 <b>now</b>，不是「曾经真」。这条决定了判据必须是纯函数：给同一份 ctx，永远同一答案。</p>
+      <div class="map"><b>→ 本项目映射：</b>判据 = 纯函数；ctx 可快照、可回放。</div>
+    </div>
+    <div class="card">
+      <span class="idx">STANDARDS · 2013→</span><span class="yr">OMG DMN 1.5</span>
+      <div class="tag">词表要让非程序员读懂</div>
+      <p>「The primary goal of DMN is to provide a common notation that is readily understandable by all business users.」</p>
+      <p style="color:var(--fg3);font-size:12.5px">从业务分析师到技术开发，再到负责监控的业务人员 —— 同一份决策要能被三方同时读懂。</p>
+      <p>这就是为什么本批 16 条判据每条都带中文 label，而不是直接把 <code>fgWindowClass</code> 丢给老师看。</p>
+      <div class="map"><b>→ 本项目映射：</b>predicateList() 的 label 字段是给老师看的，id 是给磁盘看的。</div>
+    </div>
+    <div class="card">
+      <span class="idx">CLOUD · 2016→</span><span class="yr">AWS EVENTBRIDGE</span>
+      <div class="tag">二值，不猜</div>
+      <p>「If the event pattern matches the event, EventBridge sends the event to the target.」</p>
+      <p style="color:var(--fg3);font-size:12.5px">Event patterns have the same structure as the events they match. An event pattern either matches an event or it doesn't.</p>
+      <p>「要么匹配要么不匹配」——没有"大概算匹配"。与 eval 的红线 1（未知节点判假）同源：不确定就当不成立。</p>
+      <div class="map"><b>→ 本项目映射：</b>未知判据判假；不静默放行。</div>
+    </div>
+    <div class="card">
+      <span class="idx">INTEGRATION · 2003</span><span class="yr">EIP · CONTENT-BASED ROUTER</span>
+      <div class="tag">判据就是路由条件</div>
+      <p>「Use a Content-Based Router to route each message to the correct recipient based on message content.」</p>
+      <p style="color:var(--fg3);font-size:12.5px">The router examines the message content and routes the message onto a different channel based on data contained in the message.</p>
+      <p>规则集在自动化里扮演的正是「内容路由器」的判据部分：满足则走这条行动分支，不满足则这条行动不执行。</p>
+      <div class="map"><b>→ 本项目映射：</b>规则集 = 行动分支的路由条件；方案选择 = 内容的路由。</div>
+    </div>
+    <div class="card">
+      <span class="idx">STREAM · 2016→</span><span class="yr">APACHE FLINK CEP</span>
+      <div class="tag">触发器是序列，判据是模式</div>
+      <p>「detect and act upon matching event sequences」</p>
+      <p style="color:var(--fg3);font-size:12.5px">Pattern API：Individual Patterns / Combining Patterns / Groups of patterns / After Match Skip Strategy，条件写成 where(SimpleCondition.of(...))。</p>
+      <p>「触发器 + 规则集」与「模式 + 条件」是同一个分工：前面描述<b>什么时候看</b>，后面描述<b>看到什么才算数</b>。</p>
+      <div class="map"><b>→ 本项目映射：</b>触发器（上课时/收到信号时）+ 规则集（判据），两段式不合并。</div>
+    </div>
+    <div class="card">
+      <span class="idx">CLASSROOM · 2024→</span><span class="yr">CLASSISLAND 规则集</span>
+      <div class="tag">12 条判据，三处共用</div>
+      <p>「规则集 (Ruleset) 可以定义一些行为的触发条件。你也可以在主界面的高级隐藏规则和组件的隐藏规则等地方见到它。」</p>
+      <p style="color:var(--fg3);font-size:12.5px">总是为真 / 总是为假 / 前台窗口类名·标题·状态·进程 / 科目是·下节课科目是·上节课科目是 / 当前时间状态是 / 当前天气是 / 存在气象预警 / 距离降水开始·结束还剩（min）</p>
+      <p>这就是本批要照抄的那份清单。它不只是"某个页面的设置"，而是一份<b>跨页面共用的词表</b>。</p>
+      <div class="map"><b>→ 本项目映射：</b>16 条判据 = 官方 12 条 + 既有 2 条预设 + 2 条恒值。</div>
+    </div>
+  </div>
+  <h3 style="margin:34px 0 8px;font-size:17px">16 条判据，只编译成 6 种既有节点</h3>
+  <p class="lead" style="margin-bottom:18px">编译器的产物<b>没有引入任何新的表达式 kind</b>。这是本批最重要的约束：判据可以变多，求值器不许变复杂。</p>
+  <table>
+    <thead><tr><th style="width:22%">判据（官方名）</th><th style="width:20%">关联变量</th><th style="width:14%">形状</th><th>编译成</th></tr></thead>
+    <tbody>
+      <tr><td>总是为真 / 总是为假</td><td class="part">—</td><td>Always / Never</td><td><code>{"kind":"always"}</code> / <code>{"kind":"never"}</code></td></tr>
+      <tr><td>上课时段 08:00–18:00</td><td class="part">（时间）</td><td>TimeRange</td><td><code>{"kind":"timeRange","after":"08:00","before":"18:00"}</code></td></tr>
+      <tr><td>周末（周六、周日）</td><td class="part">（时间）</td><td>Weekday</td><td><code>{"kind":"weekday","days":[6,7]}</code></td></tr>
+      <tr><td>当前时间状态是</td><td class="part">timeState</td><td>Compare</td><td><code>{"kind":"compare","var":"timeState","op":"eq","value":"inClass"}</code></td></tr>
+      <tr><td>科目是 / 下节课科目是 / 上节课科目是</td><td class="part">subject / nextSubject / prevSubject</td><td>Compare</td><td><code>compare + eq</code></td></tr>
+      <tr><td>前台窗口类名 / 标题 / 进程</td><td class="part">fgWindowClass / Title / Process</td><td>Compare</td><td><code>compare + matches</code>（通配，不引正则）</td></tr>
+      <tr><td>前台窗口状态是</td><td class="part">fgWindowState</td><td>Compare</td><td><code>compare + eq</code>（normal / maximized / minimized / fullscreen）</td></tr>
+      <tr><td>当前天气是</td><td class="part">weather</td><td>Compare</td><td><code>compare + eq</code>（官方未枚举 ⇒ 开放字符串）</td></tr>
+      <tr><td>存在气象预警</td><td class="part">weatherAlert</td><td>Exists</td><td><code>{"kind":"exists","var":"weatherAlert"}</code></td></tr>
+      <tr><td>距离降水开始/结束还剩（min）</td><td class="part">rainMinutes</td><td>Compare</td><td><code>compare + le</code>（数值比较）</td></tr>
+      <tr><td>收到信号时</td><td class="part">signal</td><td>Signal</td><td><code>{"kind":"exists","var":"signal.&lt;name&gt;"}</code></td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="margin-top:18px"><b>诚实差异（不冒充等价）：</b>官方说前台窗口四类判据「大小写敏感、正则表达式可用」，
+  本仓库的 eval 是<b>大小写不敏感比较 + 通配（* ?）</b>，刻意不引正则引擎 —— 正则写在教室机设置页里，等于让运维学一门语言，而需要的场景几乎都是窗口类名/进程名。
+  这一条写进了 <code>IslandRuleCatalog.h</code> 的头注释，不藏。</div>
+</section>
 <section id="sources">
-  <div class="sechead"><span class="no">08</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
+  <div class="sechead"><span class="no">09</span><h2>一手来源</h2><span class="en">SOURCES · 联网实读 / 本地实证</span></div>
   <div class="rule"></div>
   <ul class="srcs">
     <li>ClassIsland 官方文档《组件》——组件配置方案 / 多行组件 / 组件轮播 / 高级设置
@@ -828,6 +1016,21 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
     <li>ClassIsland 官方《开发文档》首页 / 《课程服务》 / 《Uri 导航》/《自动化》全文 —— .NET 8 / C# / Avalonia；LessonsService；classisland://app/api/automation/run/xxx 与 revert/xxx；自动化仅 1.6.X / 1.7.0.X 支持、2.0 测试版暂不支持
       <span class="u">https://docs.classisland.tech/dev/ · .../dev/lessons-service.html · https://docs.classisland.tech/app/uri-navigation.html · https://docs.classisland.tech/app/automation.html</span></li>
     <li>第 4 批本地实证：<code>src/schedule/ZipArchive.h</code>（226 行）/ <code>XlsxSheet.h</code>（220 行）/ <code>TimetableExchange.h</code>（280 行）三纯头 + <code>scripts/_timetable_exchange_probe.cpp</code>（54 条断言）+ <code>scripts/_run_exchange_probe.py</code>（openpyxl / zipfile 交叉验证 + --reverse 8 变体）；HTML vm 验证器 <code>build/_verify_html_lab.cjs</code>（92/0）+ headless Edge 三张视觉证据 PNG</li>
+    <li><b>第七批新增 ·</b> ClassIsland 官方《自动化》全文逐字实读 —— 「自动化 (Automation)，曾称为 规则行动组 、 条件行动对 ，是一对【触发器】、【规则集】与【行动】的组合」/「在1.5.4.0及以上版本中，只有设置了触发器，规则集才能生效」/ 12 条规则集判据 / 触发器与行动清单
+      <span class="u">https://docs.classisland.tech/app/automation.html （HTTP 200 / 38410 chars）</span></li>
+    <li>Home Assistant 官方《Automation conditions》—— 「A condition checks whether something is true right now」「If they are met, the automation runs its actions. If not, the automation stops.」「Built-in conditions include State, Numeric state, Time, and Template」
+      <span class="u">https://www.home-assistant.io/docs/automation/condition/ （HTTP 200 / 43876 chars）</span></li>
+    <li>Home Assistant 官方《Automation triggers》—— 触发器与条件分离；「Conditions are optional」
+      <span class="u">https://www.home-assistant.io/docs/automation/trigger/ （HTTP 200 / 76067 chars）</span></li>
+    <li>OMG《About the Decision Model and Notation Specification Version 1.5》—— 「The primary goal of DMN is to provide a common notation that is readily understandable by all business users」
+      <span class="u">https://www.omg.org/spec/DMN/1.5/ （HTTP 200 / 87623 chars；DMN 规范 PDF 正文 unsupported content type，只引 About 页，不冒充规范正文）</span></li>
+    <li>AWS《Amazon EventBridge event patterns》—— 「If the event pattern matches the event, EventBridge sends the event to the target」「Event patterns have the same structure as the events they match. An event pattern either matches an event or it doesn't.」
+      <span class="u">https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html （HTTP 200）</span></li>
+    <li>Gregor Hohpe / Bobby Woolf《Enterprise Integration Patterns》· Content-Based Router —— 「Use a Content-Based Router to route each message to the correct recipient based on message content」/「examines the message content and routes the message onto a different channel based on data contained in the message」
+      <span class="u">https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html （HTTP 200 / 26503 chars）</span></li>
+    <li>Apache Flink 官方《CEP · Complex event processing for Flink》—— 「detect and act upon matching event sequences」/ Individual Patterns / Combining Patterns / After Match Skip Strategy / <code>where(SimpleCondition.of(...))</code>
+      <span class="u">https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/ （HTTP 200；正文无 NFA / 状态机字样，如实标注）</span></li>
+    <li>第七批本地实证：<code>src/island/rules/IslandRuleCatalog.h</code>（280 行）/ <code>IslandRuleCompiler.h</code>（192 行）/ <code>IslandRuleTrace.h</code>（140 行）三纯头 + <code>scripts/_island_rule_expr_probe.cpp</code> P 组断言（143/0）+ <code>scripts/_automation_probe.py</code> fixture 修复与精确标签判读 + 三点反向验证 + 本报告规则集工作台 <code>node vm</code> 断言</li>
 </ul>
   <div class="note">联网查证记录：<code>r.jina.ai</code> 与 <code>deepwiki.com</code> 被拦（429 / fetch failed），
   改用本地 strip HTML 提取官方正文；以上引用按抓到的实际文字记录，未补写画面细节。
@@ -839,9 +1042,9 @@ footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--line);font:40
 </section>
 
 <footer>
-  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）<br>
+  星集控 · 中程开发第五批（组件配置方案）+ 第六批（触发与恢复）+ 第 4 批（CLES/Excel 档案交换地基）+ 第七批（规则集单一真源）<br>
   control-qt <b>c45f731</b> → 第六批提交见指挥台指针 · 单文件报告零外部依赖 · 深浅双主题<br>
-  三个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code> 与 <code>zipmin/rowsToCells</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0 + 交叉验证 12 条 + 反向 8/8）为准；HTML 侧另有 vm 92/0 与三张 headless Edge 视觉证据（含浅色主题实证）。
+  四个实验台分别是 <code>selectByRule(store, ctx)</code>、<code>IslandAutomationOverlay::cycle()</code>、<code>zipmin/rowsToCells</code> 与 <code>IslandRuleCatalog / Compiler / Trace</code> 的 JavaScript 镜像；真值以 C++ 探针断言（290/0、206/0、54/0、143/0 + 交叉验证 12 条 + 反向 8/8 与三点反向验证）为准；HTML 侧另有 vm 断言与四批 headless Edge 视觉证据（含浅色主题实证）。
 </footer>
 </div>
 
@@ -1426,6 +1629,553 @@ renderAll();
     json:function(){return $x('exJson').textContent;},
     clickEntry:function(i){exSel=i;exRenderEntries();exRenderJson();},
     out:function(){return $x('exOut').textContent;}};
+})();
+
+
+// 08 规则集工作台：IslandRuleCatalog / Compiler / Trace 的 JS 镜像
+(function(){
+  const $r=id=>document.getElementById(id);
+  const OP_LABEL={eq:"等于",ne:"不等于",lt:"小于",le:"小于等于",gt:"大于",ge:"大于等于",
+    contains:"包含",startsWith:"以…开头",endsWith:"以…结尾","in":"属于",matches:"匹配"};
+  const OP_ALL=["eq","ne","lt","le","gt","ge","contains","startsWith","endsWith","in","matches"];
+  const NUM_OPS=["eq","ne","lt","le","gt","ge","in"];
+  const STR_OPS=["eq","ne","contains","startsWith","endsWith","matches","in"];
+  const ENUM_OPS=["eq","ne","in"];
+  const KIND={String:0,Number:1,Enum:2,Exists:3};
+  const WD=["周一","周二","周三","周四","周五","周六","周日"];
+
+  // ── variables() 16 项（逐项同 C++）──
+  function rsVars(){return [
+    {id:"minuteOfDay",label:"当日分钟数",kind:KIND.Number,note:"0–1439，由判定时刻自动算",builtIn:true},
+    {id:"weekday",label:"星期",kind:KIND.Enum,builtIn:true,
+      values:[1,2,3,4,5,6,7].map(n=>({id:String(n),label:WD[n-1]})),
+      note:"ISO 口径 1=周一…7=周日；C# DayOfWeek 的 0 不进来"},
+    {id:"hour",label:"小时",kind:KIND.Number,note:"0–23，由判定时刻自动算",builtIn:true},
+    {id:"firedSignals",label:"本拍信号列表",kind:KIND.String,note:"第六批：一次性信号，投影成 vars[signal.<name>]"},
+    {id:"timeState",label:"当前时间状态",kind:KIND.Enum,note:"官方可选值：无 / 上课 / 课间休息 / 放学后",
+      values:[{id:"none",label:"无"},{id:"inClass",label:"上课"},{id:"break",label:"课间休息"},{id:"afterSchool",label:"放学后"}]},
+    {id:"subject",label:"当前科目",kind:KIND.String,note:"官方「科目是」"},
+    {id:"nextSubject",label:"下节课科目",kind:KIND.String,note:"官方「下节课科目是」"},
+    {id:"prevSubject",label:"上节课科目",kind:KIND.String,note:"官方「上节课科目是」"},
+    {id:"fgWindowClass",label:"前台窗口类名",kind:KIND.String,note:"官方大小写敏感+正则；本仓库为不敏感比较+通配，不引正则引擎"},
+    {id:"fgWindowTitle",label:"前台窗口标题",kind:KIND.String,note:"同上：不敏感比较+通配"},
+    {id:"fgWindowProcess",label:"前台窗口进程",kind:KIND.String,note:"同上：不敏感比较+通配"},
+    {id:"fgWindowState",label:"前台窗口状态",kind:KIND.Enum,note:"官方可选值：正常 / 最大化 / 最小化 / 全屏",
+      values:[{id:"normal",label:"正常"},{id:"maximized",label:"最大化"},{id:"minimized",label:"最小化"},{id:"fullscreen",label:"全屏"}]},
+    {id:"weather",label:"当前天气",kind:KIND.String,note:"官方「当前天气是」未枚举取值 ⇒ 开放字符串，不编造枚举"},
+    {id:"weatherAlert",label:"气象预警",kind:KIND.Exists,note:"官方「存在气象预警」：变量存在且非空即成立"},
+    {id:"rainMinutes",label:"距降水开始/结束剩余分钟",kind:KIND.Number,note:"官方单位为 min"},
+    {id:"signal",label:"收到信号",kind:KIND.Exists,note:"官方「收到信号时」：编译成 exists(signal.<name>)，一次性"}
+  ];}
+  function varById(id){return rsVars().find(v=>v.id===id)||null;}
+  function opsOf(v){
+    if(!v) return [];
+    if(v.kind===KIND.Number) return NUM_OPS.slice();
+    if(v.kind===KIND.Enum) return ENUM_OPS.slice();
+    if(v.kind===KIND.Exists) return [];
+    return STR_OPS.slice();
+  }
+
+  // ── predicates() 16 条（id 顺序逐项同 C++）──
+  function rsPreds(){return [
+    {id:"always",label:"总是为真",varId:"",shape:"always",defaultOp:"",note:"官方「总是为真」，无条件成立"},
+    {id:"never",label:"总是为假",varId:"",shape:"never",defaultOp:"",note:"官方「总是为假」，恒不成立"},
+    {id:"classTime",label:"上课时段 08:00–18:00",varId:"",shape:"timeRange",defaultOp:"",note:"既有预设：timeRange 节点"},
+    {id:"weekend",label:"周末（周六、周日）",varId:"",shape:"weekday",defaultOp:"",note:"既有预设：weekday [6,7]"},
+    {id:"timeState",label:"当前时间状态是",varId:"timeState",shape:"compare",defaultOp:"eq"},
+    {id:"subject",label:"科目是",varId:"subject",shape:"compare",defaultOp:"eq"},
+    {id:"nextSubject",label:"下节课科目是",varId:"nextSubject",shape:"compare",defaultOp:"eq"},
+    {id:"prevSubject",label:"上节课科目是",varId:"prevSubject",shape:"compare",defaultOp:"eq"},
+    {id:"fgWindowClass",label:"前台窗口类名",varId:"fgWindowClass",shape:"compare",defaultOp:"matches"},
+    {id:"fgWindowTitle",label:"前台窗口标题",varId:"fgWindowTitle",shape:"compare",defaultOp:"matches"},
+    {id:"fgWindowState",label:"前台窗口状态是",varId:"fgWindowState",shape:"compare",defaultOp:"eq"},
+    {id:"fgWindowProcess",label:"前台窗口进程",varId:"fgWindowProcess",shape:"compare",defaultOp:"matches"},
+    {id:"weather",label:"当前天气是",varId:"weather",shape:"compare",defaultOp:"eq"},
+    {id:"weatherAlert",label:"存在气象预警",varId:"weatherAlert",shape:"exists",defaultOp:""},
+    {id:"rainMinutes",label:"距离降水开始/结束还剩（min）",varId:"rainMinutes",shape:"compare",defaultOp:"le"},
+    {id:"signal",label:"收到信号时",varId:"signal",shape:"signal",defaultOp:""}
+  ];}
+  function predById(id){return rsPreds().find(p=>p.id===id)||null;}
+
+  // ── presets() 4 条 + presetExpr / presetIdOf ──
+  function presetExpr(id){
+    if(id==="off") return null;
+    if(id==="always") return {kind:"always"};
+    if(id==="classTime") return {kind:"timeRange",after:"08:00",before:"18:00"};
+    if(id==="weekend") return {kind:"weekday",days:[6,7]};
+    return undefined;
+  }
+  function presetIdOf(e){
+    if(e===null||e===undefined) return "off";
+    if(typeof e!=="object"||Array.isArray(e)) return "custom";
+    if(e.kind==="always") return "always";
+    if(e.kind==="timeRange") return "classTime";
+    if(e.kind==="weekday") return "weekend";
+    return "custom";
+  }
+
+  // ── eval（IslandRuleExpr 的镜像，红线逐条保留）──
+  function parseMinuteOfDay(s){
+    if(typeof s!=="string") return -1;
+    const p=s.trim().split(":");
+    if(p.length!==2) return -1;
+    const h=Number(p[0]),m=Number(p[1]);
+    if(!Number.isInteger(h)||!Number.isInteger(m)) return -1;
+    if(h<0||h>23||m<0||m>59) return -1;
+    return h*60+m;
+  }
+  function wildcardMatch(pat,text){
+    let pi=0,ti=0,star=-1,mark=0;
+    while(ti<text.length){
+      if(pi<pat.length&&(pat[pi]==="?"||pat[pi].toLowerCase()===text[ti].toLowerCase())){pi++;ti++;}
+      else if(pi<pat.length&&pat[pi]==="*"){star=pi++;mark=ti;}
+      else if(star>=0){pi=star+1;ti=++mark;}
+      else return false;
+    }
+    while(pi<pat.length&&pat[pi]==="*") pi++;
+    return pi===pat.length;
+  }
+  function compareValues(a,b){
+    const sa=String(a==null?"":a).trim(), sb=String(b==null?"":b).trim();
+    const na=Number(sa), nb=Number(sb);
+    const okA=sa!==""&&!isNaN(na), okB=sb!==""&&!isNaN(nb);
+    if(okA&&okB) return na<nb?-1:(na>nb?1:0);
+    const la=sa.toLowerCase(), lb=sb.toLowerCase();
+    return la<lb?-1:(la>lb?1:0);
+  }
+  function evalCompare(n,ctx){
+    let lhs;
+    if(n.var!==undefined) lhs=ctx.vars[n.var];
+    else lhs=n.literal;
+    const op=n.op;
+    if(OP_ALL.indexOf(op)<0) return false;
+    if(op==="in"){
+      if(!Array.isArray(n.value)) return false;
+      return n.value.some(v=>compareValues(lhs,v)===0);
+    }
+    const ls=String(lhs==null?"":lhs), rs=String(n.value==null?"":n.value);
+    const lo=ls.toLowerCase(), ro=rs.toLowerCase();
+    if(op==="contains") return lo.indexOf(ro)>=0;
+    if(op==="startsWith") return lo.indexOf(ro)===0;
+    if(op==="endsWith") return ro.length<=lo.length&&lo.slice(lo.length-ro.length)===ro;
+    if(op==="matches") return wildcardMatch(rs,ls);
+    const c=compareValues(lhs,n.value);
+    if(op==="eq") return c===0;
+    if(op==="ne") return c!==0;
+    if(op==="lt") return c<0;
+    if(op==="le") return c<=0;
+    if(op==="gt") return c>0;
+    if(op==="ge") return c>=0;
+    return false;
+  }
+  const MAX_DEPTH=16;
+  function evalNode(n,ctx,st,depth){
+    if(depth>MAX_DEPTH){st.overflow=true;return false;}
+    const kind=n.kind||"";
+    if(kind==="") return true;
+    if(kind==="always") return true;
+    if(kind==="never") return false;
+    if(kind==="and"){
+      const ch=n.children||[];
+      if(ch.length===0) return true;
+      return ch.every(c=>evalNode(c,ctx,st,depth+1));
+    }
+    if(kind==="or"){
+      const ch=n.children||[];
+      if(ch.length===0) return false;
+      return ch.some(c=>evalNode(c,ctx,st,depth+1));
+    }
+    if(kind==="not"){
+      if(!n.child||typeof n.child!=="object") return false;
+      return !evalNode(n.child,ctx,st,depth+1);
+    }
+    if(kind==="compare") return evalCompare(n,ctx);
+    if(kind==="exists"){
+      const name=n.var||"";
+      if(name==="") return false;
+      return Object.prototype.hasOwnProperty.call(ctx.vars,name)&&String(ctx.vars[name]).length>0;
+    }
+    if(kind==="timeRange"){
+      const a=parseMinuteOfDay(n.after), b=parseMinuteOfDay(n.before);
+      if(a<0||b<0) return false;
+      const cur=ctx.minute;
+      if(a===b) return false;
+      if(a<b) return cur>=a&&cur<b;
+      return cur>=a||cur<b;
+    }
+    if(kind==="weekday"){
+      if(!Array.isArray(n.days)) return false;
+      if(n.days.length===0) return false;
+      return n.days.indexOf(ctx.weekday)>=0;
+    }
+    return false;
+  }
+  function evalExpr(e,ctx){
+    if(e===null||e===undefined) return false;
+    if(typeof e!=="object"||Array.isArray(e)) return false;
+    const st={overflow:false};
+    const r=evalNode(e,ctx,st,0);
+    return st.overflow?false:r;
+  }
+
+  // ── compileItem / compileRuleset / describe（同 C++，拒写语义逐条保留）──
+  function compileItem(item){
+    const fail=m=>({ok:false,err:m,node:undefined});
+    const pid=item.predicate||"";
+    const p=predById(pid);
+    if(!p) return fail("未知判据「"+pid+"」");
+    if(p.shape==="always") return {ok:true,node:{kind:"always"}};
+    if(p.shape==="never") return {ok:true,node:{kind:"never"}};
+    if(p.shape==="timeRange"||p.shape==="weekday") return {ok:true,node:presetExpr(pid)};
+    if(p.shape==="exists") return {ok:true,node:{kind:"exists",var:p.varId}};
+    if(p.shape==="signal"){
+      const name=String(item.value==null?"":item.value).trim();
+      if(name==="") return fail("「收到信号时」需要一个信号名");
+      return {ok:true,node:{kind:"exists",var:"signal."+name}};
+    }
+    const v=varById(p.varId);
+    if(!v) return fail("判据「"+pid+"」引用了未登记变量「"+p.varId+"」");
+    const op=item.op||p.defaultOp;
+    if(opsOf(v).indexOf(op)<0) return fail("变量「"+v.label+"」不允许运算符「"+op+"」");
+    const raw=item.value;
+    if(op==="in"){
+      if(!Array.isArray(raw)) return fail("「属于」的值需要数组");
+      if(raw.length===0) return fail("「属于」的数组不能为空");
+      if(v.kind===KIND.Enum){
+        const legal=(v.values||[]).map(x=>x.id);
+        for(const x of raw) if(legal.indexOf(String(x))<0)
+          return fail("「"+x+"」不是「"+v.label+"」的合法取值");
+      }
+      return {ok:true,node:{kind:"compare",var:p.varId,op:op,value:raw.slice()}};
+    }
+    if(v.kind===KIND.Enum){
+      const val=String(raw==null?"":raw);
+      const legal=(v.values||[]).map(x=>x.id);
+      if(legal.indexOf(val)<0)
+        return fail("「"+val+"」不是「"+v.label+"」的合法取值（可选："+legal.join("/")+"）");
+      return {ok:true,node:{kind:"compare",var:p.varId,op:op,value:val}};
+    }
+    if(v.kind===KIND.Number){
+      if(typeof raw==="string"&&raw.trim()==="") return fail("「"+v.label+"」需要一个数值");
+      const d=Number(raw);
+      if(raw===null||raw===undefined||isNaN(d)) return fail("「"+v.label+"」的值不是数值");
+      return {ok:true,node:{kind:"compare",var:p.varId,op:op,value:d}};
+    }
+    const val=String(raw==null?"":raw);
+    if(val.trim()==="") return fail("「"+v.label+"」需要一个文本值");
+    return {ok:true,node:{kind:"compare",var:p.varId,op:op,value:val}};
+  }
+  function compileRuleset(items,mode){
+    const nodes=[];
+    for(const it of items){
+      const r=compileItem(it);
+      if(!r.ok) return {ok:false,err:r.err,expr:{}};
+      nodes.push(r.node);
+    }
+    if(nodes.length===0) return {ok:true,expr:{}};
+    if(nodes.length===1) return {ok:true,expr:nodes[0]};
+    return {ok:true,expr:{kind:mode==="or"?"or":"and",children:nodes}};
+  }
+  function describeItem(it){
+    const p=predById(it.predicate||"");
+    if(!p) return "未知判据 "+(it.predicate||"");
+    if(p.shape!=="compare"&&p.shape!=="signal") return p.label;
+    const op=it.op||p.defaultOp;
+    const v=varById(p.varId);
+    let rhs;
+    if(Array.isArray(it.value)) rhs="["+it.value.length+" 项]";
+    else if(v&&v.kind===KIND.Enum){
+      const f=(v.values||[]).find(x=>x.id===String(it.value));
+      rhs=f?f.label:String(it.value==null?"":it.value);
+    } else rhs=String(it.value==null?"":it.value);
+    if(p.shape==="signal") rhs=String(it.value==null?"":it.value);
+    return p.label+" "+(OP_LABEL[op]||op)+" "+rhs;
+  }
+  function describeRuleset(items,mode){
+    if(items.length===0) return "无规则集（只有触发器）";
+    return items.map(describeItem).join(mode==="or"?" 或 ":" 且 ");
+  }
+
+  // ── buildContext（内置量 / 外部优先 / 信号投影）──
+  function buildContext(extra,hour,minute,weekday,signals){
+    const vars={};
+    Object.keys(extra||{}).forEach(k=>{vars[k]=extra[k];});
+    if(!("minuteOfDay" in vars)) vars.minuteOfDay=hour*60+minute;
+    if(!("weekday" in vars)) vars.weekday=weekday;
+    if(!("hour" in vars)) vars.hour=hour;
+    const fs_=(signals||[]).slice();
+    vars.firedSignals=fs_;
+    fs_.forEach(s=>{vars["signal."+s]=1;});
+    return {vars:vars,minute:hour*60+minute,weekday:weekday};
+  }
+
+  // ── explain（walk 每行为 eval(子树)，结论只问一次）──
+  function whyOf(n,ctx){
+    const kind=n.kind||"";
+    const hhmm=String(Math.floor(ctx.minute/60)).padStart(2,"0")+":"+String(ctx.minute%60).padStart(2,"0");
+    if(kind==="timeRange") return "判定时刻 "+hhmm+" · 区间 "+(n.after||"?")+"–"+(n.before||"?");
+    if(kind==="weekday") return "判定时刻 "+hhmm+" · 星期(ISO)="+ctx.weekday+" · 期望 days="+((n.days||[]).length);
+    if(kind==="exists"){
+      const v=n.var||"";
+      const has=Object.prototype.hasOwnProperty.call(ctx.vars,v);
+      return v+" = 「"+String(ctx.vars[v]==null?"":ctx.vars[v])+"」"+(has?"（已登记）":"（未登记）");
+    }
+    if(kind==="compare"){
+      const v=n.var||"";
+      const lhs=v===""?String(n.literal==null?"":n.literal):String(ctx.vars[v]==null?"":ctx.vars[v]);
+      const has=Object.prototype.hasOwnProperty.call(ctx.vars,v);
+      return (v===""?"字面量":v)+" = 「"+lhs+"」"+(v===""?"":(has?"（已登记）":"（未登记）"));
+    }
+    if(kind==="always"||kind==="never") return "无输入（恒值判据）";
+    if(kind==="and"||kind==="or")
+      return ((n.children||[]).length)+" 个子判据 · 取"+(kind==="and"?"交集":"并集");
+    if(kind==="not") return "对子判据取反";
+    return "判定时刻 "+hhmm;
+  }
+  function describeNode(n){
+    const kind=n.kind||"";
+    if(kind==="") return "总是";
+    if(kind==="always") return "总是";
+    if(kind==="never") return "从不";
+    if(kind==="timeRange") return "时间 "+(n.after||"")+"–"+(n.before||"");
+    if(kind==="weekday"){
+      const out=(n.days||[]).filter(d=>d>=1&&d<=7).map(d=>"周"+WD[d-1]);
+      return out.length?out.join("、"):"从不";
+    }
+    if(kind==="exists") return "存在 "+(n.var||"");
+    if(kind==="compare"){
+      const rhs=Array.isArray(n.value)?"["+JSON.stringify(n.value)+"]":String(n.value==null?"":n.value);
+      return (n.var||n.literal||"")+" "+(OP_LABEL[n.op]||n.op)+" "+rhs;
+    }
+    if(kind==="and"||kind==="or"||kind==="not") return kind+"（"+((n.children||[]).length)+" 项）";
+    return kind;
+  }
+  function walk(n,ctx,depth,out){
+    out.push({depth:depth,text:describeNode(n),ok:evalNode(n,ctx,{overflow:false},0),why:whyOf(n,ctx)});
+    const kind=n.kind||"";
+    if(kind==="and"||kind==="or") (n.children||[]).forEach(c=>walk(c,ctx,depth+1,out));
+    else if(kind==="not"&&n.child) walk(n.child,ctx,depth+1,out);
+  }
+  function explain(expr,ctx){
+    const verdict=evalExpr(expr,ctx);
+    const steps=[];
+    let overflow=false,err="";
+    if(expr&&typeof expr==="object"&&!Array.isArray(expr)&&Object.keys(expr).length>0) walk(expr,ctx,0,steps);
+    let t=0,f=0;
+    steps.forEach(s=>{s.ok?t++:f++;});
+    const oneLine=overflow?"规则不合法（"+err+"）⇒ 整棵判假"
+      :(steps.length+" 行判据 · "+t+" 真 "+f+" 假 ⇒ "+(verdict?"命中":"未命中"));
+    return {verdict:verdict,overflow:overflow,error:err,steps:steps,trueCount:t,falseCount:f,oneLine:oneLine};
+  }
+
+  // ── UI ──
+  let 选中pred="classTime", mode="and", 时刻=600, 星期=3, 外部={};
+  let argOpSel=null;   // 真实浏览器 DOM 的 children 是 HTMLCollection（没有 find），句柄存起来
+  let items=[{predicate:"classTime"}];
+
+  function el(tag,cls,text){
+    const e=document.createElement(tag);
+    if(cls) e.className=cls;
+    if(text!==undefined&&text!==null) e.textContent=String(text);
+    return e;
+  }
+  function opts(v,cur){
+    const s=el("select","ovselect");
+    opsOf(v).forEach(o=>{
+      const t=el("option"); t.value=o; t.textContent=OP_LABEL[o]||o;
+      if(o===cur) t.selected=true;
+      s.appendChild(t);
+    });
+    if(!cur&&opsOf(v).length) s.value=opsOf(v)[0];
+    return s;
+  }
+
+  function renderPreds(){
+    const box=$r("rsPreds"); box.innerHTML="";
+    rsPreds().forEach(function(p){
+      const b=el("button","rspred"+(p.id===选中pred?" on":""),p.label);
+      b.onclick=function(){ 选中pred=p.id; renderAll(); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderArgs(){
+    const box=$r("rsArgs"); box.innerHTML="";
+    const p=predById(选中pred);
+    if(!p) return;
+    if(p.shape==="compare"){
+      const v=varById(p.varId);
+      if(v&&v.kind===KIND.Enum){
+        const s=el("select","ovselect"); s.id="rsVal";
+        (v.values||[]).forEach(function(x){
+          const t=el("option"); t.value=x.id; t.textContent=x.label; s.appendChild(t);
+        });
+        box.appendChild(s);
+      } else {
+        const i=el("input"); i.id="rsVal"; i.type="text";
+        i.placeholder=(v?v.label:"值")+"…";
+        i.style.cssText="background:var(--surface2);color:var(--fg2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:500 11px var(--mono);outline:none;min-width:150px";
+        if(v&&v.kind===KIND.Number) i.value="60";
+        box.appendChild(i);
+      }
+      argOpSel=opts(v,p.defaultOp);
+      box.appendChild(argOpSel);
+    } else if(p.shape==="signal"){
+      const i=el("input"); i.id="rsVal"; i.type="text"; i.value="classStart";
+      i.style.cssText="background:var(--surface2);color:var(--fg2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:500 11px var(--mono);outline:none;min-width:150px";
+      box.appendChild(i);
+    }
+    const add=el("button","btn","＋ 加入规则集");
+    add.onclick=addItem;
+    box.appendChild(add);
+  }
+
+  function readArgs(){
+    const p=predById(选中pred);
+    const it={predicate:选中pred};
+    if(!p) return it;
+    if(p.shape==="compare"||p.shape==="signal"){
+      const v=$r("rsVal");
+      if(v) it.value=v.value;
+      if(argOpSel&&argOpSel.value) it.op=argOpSel.value;
+      if(!it.op) it.op=p.defaultOp;
+    }
+    return it;
+  }
+
+  function addItem(){
+    const it=readArgs();
+    const r=compileItem(it);
+    if(!r.ok){ $r("rsDesc").textContent="✗ 拒绝写入："+r.err; return; }
+    items.push(it);
+    renderAll();
+  }
+
+  function renderItems(){
+    const box=$r("rsItems"); box.innerHTML="";
+    if(items.length===0){
+      box.appendChild(el("div","rsempty","（空规则集 = 无条件 · eval 判真）"));
+      return;
+    }
+    items.forEach(function(it,i){
+      const d=el("div","rsitem");
+      d.appendChild(el("span","ix",String(i+1)));
+      d.appendChild(el("span","tx",describeItem(it)));
+      const rm=el("button","rm","✕");
+      rm.onclick=function(){ items.splice(i,1); renderAll(); };
+      d.appendChild(rm);
+      box.appendChild(d);
+    });
+  }
+
+  function renderCtl(){
+    const box=$r("rsCtl"); box.innerHTML="";
+    [["and","取交集（且）"],["or","取并集（或）"]].forEach(function(p){
+      const b=el("button","btn"+(mode===p[0]?" on":""),p[1]);
+      b.onclick=function(){
+        mode=p[0]; renderAll(); };
+      box.appendChild(b);
+    });
+    const clr=el("button","btn","清空");
+    clr.onclick=function(){ items=[]; renderAll(); };
+    box.appendChild(clr);
+    const seed=el("button","btn","示例：上课且数学");
+    seed.onclick=function(){
+      items=[{predicate:"classTime"},{predicate:"subject",op:"eq",value:"数学"}];
+      mode="and"; renderAll();
+    };
+    box.appendChild(seed);
+  }
+
+  function renderDays(){
+    const box=$r("rsDays"); box.innerHTML="";
+    for(let d=1;d<=7;d++){
+      const b=el("button","rsday"+(d===星期?" on":""),WD[d-1]);
+      b.onclick=function(){ 星期=d; renderAll(); };
+      box.appendChild(b);
+    }
+  }
+
+  function renderEnv(){
+    const box=$r("rsVars"); box.innerHTML="";
+    ["timeState","subject","nextSubject","fgWindowClass","fgWindowTitle","weather","weatherAlert","rainMinutes"].forEach(function(k){
+      const v=varById(k); if(!v) return;
+      const row=el("div","rsvar");
+      row.appendChild(el("b",null,v.label));
+      if(v.kind===KIND.Enum){
+        const s=el("select","ovselect");
+        s.style.cssText="flex:1;min-width:0;padding:3px 5px";
+        const blank=el("option"); blank.value=""; blank.textContent="（未登记）"; s.appendChild(blank);
+        (v.values||[]).forEach(function(x){
+          const t=el("option"); t.value=x.id; t.textContent=x.label; s.appendChild(t);
+        });
+        s.value=外部[k]||"";
+        s.onchange=function(){ if(s.value) 外部[k]=s.value; else delete 外部[k]; renderAll(); };
+        row.appendChild(s);
+      } else {
+        const i=el("input"); i.type="text"; i.value=外部[k]||"";
+        i.oninput=function(){ if(i.value) 外部[k]=i.value; else delete 外部[k]; renderAll(); };
+        row.appendChild(i);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  function renderAll(){
+    renderCtl(); renderPreds(); renderArgs(); renderItems();
+    renderDays(); renderEnv();
+    const hh=String(Math.floor(时刻/60)).padStart(2,"0"), mm=String(时刻%60).padStart(2,"0");
+    $r("rsHourLab").textContent=hh+":"+mm;
+    $r("rsHour").value=String(时刻);
+
+    const comp=compileRuleset(items,mode);
+    $r("rsJson").textContent=comp.ok
+      ? (Object.keys(comp.expr).length===0?"{}   // 空规则集 = 无条件":JSON.stringify(comp.expr,null,2))
+      : "X 编译失败："+comp.err;
+    $r("rsDesc").textContent="人话："+describeRuleset(items,mode);
+
+    const ctx=buildContext(外部,Math.floor(时刻/60),时刻%60,星期,[]);
+    const r=explain(comp.expr,ctx);
+    const vd=$r("rsVerdict");
+    vd.className="rsverdict "+(r.verdict?"hit":"miss");
+    vd.textContent=(r.verdict?"命中":"未命中")+" · "+r.oneLine;
+
+    const box=$r("rsSteps"); box.innerHTML="";
+    if(r.steps.length===0){ box.appendChild(el("div","rsempty","（空规则集没有可拆的子树 · 结论判真）")); }
+    r.steps.forEach(function(s){
+      const d=el("div","rsstep "+(s.ok?"hit":"miss"));
+      const h=el("span");
+      const pad=new Array(s.depth+1).join("└ ");
+      h.textContent=pad+(s.ok?"[真] ":"[假] ")+s.text;
+      d.appendChild(h);
+      d.appendChild(el("span","why",s.why));
+      box.appendChild(d);
+    });
+  }
+
+  $r("rsHour").oninput=function(e){ 时刻=Number(e.target.value); renderAll(); };
+  renderAll();
+
+  window.__rsLab={
+    vars:rsVars, preds:rsPreds, presetExpr:presetExpr, presetIdOf:presetIdOf,
+    compileItem:compileItem, compileRuleset:compileRuleset,
+    describeItem:describeItem, describeRuleset:describeRuleset,
+    buildContext:buildContext, eval:evalExpr, explain:explain,
+    items:function(){return items.slice();},
+    setItems:function(a,m){ items=a.slice(); if(m) mode=m; renderAll(); },
+    mode:function(){return mode;}, setMode:function(m){mode=m;renderAll();},
+    setTime:function(mins){ 时刻=mins; renderAll(); },
+    setWeekday:function(d){ 星期=d; renderAll(); },
+    setEnv:function(k,v){ if(v===undefined) delete 外部[k]; else 外部[k]=v; renderAll(); },
+    env:function(){return Object.assign({},外部);},
+    verdict:function(){return $r("rsVerdict").textContent;},
+    steps:function(){return $r("rsSteps").children.length;},
+    json:function(){return $r("rsJson").textContent;},
+    desc:function(){return $r("rsDesc").textContent;},
+    clickPred:function(i){ $r("rsPreds").children[i].onclick(); },
+    add:function(){ const c=$r("rsArgs").children; c[c.length-1].onclick(); },
+    reset:function(){ items=[{predicate:"classTime"}]; mode="and"; 外部={}; 时刻=600; 星期=3; renderAll(); }
+  };
 })();
 </script>
 </body>
