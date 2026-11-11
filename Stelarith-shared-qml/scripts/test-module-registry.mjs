@@ -60,6 +60,10 @@ console.log(`── 内置模块层（src/modules/，共 ${moduleFiles.length} �
 const cmake = read(CMAKE);
 const mainSrc = read(MAIN);
 const pluginSrc = read(PLUGINHOST);
+// 2026-11-11 第十六批：内置动作表真源已随 main 拆分迁到
+// src/action/action_caps.cpp；原先在 main.cpp 里找恒 0 命中 ⇒ 门禁假红（历史欠账）。
+const CAPS = path.join(CTRL, "src", "action", "action_caps.cpp");
+const capsSrc = read(CAPS);
 
 // CMakeLists 的 add_executable 源列表（取第一个 add_executable 段）
 // ⚠️ 2026-10-27 修：原来用 /add_executable\s*\(([\s\S]*?)\)/ 非贪婪匹配到第一个 `)`，
@@ -164,10 +168,15 @@ t("模块权限 ⊆ PluginHost::kKnownPermissions（两份词表同一口径）"
 });
 
 // 内置动作表：kActionNames[]
-const actionBlock = mainSrc.match(/kActionNames\[\]\s*=\s*\{([\s\S]*?)\}/);
+const actionBlock = capsSrc.match(/kActionNames\[\]\s*=\s*\{([\s\S]*?)\}/);
 const builtinActions = actionBlock
 	? [...actionBlock[1].matchAll(/"([^"]+)"/g)].map((x) => x[1])
 	: [];
+
+t("内置动作表只有一个真源（kActionNames 不得在 main.cpp 重现）", () => {
+	if (/kActionNames\[\]\s*=/.test(mainSrc))
+		throw new Error("main.cpp 又出现一份 kActionNames[]（双真源），请并回 action_caps.cpp");
+});
 
 t("模块认领的 action 不与内置动作撞名（否则分派顺序决定行为，歧义）", () => {
 	if (builtinActions.length === 0) throw new Error("没解析出 kActionNames");
