@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "createdAt": "2026-11-12",
+  "note": "变更契约门禁的祖父基线：这些提交在规范生效前已存在，按 ds-lessons 的『坏模式已普遍时只拦新增』不回溯判红。新增提交一律按四段契约检查。",
+  "repos": {
+    ".": "f948e4e6ee1f8f998104ec8980062211e35c5f67",
+    "Stelarith-control-qt": "58f38ff19a57292fb814b7e2b99d901769f85ef0",
+    "Stelarith-cloud": "981a5f898dbefc80b7ecc5a929feb2b3a0011ce9",
+    "Stelarith-viewer-qt": "5afcdb6cad58bbf48b9f4c1ccafaca3b74193f6b"
+  },
+  "thinSamples": [
+    { "repo": ".", "sha": "793f5ec772bca00820c82283fe5110479c421dba", "why": "第五批三张视觉证据：正文仅 163 字符，无任何四段" },
+    { "repo": ".", "sha": "040fe84e492317289919a3993917a5d5a6c078ea", "why": "第 2 批指针提交：正文 175 字符，无四段" },
+    { "repo": "Stelarith-control-qt", "sha": "3bb025b5462bd43e90f9bafdae4dcbe4b4edd88a", "why": "注释修正：正文 197 字符，无四段" }
+  ],
+  "goodSamples": [
+    { "repo": ".", "sha": "f948e4e6ee1f8f998104ec8980062211e35c5f67", "why": "第二十批根仓收口：四段齐全" },
+    { "repo": "Stelarith-control-qt", "sha": "58f38ff19a57292fb814b7e2b99d901769f85ef0", "why": "第二十批 control 提交：四段齐全" }
+  ]
+}
