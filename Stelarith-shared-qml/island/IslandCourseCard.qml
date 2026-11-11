@@ -1,0 +1,200 @@
+import QtQuick 2.15
+import "."
+pragma ComponentBehavior: Bound
+// 第十三批 · 单一组件收口：课程列表/时段/时段下进度条从两处旧面收进「一个 Grid+Repeater+delegate」，两形态只是 mode 切换。
+// 官方（实读 docs.classisland.tech/app/basic.html）：「当处于某个课程时，对应课程会展开显示，并在下方显示进度条」+「结束倒计时」。
+// ⇒ 当前节展开+主进度条+「剩 N 分」；进度=已过/总时长。包装层只接线（IslandRoot.qml:2874 / 注册表 qmlSource 不动）。
+// §10.9：startMs/endMs/nowMs/progress/remainingText/break* 全由 PanelDomain 经 IslandCourseProgress.h 算好；本文件只 ① tick 推 nowMs ② 把 0..1 画成宽度。
+Item {
+    id: card
+    property var th: null
+    property var info: ({})
+    property string mode: "list"        // "list" 纵向 | "strip" 横向简称条
+    property bool showHeader: true
+    property bool showPick: false
+    property var hub: null              // 选班桥（C++ 桥，显式注入，§10.9）
+    property string headText: "今日课表"
+    property string emptyText: "今天没有课表"
+    property string fullHint: ""
+    readonly property int pad: card.mode === "strip" ? 20 : 2
+    readonly property var lessons: (card.info && card.info.lessons) ? card.info.lessons : []
+    readonly property int count: (card.info && card.info.count !== undefined) ? Number(card.info.count) : card.lessons.length
+    readonly property string weekText: (card.info && card.info.week) ? card.info.week : ""
+    readonly property string nowTime: (card.info && card.info.nowTime) ? card.info.nowTime : ""
+    readonly property color cFg: card.th ? card.th.fg : "#161616"
+    readonly property color cSub: card.th ? card.th.sub : "#6E6E6E"
+    readonly property color cAcc: card.th ? card.th.accent : "#6750A4"
+    readonly property color cSurface: card.th ? card.th.surfaceVariant : "#2A2A2A"
+    // 秒级滴答（IslandDateFace 同口径）：C++ 给 epoch，续走用墙钟差；info 换掉时重置 wallAtOpen 防双重计时。
+    property int tick: 0
+    Timer { interval: 1000; repeat: true; running: true; onTriggered: card.tick++ }
+    property double wallAtOpen: Date.now()
+    onInfoChanged: card.wallAtOpen = Date.now()
+    readonly property double liveNowMs: {
+        card.tick
+        const base = Number(card.info && card.info.nowMs ? card.info.nowMs : 0)
+        return base > 0 ? base + (Date.now() - card.wallAtOpen) : Date.now()
+    }
+    function pOf(ls) {
+        const s = Number(ls && ls.startMs ? ls.startMs : 0)
+        const e = Number(ls && ls.endMs ? ls.endMs : 0)
+        if (e <= s) return Number(ls && ls.progress ? ls.progress : 0)
+        const p = (card.liveNowMs - s) / (e - s)
+        return p < 0 ? 0 : (p > 1 ? 1 : p)
+    }
+    function remainOf(ls) {
+        const t = (ls && ls.remainingText) ? ls.remainingText : ""
+        if (t) return t
+        const e = Number(ls && ls.endMs ? ls.endMs : 0)
+        if (e <= 0) return ""
+        const left = Math.ceil((e - card.liveNowMs) / 60000)
+        return left > 0 ? "剩 " + left + " 分" : "已结束"
+    }
+    // ── 表头 ──
+    Item {
+        id: head; visible: card.showHeader; height: card.showHeader ? 22 : 0
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.leftMargin: card.pad; anchors.rightMargin: card.pad
+        anchors.topMargin: card.mode === "strip" ? card.pad : 2
+        Row {
+            anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+            Text { anchors.verticalCenter: parent.verticalCenter; text: card.headText
+                color: card.cFg; font.pixelSize: card.th ? card.th.fsTitle : 15
+                font.weight: Font.Medium }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: card.showPick && !!(card.hub && card.hub.openTimetableHub)
+                width: pickLabel.implicitWidth + 16; height: 20; radius: 10; color: card.cSurface
+                Text { id: pickLabel; anchors.centerIn: parent; text: "选班"; color: card.cAcc
+                    font.pixelSize: card.th ? card.th.fsNote : 12 }
+                TapHandler { onTapped: card.hub.openTimetableHub() }
+            }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: card.weekText
+                color: card.mode === "strip" ? card.cAcc : card.cSub
+                font.pixelSize: card.th ? card.th.fsNote : 12 }
+        }
+        Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            text: card.mode === "strip" ? (card.count > 0 ? "共 " + card.count + " 节" : "") : ((card.info && card.info.breakText) ? card.info.breakText : card.nowTime)
+            color: card.cSub; font.pixelSize: 11 }
+    }
+    Text { anchors.centerIn: parent; visible: card.lessons.length === 0
+        text: card.emptyText; color: card.cSub; font.pixelSize: card.th ? card.th.fsNote : 12 }
+    // ── 单一 Grid + 单一 Repeater：两种形态只是 columns 不同 ──
+    Flickable {
+        id: flick
+        anchors.left: parent.left; anchors.right: parent.right
+        anchors.top: head.bottom; anchors.topMargin: 8; anchors.bottom: parent.bottom
+        anchors.bottomMargin: card.mode === "strip" ? card.pad : 0
+        anchors.leftMargin: card.pad; anchors.rightMargin: card.pad
+        clip: true; contentWidth: grid.width; contentHeight: grid.height
+        flickableDirection: card.mode === "strip" ? Flickable.HorizontalFlick : Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds; visible: card.lessons.length > 0
+        Grid {
+            id: grid
+            columns: card.mode === "strip" ? Math.max(1, card.lessons.length) : 1
+            rowSpacing: card.mode === "strip" ? 0 : 2; columnSpacing: card.mode === "strip" ? 6 : 0
+            width: card.mode === "strip" ? implicitWidth : flick.width; height: implicitHeight
+            Repeater {
+                objectName: "rows"
+                model: card.lessons
+                delegate: Rectangle {
+                    required property var modelData
+                    readonly property bool isStrip: card.mode === "strip"
+                    readonly property string rowState: modelData.state || ""
+                    readonly property bool isActive: rowState === "now"
+                    readonly property double p: card.pOf(modelData)
+                    width: isStrip ? (chipLabel.implicitWidth + 20) : grid.width
+                    height: isStrip ? 30 : (isActive ? 44 : 28)
+                    radius: isStrip ? 8 : 6
+                    color: isActive
+                           ? (isStrip ? card.cAcc : (card.th
+                                ? (card.th.light ? Qt.rgba(0,0,0,0.06) : Qt.rgba(1,1,1,0.09))
+                                : Qt.rgba(0.4,0.4,0.4,0.12)))
+                           : (isStrip ? card.cSurface : Qt.rgba(0,0,0,0))
+                    opacity: rowState === "done" ? (isStrip ? 0.45 : 0.55) : 1.0
+                    Rectangle {
+                        visible: isActive && !isStrip
+                        anchors.left: parent.left; anchors.top: parent.top
+                        anchors.bottom: parent.bottom; anchors.margins: 4
+                        width: 3; radius: 1.5; color: card.cAcc
+                    }
+                    Text {
+                        id: periodT; visible: !isStrip
+                        anchors.left: parent.left; anchors.leftMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: isActive ? -7 : 0
+                        width: 34; text: modelData.period; color: card.cSub
+                        font.pixelSize: 11; elide: Text.ElideRight
+                    }
+                    Text {
+                        id: chipLabel
+                        anchors.left: isStrip ? undefined : periodT.right
+                        anchors.leftMargin: isStrip ? 0 : 6
+                        anchors.horizontalCenter: isStrip ? parent.horizontalCenter : undefined
+                        anchors.right: isStrip ? undefined : timeT.left
+                        anchors.rightMargin: isStrip ? 0 : 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: (!isStrip && isActive) ? -7 : 0
+                        text: isStrip ? (modelData.subjectAbbr || modelData.subject || "") : (modelData.subject || "")
+                        color: isActive ? (isStrip ? (card.th ? (card.th.onAccent || "#1B1B1B")
+                                                      : "#1B1B1B") : card.cAcc)
+                                        : (rowState === "done" ? card.cSub : card.cFg)
+                        font.pixelSize: card.th ? (isStrip ? card.th.fsBodyLg : card.th.fsBody) : 13
+                        font.weight: (isActive || rowState === "next") ? Font.Bold : Font.Medium
+                        elide: Text.ElideRight; maximumLineCount: 1
+                    }
+                    Text {
+                        id: timeT; visible: !isStrip
+                        anchors.right: parent.right; anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: isActive ? -7 : 0
+                        text: (modelData.start || "") + "–" + (modelData.end || "")
+                        color: card.cSub; font.pixelSize: 11
+                    }
+                    Rectangle {
+                        id: barBg
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.bottom: parent.bottom; anchors.margins: isStrip ? 3 : 0
+                        height: isActive ? (isStrip ? 3 : 5) : 3; radius: 1.5
+                        visible: !isStrip || isActive
+                        color: card.th ? (card.th.light ? Qt.rgba(0,0,0,0.08) : Qt.rgba(1,1,1,0.10))
+                                       : Qt.rgba(0.5,0.5,0.5,0.15)
+                        Rectangle {
+                            objectName: "barFill"
+                            anchors.left: parent.left; anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width * p; radius: 1.5; color: card.cAcc
+                            visible: p > 0
+                        }
+                    }
+                    Text { visible: isActive && !isStrip
+                        anchors.left: periodT.left; anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 8; text: card.remainOf(modelData)
+                        color: card.cAcc; font.pixelSize: 11 }
+                    TapHandler {
+                        onTapped: if (isStrip) card.fullHint =
+                            (modelData.period || "") + " · " + (modelData.subject || "")
+                            + (modelData.end ? "（到 " + modelData.end + "）" : "")
+                    }
+                }
+            }
+        }
+    }
+    // 课间：两节之间也走同一条时间轴（官方只讲课程，本项目补完）。
+    Rectangle {
+        visible: card.mode === "list" && !!(card.info && card.info.breakText)
+                 && card.lessons.length > 0
+        anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.rightMargin: card.pad; anchors.bottomMargin: 2
+        width: 120; height: 3; radius: 1.5; color: Qt.rgba(0.5,0.5,0.5,0.15)
+        Rectangle { objectName: "breakFill"
+            anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
+            width: parent.width * Number(card.info && card.info.breakProgress ? card.info.breakProgress : 0)
+            radius: 1.5; color: card.cAcc }
+    }
+    // 横向简称条的全称提示行
+    Text { visible: card.mode === "strip" && card.fullHint !== ""
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.margins: card.pad; text: card.fullHint; color: card.cSub
+        font.pixelSize: card.th ? card.th.fsNote : 12; elide: Text.ElideRight }
+}
