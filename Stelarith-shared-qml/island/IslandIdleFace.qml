@@ -35,6 +35,7 @@ Item {
     signal tapped()
     signal slotPicked(int id)
     signal slotLongPressed(int id)
+    signal annotatePicked()
 
     visible: face.idle
     opacity: face.idle ? 1 : 0
@@ -90,8 +91,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             th: face.th
             raw: face.className
-            onTapped: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings)
-                          panelSource.openSettings()
+            onTapped: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettingsTab)
+                          panelSource.openSettingsTab("about")
         }
     }
 
@@ -114,6 +115,8 @@ Item {
                 tint: face.th ? face.th.sub : "#C8C8C8"
                 px: 16
             }
+            // 2026-11-12：右上角铃铛 = 「最近通知」显式入口（此前靠整条 MouseArea 兜底）。
+            TapHandler { onTapped: face.tapped() }
 
             Rectangle {
                 visible: face.unread > 0
@@ -135,11 +138,8 @@ Item {
             }
         }
 
-        // 2026-11-11 用户点单：
-        //  · 「这个箭头要朝上，而不是朝右」—— chevron-right 旋转 -90° 即朝上
-        //    （图标库无 arrow-up，旋转现成矢量是既有合规做法，见 IslandMinimizeButton 注释）；
-        //  · 「岛面上有一个类似于电脑的图标，我不知道那是干什么用的，点击了也是进入设备界面」
-        //    ⇒ monitor 按钮已删（它和点标签进的是同一个页面，属于重复入口）。
+        // 2026-11-11：箭头朝上（chevron-right -90°）；重复的 monitor 入口已删。
+        // 2026-11-12：补「笔」快捷入口（批注面），与 ⋯ 弹层同一真源。
         IslandMinimizeButton {
             th: face.th
             iconName: "chevron-right"
@@ -147,12 +147,12 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             onClicked: if (typeof islandCapsule !== "undefined" && islandCapsule) islandCapsule.minimize()
         }
+        IslandMinimizeButton { th: face.th; iconName: "pencil"; anchors.verticalCenter: parent.verticalCenter; onClicked: face.annotatePicked() }
         IslandMinimizeButton { th: face.th; iconName: "settings"; anchors.verticalCenter: parent.verticalCenter; onClicked: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings) panelSource.openSettings() }
     }
 
     // ── 中：组件槽（2026-11-07 去掉横滑）────────────────────────
-    // 用户报「宽度你还没做适配，不可能上课有人滑动组件来看没显示到的」：原 Flickable 超宽才可滑，
-    // 教室大屏前没人会拖一条贴顶横条找组件 ⇒ 改为按槽数均分可用宽度、每槽自带 elide
+    // 用户报「不可能上课有人滑动组件来看没显示到的」⇒ 按槽数均分可用宽度、每槽自带 elide
     // （IslandIdleSlot.maxWidth），任何屏宽下所有已启用槽都在视野内。下限 56 = 再窄只剩图标。
     Item {
         id: slotArea

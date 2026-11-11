@@ -369,9 +369,8 @@ Item {
     }
     // ── 苹果式极简（2026-10-31 · 用户点单「灵动岛要简洁」）──────────────
     // 展开态默认**只一张当前通知大卡**；右侧竖排面签删除；历史/媒体/状态/
-    // 批注/设置/自动化入口全部收进右上角「⋯」弹层。
-    //   historyOpen  ⋯弹层点「历史」→ 打开完整历史面板（根级 historyPanel）
-    //   moreMenuOn   ⋯弹层开关（点外部关闭）
+    // 批注/设置/自动化入口全部收进右上角「⋯」弹层。moreMenuOn = 弹层开关（点外部关闭）。
+    //   historyOpen  完整历史面板开关（2026-11-12 起不再是点空白/铃铛的主入口）
     property bool historyOpen: false
     property bool moreMenuOn: false
     // ⋯弹层的入口：显式组装（不再从 faceModel 派生，历史已独立出去走完整面板）。
@@ -380,7 +379,7 @@ Item {
         var out = [];
         out.push({ id: 7, label: "今天" });   // 2026-11-01：今天看板入口
         if (root.mediaFaceOn) out.push({ id: 1, label: "媒体" });
-        if (root.histFaceOn)  out.push({ id: 2, label: "历史" });
+        if (root.histFaceOn)  out.push({ id: 2, label: "最近通知" });
         out.push({ id: 4, label: "批注" });
         out.push({ id: 5, label: "设置" });
         if (root.automationFaceOn) out.push({ id: 6, label: "自动化" });
@@ -891,11 +890,12 @@ Item {
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
-        onTapped: {   // 2026-11-11 用户点单：点整条空白 → 直接进「最近通知」（再点收回）
-            const was = root._expanded && root.historyOpen
-            root.historyOpen = !was; if (!was) { root.face = 0; root.faceUserPick = 0 }
+        onTapped: {   // 2026-11-12：点空白/右上角铃铛 → 概览「最近通知」；旧完整历史面板不再作主入口
+            const was = root._expanded && root.faceNow === 0
+            root.face = 0; root.faceUserPick = 0; root.historyOpen = false
             if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(!was)
         }
+        onAnnotatePicked: { root.face = 4; root.faceUserPick = 4; if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true) }
         // 点组件槽 → 展开并打开那一面（不是笼统展开）
         onSlotPicked: (id) => {
             if (typeof panelSource !== "undefined" && panelSource
@@ -2706,8 +2706,8 @@ Item {
                                     onClicked: {
                                         root.moreMenuOn = false
                                         if (modelData.id === 2) {
-                                            // 历史 → 完整 historyPanel（根级）
-                                            root.historyOpen = true
+                                            // 最近通知 → 概览（旧完整面板已取消）
+                                            root.historyOpen = false
                                             root.face = 0
                                             root.faceUserPick = 0
                                         } else {
