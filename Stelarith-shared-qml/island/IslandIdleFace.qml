@@ -2,13 +2,10 @@ import QtQuick 2.15
 import "."
 
 // 灵动岛 · 顶部菜单栏面部（macOS 菜单栏风格 · 2026-11-04 组件化重写）
-// 结构照 ClassIsland 实测主界面（一条常驻横条，每个组件是一个并排单元）：左：应用标识 + 班级名
-//   （身份）｜中：组件槽横排（时钟/日期/课表/倒计时…，序由 C++ 布局模型定）｜右：铃铛 + 未读
-//   角标 + 「收起最小化」按钮
-// 交互（m16757）：点槽 → 展开那一面；长按槽 → 进编辑；点空白 → 笼统展开。
-// 2026-11-04（m18334）：右侧「收起最小化」→ 整条缩成 112×26 小胶囊，撑到本时段结束自动弹回；
-//   点胶囊只回到本条（**不**展开整页）。依赖一律显式声明成 property（隐式作用域不跟着搬进独立
-//   文件 —— D 档拆分踩过）。
+// 结构照 ClassIsland 实测主界面：一条常驻横条，每个组件一个并排单元。
+//   左＝应用标识 + 身份标签｜中＝组件槽横排（序由 C++ 布局模型定）｜右＝铃铛 + 未读 + 收起。
+// 交互：点槽 → 展开那一面；长按槽 → 进编辑；点空白 → 最近通知（2026-11-11 用户点单）。
+// 依赖一律显式声明成 property（隐式作用域不跟着搬进独立文件 —— D 档拆分踩过）。
 Item {
     id: face
 
@@ -17,16 +14,14 @@ Item {
     property bool idle: true
     property int  unread: 0
     property string className: ""   // 班级显示名（星集控右侧）
-    /** 组件槽数据：默认本件自己向 panelSource 取（见 _slotsNow）。外部可显式喂，非空即优先用。
-     *  [{ id:int, icon:string, text:string, sub:string, accent:bool, wide:bool }, ...]
-     *  ⚠️ 只传"要显示的"——隐藏哪个由 C++ 布局模型决定，QML 不再过滤（§10.9）。 */
+    /** 组件槽：默认本件自取（见 _slotsNow），外部喂则优先。
+     *  [{id,icon,text,sub,accent,wide}] — 隐藏哪个由 C++ 决策，QML 不过滤（§10.9）。 */
     property var slots: []
     /** 自取结果。**必须自己持有一个 property**：Q_INVOKABLE 返回值不是可观察属性，
      *  不落地就读不到变化 —— 时钟/课表/倒计时都要逐秒走字（2026-11-03 踩过：只截到静态图）。 */
     property var _auto: []
     readonly property var _slotsNow: face.slots.length > 0 ? face.slots : face._auto
-    // 2026-11-04（m18334）：最小化胶囊态。几何由 C++ 收到 112×26，本件按**自己的宽度**
-    // 决定要不要退成紧凑排版 —— 不新增 C++ 属性，也就不动已顶格的 island_bridge.h。
+    // 最小化胶囊态：几何由 C++ 收到 112×26，本件按自身宽度决定是否退紧凑（不动 island_bridge.h）。
     readonly property bool _mini: face.width < 200
 
     // 1s 重取：秒针够准，又不至于让整条 Row 每秒重排两次。
@@ -35,8 +30,7 @@ Item {
         onTriggered: if (typeof panelSource !== "undefined" && panelSource && panelSource.barSlots)
                          face._auto = panelSource.barSlots()
     }
-    // ⚠️ 取数放在本件而不是 IslandRoot：那边登记 3220 行已顶到门禁线，
-    //    而"横条上摆什么"本身就是本件职责（§10.2 新代码进职能文件）。
+    // ⚠️ 取数放本件而非 IslandRoot：那边 3220 行已顶门禁线（§10.2 职能文件）。
 
     signal tapped()
     signal slotPicked(int id)
@@ -89,14 +83,15 @@ Item {
             font.pixelSize: face.th ? face.th.fsBody : 13
             font.weight: Font.Medium
         }
-        Text {
-            height: 16; verticalAlignment: Text.AlignVCenter
-            visible: face.className !== ""
-            text: face.className !== "" ? "· " + face.className : ""
-            color: face.th ? face.th.sub : "#C8C8C8"
-            font.pixelSize: face.th ? face.th.fsNote : 12
-            elide: Text.ElideRight
-            maximumLineCount: 1
+        // ── 身份标签（2026-11-11 用户点单「设备名称用标签隐藏起来，点击看详情」）
+        // 旧版把 className 平铺成「· N7-20091211」——未绑定时那是**设备 UID** 机器码。
+        // 判据与画法全在 IslandOwnerChip 里，本处只递原始值与点击钩子。
+        IslandOwnerChip {
+            anchors.verticalCenter: parent.verticalCenter
+            th: face.th
+            raw: face.className
+            onTapped: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings)
+                          panelSource.openSettings()
         }
     }
 
@@ -140,14 +135,19 @@ Item {
             }
         }
 
-        // 2026-11-04（m20578 ⑥）：收起条加「主界面」「设置」两按钮（走 panelSource 钩子，零破 C++ 账）。
-        IslandMinimizeButton { th: face.th; iconName: "monitor"; anchors.verticalCenter: parent.verticalCenter; onClicked: if (typeof panelSource !== "undefined" && panelSource && panelSource.openHome) panelSource.openHome() }
-        IslandMinimizeButton { th: face.th; iconName: "settings"; anchors.verticalCenter: parent.verticalCenter; onClicked: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings) panelSource.openSettings() }
+        // 2026-11-11 用户点单：
+        //  · 「这个箭头要朝上，而不是朝右」—— chevron-right 旋转 -90° 即朝上
+        //    （图标库无 arrow-up，旋转现成矢量是既有合规做法，见 IslandMinimizeButton 注释）；
+        //  · 「岛面上有一个类似于电脑的图标，我不知道那是干什么用的，点击了也是进入设备界面」
+        //    ⇒ monitor 按钮已删（它和点标签进的是同一个页面，属于重复入口）。
         IslandMinimizeButton {
             th: face.th
+            iconName: "chevron-right"
+            iconRotation: -90
             anchors.verticalCenter: parent.verticalCenter
             onClicked: if (typeof islandCapsule !== "undefined" && islandCapsule) islandCapsule.minimize()
         }
+        IslandMinimizeButton { th: face.th; iconName: "settings"; anchors.verticalCenter: parent.verticalCenter; onClicked: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings) panelSource.openSettings() }
     }
 
     // ── 中：组件槽（2026-11-07 去掉横滑）────────────────────────

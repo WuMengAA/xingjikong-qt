@@ -287,8 +287,7 @@ Item {
     readonly property bool mediaFaceOn: root._mediaActive || root.mediaIsContent
         || (root.vhRef && root.vhRef.active)
     readonly property bool histFaceOn: root._history.length > 0
-    // 2026-11-03 面清单改由 C++ `IslandLayoutModel` 出（开关/拖动排序/缩放）；未注入时回落内置默认序，
-    // 与 `island_layout.cpp:builtinRows()` 逐项一致（A 断言盯着）。「媒」「自」是条件面：模型给位置，出现看运行态。
+    // 面清单由 C++ `IslandLayoutModel` 出（开关/排序/缩放）；未注入时回落内置序（与 builtinRows() 逐项一致，A 断言盯）。「媒」「自」是条件面。
     readonly property var faceModel: {
         if (typeof islandLayout !== "undefined" && islandLayout && islandLayout.count > 0) {
             const out = []
@@ -314,6 +313,10 @@ Item {
     // C++ 没注入（管理端共用本文件）时恒为轮播 —— typeof 守卫，缺了自动回落。
     readonly property bool faceTiled: (typeof islandLayout !== "undefined" && islandLayout)
         ? islandLayout.direction === "tiled" : false
+    // 2026-11-07：第三形态 board（多行看板，ClassIsland 非 UI 高仿）。与上面两种并存 ——
+    // 老两种是用户明确裁决要的形态，加新形态不等于能替用户删旧的。默认仍是 carousel。
+    readonly property bool faceBoard: (typeof islandLayout !== "undefined" && islandLayout)
+        ? islandLayout.direction === "board" : false
     readonly property var faceComponents: ({7: compToday, 1: compMedia, 4: compAnnotate, 5: compSettings, 6: compAutomation, 8: compDate, 9: compCountdown})  // 轮播/平铺共用
 
     // ── 收起条组件槽（2026-11-04 · m16706/m16757）：时钟/日期/课表/倒计时显示在**收起态**，
@@ -482,7 +485,7 @@ Item {
     // 清空两处（草稿已消费，不回写）。
     property bool submitOn: false        // 投稿页打开（输入/发送 pill→true；返回→false）
     property string submitText: ""       // 投稿文字（与 danmakuInput.text 开页时同步）
-    property int submitPhase: 0          // 0 编辑 / 1 提交中 / 2 成功 / 3 失败
+    property int submitPhase: 0          // 0 编辑 / 1 提交中 / 2 成功 / 3 失败；P4 由真实 ACK 驱动，见下方 Connections 行
     property int submitFailCode: 0       // 态3 失败原因（1 敏感词/2 冷却中/3 内容无效）
     readonly property int submitMax: 50          // 50 字上限（CJK 一字一计）
     readonly property int submitLen: root.submitText.length
@@ -501,11 +504,10 @@ Item {
         var code = (root.bridgeRef && root.bridgeRef.sendBlessing)
                  ? root.bridgeRef.sendBlessing(root.submitText) : 3
         if (code === 0) {
-            root.submitPhase = 1          // 提交中
-            submitDebounce.restart()      // 400ms 后出成功态
+            root.submitPhase = 1; if (typeof feedback !== "undefined" && feedback) feedback.markSubmitting(root.submitText) // 提交中，真实 ACK 前不伪造成功
         } else {
-            root.submitFailCode = code    // 1 敏感词 / 2 冷却中 / 3 内容无效
-            root.submitPhase = 3
+            root.submitFailCode = code; root.submitPhase = 3    // 1 敏感词 / 2 冷却中 / 3 内容无效
+            if (typeof feedback !== "undefined" && feedback) feedback.onResult(false, code === 1 ? "含敏感词" : (code === 2 ? "冷却中，请稍后再试" : "内容无效"))
         }
     }
 
@@ -889,10 +891,10 @@ Item {
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
-        // 点整条 → 展开/收起（空闲态 gestureArea 是 disabled，靠这一路）
-        onTapped: {
-            if (root.bridgeRef && root.bridgeRef.requestExpand)
-                root.bridgeRef.requestExpand(!root._expanded)
+        onTapped: {   // 2026-11-11 用户点单：点整条空白 → 直接进「最近通知」（再点收回）
+            const was = root._expanded && root.historyOpen
+            root.historyOpen = !was; if (!was) { root.face = 0; root.faceUserPick = 0 }
+            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(!was)
         }
         // 点组件槽 → 展开并打开那一面（不是笼统展开）
         onSlotPicked: (id) => {
@@ -2501,10 +2503,10 @@ Item {
                                 label: "完成"
                                 role: "primary"
                                 onClicked: {
-                                    // 清空两处草稿 + 收起，回互动区
+                                    // 清空两处草稿 + 收起，回互动区；C1：同步清掉 feedback
                                     danmakuInput.text = ""
                                     root.submitText = ""
-                                    root.submitOn = false
+                                    root.submitOn = false; if (typeof feedback !== "undefined" && feedback) feedback.dismiss()
                                 }
                             }
                         }
@@ -2535,10 +2537,12 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             // 组件5：失败文案按真实结果码动态（旧 simfail 只有一种）
                             text: {
+                                if (root.submitFailCode === 4 && typeof feedback !== "undefined" && feedback && feedback.text) return feedback.text
                                 switch (root.submitFailCode) {
                                 case 1: return "内容包含敏感词，请修改后再试"
                                 case 2: return "发送太频繁，" + root._blessingCooldownSec + "s 后可重试"
                                 case 3: return "内容为空，写点什么再发送"
+                                case 4: return "未收到云端确认，请稍后重试"
                                 default: return "网络开了小差，稍后再试"
                                 }
                             }
@@ -2555,8 +2559,8 @@ Item {
                                 label: "返回修改"
                                 role: "secondary"
                                 onClicked: {
-                                    // 文字保留回编辑态，用户可改后重投
-                                    root.submitPhase = 0
+                                    // 文字保留回编辑态，用户可改后重投；C1：同步清掉 feedback，别留悬挂状态
+                                    root.submitPhase = 0; if (typeof feedback !== "undefined" && feedback) feedback.dismiss()
                                 }
                             }
                             ActionButton {
@@ -2572,13 +2576,12 @@ Item {
                     }
                 }
 
-                // 提交模拟：真实发送成功后 400ms 出成功态（云端 ACK 延迟模拟）。
-                // 失败路径已由 sendBlessing 真实结果码驱动（态3），不需要开关。
-                // 组件6 接云端投稿端点后，由 ACK 回调直接改 submitPhase，本 Timer 删除。
+                // 2026-11-08 P4：ACK 兜底超时 10s；等不到回执就明说「未收到确认」，绝不假装成功。
+                Connections { target: (typeof feedback !== "undefined") ? feedback : null; ignoreUnknownSignals: true; function onChanged() { if (feedback.phase === 2) { submitDebounce.stop(); root.submitPhase = 2 } else if (feedback.phase === 3) { submitDebounce.stop(); root.submitPhase = 3 } } }
                 Timer {
                     id: submitDebounce
-                    interval: 400
-                    onTriggered: root.submitPhase = 2
+                    interval: 10000
+                    onTriggered: if (root.submitPhase === 1) { root.submitPhase = 3; root.submitFailCode = 4; if (typeof feedback !== "undefined" && feedback) feedback.onResult(false, "未收到云端确认，请稍后重试") }
                 }
             }
             // ── 苹果式极简（2026-10-31 · 用户点单「灵动岛要简洁」）─────────
@@ -2744,14 +2747,12 @@ Item {
                 }
 
                 // ── 横滑分页器（2026-11-01 · B 批 · 自建 Flickable 跟手版）──
-                // 用 Flickable + Row 而非 ListView：**跟手拖动**（内容随手指实时位移）+ 松手用
-                //   **自定义柔缓曲线**（OutCubic 320ms）吸附。ListView 的吸附缓动是 Qt 内定、改不了。
-                //   第 0 页是「概」（空页）：滑到它 = faceNow 回 0 ⇒ 面板收起回概览。
-                // 2026-11-03（m14970 ①·用户裁决）：islandLayout.direction === "tiled" 时改走
-                //   多面同屏平铺（Grid），轮播 Flickable 整体隐掉 —— 两种形态二选一，整岛切换。
+                // 用 Flickable+Row 而非 ListView：要跟手拖动 + 自定义吸附曲线（ListView 缓动不可改）。
+                // 第 0 页是「概」（空页）：滑到它 = faceNow 回 0 ⇒ 面板收起回概览。
+                // direction ∈ {carousel, tiled, board} 三选一（2026-11-07 加 board），整岛切换。
                 Flickable {
                     id: fpFlick
-                    visible: root.faceTiled === false
+                    visible: root.faceTiled === false && !root.faceBoard
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
@@ -2793,7 +2794,7 @@ Item {
                         }
                     }
 
-                    // 松手吸附：**每次手势只切一页** —— 以手势起点页为基准，位移 >8% 就 ±1，绝不跳页。
+                    // 松手吸附：每次手势只切一页（起点页为基准，位移 >8% 就 ±1，绝不跳页）。
                     property int _dragStartPage: 0
                     property bool _userDrag: false   // 只有真正用户拖动才吸附（程序化定位不触发，防误回写 face）
                     onMovementStarted: {
@@ -2841,10 +2842,10 @@ Item {
                         }
                     }
                 }
-                // 圆点指示（跟随拖动实时高亮；自 IslandDotRow.qml 抽出）；平铺态整行隐掉
+                // 圆点指示（跟随拖动高亮）；平铺/看板态整行隐掉
                 IslandDotRow {
                     id: dotRow
-                    visible: root.faceTiled === false
+                    visible: root.faceTiled === false && !root.faceBoard
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 5
@@ -2852,9 +2853,7 @@ Item {
                     pageCount: root.faceModel.length
                     curPage: fpFlick.curPage
                 }
-                // ── 平铺模式（2026-11-03 · m14970 ① · 用户裁决「岛多面同屏平铺」）──
-                // 抽为 island/IslandTileGrid.qml（行数门禁：IslandRoot 只降不升）；
-                // 点击某格 = 回轮播并翻到那一页 —— 平铺是"总览"，进去还是轮播。
+                // ── 平铺模式（m14970 ①「岛多面同屏平铺」）：点某格=回轮播并翻到那页。
                 IslandTileGrid {
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -2870,9 +2869,10 @@ Item {
                         root.faceUserPick = id
                     }
                 }
-                // ── 面内容 Component（供分页 delegate 按 id 取）──────────
+                // ── 看板形态（"board"）：与其他两形态三选一；取数/渲染全在 IslandBoardView.qml。
+                IslandBoardView { anchors.fill: parent; visible: root.faceBoard; th: root.th }                // ── 面内容 Component（按 id 取）──
                 Component { id: compToday; IslandTodayPage { th: root.th; dash: root.bridgeRef ? root.bridgeRef.todayDash : ({}) } }
-                Component { id: compMedia; IslandMediaFace { th: root.th; useLocal: root.faceUseLocal; title: root.faceTitle; artist: root.faceArtist; dur: root.faceDur; pos: root.facePos; timeText: root.faceTimeText(); next: root.faceNext } }
+                Component { id: compMedia; IslandMediaFace { th: root.th; useLocal: root.faceUseLocal; title: root.faceTitle; artist: root.faceArtist; dur: root.faceDur; pos: root.facePos; timeText: root.faceTimeText(); next: root.faceNext; lyricCtl: (typeof lyricCtl !== "undefined") ? lyricCtl : null } }
                 Component { id: compAnnotate; IslandAnnotateFace { th: root.th; bridge: root.bridgeRef } }
                 Component { id: compSettings; IslandSettingsFace { th: root.th; bridge: root.bridgeRef } }
                 Component { id: compAutomation; IslandAutomationFace { th: root.th; automationRef: root.automationRef; bridgeRef: root.bridgeRef } }

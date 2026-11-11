@@ -24,6 +24,10 @@ Item {
     property var th: null
     property bool hovered: false
     property string iconName: "chevron-right"
+    /** 2026-11-11：图标旋转角（度）。用户点单「这个箭头要朝上，而不是朝右」
+     *  ⇒ -90 即把 chevron-right 转成朝上。图标库无 arrow-up，旋转现成矢量
+     *  是既有合规做法（不引第三方图标、不新增资源）。 */
+    property int iconRotation: 0
 
     implicitWidth: 18
     implicitHeight: 18
@@ -44,6 +48,8 @@ Item {
         name: btn.iconName
         tint: btn.th ? btn.th.sub : "#C8C8C8"
         px: 12
+        rotation: btn.iconRotation
+        Behavior on rotation { NumberAnimation { duration: btn.th ? btn.th.durShort : 160 } }
     }
 
     TapHandler {
