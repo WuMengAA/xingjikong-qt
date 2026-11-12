@@ -22,10 +22,10 @@ Item {
     readonly property var   mdata: bridgeRef ? (bridgeRef.morphData || {}) : ({})
     readonly property bool  expanded: root._expanded
     // ⚠️ 2026-11-05「跑马灯与固定通知重叠」的通用解：展开态一旦有**更高优先级的
-    //    内容层**占了同一块面（历史面板 / 面面板 / 面板态），本层所有展开态子渲染器
-    //    必须让位。IslandRoot 里早已是既有范式（facePanelOn / historyOpen 各自让位），
-    //    只有 morph 这层当初漏了 —— 于是它的巨型描述字整块盖在历史列表上。
-    readonly property bool  overlaysOn: root.historyOpen || root.facePanelOn || root._panelOn
+    //    内容层**占了同一块面（面面板 / 面板态），本层所有展开态子渲染器必须让位。
+    //    IslandRoot 里早已是既有范式（facePanelOn 让位），只有 morph 这层当初漏了。
+    //    2026-11-12：历史面板已按删净退役，overlaysOn 不再含那个死开关。
+    readonly property bool  overlaysOn: root.facePanelOn || root._panelOn
     // 展开态子渲染器的统一门：展开 且 没有更高优先级的面层
     readonly property bool  ownSurface: expanded && !overlaysOn
     readonly property var   th: root.th

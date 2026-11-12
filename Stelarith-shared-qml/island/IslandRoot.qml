@@ -10,12 +10,10 @@ import "."
 //   bridge.title / desc / icon / form / severity / light / idle / expanded
 //   bridge.states [{k,t,d,p}] / bridge.actions [{label, role}] / bridge.fireAction(label)
 //   bridge.requestExpand(bool) 手势 → C++
-//   bridge.history     [{title,desc,icon,ts,timeStr,fromAdmin}]  历史通知列表
-//                      2026-10-13：**后端已按显示序排好** —— 管理端下发(fromAdmin)在前、
-//                      本地事件在后（组内保持原时间序）。多于 3 条时面板只显示前 3 条的高度
-//                      （histVisibleMax=3，其余靠列表内滚动）。
-//   bridge.showHistoryItem(index)             查看/恢复某条历史（点击历史项）
-//   bridge.clearHistory()                     清空全部历史
+//   bridge 的 history 系列接口（列表 / 恢复 / 清空）C++ 侧仍保留，供记录页与管理端使用；
+//   但 2026-11-12 起岛面不再渲染历史通知列表：旧完整面板既打不开（开关恒假、审计 H1），
+//   又留着不可逆零缓冲的清空入口（审计 H3），本批按用户「删净」裁决整块退役 ——
+//   最近通知改由铃铛到概览当前通知承接（入口改指 / 连面板体删净 / 改语义三件套）。
 //
     // ── 尺寸模型 ───────────────────────────────────────────
     //   ⚠️ 2026-10-15 组件1 实证（纠正旧注释）：宿主 QQuickWidget 用
@@ -175,14 +173,6 @@ Item {
                                                && root._title !== ""
     readonly property var    _states:     (bridgeRef && bridgeRef.states)  ? bridgeRef.states  : []
     readonly property var    _actions:    (bridgeRef && bridgeRef.actions) ? bridgeRef.actions : []
-    readonly property var    _history:    (bridgeRef && bridgeRef.history) ? bridgeRef.history : []
-    // ── 历史记录与逻辑（2026-10-17 · 用户点单）────────────────────────
-    // 未读条数：桥侧算好（C++ 遍历，别在 QML 里 filter —— history 每次 changed 都重算）
-    readonly property int    _unread:     (bridgeRef && bridgeRef.historyUnreadCount) ? bridgeRef.historyUnreadCount : 0
-    // 筛选行是否展开。**默认收起**：历史面板高度预算很紧（展开态要钉住 320），
-    // 加一行 30px 会挤掉一条历史，所以做成"用户主动要才占高"。
-    property bool histFilterOn: false
-    readonly property var    _histCats: ["全部", "指令", "告警", "消息", "系统"]
 
     // ── 文件传输进度（#198，桥 fileTransfer* 属性）──────────
     // ⚠️ 同样是点访问绑定（不是 bridge["x"]），靠 bridge.changed() 一把全 NOTIFY 重读。
@@ -272,8 +262,8 @@ Item {
     //   · 面只作用展开态；收起/空闲、搜索/投稿页、有动作按钮时**不开面**
     //     （§七 一次只展开一件事——动作按钮要能点，不能被面板盖住）。
     //   · 概览面 = 现有布局，零改动（面面板只在 face≠0 时满盖内容区）。
-    //   · 面的可用性：媒体面要有本机媒体或 VoiceHub 广播；历史面要有历史；
-    //     今天/批注/设置恒在；概览面恒在 ⇒ 至少 2 面才显示切换器。
+    //   · 面的可用性：媒体面要有本机媒体或 VoiceHub 广播；
+    //     今天/批注/设置恒在；概览面恒在 ⇒ 至少 2 面才显示切换器（历史面已退役）。
     //     2026-11-01 用户裁决「状态完全不需要」⇒「态」面(id 3) 连 compState/faceStatusRows 一并删除。
     //   · faceNow 是**有效面**：选中面失效时自动回概览，但不回写 face（保留用户切换意图）。
     property int face: 0
@@ -286,7 +276,6 @@ Item {
     property int faceUserPick: -1
     readonly property bool mediaFaceOn: root._mediaActive || root.mediaIsContent
         || (root.vhRef && root.vhRef.active)
-    readonly property bool histFaceOn: root._history.length > 0
     // 面清单由 C++ `IslandLayoutModel` 出（开关/排序/缩放）；未注入时回落内置序（与 builtinRows() 逐项一致，A 断言盯）。「媒」「自」是条件面。
     readonly property var faceModel: {
         if (typeof islandLayout !== "undefined" && islandLayout && islandLayout.count > 0) {
@@ -303,7 +292,7 @@ Item {
         const fs = [{ id: 0, label: "概" }]
         fs.push({ id: 7, label: "今" })            // 今天看板（今日课表全量）
         if (root.mediaFaceOn) fs.push({ id: 1, label: "媒" })
-        fs.push({ id: 4, label: "笔" })            // 2026-11-01 用户裁决移除「态」(id 3)；历史收进「⋯」弹层
+        fs.push({ id: 4, label: "笔" });            // 2026-11-01 用户裁决移除「态」(id 3)；历史面随本批删净退役
         fs.push({ id: 5, label: "设" })            // 音量双滑块 + 通知黑名单（老师当场要调）
         if (root.automationFaceOn) fs.push({ id: 6, label: "自" })
         return fs
@@ -337,8 +326,6 @@ Item {
     }
     readonly property bool facesOn: root._expanded && !root._showActionsNow
         && !root.searchPageOn && !root.submitPageOn && root.faceModel.length >= 2
-        // 2026-10-31 · 苹果式极简：历史完整面板打开时不再叠加面签/面面板
-        && !root.historyOpen
     readonly property int faceNow: {
         // 用户主动选过：失效面彻底回落概览，且**不再自动恢复**（用户意图优先）。
         if (root.face === 1 && !root.mediaFaceOn && root.faceUserPick >= 0) return 0;
@@ -350,9 +337,6 @@ Item {
         return root.face;
     }
     readonly property bool facePanelOn: root.facesOn && root.faceNow !== 0
-        // 2026-10-31 · 苹果式极简：⋯弹层打开时面面板让位（弹层 z70 > 面板 z60，
-        // 但面板开着会跟弹层抢视线 —— 弹层是"一次只开一扇"的顶层）。
-        && !root.moreMenuOn
     // 2026-11-01 · B 批：横向分页器与 face 双向同步守卫。
     //   faceNow 变（外部/逻辑切换）→ 把 ListView 定位到对应页；用户滑页 → onCurrentIndexChanged 回写 face。
     //   _fpSync 防“回写 face 又触发 onFaceNowChanged 再定位”的循环。
@@ -367,24 +351,9 @@ Item {
         fpFlick.contentX = idx * fpFlick.width
         root._fpSync = false
     }
-    // ── 苹果式极简（2026-10-31 · 用户点单「灵动岛要简洁」）──────────────
-    // 展开态默认**只一张当前通知大卡**；右侧竖排面签删除；历史/媒体/状态/
-    // 批注/设置/自动化入口全部收进右上角「⋯」弹层。moreMenuOn = 弹层开关（点外部关闭）。
-    //   historyOpen  完整历史面板开关（2026-11-12 起不再是点空白/铃铛的主入口）
-    property bool historyOpen: false
-    property bool moreMenuOn: false
-    // ⋯弹层的入口：显式组装（不再从 faceModel 派生，历史已独立出去走完整面板）。
-    // 历史：有历史才出现；媒体：有媒体才出现；批注/设置恒在；自动化：规则面开时。
-    readonly property var moreEntries: {
-        var out = [];
-        out.push({ id: 7, label: "今天" });   // 2026-11-01：今天看板入口
-        if (root.mediaFaceOn) out.push({ id: 1, label: "媒体" });
-        if (root.histFaceOn)  out.push({ id: 2, label: "最近通知" });
-        out.push({ id: 4, label: "批注" });
-        out.push({ id: 5, label: "设置" });
-        if (root.automationFaceOn) out.push({ id: 6, label: "自动化" });
-        return out;
-    }
+    // ── 右缘导航条（2026-11-12 · 用户点单「迁移菜单到岛面右侧」）────────
+    // 旧「⋯」弹层整块退役：条目单一真源搬到 island/IslandMenuRail.qml，常驻堆叠在
+    // 右缘 48px 让位带；弹层那两个布尔开关与完整历史面板一并删净（功能退役三件套）。
     // 媒体面的数据源：本机 ffplay 优先，其次 VoiceHub 远程广播。
     readonly property bool faceUseLocal: root._mediaActive || root.mediaIsContent
     readonly property string faceTitle: root.faceUseLocal ? root._mediaTitle
@@ -531,27 +500,8 @@ Item {
         ? Math.max(46, 10 + ((root.searchPageOn || root.submitPageOn) ? 0 : exTitle.height) + 6 + (root._ftActive ? 0 : exDesc.height))
         : 0
     readonly property int listH: (root._expanded && stList.rows > 0
-                                  && !root.searchPageOn && !root.submitPageOn && !root.historyOpen)
+                                  && !root.searchPageOn && !root.submitPageOn)
         ? stList.implicitHeight + 8 : 0
-    // 历史面板高度：展开态 + 有历史 + 无活跃按钮时才给空间。
-    // 2026-10-12 修「展开后太矮、历史显示不全」：每条 44→48px、封顶 200→300px，
-    // 头部按 histHeader 实际高度 32px 算（原来是拍脑袋的 36，与面板实高不一致）。
-    // 2026-10-13 用户「看不见历史通知 → 默认折叠 3 条以上，保留 3 条显示」：
-    // 面板高度按**最多 3 条**算（不再随条数一路涨到 300）—— 多于 3 条靠列表内滚动看，
-    // 面板本身稳在 3 条的高度，展开态总高才钉得住 320。
-    readonly property int histVisibleMax: 3
-    // 2026-10-13：语音对讲中（频谱态）不显示历史面板 —— 频谱区与历史区都在展开态，
-    // 同屏会挤，且对讲本身就是临时的。收起频谱后历史照常出来。
-    readonly property int histH: (root._expanded && root.historyOpen && root._history.length > 0
-                                  && !root._showActionsNow
-                                  && !root._spectrumActive && !root.mediaIsContent
-                                  && !root.facePanelOn   // #330：面面板打开时不占位
-                                  && !root._panelOn)     // 2026-10-27：组件面板打开时不占位
-        // 2026-10-17：筛选行展开时多占 30px（用户主动开的，接受高度变化；
-        // 收起时预算与旧版完全一致，不回归「历史显示不全」）。
-        ? Math.min(root.histVisibleMax, root._history.length) * 48 + 32
-          + (root.histFilterOn ? 30 : 0)
-        : 0
     readonly property int actH:  (root._actions.length > 0) ? 34 : 0
     // 文件传输进度条占的额外高度（展开态 + 传输中才给）
     readonly property int ftH: (root._expanded && root._ftActive) ? 46 : 0
@@ -568,7 +518,7 @@ Item {
     // 行高 30（单行）/ 44（带第二行）+ 上边距 8；vhOn/vhLine2 定义见上方 vhRef 区块）。
     readonly property int vhH: root.vhOn ? (root.vhLine2 ? 52 : 38) : 0
     // 组件1（2026-10-15）：互动区 / 弹幕输入行占的额外高度（展开态 + 岛面是媒体才给）。
-    // 与 historyPanel 的 topMargin 同一套公式（预算与锚点必须同步，见 2026-10-14 注释）。
+    // 预算与锚点必须同步（见 2026-10-14 注释）；历史面板已删净，公式不再含它的占位。
     // 组件2：搜索页打开时两行让位（§七 一次只展开一件事）⇒ 条件加 !searchOn。
     // 组件3：投稿页打开时同样让位 ⇒ 条件加 !submitOn。
     readonly property int interactH: (root.mediaInteractOn && !root.searchOn && !root.submitOn) ? 46 : 0
@@ -701,7 +651,7 @@ Item {
                                : (root._expanded ? 680 : 320)   // 预算；通知展开实际=520、媒体=680（C++ 定）
     implicitHeight: root._idle ? root.th.shapeIdle
                                : (root._expanded
-                                  ? Math.max(320, root.padH + root.headH + root.listH + root.histH + root.ftH + root.specH + root.mediaH + root.vhH + root.interactH + root.danmakuH + root.searchH + root.submitH + root.actH + root.padH)
+                                  ? Math.max(320, root.padH + root.headH + root.listH + root.ftH + root.specH + root.mediaH + root.vhH + root.interactH + root.danmakuH + root.searchH + root.submitH + root.actH + root.padH)
                                   : (root._showActionsNow
                                      ? Math.max(root.collapsedH + root.actH + 10, 90)
                                      : root.collapsedH))
@@ -782,8 +732,8 @@ Item {
         // 自动 speak），与正文重复；520×200 的卡片右下角挂吉祥物也像贴纸。
         // 2026-10-27（G4/G5/G6）：**面板态也不画** —— 面板是看板（课表/倒计时），
         // 右下角一只鲸鱼 + 一句标题气泡（"今天"/"今日课表"）纯属重复信息，
-        // 还会压住课表最后一行（640×320 里第 7~8 节正好在右下）。2026-11-05：+!historyOpen（气泡压历史末行）。
-        visible: !root._compactForm && !root._bigForm && !root._panelOn && !root._idle && !root.historyOpen
+        // 还会压住课表最后一行（640×320 里第 7~8 节正好在右下）。
+        visible: !root._compactForm && !root._bigForm && !root._panelOn && !root._idle
         // 空闲态鲸鱼正常大小（28px），底层扩大了能放下
         px: root._idle ? 28 : (root._expanded ? 36 : 28)
         bridgeRef: root.bridgeRef
@@ -890,9 +840,9 @@ Item {
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
-        onTapped: {   // 2026-11-12：点空白/右上角铃铛 → 概览「最近通知」；旧完整历史面板不再作主入口
+        onTapped: {   // 2026-11-12：点空白/右上角铃铛到概览当前通知（历史面板已删净退役）
             const was = root._expanded && root.faceNow === 0
-            root.face = 0; root.faceUserPick = 0; root.historyOpen = false
+            root.face = 0; root.faceUserPick = 0
             if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(!was)
         }
         onAnnotatePicked: { root.face = 4; root.faceUserPick = 4; if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true) }
@@ -1213,15 +1163,14 @@ Item {
                 // 2026-10-31 · 苹果式极简：面签已删、facesOn 恒真（概/态/笔/设 恒 4 面），
                 // 不能再拿它压缩标题 —— 否则概览大卡标题永远是小字。改绑 facePanelOn
                 // （只有面面板真满盖内容区时才让位）。
-                // 2026-10-31 补：historyOpen（历史完整面板）同样让位 —— 大标题占 ~90px，
-                // 会把历史面板顶到 320 底部之外、底缘被裁（探针截图实证）。
-                font.pixelSize: (root.facePanelOn || root.historyOpen)
+                // 2026-10-31 补：面面板打开时大标题压到 20px 单行（面板要吃内容区）。
+                font.pixelSize: root.facePanelOn
                                 ? Math.min(root.exTitlePx, 20) : root.exTitlePx
                 font.weight: Font.Bold
                 minimumPixelSize: root.th.fsTitleXs
                 fontSizeMode: Text.Fit
                 wrapMode: Text.WrapAnywhere
-                maximumLineCount: (root.facePanelOn || root.historyOpen) ? 1 : 3
+                maximumLineCount: root.facePanelOn ? 1 : 3
                 elide: Text.ElideRight
             }
 
@@ -1268,10 +1217,9 @@ Item {
                 //    隐藏不零高 = 45px 幽灵占位把播放栏/搜索页整体顶下去（锚链对
                 //    不可见 item 依然起效——2026-10-15 实测）。
                 // 组件3：投稿页同款让位。
-                // 2026-10-31 · 苹果式极简：历史完整面板打开时同款让位（§七 一次只
-                // 展开一件事——历史面板要吃满内容区，StateList 让位避免挤爆底部）。
-                visible: !root.searchPageOn && !root.submitPageOn && !root.historyOpen
-                height: (root.searchPageOn || root.submitPageOn || root.historyOpen) ? 0 : stList.implicitHeight
+                // 2026-10-31 · 苹果式极简：搜索/投稿页打开时同款让位（一次只展开一件事）。
+                visible: !root.searchPageOn && !root.submitPageOn
+                height: (root.searchPageOn || root.submitPageOn) ? 0 : stList.implicitHeight
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: exDesc.bottom
@@ -1409,7 +1357,7 @@ Item {
             //    同父级 left/right 锚正常（w=236），唯 top 锚失效（y=0）。
             //    修法＝移进 expandedCol 做 specRow 的**同父级兄弟**，与 stList/ftRow/
             //    specRow 同一锚定范式（root 级的行只锚 parent 或用预算公式，见
-            //    actionRow / historyPanel，都是刻意避开跨父级锚的）。
+            //    actionRow 等同一锚定范式，都是刻意避开跨父级锚的）。
             Item {
                 id: mediaRow
                 // 组件7：播完（ended）/禁播（blocked）时 _mediaActive 已是 false
@@ -2584,144 +2532,21 @@ Item {
                     onTriggered: if (root.submitPhase === 1) { root.submitPhase = 3; root.submitFailCode = 4; if (typeof feedback !== "undefined" && feedback) feedback.onResult(false, "未收到云端确认，请稍后重试") }
                 }
             }
-            // ── 苹果式极简（2026-10-31 · 用户点单「灵动岛要简洁」）─────────
-            // 原「多界面切换器」右侧竖排面签（概/媒/史/态/笔/设/自）删除 ——
-            // 用户裁决：概览上不该直接堆功能入口，那排小字"概史态笔设"是
-            // "钙呀铯氦，笔设置"，说出去让人笑话。改为一颗「⋯」按钮，点开弹层。
-            Item {
-                id: moreHost
-                // 位置吃标题右缘的 48px 让位带（exTitle.rightMargin: 48），不压标题。
-                // 仅展开态显示；2026-11-01 修 bug：**不再因 historyOpen 隐藏** ——
-                //   原来 !historyOpen 让「⋯」在历史打开时消失，而关历史只能点「⋯」，
-                //   形成死路「点通知就退不出来」。历史面板在头部下方、不遮挡本按钮。
-                visible: root._expanded
+            // ── 右缘常驻导航条（第廿三批 · 用户点单「迁移菜单到岛面右侧，可堆叠省空间」）──
+            // 旧「⋯」弹层（108px 宽 + 投影/描边 + 一次点击 + 压内容）整块删除：改为右缘
+            // 48px 宽竖排堆叠全名条目，复用 exTitle.rightMargin 的 48px 让位带，不新增
+            // 横向占用、不需要额外一次点击。条目单一真源在 island/IslandMenuRail.qml。
+            // 删净：最近通知与完整历史面板（审计 H1 死功能，用户裁决删净）；其余面全由 faceModel 喂入。
+            IslandMenuRail {
+                id: menuRail
+                objectName: "menuRail"
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.topMargin: 0
-                width: 28
-                height: 24
-
-                // ── 「⋯」按钮 ─────────────────────────────
-                Rectangle {
-                    id: moreBtn
-                    objectName: "moreBtn"
-                    anchors.fill: parent
-                    radius: 6
-                    property bool hov: moreMa.containsMouse
-                    property bool down: moreMa.pressed
-                    color: moreBtn.down
-                           ? (root.th.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.16))
-                           : (moreBtn.hov
-                              ? (root.th.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.12))
-                              : Qt.rgba(0, 0, 0, 0))
-                    Text {
-                        anchors.centerIn: parent
-                        // 「⋯」是 U+22EF 中点线省略号；用三个「·」逐字排更稳（教室机字体）
-                        text: "···"
-                        color: root.th.sub
-                        font.pixelSize: root.th ? root.th.fsTitle : 15
-                        font.weight: Font.Bold
-                    }
-                    MouseArea {
-                        id: moreMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            // 2026-11-01 修 bug：历史开着时点「⋯」= 收起历史（可靠出口）；
-                            //   否则切换弹层开关（开弹层时顺带收起历史）。
-                            if (root.historyOpen) { root.historyOpen = false; root.moreMenuOn = false; return }
-                            root.moreMenuOn = !root.moreMenuOn
-                            if (root.moreMenuOn) root.historyOpen = false
-                        }
-                    }
-                }
-
-                // ── 弹层（⋯点开）：历史/媒体/状态/批注/设置/自动化 ──────
-                // 从按钮右缘向下展开（面面板满盖内容区，弹层要盖在它上面，z 比面板高）。
-                // 点击项 → 关弹层 → 切到对应面；「历史」走完整 historyPanel。
-                Item {
-                    id: moreMenu
-                    visible: root.moreMenuOn && root._expanded
-                    anchors.right: parent.right
-                    anchors.top: moreBtn.bottom
-                    anchors.topMargin: 4
-                    width: 108
-                    z: 70
-
-                    // 菜单高度 = 项数 × 30 + 内边距 8
-                    height: root.moreEntries.length * 30 + 8
-
-                    // 柔和投影：主体 Rect 偏移 + 半透明黑（浅色）/ 半透明黑（深色用亮边即可）
-                    // ⚠️ 不用 MultiEffect（QtQuick.Effects 未 import，且探针/部分环境无该模块）。
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.topMargin: 3
-                        radius: 10
-                        color: root.th.light ? "#26000000" : "#66000000"
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 10
-                        color: root.th.bg
-                        border.width: 1
-                        border.color: root.th.light ? "#E2E2E2" : "#333333"
-                    }
-
-                    Column {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        spacing: 2
-                        Repeater {
-                            model: root.moreEntries
-                            delegate: Rectangle {
-                                required property var modelData
-                                id: entryRow
-                                // 探针 --click 需要 objectName（Repeater delegate 的 id 不可寻址）
-                                objectName: "moreEntry_" + modelData.id
-                                width: parent.width
-                                height: 30
-                                radius: 6
-                                property bool hov: entryMa.containsMouse
-                                property bool down: entryMa.pressed
-                                color: entryRow.down
-                                       ? (root.th.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.16))
-                                       : (entryRow.hov
-                                          ? (root.th.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.12))
-                                          : Qt.rgba(0, 0, 0, 0))
-                                Text {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: 10
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.label
-                                    color: root.th.fg
-                                    font.pixelSize: root.th ? root.th.fsNote : 12
-                                }
-                                MouseArea {
-                                    id: entryMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        root.moreMenuOn = false
-                                        if (modelData.id === 2) {
-                                            // 最近通知 → 概览（旧完整面板已取消）
-                                            root.historyOpen = false
-                                            root.face = 0
-                                            root.faceUserPick = 0
-                                        } else {
-                                            // 其余面 → facePanel（面面板）
-                                            root.historyOpen = false
-                                            root.face = modelData.id
-                                            root.faceUserPick = modelData.id
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                z: 70                       // 高于 facePanel(z 60)：任何面下都能回退/切换
+                th: root.th
+                faceModel: root.faceModel
+                currentFace: root.faceNow
+                onEntryPicked: function(faceId) { root.face = faceId; root.faceUserPick = faceId }
             }
 
             // ── 多界面面板（#330）：非概览面满盖内容区 ────────────────
@@ -2864,7 +2689,6 @@ Item {
                     faceModel: root.faceModel
                     components: root.faceComponents  // 与轮播共用映射
                     onFacePicked: function (id) {
-                        root.historyOpen = false
                         root.face = id
                         root.faceUserPick = id
                     }
@@ -2903,318 +2727,4 @@ Item {
         bridgeRef: root.bridgeRef
     }
 
-    // ══════════════════════════════════════════════════════════
-    // 历史通知面板（展开态下滑出，独立容器 + 视觉隔离）
-    // ══════════════════════════════════════════════════════════
-    // 2026-10-11 修观感问题：
-    //   用户反馈"历史通知没有专门隔离"——原来只是裸 ListView 浮在同一背景上，
-    //   跟当前通知没有任何分界。现在做**独立容器**：
-    //   · 独立卡片底色（比 shell 背景略深/浅，有区分度）
-    //   · 标题头"历史通知" + 条数 + 清空按钮（按钮形态，不是裸文字）
-    //   · 分割线把标题区与列表区隔开
-    //   · 每条历史有独立行底色（hover 加深）
-    //   · 面板从标题/描述区**下方**开始，不覆盖标题
-    Item {
-        id: historyPanel
-        // 2026-10-31 · 苹果式极简：历史不再直接铺在概览上（用户点名"概述上不该
-        // 直接堆功能"），改为「⋯」弹层 → 「历史」显式打开。其余让位条件保留
-        // （频谱/媒体/面面板/组件面板打开时仍让位）。
-        visible: root._expanded && root.historyOpen && root._history.length > 0
-                 && !root._showActionsNow
-                 && !root._spectrumActive   // 2026-10-13：对讲频谱态不显示历史（见 histH 注释）
-                 && !root.mediaIsContent    // 2026-10-15 组件1：媒体占据岛面时让位互动区/弹幕行
-                 // #330：多界面的面面板打开时整个让位 —— z 只在**同一父级**内比较，
-                 // 本面板是根级、面面板在 expandedCol 里 ⇒ 不隐藏就会盖在面面板上
-                 // （2026-10-17 截图实证：面 2 的历史行与旧历史面板交错重叠）。
-                 && !root.facePanelOn
-                 // 2026-10-27（G4/G5/G6）：组件面板打开时同样让位 —— 生产实测
-                 //   （prod-panel-date 截图）面板内容与历史列表叠在一起：历史面板是
-                 //   **根级** Item，藏在 expandedCol 里的"活动态让位"管不到它。
-                 && !root._panelOn
-        anchors.left: parent.left
-        anchors.leftMargin: root.padH
-        anchors.right: parent.right
-        anchors.rightMargin: root.padH + 44   // 让位右下角鲸鱼（z:100，~44px 占右下），避免压住列表
-        anchors.top: parent.top
-        // 2026-10-12 修「历史显示不全」：原写法 headH + 36，但 implicitHeight 预算里
-        // 顶部只算了 padH ⇒ 那 36 属于"预算外占位"，把历史面板整体往下顶、越顶越矮。
-        // 2026-10-14 补 specH + mediaH：频谱/岛底播放栏开启时历史面板也要让位，
-        // 否则与「正在播放」栏重叠（implicitHeight 预算公式里本来就有这两项，
-        // 这里不同步就会"预算长了、面板没动"）。
-        // 2026-10-15 组件1 补 interactH + danmakuH、组件2 补 searchH、组件3 补
-        // submitH：同一套公式（虽然媒体态下本面板整体不可见，公式仍保持同步，
-        // 防将来条件变动时错位）。
-        // 2026-10-17 补 vhH：VoiceHub 远程广播行同款让位（#329）。
-        // 2026-10-31 注：曾加 morphNoticeClearH 给 morph「静态通知」展开态确认区让位，
-        //   但那确认区本身就是冗余重复渲染（主内容区已渲染通知），已随
-        //   IslandMorph 形态重构删除 —— 预算回归原式，无让位需求（见 IslandMorph 2026-10-31）。
-        // 现在与预算同一套公式：从内容区（标题+描述+状态列表+进度条+频谱+播放栏+互动区+弹幕行+搜索页+投稿页）之下开始。
-        anchors.topMargin: root.padH + root.headH + root.listH + root.ftH + root.specH + root.mediaH + root.vhH + root.interactH + root.danmakuH + root.searchH + root.submitH
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.padH
-        z: 40
-
-        // 独立容器：比 shell 略深/浅一档，有圆角
-        IslandCard {
-            id: histContainer
-            anchors.fill: parent
-            th: root.th
-            pad: 0
-            radius: root.th.rCard
-            clipContent: true
-
-            // ── 标题头 ──────────────────────────────
-            // ── 标题头（2026-10-27 · 统一布局规范：IslandFaceHeader）──────
-            IslandFaceHeader {
-                id: histHeader
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                th: root.th
-                title: "历史通知"
-                showDot: root._unread > 0
-                subtitle: root._unread > 0
-                          ? ("(" + root._history.length + ") · " + root._unread + " 未读")
-                          : ("(" + root._history.length + ")")
-
-                // 工具按钮组：筛选 / 已读 / 清空（走 header 尾部操作槽）
-                Row {
-                    // 走 header 的 trailing 槽（trailArea 已钉在右缘、零宽），
-                    // 必须自钉右缘，否则会落在 trailArea 原点（右缘外侧）被裁掉。
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.right: parent.right
-                    spacing: 5
-
-                    Repeater {
-                        model: [
-                            { t: "筛选", act: "filter" },
-                            { t: "已读", act: "read"   },
-                            { t: "清空", act: "clear"  }
-                        ]
-                        delegate: Rectangle {
-                            width: btnTxt.implicitWidth + 14
-                            height: 20
-                            radius: height / 2
-                            visible: modelData.act !== "read" || root._unread > 0
-                            color: (modelData.act === "filter" && root.histFilterOn)
-                                   ? (root.th.light ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.16))
-                                   : (btnMa.pressed
-                                      ? (root.th.light ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.15))
-                                      : (btnMa.containsMouse
-                                         ? (root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10))
-                                         : Qt.rgba(0, 0, 0, 0)))
-                            Text {
-                                id: btnTxt
-                                anchors.centerIn: parent
-                                text: modelData.t
-                                color: (modelData.act === "filter" && root.histFilterOn)
-                                       ? root.th.fg : root.th.sub
-                                font.pixelSize: 10
-                            }
-                            MouseArea {
-                                id: btnMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (!root.bridgeRef) return
-                                    if (modelData.act === "filter") {
-                                        root.histFilterOn = !root.histFilterOn
-                                        if (!root.histFilterOn) {
-                                            if (root.bridgeRef.setHistoryCategoryFilter)
-                                                root.bridgeRef.setHistoryCategoryFilter("")
-                                            if (root.bridgeRef.setHistoryKeyword)
-                                                root.bridgeRef.setHistoryKeyword("")
-                                        }
-                                    } else if (modelData.act === "read") {
-                                        if (root.bridgeRef.markAllHistoryRead)
-                                            root.bridgeRef.markAllHistoryRead()
-                                    } else {
-                                        if (root.bridgeRef.clearHistory)
-                                            root.bridgeRef.clearHistory()
-                                        histToast.show("已清空历史")
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 分割线（独立，不在 header 组件内）
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.topMargin: 31
-                height: 1
-                color: root.th.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10)
-            }
-
-            // ── 筛选行（2026-10-17，默认收起）──────────────────────
-            // 左：搜索框（TextInput，被控端没有 QtQuick Controls，不能用 TextField）
-            // 右：分类 chip（全部/指令/告警/消息/系统）
-            Item {
-                id: histFilterRow
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: histHeader.bottom
-                height: root.histFilterOn ? 30 : 0   // 收起时**占用归零**（锚链对不可见 item 仍起效）
-                visible: root.histFilterOn
-                clip: true
-
-                // 搜索框
-                // ⚠️ 宽度是算过的：面板宽 304（展开态 332 − 两侧 padH），
-                //    搜索框 92 + 左右 margin 16 = 108，剩 196；
-                //    5 个 chip × (2 字 20 + padding 10) = 150，加 4 段 spacing 16 = 166 < 196，
-                //    不会把最后那个"系统"挤出裁剪区（第一版 118 宽 + padding 14 会溢出 20px）。
-                Rectangle {
-                    id: histSearchBox
-                    anchors.left: parent.left
-                    anchors.leftMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 92
-                    height: 22
-                    radius: 11
-                    color: root.th.light ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.07)
-                    border.width: 1
-                    border.color: histInput.activeFocus
-                                  ? root.th.accent
-                                  : (root.th.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.10))
-
-                    TextInput {
-                        id: histInput
-                        anchors.left: parent.left
-                        anchors.leftMargin: 9
-                        anchors.right: parent.right
-                        anchors.rightMargin: 9
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: root.th.fg
-                        font.pixelSize: 11
-                        selectByMouse: true
-                        clip: true
-                        // 输入即筛（C++ 侧过滤，见 island_bridge.h historyKeyword 注释）
-                        onTextChanged: {
-                            if (root.bridgeRef && root.bridgeRef.setHistoryKeyword)
-                                root.bridgeRef.setHistoryKeyword(text)
-                        }
-                        Text {
-                            // placeholder：不用 anchors.fill（会和 verticalCenter 冲突告警），
-                            // 改成与输入框同左同右、垂直居中即可。
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: histInput.text.length === 0 && !histInput.activeFocus
-                            text: "搜索内容"
-                            color: root.th.sub
-                            font.pixelSize: 11
-                            elide: Text.ElideRight
-                        }
-                    }
-                }
-
-                // 分类 chip 行
-                Row {
-                    anchors.left: histSearchBox.right
-                    anchors.leftMargin: 8
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-
-                    Repeater {
-                        model: root._histCats
-                        delegate: Rectangle {
-                            width: catTxt.implicitWidth + 10
-                            height: 20
-                            radius: height / 2
-                            // ⚠️ 属性名不能叫 `on` —— QML 关键字（on<Signal> 语法），
-                            //    用了就是整文件解析失败（岛直接透明）。
-                            readonly property bool selOn: {
-                                const f = root.bridgeRef ? root.bridgeRef.historyCategoryFilter : ""
-                                return (modelData === "全部") ? (f === "" || f === "全部")
-                                                              : (f === modelData)
-                            }
-                            color: selOn
-                                   ? (root.th.light ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.18))
-                                   : (catMa.containsMouse
-                                      ? (root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10))
-                                      : Qt.rgba(0, 0, 0, 0))
-
-                            Text {
-                                id: catTxt
-                                anchors.centerIn: parent
-                                text: modelData
-                                color: parent.selOn ? root.th.fg : root.th.sub
-                                font.pixelSize: 10
-                            }
-
-                            MouseArea {
-                                id: catMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (root.bridgeRef && root.bridgeRef.setHistoryCategoryFilter)
-                                        root.bridgeRef.setHistoryCategoryFilter(modelData === "全部" ? "" : modelData)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ── 列表区 ──────────────────────────────
-            ListView {
-                id: historyList
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: histFilterRow.bottom
-                anchors.bottom: parent.bottom
-                anchors.margins: 2
-                clip: true
-                model: root._history
-                spacing: 2
-
-                // 2026-10-17：按"今天/昨天/M月d日"分段（分组串在 C++ 归档时就算好，
-                // 不让 QML 现算日期 —— 见 island.h HistoryItem 注释）。
-                // 2026-10-31：分组顺序由**模型序**决定（本 Qt 版本 section 按模型序展示，
-                // 不按属性值重排），桥已把模型按日期降序排（今天在前），这里只按 dateGroup 分组。
-                section.property: "dateGroup"
-                section.delegate: IslandSectionLabel {
-                    width: historyList.width
-                    th: root.th
-                    text: section
-                }
-
-                delegate: IslandListRow {
-                    width: historyList.width
-                    th: root.th
-                    icon: modelData.icon || ""
-                    title: modelData.title || ""
-                    desc: modelData.desc || ""
-                    time: modelData.timeStr || ""
-                    category: modelData.category || ""
-                    level: modelData.level || ""
-                    unread: modelData.read !== true
-                    onClicked: {
-                        if (!root.bridgeRef) return
-                        if (root.bridgeRef.showHistoryById && modelData.id)
-                            root.bridgeRef.showHistoryById(modelData.id)
-                        else if (root.bridgeRef.showHistoryItem)
-                            root.bridgeRef.showHistoryItem(index)
-                    }
-                }
-            }
-
-            // 清空/已读反馈（取代此前"清完无反应"）—— MD3 Snackbar 风，跨深浅可读
-            IslandToast {
-                id: histToast
-                th: root.th
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 8
-            }
-        }
-    }
 }

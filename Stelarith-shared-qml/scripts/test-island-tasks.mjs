@@ -267,8 +267,14 @@ const ROOT_QML_TXT = fs.readFileSync(path.join(ROOT, 'Stelarith-shared-qml/islan
 // 导致用户切走后，媒体/历史恢复时被"记忆"拽回（用户意图被违背）。
 check(/property int faceUserPick: -1/.test(ROOT_QML_TXT),
       '有 faceUserPick（用户主动选择的记录，默认 -1 = 从未选过）');
-check(/root\.faceUserPick = modelData\.id/.test(ROOT_QML_TXT),
-      '面签点击会记录用户主动选择');
+// 2026-11-12 第廿三批：面签从「⋯」弹层内联委托迁到 island/IslandMenuRail.qml 常驻右缘条，
+// 契约形状变成「组件发 entryPicked(faceId) → IslandRoot 同一次赋值记 face + faceUserPick」。
+// 这里改成查整条链（比原来只查一行更强），不是放宽：组件必须发信号、根必须同时记两个字段。
+const RAIL_QML_TXT = fs.readFileSync(path.join(ROOT, 'Stelarith-shared-qml/island/IslandMenuRail.qml'), 'utf8');
+check(/signal entryPicked\(int faceId\)/.test(RAIL_QML_TXT),
+      '右缘条声明 entryPicked(faceId) 单一真源信号');
+check(/onEntryPicked: function\(faceId\) \{ root\.face = faceId; root\.faceUserPick = faceId \}/.test(ROOT_QML_TXT),
+      '面签点击会记录用户主动选择（face + faceUserPick 同一次赋值）');
 check(/faceUserPick >= 0\) return 0/.test(ROOT_QML_TXT),
       '用户主动选过 ⇒ 失效面彻底回落（不再自动恢复）');
 check(!/onClicked: root\.face = modelData\.id\s*$/.test(ROOT_QML_TXT),

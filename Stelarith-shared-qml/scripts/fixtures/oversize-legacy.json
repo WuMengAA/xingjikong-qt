@@ -255,7 +255,7 @@
       "plan": "[P3] 拆输出/输入区"
     },
     "Stelarith-shared-qml/island/IslandRoot.qml": {
-      "lines": 3220,
+      "lines": 2730,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
