@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>班级创建申请 · 星集控</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#fff; --surface2:#eef1f5; --line:#e3e7ed;
+    --ink:#1c2430; --ink2:#5b6675; --primary:#2f6feb; --ok:#1a9c6b;
+    --warn:#c07a12; --bad:#c8433a; --radius:14px; --sp:16px;
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+  header{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 24px;
+         display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  h1{font-size:17px;margin:0;font-weight:600}
+  .sub{color:var(--ink2);font-size:12px}
+  .cfg{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2)}
+  input,select,button,textarea{font:inherit;color:var(--ink)}
+  input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+                        background:var(--surface);width:100%;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);
+                        box-shadow:0 0 0 3px rgba(47,111,235,.12)}
+  button{border:0;border-radius:999px;padding:9px 18px;background:var(--primary);color:#fff;
+         cursor:pointer;font-weight:600}
+  button.ghost{background:var(--surface2);color:var(--ink)}
+  button.sm{padding:5px 12px;font-size:12px;font-weight:500}
+  button.danger{background:#fdecea;color:var(--bad)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  nav{display:flex;gap:6px;background:var(--surface);border-bottom:1px solid var(--line);padding:0 24px}
+  nav button{background:transparent;color:var(--ink2);border-radius:0;padding:12px 14px;
+             border-bottom:2px solid transparent;font-weight:500}
+  nav button.on{color:var(--primary);border-bottom-color:var(--primary)}
+  main{max-width:1080px;margin:0 auto;padding:24px;display:grid;gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        padding:20px 22px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+  .card h2{font-size:15px;margin:0 0 4px;font-weight:600}
+  .card .hint{color:var(--ink2);font-size:12px;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px;font-weight:600}
+  label .req{color:var(--bad)}
+  .err{color:var(--bad);font-size:12px;margin-top:4px;min-height:0}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .msg{margin-top:14px;padding:10px 14px;border-radius:10px;font-size:13px;display:none}
+  .msg.show{display:block}
+  .msg.ok{background:#e8f6ef;color:#12694a}
+  .msg.bad{background:#fdecea;color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--ink2);font-weight:600;font-size:12px}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+  .t-pending{background:#fff3dc;color:#8a5a06}
+  .t-approved{background:#e5efff;color:#22509c}
+  .t-rejected{background:#fdecea;color:var(--bad)}
+  .t-bound{background:#e8f6ef;color:#12694a}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:12px}
+  .muted{color:var(--ink2)}
+  .empty{color:var(--ink2);padding:26px 0;text-align:center;font-size:13px}
+  .verdict{font-size:13px;background:var(--surface2);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink2)}
+  .steps b{background:var(--surface2);border-radius:999px;padding:4px 11px;color:var(--ink);font-weight:600}
+  .steps i{font-style:normal;color:var(--line)}
+  .dict td:first-child{white-space:nowrap}
+  .dict code{background:var(--surface2);border-radius:5px;padding:1px 6px;font-size:11px}
+  footer{max-width:1080px;margin:0 auto;padding:0 24px 32px;color:var(--ink2);font-size:12px}
+  @media(max-width:600px){header{padding:12px 16px}main{padding:16px}nav{padding:0 12px}
+    .card{padding:16px}.cfg{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>班级创建申请</h1><div class="sub">字段字典 / 审批流水 / 已创建绑定 · 同源真后端</div></div>
+  <div class="cfg">
+    <span>租户</span><input id="school" value="tn_default" style="width:130px">
+    <span>令牌</span><input id="token" value="dev-admin-viewer-token" style="width:190px">
+    <button class="ghost sm" onclick="boot()">重连</button>
+  </div>
+</header>
+<nav>
+  <button class="on" data-tab="apply" onclick="tab('apply')">创建申请</button>
+  <button data-tab="list" onclick="tab('list')">申请流水</button>
+  <button data-tab="bind" onclick="tab('bind')">已创建绑定</button>
+  <button data-tab="dict" onclick="tab('dict')">录入依据</button>
+</nav>
+<main>
+
+<!-- ── 创建申请 ── -->
+<section class="card" id="tab-apply">
+  <h2>按行业标准录入一条创建申请</h2>
+  <p class="hint">字段、规则、示例、提示全部来自后端 <code class="mono">GET /api/class-applies/fields</code>，前端不另抄一份说明。</p>
+  <div class="grid" id="form"></div>
+  <div class="row" style="margin-top:18px">
+    <button onclick="submitApply()" id="btnSubmit">提交申请</button>
+    <button class="ghost" onclick="document.getElementById('form').reset();clearErrors()">清空</button>
+    <span class="muted" id="derived"></span>
+  </div>
+  <div class="msg" id="applyMsg"></div>
+</section>
+
+<!-- ── 申请流水 ── -->
+<section class="card" id="tab-list" hidden>
+  <h2>申请流水</h2>
+  <p class="hint">四态状态机：pending → approved → bound；pending 可驳回（必须给理由）。重复批准 / 跨态操作回 409，不是静默 no-op。</p>
+  <div class="verdict" id="listVerdict">还没有班级创建申请</div>
+  <div class="row" style="margin-bottom:12px">
+    <select id="statusFilter" style="width:150px" onchange="loadList()">
+      <option value="">全部状态</option><option>pending</option><option>approved</option>
+      <option>rejected</option><option>bound</option>
+    </select>
+    <button class="ghost sm" onclick="loadList()">刷新</button>
+  </div>
+  <table><thead><tr><th>班级码</th><th>班名</th><th>状态</th><th>申请人</th><th>年级</th><th>提交时间</th><th>操作</th></tr></thead>
+  <tbody id="listBody"></tbody></table>
+  <div class="empty" id="listEmpty">还没有班级创建申请</div>
+</section>
+
+<!-- ── 已创建绑定 ── -->
+<section class="card" id="tab-bind" hidden>
+  <h2>把设备绑到一张已创建的班级表</h2>
+  <p class="hint">这条路径不走申请；班不存在回 404，不悄悄建班。逐台区分「改绑」与「新登记」，新登记设备状态为离线，不假装在线。</p>
+  <div class="grid">
+    <div><label>已创建班级</label><select id="bindClass"></select></div>
+    <div><label>设备 uid（逗号 / 换行分隔，可多台）</label><textarea id="bindUids" rows="3" placeholder="dev-1, dev-2"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:18px"><button onclick="doBind()">绑定</button>
+    <button class="ghost sm" onclick="loadClasses()">刷新班级</button></div>
+  <div class="msg" id="bindMsg"></div>
+  <table style="margin-top:18px"><thead><tr><th>班级码</th><th>班名</th><th>已绑设备</th></tr></thead>
+  <tbody id="classBody"></tbody></table>
+</section>
+
+<!-- ── 录入依据 ── -->
+<section class="card" id="tab-dict" hidden>
+  <h2>数据录入依据</h2>
+  <p class="hint">本页是「行业标准」的诚实边界：能核对的一手来源逐条列出，没取到的如实说没取到，不编造条文号。</p>
+  <table class="dict"><thead><tr><th>依据</th><th>状态</th><th>用途</th></tr></thead><tbody>
+    <tr><td>AGENTS.md §4 命名规范</td><td><span class="tag t-bound">项目内一手 · 已核对</span></td>
+        <td>班级码 <code>class_&lt;校简称&gt;_&lt;届&gt;_&lt;班号&gt;</code>、管理端 <code>admin_...</code>，全小写、稳定可 grep</td></tr>
+    <tr><td>RFC 7231 §6.5.8「409 Conflict」</td><td><span class="tag t-bound">原文实抓 HTTP 200</span></td>
+        <td>同租户同班号已存在 = 与资源当前状态冲突，回 409 且回包带 classId / existing</td></tr>
+    <tr><td>RFC 7231 §4.3.3「POST」</td><td><span class="tag t-bound">原文实抓 HTTP 200</span></td>
+        <td>POST 非幂等 ⇒ clientRequestId 业务幂等键，同键返回原申请（200 不是 201）</td></tr>
+    <tr><td>ftop README「unavailable, never zero」</td><td><span class="tag t-bound">镜像 HTTP 200</span></td>
+        <td>算不出的年级返回 0 并说明；空列表说「还没有」，不写「0 个班」</td></tr>
+    <tr><td>JY/T 1001《教育管理信息 教育管理基础代码》</td><td><span class="tag t-pending">对标方向 · 本次未取到原文</span></td>
+        <td>只登记为后续对标方向，<b>不引具体条文号、不冒充已核对</b></td></tr>
+    <tr><td>moe.gov.cn / gov.cn</td><td><span class="tag t-rejected">404 / fetch failed</span></td>
+        <td>如实记为未取到</td></tr>
+  </tbody></table>
+  <div class="steps" style="margin-top:18px">
+    <b>pending</b><i>→</i><b>approved</b><i>→</i><b>bound</b>
+    <span style="margin-left:12px">pending → rejected（必须给理由）</span>
+    <span style="margin-left:12px">其余迁移一律 CONFLICT</span>
+  </div>
+  <h2 style="margin-top:22px">字段字典（后端下发）</h2>
+  <table class="dict" style="margin-top:8px"><thead><tr><th>字段</th><th>标签</th><th>必填</th><th>规则</th><th>示例</th><th>提示</th></tr></thead>
+  <tbody id="dictBody"></tbody></table>
+</section>
+
+</main>
+<footer>
+  独立静态前端 · 与 API 同源，无 CORS、无构建依赖。QML 纯净 UI 铁律（§10.9）不适用于本页；
+  Qt 侧班级管理界面待他线 WIP 提交后再对接同一组 REST 端点。
+</footer>
+
+<script>
+let FIELDS = [], STAGES = {}, STATES = [];
+const $ = (id) => document.getElementById(id);
+const H = () => ({ 'content-type':'application/json', authorization:'Bearer '+$('token').value.trim() });
+const api = (p, o={}) => fetch(p + (p.includes('?')?'&':'?') + 'schoolId='+encodeURIComponent($('school').value.trim()),
+                               {...o, headers:{...H(), ...(o.headers||{})}}).then(async r=>({status:r.status,body:await r.json()}));
+
+function tab(name){
+  for(const t of ['apply','list','bind','dict']){
+    $('tab-'+t).hidden = (t!==name);
+    document.querySelector('nav button[data-tab="'+t+'"]').classList.toggle('on', t===name);
+  }
+  if(name==='list') loadList();
+  if(name==='bind') loadClasses();
+  if(name==='dict') renderDict();
+}
+function msg(id, ok, text){ const m=$(id); m.className='msg show '+(ok?'ok':'bad'); m.textContent=text; }
+function clearErrors(){ document.querySelectorAll('.err').forEach(e=>e.textContent=''); }
+function showErrors(errors){
+  clearErrors();
+  for(const e of (errors||[])){
+    const el=document.querySelector('[data-err="'+e.field+'"]');
+    if(el) el.textContent = e.message;
+  }
+}
+function buildForm(){
+  const g=$('form'); g.innerHTML='';
+  for(const f of FIELDS){
+    const d=document.createElement('div');
+    d.innerHTML = '<label>'+f.label+(f.required?' <span class="req">*</span>':'')+'</label>'
+      + (f.field==='stage'
+          ? '<select id="f_'+f.field+'">'+Object.keys(STAGES).map(k=>'<option value="'+k+'">'+STAGES[k].label+'（'+k+'）</option>').join('')+'</select>'
+          : '<input id="f_'+f.field+'" placeholder="'+f.example+'" autocomplete="off">')
+      + '<div class="err" data-err="'+f.field+'"></div>'
+      + '<div class="muted" style="font-size:11px;margin-top:3px">'+f.rule+' · '+f.hint+'</div>';
+    g.appendChild(d);
+  }
+  const d=$('f_clientRequestId'); if(d) d.value='req-'+Date.now().toString(36);
+  updateDerived();
+  for(const f of FIELDS){ const el=$('f_'+f.field); if(el) el.addEventListener('input',updateDerived); }
+}
+function updateDerived(){
+  const v=(k)=>{const e=$('f_'+k);return e?e.value.trim():'';};
+  const id = v('schoolShort')&&v('enrollYear')&&v('classNo')
+    ? 'class_'+v('schoolShort')+'_'+v('enrollYear')+'_'+v('classNo') : '';
+  $('derived').textContent = id ? '将生成班级码 '+id+' · 管理端 admin_'+id.slice(6) : '填齐校简称 / 届 / 班号后显示班级码';
+}
+function payload(){
+  const p={ schoolId:$('school').value.trim() };
+  for(const f of FIELDS) p[f.field] = $('f_'+f.field) ? $('f_'+f.field).value.trim() : '';
+  return p;
+}
+async function submitApply(){
+  clearErrors();
+  const r=await api('/api/class-applies',{method:'POST',body:JSON.stringify(payload())});
+  if(r.body.ok){
+    msg('applyMsg',true,(r.status===201?'申请已提交（201 Created）：':'幂等命中，返回原申请（200）：')+r.body.data.id+' · '+r.body.data.class_id);
+    const d=$('f_clientRequestId'); if(d) d.value='req-'+Date.now().toString(36);
+  } else {
+    msg('applyMsg',false,'['+r.status+' '+r.body.code+'] '+r.body.message);
+    showErrors(r.body.errors);
+  }
+}
+async function loadList(){
+  const r=await api('/api/class-applies'+( $('statusFilter').value ? '&status='+$('statusFilter').value : ''));
+  if(!r.body.ok){ msg('applyMsg',false,r.body.message); return; }
+  $('listVerdict').textContent = r.body.data.verdict;
+  const rows=r.body.data.rows, tb=$('listBody'); tb.innerHTML='';
+  $('listEmpty').style.display = rows.length ? 'none':'block';
+  for(const x of rows){
+    const tr=document.createElement('tr');
+    const ops = x.status==='pending'
+      ? '<button class="sm" onclick="act(\''+x.id+'\',\'approve\')">批准</button> '
+        +'<button class="sm danger" onclick="act(\''+x.id+'\',\'reject\')">驳回</button>'
+      : x.status==='approved'
+      ? '<button class="sm" onclick="bindApply(\''+x.id+'\')">绑定设备</button>' : '<span class="muted">—</span>';
+    tr.innerHTML='<td class="mono">'+x.class_id+'</td><td>'+x.fields.className+'</td>'
+      +'<td><span class="tag t-'+x.status+'">'+x.status+'</span></td>'
+      +'<td>'+(x.applicant||'—')+'</td><td>'+(x.grade||'算不出')+'</td>'
+      +'<td class="muted">'+(x.created_at||'').slice(0,19).replace('T',' ')+'</td><td>'+ops+'</td>';
+    tb.appendChild(tr);
+    if(x.review_note){ const tr2=document.createElement('tr');
+      tr2.innerHTML='<td></td><td colspan="6" class="muted">驳回理由：'+x.review_note+'</td>'; tb.appendChild(tr2); }
+  }
+}
+async function act(id, action){
+  let body={};
+  if(action==='reject'){
+    const reason=prompt('驳回理由（必填，1..200 字符）');
+    if(reason===null) return;
+    body={reason};
+  }
+  const r=await api('/api/class-applies/'+id+'/'+action,{method:'POST',body:JSON.stringify(body)});
+  if(r.body.ok) msg('applyMsg',true,'['+r.status+'] '+r.body.message);
+  else msg('applyMsg',false,'['+r.status+' '+r.body.code+'] '+r.body.message);
+  tab('list');
+}
+async function bindApply(id){
+  const uids=prompt('设备 uid（逗号分隔，留空 = 只建班不绑设备）');
+  if(uids===null) return;
+  const list=uids.split(/[,\s]+/).filter(Boolean);
+  const r=await api('/api/class-applies/'+id+'/bind',{method:'POST',body:JSON.stringify({deviceUids:list})});
+  msg('applyMsg',r.body.ok,'['+r.status+'] '+(r.body.message||r.body.data?.message||''));
+  tab('list');
+}
+async function loadClasses(){
+  const r=await api('/api/class-bind/classes');
+  if(!r.body.ok){ msg('bindMsg',false,r.body.message); return; }
+  const rows=r.body.data.rows, sel=$('bindClass'), tb=$('classBody');
+  sel.innerHTML = rows.length ? '' : '<option value="">还没有已创建的班级</option>';
+  tb.innerHTML='';
+  for(const c of rows){
+    sel.innerHTML += '<option value="'+c.class_id+'">'+c.name+'（'+c.class_id+'）</option>';
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td class="mono">'+c.class_id+'</td><td>'+(c.name||'—')+'</td><td>'+c.bound+' 台</td>';
+    tb.appendChild(tr);
+  }
+}
+async function doBind(){
+  const cid=$('bindClass').value;
+  if(!cid){ msg('bindMsg',false,'还没有已创建的班级，先在「申请流水」里批准一条'); return; }
+  const list=$('bindUids').value.split(/[,\s]+/).filter(Boolean);
+  const r=await api('/api/class-bind/'+encodeURIComponent(cid)+'/devices',{method:'POST',body:JSON.stringify({deviceUids:list})});
+  if(r.body.ok){
+    const made=r.body.data.devices.filter(d=>d.created).length;
+    msg('bindMsg',true,'['+r.status+'] '+r.body.message+'（新登记 '+made+' 台 · 改绑 '+(r.body.data.devices.length-made)+' 台）');
+    $('bindUids').value=''; loadClasses();
+  } else msg('bindMsg',false,'['+r.status+' '+r.body.code+'] '+r.body.message);
+}
+function renderDict(){
+  const tb=$('dictBody'); tb.innerHTML='';
+  for(const f of FIELDS){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><code>'+f.field+'</code></td><td>'+f.label+'</td>'
+      +'<td>'+(f.required?'<span class="tag t-bound">必填</span>':'<span class="muted">选填</span>')+'</td>'
+      +'<td class="mono">'+f.rule+'</td><td class="mono">'+(f.example||'—')+'</td>'
+      +'<td class="muted">'+f.hint+'</td>';
+    tb.appendChild(tr);
+  }
+}
+async function boot(){
+  try{
+    const r=await api('/api/class-applies/fields');
+    if(!r.body.ok) throw new Error(r.body.message);
+    FIELDS=r.body.data.fields; STAGES=r.body.data.stages; STATES=r.body.data.states;
+    buildForm(); renderDict(); loadList(); loadClasses();
+    msg('applyMsg',true,'已连上后端：字段字典 '+FIELDS.length+' 项 · 学段 '+Object.keys(STAGES).length+' 种 · 状态 '+STATES.length+' 态');
+  }catch(e){ msg('applyMsg',false,'连不上后端：'+e.message+'（确认 admin-server 已起、租户/令牌正确）'); }
+}
+boot();
+</script>
+</body>
+</html>

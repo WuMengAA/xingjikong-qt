@@ -102,6 +102,51 @@ export class PgStore extends StoreAdapter {
         JSON.stringify(row.payload || {}), row.enabled !== false]);
   }
 
+  async listClassApplies(schoolId) {
+    return this.q('SELECT * FROM class_applies WHERE school_id=$1 ORDER BY created_at DESC', [schoolId]);
+  }
+  async getClassApply(schoolId, id) {
+    return this.one('SELECT * FROM class_applies WHERE school_id=$1 AND id=$2', [schoolId, id]);
+  }
+  async getClassApplyByIdem(schoolId, idem) {
+    return this.one('SELECT * FROM class_applies WHERE school_id=$1 AND client_request_id=$2', [schoolId, idem]);
+  }
+  async getClassApplyByClassId(schoolId, classId) {
+    return this.q('SELECT * FROM class_applies WHERE school_id=$1 AND class_id=$2 ORDER BY created_at DESC', [schoolId, classId]);
+  }
+  async upsertClassApply(schoolId, classId, row) {
+    return this.one(`INSERT INTO class_applies(id,school_id,class_id,status,fields,stage_label,grade,
+      admin_id,applicant,reason,contact,client_request_id,created_by,created_at,updated_at,
+      review_note,reviewed_by,reviewed_at,bound_devices) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
+      $12,$13,$14,$15,$16,$17,$18,$19)
+      ON CONFLICT(id) DO UPDATE SET status=EXCLUDED.status,fields=EXCLUDED.fields,
+        stage_label=EXCLUDED.stage_label,grade=EXCLUDED.grade,admin_id=EXCLUDED.admin_id,
+        applicant=EXCLUDED.applicant,reason=EXCLUDED.reason,contact=EXCLUDED.contact,
+        client_request_id=EXCLUDED.client_request_id,created_by=EXCLUDED.created_by,
+        created_at=EXCLUDED.created_at,updated_at=EXCLUDED.updated_at,
+        review_note=EXCLUDED.review_note,reviewed_by=EXCLUDED.reviewed_by,
+        reviewed_at=EXCLUDED.reviewed_at,bound_devices=EXCLUDED.bound_devices RETURNING *`,
+      [row.id, schoolId, classId, row.status || 'pending', JSON.stringify(row.fields || {}),
+       row.stage_label || '', row.grade || 0, row.admin_id || '', row.applicant || '',
+       row.reason || '', row.contact || '', row.client_request_id || null, row.created_by || '',
+       row.created_at || new Date().toISOString(), row.updated_at || new Date().toISOString(),
+       row.review_note || '', row.reviewed_by || '', row.reviewed_at || null,
+       row.bound_devices || []]);
+  }
+  /** 绑定：该校已有设备只改 class_id（改绑），没有的按离线新登记。不跨校捞 uid。 */
+  async bindDeviceToClass(schoolId, classId, uid) {
+    const ex = await this.one('SELECT * FROM devices WHERE school_id=$1 AND id=$2', [schoolId, uid]);
+    if (ex) {
+      const moved = ex.class_id !== classId;
+      if (moved) await this.q('UPDATE devices SET class_id=$1 WHERE school_id=$2 AND id=$3', [classId, schoolId, uid]);
+      return { created: false, uid, moved };
+    }
+    await this.q(`INSERT INTO devices(id,school_id,class_id,name,mac,status,last_heartbeat,
+      version,role,capabilities) VALUES($1,$2,$3,'','','offline',NULL,'','classroom','{}'::jsonb)`,
+      [uid, schoolId, classId]);
+    return { created: true, uid, moved: false };
+  }
+
   // 实时态：PG 适配器不接管在线态（那是 Redis / 内存的职责），这里代理到传入的 state。
   // createStore() 会把 state 单独注入；为保持契约完整，下列方法由 mixState() 覆盖。
   async setOnline() { throw new Error('PgStore: 在线态请用 state（Redis/Memory）'); }

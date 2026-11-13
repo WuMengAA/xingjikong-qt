@@ -30,6 +30,12 @@ export class StoreAdapter {
   async listAutomations(schoolId, classId) {}
   async getAutomation(schoolId, classId, id) {}
   async upsertAutomation(schoolId, classId, row) {}
+  // 班级创建申请（2026-11-13）
+  async getClassApply(schoolId, id) {}
+  async getClassApplyByIdem(schoolId, clientRequestId) {}
+  async getClassApplyByClassId(schoolId, classId) {}
+  async upsertClassApply(schoolId, classId, row) {}
+  async bindDeviceToClass(schoolId, classId, uid) {}
   // 实时态
   async setOnline(uid, meta) {}
   async getOnline(uid) {}
@@ -60,6 +66,7 @@ export class MemoryStore extends StoreAdapter {
     this.heartbeat = new Map();    // uid -> ms
     this.blacklist = new Map();    // token -> untilMs
     this.events = [];
+    this.applies = new Map();   // schoolId -> Map(applyId -> row)
   }
   bucket(map, schoolId, classId) {
     const k = key(schoolId, classId);
@@ -135,6 +142,46 @@ export class MemoryStore extends StoreAdapter {
     return { school_id: schoolId, class_id: classId, ...row };
   }
 
+  async listClassApplies(schoolId) {
+    return [...this.bucket(this.applies, schoolId, null).values()].map((r) => ({ ...r }));
+  }
+  async getClassApply(schoolId, id) {
+    const r = this.bucket(this.applies, schoolId, null).get(id); return r ? { ...r } : null;
+  }
+  async getClassApplyByIdem(schoolId, idem) {
+    return [...this.bucket(this.applies, schoolId, null).values()]
+      .find((r) => r.client_request_id === idem) || null;
+  }
+  async getClassApplyByClassId(schoolId, classId) {
+    return [...this.bucket(this.applies, schoolId, null).values()]
+      .filter((r) => r.class_id === classId).map((r) => ({ ...r }));
+  }
+  async upsertClassApply(schoolId, classId, row) {
+    this.bucket(this.applies, schoolId, null).set(row.id, { school_id: schoolId, ...row });
+    return { school_id: schoolId, ...row };
+  }
+  /** 绑定：该校已有设备只改 class_id（改绑），没有的按离线新登记。不跨校捞 uid。 */
+  async bindDeviceToClass(schoolId, classId, uid) {
+    let fromClass = null;
+    for (const [k, m] of this.devices) {
+      if (!k.startsWith(schoolId + '\u0000')) continue;
+      if (m.has(uid)) { fromClass = k.slice(schoolId.length + 1); break; }
+    }
+    if (fromClass !== null) {
+      const moved = fromClass !== classId;
+      if (moved) {
+        const d = this.bucket(this.devices, schoolId, fromClass).get(uid);
+        this.bucket(this.devices, schoolId, fromClass).delete(uid);
+        this.bucket(this.devices, schoolId, classId).set(uid, { ...d, class_id: classId });
+      }
+      return { created: false, uid, moved };
+    }
+    this.bucket(this.devices, schoolId, classId).set(uid, {
+      school_id: schoolId, class_id: classId, id: uid, name: '', mac: '', status: 'offline',
+      last_heartbeat: null, version: '', role: 'classroom', capabilities: {},
+    });
+    return { created: true, uid, moved: false };
+  }
   async setOnline(uid, meta) { if (meta === null) this.online.delete(uid); else this.online.set(uid, { ...meta }); }
   async getOnline(uid) { const r = this.online.get(uid); return r ? { ...r } : null; }
   async listOnline() { return [...this.online.entries()].map(([uid, m]) => ({ uid, ...m })); }

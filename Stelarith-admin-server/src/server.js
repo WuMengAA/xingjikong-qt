@@ -18,6 +18,7 @@ import { AutomationEngine, createBullAdapter } from './scheduler/index.js';
 import { installMiddlewares } from './rbac/index.js';
 import { ConnectionGateway } from './gateway/index.js';
 import { registerRoutes } from './rest/routes.js';
+import { registerClassApplyRoutes } from './rest/class-apply-routes.js';
 
 function log(msg) { console.log(`[admin-server] ${msg}`); }
 
@@ -37,6 +38,8 @@ export async function build({ port, host } = {}) {
   router.registry = gateway.registry;
 
   await registerRoutes(app, { store, state, router, scheduler, gateway, CONFIG });
+  // 班级创建申请 / 已创建绑定：独立路由组，不碰他线 WIP 的 rest/routes.js。
+  await registerClassApplyRoutes(app, { store, state, CONFIG });
 
   // Fastify 自带 http.Server：用 app.server 交给 gateway 挂 upgrade。
   // ⚠️ 必须先 await app.ready()，否则路由表还没编译完成（Fastify 5 的 app.routing

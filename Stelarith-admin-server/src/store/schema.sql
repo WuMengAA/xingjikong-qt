@@ -82,3 +82,31 @@ CREATE TABLE IF NOT EXISTS automations (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_automations_tenant ON automations (school_id, class_id);
+
+-- 班级创建申请（2026-11-13 · 四单点③）：审批流水 + 幂等键 + 绑定设备快照。
+-- 每张业务表一律带 school_id（+ class_id），复合索引走 WHERE 铁律。
+-- class_apply 的 class_id 是「申请要建的班」，不是设备当前归属；两者别混。
+CREATE TABLE IF NOT EXISTS class_applies (
+  id                  TEXT PRIMARY KEY,
+  school_id           TEXT NOT NULL REFERENCES schools(id),
+  class_id            TEXT NOT NULL,
+  status              TEXT NOT NULL DEFAULT 'pending',       -- pending | approved | rejected | bound
+  fields              JSONB NOT NULL DEFAULT '{}'::jsonb,
+  stage_label         TEXT NOT NULL DEFAULT '',
+  grade               INTEGER NOT NULL DEFAULT 0,           -- 0 = 算不出（不是一年级）
+  admin_id            TEXT NOT NULL DEFAULT '',
+  applicant           TEXT NOT NULL DEFAULT '',
+  reason              TEXT NOT NULL DEFAULT '',
+  contact             TEXT NOT NULL DEFAULT '',
+  client_request_id   TEXT,                                -- POST 非幂等的业务补偿键
+  created_by          TEXT NOT NULL DEFAULT '',
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  review_note         TEXT NOT NULL DEFAULT '',
+  reviewed_by         TEXT NOT NULL DEFAULT '',
+  reviewed_at         TIMESTAMPTZ,
+  bound_devices       TEXT[] NOT NULL DEFAULT '{}',
+  UNIQUE (school_id, client_request_id)
+);
+CREATE INDEX IF NOT EXISTS idx_class_applies_tenant ON class_applies (school_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_class_applies_status ON class_applies (school_id, status);
