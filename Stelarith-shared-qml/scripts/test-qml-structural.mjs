@@ -46,6 +46,7 @@ const SCAN_ROOTS = [
 const KINDS = {
 	onCompleted: "DUP_onCompleted",
 	function: "DUP_function",
+	colorNumber: "BAD_colorNumber",
 };
 
 function loadBaseline() {
@@ -122,6 +123,16 @@ function stripNoise(text) {
 
 const RE_ONC_AT = /^Component\s*\.\s*onCompleted\b/;
 const RE_FN_AT = /^function\s+([A-Za-z_]\w*)\s*\(/;
+/**
+ * 颜色属性直接赋数字字面量（如 color: 14）。
+ *
+ * 为什么它必须进这道门禁：QML 见 color: <number> 报
+ *   "Invalid property assignment: color expected"，然后**拒载整个文件** ——
+ *   不是那一行渲染异常，是整个窗口起不来。2026-11-14 实测：4e91f37 把
+ *   color: th.body 手改成 color: 14，从 HEAD 出的安装包双击完全打不开，
+ *   而构建、qmllint、其余门禁全部绿灯。这类事故只能靠静态扫字面量拦住。
+ */
+const RE_COLOR_NUM = /^color\s*:\s*(-?\d+(?:\.\d+)?)\s*(?:[;}\n]|$)/;
 
 /**
  * 逐字符单遍扫描（**不能按行取 block id**）。
@@ -184,6 +195,17 @@ function analyzeText(rawText) {
 	for (const [, v] of fn) {
 		if (v.lines.length > 1) out.push({ kind: KINDS.function, name: v.name, lines: v.lines });
 	}
+
+	// 颜色赋数字：按行扫（这里不需要块作用域，任何位置写了都是错的）。
+	const colorHits = [];
+	const stripped = s.split("\n");
+	for (let li = 0; li < stripped.length; li++) {
+		const m = stripped[li].trim().match(RE_COLOR_NUM);
+		if (m) colorHits.push({ line: li + 1, value: m[1] });
+	}
+	for (const h of colorHits) {
+		out.push({ kind: KINDS.colorNumber, name: "color: " + h.value, lines: [h.line] });
+	}
 	return out;
 }
 
@@ -242,6 +264,28 @@ t("自证：字符串与注释里的花括号/关键字不干扰", () => {
 	const v = analyzeText('Item {\n  // Component.onCompleted\n  text: "{"\n  other: "function fake(" \n  Component.onCompleted: {}\n}\n');
 	if (v.filter((x) => x.kind === KINDS.onCompleted).length !== 0)
 		throw new Error("注释/字符串里的关键字被误计");
+});
+t("自证：color 赋数字能认出（整页拒载级）", () => {
+	const v = analyzeText('Item {\n  color: 14\n  border.color: Theme.color.surface\n}\n');
+	const n = v.filter((x) => x.kind === KINDS.colorNumber);
+	if (n.length !== 1) throw new Error("应识别出 1 处，实际 " + n.length);
+	if (n[0].lines[0] !== 2) throw new Error("行号应为 2，实际 " + n[0].lines[0]);
+});
+t("自证：color 的合法写法一律不误报", () => {
+	const v = analyzeText([
+		'Item {',
+		'  color: Theme.color.background',
+		'  color: "#ff0000"',
+		'  color: "transparent"',
+		'  color: Qt.rgba(0, 0, 0, 0.5)',
+		'  borderColor: 14',          // 不是 color 属性
+		'  color: enabled ? 1 : 2',  // 三元：不是纯字面量，交给运行时
+		'  // color: 14',            // 注释
+		'  text: "color: 14"',       // 字符串
+		'}',
+	].join("\n"));
+	const n = v.filter((x) => x.kind === KINDS.colorNumber);
+	if (n.length !== 0) throw new Error("误报 " + n.length + " 处：" + JSON.stringify(n));
 });
 
 const known = [];
