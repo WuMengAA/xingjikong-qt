@@ -121,6 +121,100 @@ smoke 30/0、反向验证 5/0 零回归。**未验证**同 §七。
 1. **未知渠道回落 alpha 是错的** —— 首轮反向断言直接红：`unknown='0.6.69-alpha.1'` 与 `alpha` 完全相同，等于用拼错的渠道名读到了最新未晋升版本、绕过晋升纪律。修法是 `normalizeChannel()` 归一 `stable`（与旧云端 `ota.json` 回落同口径），断言改成「`channel` 与 `latest.channel` 都是 stable」——比「版本号不等」更贴合语义，也不受发版影响。
 2. **反向验证的补丁锚点必须唯一** —— 第一版 BAD-4 用单行锚点 `const ch = normalizeChannel(channel);`，在该文件命中 2 次（`latestFor` 与 `buildChangelog` 各一处），`patch()` 拒绝执行。改成带上一行的两行锚点后通过。
 
+
+### 第四批（2026-11-14 · 用户点单「搭建完善数据库和开发者后台」）
+
+用户同时点明「你快做底层，我现在正在迁移 UI」⇒ **本批只做后端，一行 QML / 前端页面都不碰**。
+`src/` 下 7 个 M 文件（config.js / gateway/* / rbac/middleware.js / rest/routes.js /
+router/index.js / scheduler/engine.js）是他线 WIP，按 AGENTS §2 一律不碰；
+新能力全部落在**干净文件 + 新增文件**，装配点只在 `server.js`。
+
+#### 为什么换默认后端
+
+此前 `createStore()` 无 DSN 时全走 `MemoryStore`：进程一重启，设备 / 班级 / 申请 / 审计
+全部归零。它适合冒烟，不配叫数据库。`node:sqlite` 是 Node 内置（本机 v24.14.0 /
+SQLite 3.51.2 实测：WAL / RETURNING / 复合 ON CONFLICT / VACUUM INTO / 只读连接全通），
+零外部依赖，与「单机即生产、不装 PG 服务」不冲突。于是分层：
+
+```
+PG（配了 DSN 且连上） → SQLite（默认真库） → Memory（打不开才降级，大声报日志）
+```
+
+业务代码零改动：都只依赖 `StoreAdapter` 契约。
+
+#### 【改动清单】
+
+| 文件 | 行数 | 职责 |
+|---|---|---|
+| `src/store/sqlite-schema.sql` | 141 | 新增。SQLite 方言 DDL：9 表（7 业务 + events + schema_meta）+ 索引 + 版本号 |
+| `src/store/sqlite-adapter.js` | 418 | 新增。`SqliteStore` 全契约实现 + devXxx 诊断 + 只读 SQL 四道闸 |
+| `src/store/index.js` | 144 | 改。`createStore()` 默认切 SQLite；新增 4 个导出（resolveDbFile / defaultDbDir / defaultBackupDir / delegateEventMethods） |
+| `src/rest/dev-routes.js` | 157 | 新增。纯后端 API 组 `/api/dev/*`（用户裁决：不要 HTML 页面） |
+| `src/server.js` | +6 | 改。装配 dev 路由 + 透出 `dbFile` + `close()` 收口真库句柄 |
+| `.gitignore` | +2 | 改。`data/`（库文件 / WAL / 热备份）不入库 |
+| `tests/dev-console.test.mjs` | 172 | 新增。真 HTTP + 真落盘 + 真重启集成测试 |
+| `tests/store-sqlite.test.mjs` | 96 | 新增。适配器 / 委托 / 只读白名单单测 |
+| 本 README 本章节 | — | 加减归档 |
+
+**删除**：`public/dev-console.html`（曾写过一版自包含控制台页，用户明确「我不需要 HTML」⇒ 同轮删除，未提交、无历史）。`src/rest/routes.js` 等其他线 WIP **未动一个字节**。
+
+#### 【行为差异】
+
+1. **默认真持久化**：`node src/server.js` 现在在 `<admin-server>/data/admin.db` 建库（WAL）。重启后设备 / 班级 / 申请 / 自动化 / 事件都在；此前重启全空。
+2. **事件流水落库**：`appendEvent` 此前在内存里（重启即丢），现统一写 `events` 表并保留最近 20000 条；`listEvents` 按发生顺序（旧→新）返回，与旧语义一致。
+3. **在线态刻意仍不落盘**：重启前「在线」的设备重启后并不在线；落盘只会制造幽灵在线。`online / heartbeat / blacklist` 仍留内存。
+4. **测试隔离**：`node --test` 子进程（`NODE_TEST_CONTEXT`）与 `tests/` 下直接跑的脚本自动用 `:memory:`，绝不污染真库。显式 `ADMIN_DB_FILE` 优先于该判据。
+5. **配置项不进 CONFIG**：`config.js` 是他线 WIP，故新键在 `store/index.js` 直接读 env：`ADMIN_DB_FILE` / `ADMIN_DB_DIR` / `ADMIN_DB_DISABLE=1` / `ADMIN_DB_BACKUP_DIR`。待其收口后可搬进 CONFIG，行为不变。
+6. **方言差异如实登记**：`TIMESTAMPTZ→TEXT`(ISO8601)、`JSONB/TEXT[]→TEXT`(JSON)、`BOOLEAN→INTEGER`。`enc()/dec()` 还原成 JS 对象/数组/布尔，业务层看到的形状与 MemoryStore 一致。SQLite 主键改成**含 school_id 的复合主键**（PG 版是裸 id）：同一 uid 可属不同租户、ON CONFLICT 目标唯一、每条 upsert 天然带租户。
+7. **不强制 FK**：既有链路存在「设备先注册、学校后建」的合法路径。孤儿行由 `devHealth()` 的 `foreign_key_check` + 业务级 LEFT JOIN 报出来给人看，不静默拒写。
+8. **只读 SQL 四道闸**：语法白名单 / `query_only=ON` / `trusted_schema=OFF` / 独立只读连接 + 行数上限。纵深防御：每层都假设上一层已被绕过。
+9. **鉴权**：全部 `/api/dev/*` 要求 `tenantBypass`（静态系统令牌）。JWT / 站点票据的人的身份一律 403 —— 自由 SQL 一旦放行，租户过滤拦不住 `SELECT * FROM users`。
+10. **热备份**：`VACUUM INTO` 出一致快照，不停写、不手工 checkpoint。WAL 模式下直接 `cp admin.db` 会拿到缺最近事务的副本，故不用。
+
+#### 【验证证据】
+
+| 项 | 命令 / 结果 |
+|---|---|
+| 全量单测 | `npm test` → **53 项 / 52 pass / 0 fail / 1 skip**（原 45 + 新增 7 + 集成 1） |
+| 真 HTTP 集成 | `tests/dev-console.test.mjs` → **1/1 PASS**：鉴权（401/403）、meta/schema/stats/health、表浏览租户过滤、8 类写/多语句 SQL 拦截、JSON 形状还原、热备份、**关服务→重开→HTTP 回读磁盘行** |
+| 适配器探针 | 35 条断言全绿：全契约往返、复合 ON CONFLICT、bind 改绑、事件落库、7 种写拦截、VACUUM INTO、**重启不丢** |
+| 反向验证 | SQLite `before=true after=true` vs Memory `before=true after=false` ⇒ **PASS**（证明「重启不丢」不是恒真断言） |
+| 门禁 | 从根仓根跑：structural / qml-no-network / ui-terms / ui-contract / action-manifest / agent-qml-deps / island-forms / island-metrics / island-tasks(112/0) / manifest-scope / plugin-island-gate(59/0) / plugin-ui-gate(97/0) / module-registry **全绿** |
+| 默认库真落盘 | `createStore()` 日志 `SQLite 已就绪：…/data/admin.db（WAL，重启不丢）`，`kind()=sqlite`、`state===store` |
+
+**过程中抓到并同轮修复的 3 个真缺陷**
+
+1. **null-prototype 行**：`node:sqlite` 返回 `[Object: null prototype]`，`deepStrictEqual` 对普通字面量判不等、且无 `hasOwnProperty`。单测首跑暴露 ⇒ `q()/one()/devQuery()` 统一 `{...r}` 归一，杜绝形状漂移泄漏到 API 消费者。
+2. **Redis 接管后审计全丢**：业务写的是 `state.appendEvent`，而 `RedisState` 没有事件方法 ⇒ 一配 `ADMIN_REDIS_URL` 就 TypeError、事件丢失。新增 `delegateEventMethods()` 把审计拨回结构化真库（Redis 只管实时态），并单测覆盖。
+3. **门禁 cwd 假红**：3 个门禁从 `scripts/` 目录跑会因相对路径 ENOENT 报红；从**根仓根**跑全绿（112/0、59/0、97/0）。是跑法问题，不是代码回归。
+
+**与改动无关的既有欠账（如实登记，不碰他线）**：`smoke.mjs` 27 通过 / 3 失败（OTA `latest:null`、教师 JWT 两条 401）。用 `ADMIN_DB_DISABLE=1` 退回旧 MemoryStore 默认，3 条失败**逐字相同** ⇒ 非本批引入。`test-change-contract` / `test-file-size` 的红灯全是基线之后的历史提交与他线超限文件，本批无新增违规；新文件最大 418 行 < 600 红线。
+
+#### 【未验证】
+
+- **真机 / 生产未跑**：本机只跑了隔离端口（8856 / 18870 / 18871）与临时库文件，未碰现役 8788，未重启任何在跑服务，未改 OTA / ingress。
+- **PG / Redis 真链路仍未验**：本机未装服务，`delegateEventMethods` 只做了纯函数单测，没有真连 Redis 跑一遍。
+- **并发压测未做**：WAL 单写多读是设计前提，未做 60 间教室 / 几百台设备的并发写入实测。
+- **库文件可被本机任何进程直接改写**：这是单机部署的物理事实，本后台不假装提供了数据库级访问控制；要真正的多用户隔离需上 PG + 独立账号。
+- **备份未做恢复演练**：只验了 `VACUUM INTO` 出文件且非空，未做「删库→用快照恢复」。
+
+#### 开发者后台 API 一览（纯后端，UI 由产品前端自行对接）
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| GET | `/api/dev/status` | 后端 / 缓存 / 库文件 / 网关快照 |
+| GET | `/api/dev/meta` | 表清单 + 行数 + SQLite 版本 |
+| GET | `/api/dev/schema` | 实时表结构 + DDL 全文 |
+| GET | `/api/dev/stats` | 页数 / 大小 / 完整性 / 事件分桶 |
+| GET | `/api/dev/health` | 完整性 / 外键 / 业务孤儿行 |
+| GET | `/api/dev/tables/:table` | 白名单表浏览（带租户条件） |
+| POST | `/api/dev/query` | 只读 SQL（四道闸） |
+| GET | `/api/dev/events` | 审计流水 + 分桶 |
+| POST | `/api/dev/backup` | VACUUM INTO 热备份 |
+| GET | `/api/dev/backups` | 已有快照清单 |
+
+行业依据（设计取舍，非装饰）：**纵深防御**对应 PostgreSQL 的只读副本 + `SET TRANSACTION READ ONLY`；**VACUUM INTO** 对应 `pg_basebackup` 的单机形态；**复合主键带租户列**是「隔离靠表结构，不靠调用方自觉」；**在线态不落盘**对应 ftop 的 `unavailable, never zero` —— 没有读数就说没有，不编一个 0。
+
 ## 七、未验证 / 边界
 
 - **PG / Redis 真库链路未验**：本机未装服务，`PgStore` / `RedisState` 只做了

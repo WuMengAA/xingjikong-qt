@@ -19,11 +19,12 @@ import { installMiddlewares } from './rbac/index.js';
 import { ConnectionGateway } from './gateway/index.js';
 import { registerRoutes } from './rest/routes.js';
 import { registerClassApplyRoutes } from './rest/class-apply-routes.js';
+import { registerDevRoutes } from './rest/dev-routes.js';
 
 function log(msg) { console.log(`[admin-server] ${msg}`); }
 
 export async function build({ port, host } = {}) {
-  const { store, state, backends } = await createStore({ log });
+  const { store, state, backends, dbFile } = await createStore({ log });
 
   // 先放一条默认租户，让六表/权限链在没有 PG 时也能冒烟（现役 DEFAULT_TENANT 同口径）
   await store.upsertSchool({ id: 'tn_default', name: '默认组织' });
@@ -40,6 +41,8 @@ export async function build({ port, host } = {}) {
   await registerRoutes(app, { store, state, router, scheduler, gateway, CONFIG });
   // 班级创建申请 / 已创建绑定：独立路由组，不碰他线 WIP 的 rest/routes.js。
   await registerClassApplyRoutes(app, { store, state, CONFIG });
+  // 开发者后台（数据库视图 / 只读 SQL / 热备份）：独立路由组，同样不碰 WIP 的 rest/routes.js。
+  await registerDevRoutes(app, { store, state, backends, dbFile, gateway, CONFIG });
 
   // Fastify 自带 http.Server：用 app.server 交给 gateway 挂 upgrade。
   // ⚠️ 必须先 await app.ready()，否则路由表还没编译完成（Fastify 5 的 app.routing
@@ -63,12 +66,14 @@ export async function build({ port, host } = {}) {
   log(`WS 被控端 ${CONFIG.PATH_AGENT}（兼容现役协议） / 管理端 ${CONFIG.PATH_ADMIN}`);
 
   return {
-    app, httpServer, store, state, router, scheduler, gateway, backends,
+    app, httpServer, store, state, router, scheduler, gateway, backends, dbFile,
     port: listenPort, host: listenHost,
     async close() {
       scheduler.stop(); gateway.close();
       await new Promise((r) => httpServer.close(r));
       await app.close();
+      // 真库句柄在进程退出时收口（WAL 落盘）；内存实现无 close 方法。
+      if (typeof store.close === 'function') store.close();
     },
   };
 }

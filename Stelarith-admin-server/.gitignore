@@ -6,3 +6,5 @@ logs/
 .env
 .env.*
 !.env.example
+# 真持久化产物（2026-11-14 数据库落地）：库文件、WAL、热备份都不入库
+data/
