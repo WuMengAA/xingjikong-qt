@@ -182,6 +182,22 @@ def stage_desktop(out: Path) -> None:
     # 插件搜路径：默认 Qt 在 exe 同目录的 plugins/ 下找，我们的布局是
     # exe 同目录直接放 platforms/ imageformats/，所以要显式指出来。
     # 这一步在 C++ 里做（main.cpp 的 addLibraryPath），这里只管拷文件。
+    # 源码随包带一份：qrc 已把 .qml/.js 编进 exe，这里不是运行期依赖，
+    # 而是给人排障/对照用的（verify.py 会断言 ArcAdminApp 接法确在里面）。
+    src_pages = PKG / "desktop" / "qml" / "pages"
+    src_root = PKG / "desktop" / "qml"
+    (dst / "src-qml").mkdir(parents=True, exist_ok=True)
+    for f in ("Main.qml", "Shell.qml"):
+        p = src_root / f
+        if p.exists():
+            shutil.copyfile(p, dst / "src-qml" / f)
+            n += 1
+    if src_pages.exists():
+        (dst / "src-qml" / "pages").mkdir(parents=True, exist_ok=True)
+        for p in sorted(src_pages.iterdir()):
+            if p.is_file() and p.suffix.lower() in (".qml", ".js"):
+                shutil.copyfile(p, dst / "src-qml" / "pages" / p.name)
+                n += 1
     log("  desktop/：%d 文件（控制台 exe + Qt 运行时 + QML 模块）" % n)
 
 

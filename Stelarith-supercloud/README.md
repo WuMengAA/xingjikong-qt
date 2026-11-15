@@ -123,7 +123,7 @@ python tools/build.py --blank --with-desktop --zip --name stelarith-supercloud-b
 ```
 
 不加 `--with-desktop` 就不带桌面端（默认），加了才检查并拷入。
-`verify.py` 会真起一次桌面控制台做**逐页离屏自检**（8 个页面全实例化）并断言 `rootObjects=1`；`config-apply` / `tokens-regen` 的 CLI 契约也有断言覆盖。
+`verify.py` 会真起一次桌面控制台做**逐页离屏自检**（9 个页面全实例化，含按 `arc/README.md §0.2` 接入的完整 `ArcAdminApp` 后台）并断言 `rootObjects=1`；`config-apply` / `tokens-regen` 的 CLI 契约也有断言覆盖。
 
 ## 配置：`config/supercloud.json`
 

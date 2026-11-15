@@ -83,10 +83,10 @@ python tools/build.py --blank --with-desktop --zip --name stelarith-supercloud-b
 | 检查 | 结果 |
 |---|---|
 | `cmake --build` | `BUILD_EXIT=0`（7 个 ninja 步全绿） |
-| `qmllint` 十个页面 | 0 error（只有 `Backend` 是上下文属性的 unqualified 告警，属预期） |
+| `qmllint` 十一个页面 | 0 error（只有 `Backend` 是上下文属性的 unqualified 告警，属预期） |
 | 离屏自检 `STE_CONSOLE_SELFTEST_MS=1500` | `SELFTEST rootObjects= 1` + `SELFTEST_QUIT`，exit 0，零 QML 警告 |
-| `tools/verify.py --dir dist/...` | **VERIFY PASS 76 / FAIL 0**（其中 8 条是桌面控制台：exe/Qt运行时/双平台插件/SVG插件/自检退出0/rootObjects=1/图标能解码） |
-| 逐页自检 | `STE_CONSOLE_SELFTEST_MS=3200` 自动切 8 个 section（overview/setup/enroll/doctor/logs/network/tokens/backup），8 页零运行时警告 |
+| `tools/verify.py --dir dist/...` | **VERIFY PASS 79 / FAIL 0**（其中 11 条是桌面控制台：exe/Qt运行时/双平台插件/SVG插件/自检退出0/rootObjects=1/图标能解码/9页全实例化/9页零警告/ArcAdminApp 接法） |
+| 逐页自检 | `STE_CONSOLE_SELFTEST_MS=3200` 自动切 9 个 section（overview/setup/enroll/doctor/logs/network/tokens/backup），9 页零运行时警告 |
 | CLI 契约 | `config-apply` 从 stdin 读补丁真改端口/站点名且保留其它段；`tokens-regen` 四把全变；`snapshot` 带 tls/relay/backup/backups |
 | 真 GUI 截图 | `QT_QUICK_BACKEND=software` 下 `PrintWindow` 实拍 1296×740：侧栏五项、总览三卡、服务控制四按钮、健康探测、网络读数全部上屏 |
 
@@ -108,7 +108,43 @@ python tools/build.py --blank --with-desktop --zip --name stelarith-supercloud-b
 
 补丁从 **stdin** 传而不拼命令行：配置里有反斜杠路径、引号、中文，任何一层 shell 转义都会吃掉它们（这条在本项目踩过两次）。
 
-**逐页自检**：`STE_CONSOLE_SELFTEST_MS` 会每 250ms 切一个 `section`，把 8 个页面全部实例化。只在首页验「rootObjects=1」会漏掉「某一页写错属性」——本批真靠它抓到两个缺陷：`RelayCard` 以 `ArcCard` 为根导致 `th=null`（13 条 TypeError）、`tone:"neutral"` 触发 arc 层缺失的 `Badge.NeutralBackground` 令牌告警。
+**逐页自检**：`STE_CONSOLE_SELFTEST_MS` 会每 250ms 切一个 `section`，把 9 个页面全部实例化。只在首页验「rootObjects=1」会漏掉「某一页写错属性」——本批真靠它抓到两个缺陷：`RelayCard` 以 `ArcCard` 为根导致 `th=null`（13 条 TypeError）、`tone:"neutral"` 触发 arc 层缺失的 `Badge.NeutralBackground` 令牌告警。
+
+## 5.2 按 arc/README.md §0.2 接入完整后台（m33240 之后）
+
+用户三次指向 `Stelarith-viewer-qt/qml/pages/home/arc/README.md`，前两版只借了
+`Card/Button/Sidebar` 零件自己拼外壳，**没用 README §0.2 里那个完整后台应用**。
+这一版按逐字接法补上：
+
+```qml
+import "arc" as Arc
+Arc.ArcAdminApp { anchors.fill: parent; section: "dashboard" }
+```
+
+- 新增 [ArcConsoleView.qml](<qml/pages/ArcConsoleView.qml>)：整个 `ArcAdminApp`
+  原样跑起来（17 栏侧栏 + Dashboard/Customers/Team/Billing/Settings），
+  切到这一页时 `Main.qml` 隐藏自绘 Sidebar/TopBar/Shell，让 arc 独占窗口，
+  **不搞两套外壳并存**。
+- 新增 [ArcData.js](<qml/pages/ArcData.js>)：把它的四个数据源从
+  `SampleData.js` 的假商业数据换成本实例的**真读数**（`Backend` 快照）。
+  领域重映射：Customers→接入凭证、Dashboard KPI→初始化/凭证/设备/备份、
+  Workspace→站点身份+四把令牌、Billing→备份策略与清单。
+  `days/revenue/previous` 刻意留空：**没有时序采集就不画趋势线**，不编曲线。
+- 主题能力全用上：`ArcThemeSwitcher` 切深浅、`ArcSegmented` 切 8 个强调色，
+  都是 README §4 里 `ArcAdminApp` 的公开接口 `setDark()/setAccent()`。
+- 工具条用 `返回控制台` 回到业务页；`arc/` 140 个文件仍**一行未改**，
+  上游的英文文案（"Revenue" / "How the business did..."）如实保留，不擅自翻译。
+
+★ 逐页自检抓到两个只有真跑才暴露的坑：
+① `property var data` 覆盖 `Item` 基类的 `default property data`（子项列表），
+   导致子项 `parent` 解析成 null（`Cannot read property 'width' of null`）→ 改名 `arcData`；
+② 工具条在 `ArcAdminApp` 声明**之前**引用 `app.themeObj`，绑定初次求值时 app 未构造完
+   → 工具条自带一个 `ArcTheme`，只把 `dark/accentIndex` 绑到公开属性同步。
+
+`tools/build.py --with-desktop` 现在会额外把 `qml/*.qml` 与 `qml/pages/*` 的源码
+拷到 `desktop/src-qml/`（qrc 已编进 exe，这份只给人排障/对照），
+`verify.py` 断言 `ArcConsoleView.qml` 里真的写了 `Arc.ArcAdminApp`
+而不是又只借零件。
 
 ## 6. 未验证（如实）
 

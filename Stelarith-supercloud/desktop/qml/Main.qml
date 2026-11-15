@@ -3,6 +3,7 @@
 import QtQuick 2.15
 import QtQuick.Window 2.15
 import "arc" as Arc
+import "pages" as Pages
 
 Window {
     id: app
@@ -39,6 +40,9 @@ Window {
             { key: "network", label: "网络与域名", icon: "Settings" },
             { key: "tokens", label: "令牌", icon: "KeyRound" },
             { key: "backup", label: "备份", icon: "Database" }
+        ] },
+        { header: "完整后台", items: [
+            { key: "arc", label: "arc 后台", icon: "Layers" }
         ] }
     ]
 
@@ -51,11 +55,13 @@ Window {
         if (k === "network") return "网络与域名"
         if (k === "tokens") return "令牌"
         if (k === "backup") return "备份"
+        if (k === "arc") return "arc 完整后台"
         return ""
     }
 
     Arc.Sidebar {
         id: side
+        visible: app.section !== "arc"
         height: parent.height
         th: theme
         collapsed: app.collapsed
@@ -69,6 +75,8 @@ Window {
     }
 
     Item {
+        id: shellHost
+        visible: app.section !== "arc"
         x: side.width
         width: parent.width - side.width
         height: parent.height
@@ -90,6 +98,17 @@ Window {
             height: parent.height - topbar.height
             th: theme
             section: app.section
+            onNavigate: function (k) { app.section = k }
+        }
+    }
+
+    // README §0.2 A)：完整 ArcAdminApp 独占整个窗口（它自带侧栏/顶栏，
+    // 不能与自绘壳并存，否则双栏）。只有在 section === "arc" 才实例化。
+    Loader {
+        width: app.width
+        height: app.height
+        active: app.section === "arc"
+        sourceComponent: Pages.ArcConsoleView {
             onNavigate: function (k) { app.section = k }
         }
     }

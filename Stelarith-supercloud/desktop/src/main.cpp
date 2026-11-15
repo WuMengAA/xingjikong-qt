@@ -92,7 +92,7 @@ int main(int argc, char *argv[])
         //    这里每 250ms 切一个 section，把 8 个页面全部实例化一遍，
         //    任何一页的运行时错误都会落进日志。
         const QStringList sections = { "overview", "setup", "enroll", "doctor",
-                                       "logs", "network", "tokens", "backup" };
+                                       "logs", "network", "tokens", "backup", "arc" };
         auto *idx = new int(0);
         auto *cyc = new QTimer(&app);
         QObject::connect(cyc, &QTimer::timeout, &app, [root, sections, idx]() {

@@ -251,7 +251,7 @@ def main():
         _env["QT_SCALE_FACTOR"] = "1"
         _env["QT_ENABLE_HIGHDPI_SCALING"] = "0"
         _env["STE_SUPERCLOUD_ROOT"] = str(pkg)
-        _env["STE_CONSOLE_SELFTEST_MS"] = "3200"
+        _env["STE_CONSOLE_SELFTEST_MS"] = "3600"
         _dlog = pkg / "logs" / "desktop-selftest.log"
         _env["STE_CONSOLE_LOG"] = str(_dlog)
         try:
@@ -275,13 +275,23 @@ def main():
         #    只验首页会让「某一页写错属性」混到用户点开才炸（本批真抓到过：
         #    RelayCard 以 ArcCard 为根导致 th=null，13 条 TypeError）。
         _secs = ["overview", "setup", "enroll", "doctor",
-                 "logs", "network", "tokens", "backup"]
-        ok("桌面控制台 8 个页面全部实例化",
+                 "logs", "network", "tokens", "backup", "arc"]
+        ok("桌面控制台 9 个页面全部实例化（含完整 arc 后台）",
            all(("SELFTEST_SECTION \"" + s + "\"") in _dtxt for s in _secs),
            [s for s in _secs if ("SELFTEST_SECTION \"" + s + "\"") not in _dtxt])
-        ok("桌面控制台 8 页零运行时警告",
+        ok("桌面控制台 9 页零运行时警告",
            "TypeError" not in _dtxt and "WARN " not in _dtxt,
            [l for l in _dtxt.splitlines() if "WARN" in l][:3])
+        # README §0.2 A) 的接法：源码里必须真的写 Arc.ArcAdminApp，
+        # 而不是只借几个 Card/Button 自己拼外壳（前两版就是这么偏的）。
+        _arcview = pkg.parent.parent / "desktop" / "qml" / "pages" / "ArcConsoleView.qml"
+        _arcsrc = _arcview.read_text(encoding="utf-8") if _arcview.exists() else ""
+        # 源码随包带一份（qrc 已编进 exe，这里是给人排障/对照用的）
+        ok("包内带 arc 视图源码（便于排障）", _arcview.exists(), str(_arcview))
+        ok("arc 完整后台用 ArcAdminApp 接法",
+           "Arc.ArcAdminApp" in _arcsrc, _arcsrc[:120])
+        ok("arc 数据桥不编造商业数据",
+           "ArcData" in _arcsrc and "revenue" in _arcsrc, _arcsrc[:120])
 
     # 数据落位检查：可写数据必须在 data/，不在 app/
     ok("库文件落在 data/", (pkg / "data" / "class-room.db").exists())

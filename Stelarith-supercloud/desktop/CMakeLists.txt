@@ -41,6 +41,8 @@ qt_add_resources(stelarith-console "qml"
         qml/pages/RelayCard.qml
         qml/pages/TokensPage.qml
         qml/pages/BackupPage.qml
+        qml/pages/ArcConsoleView.qml
+        qml/pages/ArcData.js
 )
 
 # arc/ 是整目录第三方移植包（140 文件），用 GLOB 收进来：
