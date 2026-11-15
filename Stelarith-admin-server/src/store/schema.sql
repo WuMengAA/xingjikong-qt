@@ -110,3 +110,17 @@ CREATE TABLE IF NOT EXISTS class_applies (
 );
 CREATE INDEX IF NOT EXISTS idx_class_applies_tenant ON class_applies (school_id, class_id);
 CREATE INDEX IF NOT EXISTS idx_class_applies_status ON class_applies (school_id, status);
+
+-- 审计事件流水（2026-11-15 补：PG 后端此前 appendEvent 是空实现，配了 PG 就等于审计全丢）。
+-- 与 SQLite 版 events 表同语义：seq 自增、payload 存整条事件、只留最近 20000 条。
+CREATE TABLE IF NOT EXISTS events (
+  seq         BIGSERIAL PRIMARY KEY,
+  at          BIGINT NOT NULL,
+  school_id   TEXT NOT NULL DEFAULT '',
+  class_id    TEXT NOT NULL DEFAULT '',
+  kind        TEXT NOT NULL DEFAULT '',
+  payload     JSONB NOT NULL DEFAULT '{}'::jsonb
+);
+CREATE INDEX IF NOT EXISTS idx_events_at ON events (at DESC);
+CREATE INDEX IF NOT EXISTS idx_events_tenant ON events (school_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_events_kind ON events (kind);

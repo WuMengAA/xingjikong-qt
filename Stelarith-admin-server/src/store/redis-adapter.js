@@ -28,5 +28,12 @@ export class RedisState {
     await this.client.set(`bl:${token}`, '1', 'PX', Math.max(1, untilMs - Date.now()));
   }
   async isTokenBlacklisted(token) { return (await this.client.exists(`bl:${token}`)) > 0; }
+  /** 收口连接：quit 优雅断开，失败再 disconnect，绝不让句柄挂着。 */
+  async close() {
+    const c = this.client;
+    this.client = null;
+    if (!c) return;
+    try { await c.quit(); } catch { try { c.disconnect(); } catch { /* 已断 */ } }
+  }
   kind() { return 'redis'; }
 }

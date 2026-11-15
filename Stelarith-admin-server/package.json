@@ -15,7 +15,12 @@
     "test:smoke": "node tests/smoke.mjs",
     "start:env": "python scripts/start.py",
     "test:deployment": "python scripts/check-deployment.py",
-    "test:standalone": "python scripts/standalone-drill.py"
+    "test:standalone": "python scripts/standalone-drill.py",
+    "test:install": "python scripts/install-standalone-drill.py",
+    "test:load": "python scripts/load-drill.py",
+    "test:pm2": "python scripts/pm2-drill.py",
+    "test:pgredis": "python scripts/pg-redis-drill.py",
+    "test:vault": "python ../scripts/backup-vault-drill.py"
   },
   "dependencies": {
     "fastify": "^5.2.0",

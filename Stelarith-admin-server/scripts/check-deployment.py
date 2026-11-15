@@ -48,6 +48,18 @@ ok('.gitignore 忽略 .env 与 data/', '.env' in gitignore and 'data/' in gitign
 ok('启动器 scripts/start.py 存在', (A / 'scripts/start.py').exists())
 ok('启动器支持 --check 就绪自检', "'--check' in sys.argv" in txt('scripts/start.py'))
 ok('演练 scripts/standalone-drill.py 存在', (A / 'scripts/standalone-drill.py').exists())
+ok('演练 scripts/install-standalone-drill.py 存在', (A / 'scripts/install-standalone-drill.py').exists())
+ok('演练 scripts/load-drill.py 存在', (A / 'scripts/load-drill.py').exists())
+ok('演练 scripts/pm2-drill.py 存在', (A / 'scripts/pm2-drill.py').exists())
+ok('演练 scripts/pg-redis-drill.py 存在', (A / 'scripts/pg-redis-drill.py').exists())
+ok('备份加密脚本 scripts/backup-vault.mjs 存在', (A.parent / 'scripts' / 'backup-vault.mjs').exists())
+ok('server.js 认 PM2 的 pm_exec_path（否则 online 但不 listen）',
+   'process.env.pm_exec_path' in server)
+ok('server.js 收口 PG/Redis 句柄（await store/state.close）',
+   'await store.close()' in server and 'typeof state.close' in server)
+pg = txt('src/store/pg-adapter.js')
+ok('PG appendEvent 真写 events 表', 'INSERT INTO events' in pg)
+ok('PG 有 close() 收口连接池', 'async close()' in pg)
 ok('冒烟 tests/smoke.mjs 存在', (A / 'tests/smoke.mjs').exists())
 ok('租户闸单测存在', (A / 'tests/tenant-guard.test.mjs').exists())
 forbidden = ['CENTRAL_URL','MASTER_SERVER_URL','UPSTREAM_CLOUD_URL','CROSS_CLOUD_CONTROL','CLOUD_CONTROL_BASE']

@@ -76,15 +76,21 @@ export async function build({ port, host } = {}) {
       scheduler.stop(); gateway.close();
       await new Promise((r) => httpServer.close(r));
       await app.close();
-      // 真库句柄在进程退出时收口（WAL 落盘）；内存实现无 close 方法。
-      if (typeof store.close === 'function') store.close();
+      // 真库句柄在进程退出时收口（WAL 落盘 / PG 连接池 / Redis 客户端），
+      // 内存实现无 close 方法。store 与 state 可能是两个对象（PG + Redis），都要关。
+      if (store && typeof store.close === 'function') await store.close();
+      if (state && state !== store && typeof state.close === 'function') await state.close();
     },
   };
 }
 
-// 直接运行时才监听（被测试 import 时不自动起）
-const isDirect = process.argv[1]
-  && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+// 直接运行时才监听（被测试 import 时不自动起）。
+// ⚠️ PM2 fork 模式下 argv[1] 是 pm2 的 ProcessContainerFork.js，不是本文件；
+//    只认 argv[1] 会让进程显示 online 却从不 listen（本批实测到的真缺陷）。
+//    PM2 会把真实入口写进 env.pm_exec_path，故两个判据取或。
+const SELF = fileURLToPath(import.meta.url);
+const isDirect = (process.argv[1] && SELF === resolve(process.argv[1]))
+  || (process.env.pm_exec_path && SELF === resolve(process.env.pm_exec_path));
 if (isDirect) {
   build().catch((e) => { console.error('[admin-server] 启动失败：', e); process.exit(1); });
 }

@@ -267,15 +267,92 @@ PG（配了 DSN 且连上） → SQLite（默认真库） → Memory（打不开
 3. 备份加密、异地、定时器与保留策略。
 4. 他线 UI 收口后，产品前端对接 `/api/dev/*`。
 
+
+### 第六批（2026-11-15 · 用户 m30600「五项未验证」点单）
+
+把上一批结尾列的五个「未验证」逐条做成**可复跑的演练**，全部在隔离端口 / 隔离目录 / 隔离服务实例里跑，
+不碰现役 8788、不重启任何在跑服务、不注册任何生产计划任务。过程中抓到并修掉 2 个真缺陷。
+
+#### 【改动清单】
+
+| 文件 | 动作 | 内容 |
+|---|---|---|
+| `src/server.js` | 改 | **修真缺陷**：PM2 fork 模式下 `process.argv[1]` 是 pm2 的 `ProcessContainerFork.js`，原 `isDirect` 判据恒 false ⇒ 进程 status=online 却从不 listen（PM2 演练首跑抓到：端口 10 秒内始终不响应）。补 `process.env.pm_exec_path` 判据。另 `close()` 改 `await store.close()` + `await state.close()` |
+| `src/store/pg-adapter.js` | 改 | **修真缺陷**：`appendEvent` 原为 `await this.q('SELECT 1')` 空转、`listEvents` 恒 `[]` ⇒ 一配 `ADMIN_PG_DSN` 就等于审计全丢。改为真写 `events` 表 + 同 SQLite 的「倒序取 N 再正序返回」+ 保留 20000 条；新增 `async close()` |
+| `src/store/schema.sql` | +26 行 | 补 `events` 表（`seq BIGSERIAL` / `at BIGINT` / `school_id` / `class_id` / `kind` / `payload JSONB`）+ 三索引；六表定义一个字节没动 |
+| `src/store/redis-adapter.js` | +7 行 | 补 `async close()`：`quit()` 失败再 `disconnect()` |
+| `scripts/backup-vault.mjs` | 新增 255 行 | 备份加密 + 异地副本 + 定时语义。零第三方依赖（`node:crypto` 的 scrypt + AES-256-GCM）；`.vault` = 一行 JSON header（无明文，只含盐/iv/tag/摘要）+ 密文；`--remote-dir` 与 `--sink <esm>` 两种投递；`--schedule/--cycles/--interval-ms` 只演练定时**语义**，不注册 Windows 计划任务 / PM2 cron / systemd timer |
+| `scripts/backup-vault-drill.py` | 新增 | 33 条断言：加密→异地→解密字节回读、与明文备份脚本接得上、错口令 / 篡改密文 / **改 header 摘要** 三种失败、缺口令拒绝且不回落默认值、可插拔 sink、保留策略 |
+| `scripts/install-standalone-drill.py` | 新增 | 29 条断言：从 **git HEAD blob** 重建安装树（不带他线 WIP）→ 叠加本批 4 文件 → `.env` 强随机令牌 → `start.py --check --strict` → 起服 → 写业务 → 热备份 → 删库 → 快照恢复 → 重启回读 |
+| `scripts/load-drill.py` | 新增 | 21 条断言：60 班 × 5 台 = 300 设备、32 并发、三阶段共 960 请求；断言零 5xx、只读 SQL 每次看到 300 行、审计里 `local-token` 与 `dev:query` 各 ≥300 |
+| `scripts/pm2-drill.py` | 新增 | 21 条断言：pm2@7.1.2 装进 `_demo/_pm2_home`（不进仓库依赖）、`PM2_HOME` 隔离、start/jlist/restart/日志/delete/kill 全链，断言 `/health` 真 200 |
+| `scripts/pg-redis-drill.py` | 新增 | 33 条断言：隔离 PG(25432) + 隔离 Memurai(26379) → `tests/class-apply-pg.test.mjs` 真跑 → PG+Redis 同时接管 → 裸 RESP 查 `online`/`heartbeat` → `psql` 直查设备行与 `events` 行 → STRICT 坏 PG 拒绝启动 / 非 STRICT 回落 SQLite |
+| `scripts/check-deployment.py` | 18→27 条 | 补：五个演练脚本存在、`pm_exec_path` 判据在、`await store/state.close()` 在、PG `appendEvent` 真写 `events`、PG 有 `close()` |
+| `package.json` | +5 scripts | `test:install` / `test:load` / `test:pm2` / `test:pgredis` / `test:vault` |
+| 本 README 本章节 | — | 加减归档 |
+
+#### 【行为差异】
+
+- **PM2 下终于真的监听**：此前 `pm2 start` 后进程 `online`、日志正常、端口不响应 —— 是判据 bug，不是 PM2 配置问题。
+- **配了 PG 不再丢审计**：`events` 表落地，`GET /api/events` 的 `local-token` 审计能用 `psql` 直查到真行（不是看接口自证）。
+- **备份可加密可离机**：`backup.mjs` 出明文快照 → `backup-vault.mjs` 加密成 `.vault` → 投本地别的目录或自定义 sink。密钥只从 env / 口令文件读，**没有默认口令**，缺了就拒绝执行。
+- **定时只是演练语义**：`--schedule` 在进程内串行跑 N 个周期，进程退出即停。生产真定时仍由学校自己的计划任务 / cron 决定，这批故意不接管。
+
+#### 【验证证据】
+
+| 项 | 结果 |
+|---|---|
+| 备份加密 | `python scripts/backup-vault-drill.py` → **VAULT PASS 33 / FAIL 0** |
+| 并发压测 | `python scripts/load-drill.py` → **LOAD PASS 21 / FAIL 0**；960 请求 p50=59.0ms p95=76.8ms max=80.4ms；阶段耗时 班 0.07s / 设备 0.29s / 令牌 0.67s / SQL 0.59s |
+| PM2 | `python scripts/pm2-drill.py` → **PM2 PASS 21 / FAIL 0**（修 `pm_exec_path` 前是 19/2） |
+| PG + Redis 真链路 | `python scripts/pg-redis-drill.py` → **PGR PASS 33 / FAIL 0**；含 `class-apply-pg.test.mjs` 真跑 exit 0 |
+| 真机独立装一份 | `python scripts/install-standalone-drill.py` → **INSTALL PASS 29 / FAIL 0** |
+| 回归 | `npm test` **59 项 / 58 pass / 0 fail / 1 skip**；`smoke.mjs` **33/0**；`check-deployment.py` **27/0**；`standalone-drill.py` **20/0** |
+| 反向验证 | A 去掉 `pm_exec_path` 判据 → PM2 19/2 红；B `appendEvent` 改回空转 → PGR 31/2 红；C 去掉 `plainSha256` 校验 → VAULT 30/3 红；三者 `try/finally` 按字节恢复后全绿 |
+
+**抓到并同轮修掉的 2 个真缺陷**
+
+1. **PM2 下 online 但不监听**（`src/server.js`）：`argv[1]` 在 pm2 fork 容器里是 `ProcessContainerFork.js`，`isDirect` 恒 false。补 `pm_exec_path` 后 `/health` 才 200 —— 「配置看起来对、进程看起来活、服务实际不可用」，只有真起一次 PM2 才暴露。
+2. **PG 后端审计静默全丢**（`src/store/pg-adapter.js`）：`appendEvent` 是 `SELECT 1` 空转、`listEvents` 恒 `[]`。补真 `events` 写入后 `psql` 能查到 `local-token` 行。
+
+**演练本身踩到并写进脚本注释的三个坑**
+
+- **`pg_ctl` 不能用 PIPE 收输出**：它 fork 的 `postgres` 继承 stdout/stderr，`subprocess.run(capture_output=True)` 会一直等 —— 必须重定向到文件（`run_pgctl()` 就是干这个的）。
+- **Redis 在线态是 fire-and-forget**：`registry.addAgent` 调 `state.setOnline` 但没 `await`；下线时 `removeAgent` 会 `setOnline(uid, null)` ⇒ `hdel online`。断言必须在**连接存活期间**轮询 `HGET`，先跑完客户端再查永远为空。
+- **`start.py` 是父进程、node 是子进程**：只 `terminate()` 父进程会留下 node 继续持有 `admin.db`，Windows 上表现为删库 `WinError 32`。改 `taskkill /T /F` 整棵树收掉 + 删除带重试窗口。
+
+#### 【未验证 / 已知边界（如实）】
+
+- **生产 8788 与现役被控端仍未重启**（AGENTS §2 铁律 4）：本批全部在隔离实例完成。
+- **PG 主键与静态令牌回落的交点**：`devices` 表主键是裸 `id`（`UNIQUE(school_id,id)` 只是附加唯一），静态令牌注册时 `schoolId` 回落 `tn_default`；若该 uid 已属别的租户，`ON CONFLICT(school_id,id)` 不匹配、`DO UPDATE` 走不到，**行不会被改写也不会新增**。演练里如实断言「只有一行、且没被改成别的租户」并打印 `[note]`。这是既有两条策略的交点，不是本批引入；消除它要先定「同一 uid 能否跨租户」——那是产品裁决。
+- **备份没加密到对象存储**：`--sink` 只是接口，仓库没有 S3/OSS 实现；也没有真定时器接管。
+- **并发压测是单机单进程**：960 请求 / 32 并发 / p95 77ms 只代表本机 SQLite，不代表几百台真机经公网 RTT 的表现。
+- **PM2 只验单实例 fork**：多实例需先把连接注册表搬到 Redis，`instances: 1` 是刻意约束。
+- **PG/Redis 演练跑完即停**：隔离库与进程在脚本结束时清掉、不留常驻；重跑约 2-3 分钟。
+
+#### 【下一步（待点单）】
+
+1. 按 `stelarith-deploy` SOP 重启生产 8788 与本批涉及的端侧（需点单 + 停机窗口）。
+2. 决定「同一 uid 能否跨租户」：影响 PG 主键设计与静态令牌回落语义。
+3. `--sink` 接真对象存储（需先选型与凭据）。
+4. 他线 UI 收口后由产品前端对接 `/api/dev/*`。
+
 ## 七、未验证 / 边界
 
-- **PG / Redis 真库链路未验**：本机未装服务，`PgStore` / `RedisState` 只做了
-  `node --check` 与 import 冒烟，没有真连库跑 SQL。`STORE_STRICT=1` 的拒绝启动
-  路径：`scripts/start.py --check --strict` 已实测无生产令牌 exit 2；真库打不开的运行时分支仍未造坏盘实测。
-- **PM2 未装**：`ecosystem.config.cjs` 是可直接用的配置，未实跑 `pm2 start`。
+- ~~**PG / Redis 真库链路未验**~~ **已收口（第六批）**：`scripts/pg-redis-drill.py` 在隔离 PG 25432 +
+  隔离 Memurai 26379 上真跑 33/0，含 `tests/class-apply-pg.test.mjs`、裸 RESP 查在线态、`psql` 直查
+  `devices`/`events` 行、`STORE_STRICT=1` 坏 PG 拒绝启动、非 STRICT 回落 SQLite。
+- ~~**PM2 未装**~~ **已收口（第六批）**：`scripts/pm2-drill.py` 21/0，实跑 start/jlist/restart/delete/kill，
+  并由此抓到「online 但不 listen」的 `isDirect` 判据缺陷。
+- ~~**PTY/WS 长稳压测未做**~~ **部分收口（第六批）**：`scripts/load-drill.py` 21/0（60 班 / 300 设备 /
+  32 并发 / 960 请求 / p95 77ms），但仍是单机单进程，不代表几百台真机经公网 RTT。
+- **同一 uid 能否跨租户仍未定**：PG `devices` 主键是裸 `id`，静态令牌注册回落 `tn_default`；
+  uid 已属别的租户时既不改写也不新增（演练打印 `[note]` 如实标出）。这是产品裁决，不是代码 bug。
 - **设备票 verifier 未注入**：`setTicketVerifier(fn)` 是运行期接口，现役被控端用
   静态令牌即可握手；站点短票据接入需单独落地。
 - **真 H264 隧道未接**：现役 H264 走 `/ws/tunnel` 与 TCP 闪传，本服务只保证
   信令 WS 上的二进制帧零拷贝透传；隧道链路需按裁决后续单独评估。
 - **未接公网**：无 ingress / cloudflared 规则变更，仅本机 8855 可访。
-- **PTY/WS 长稳压测未做**：60 间教室 / 几百台设备是设计目标，未做并发压测。
+- **备份加密只到本地 / 自定义 sink**：`scripts/backup-vault.mjs` 用 scrypt + AES-256-GCM 加密并支持
+  `--remote-dir` / `--sink <esm>`，但仓库里没有 S3/OSS 实现，也不注册任何定时器（`--schedule`
+  只在进程内演练周期语义）。生产定时仍归学校自己的计划任务。

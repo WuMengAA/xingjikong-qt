@@ -156,7 +156,28 @@ export class PgStore extends StoreAdapter {
   async getHeartbeat() { return 0; }
   async blacklistToken() { throw new Error('PgStore: 黑名单请用 state'); }
   async isTokenBlacklisted() { return false; }
-  async appendEvent(entry) { await this.q('SELECT 1'); return entry; }  // 审计走 events 表（后续扩）
-  async listEvents() { return []; }
+  // ── 审计事件（★ 本批补真实现：此前是 'SELECT 1' 空转，配了 PG 就等于审计全丢）──
+  async appendEvent(entry) {
+    const e = entry || {};
+    await this.q('INSERT INTO events(at,school_id,class_id,kind,payload) VALUES($1,$2,$3,$4,$5)',
+      [Date.now(),
+       String(e.schoolId == null ? (e.school_id == null ? '' : e.school_id) : e.schoolId),
+       String(e.classId == null ? (e.class_id == null ? '' : e.classId) : e.classId),
+       String(e.kind || ''), JSON.stringify(e)]);
+    // 只留最近 20000 条，与 SQLite 版同口径。
+    await this.q('DELETE FROM events WHERE seq <= (SELECT COALESCE(MAX(seq),0)-20000 FROM events)');
+    return e;
+  }
+  /** 与 SQLite 同语义：倒序取 N 条再正序返回（旧 -> 新）。 */
+  async listEvents(limit = 100) {
+    const n = Math.max(1, Math.min(Number(limit) || 100, 5000));
+    const rows = await this.q(
+      'SELECT at,payload FROM (SELECT at,payload,seq FROM events ORDER BY seq DESC LIMIT $1) t ORDER BY t.seq ASC',
+      [n]);
+    return rows.map((r) => ({ at: Number(r.at), ...(r.payload || {}) }));
+  }
+  async close() {
+    if (this.pool) { try { await this.pool.end(); } catch { /* 已关 */ } this.pool = null; }
+  }
   kind() { return 'postgresql'; }
 }
