@@ -64,6 +64,65 @@ def cmd_init(args) -> int:
     return 0
 
 
+def cmd_setup(args) -> int:
+    """打印初始化路径。与「初始化」页同一个真源 —— 哪个先做都一致。"""
+    from . import setup as setupmod
+    st = setupmod.status()
+    print("初始化：完成 %d / %d" % (st["done"], st["total"]))
+    for s in st["steps"]:
+        mark = "[完成]" if s["done"] else "[待办]"
+        print("  %s %s  %s" % (mark, s["title"], s["evidence"]))
+        if not s["done"] and s["fix"]:
+            print("        怎么过：%s" % s["fix"])
+    print("")
+    for n in st["notes"]:
+        print("· " + n)
+    return 0 if st["ok"] else 1
+
+
+def cmd_enroll(args) -> int:
+    """签发 / 列出 / 作废 / 核销接入凭证（不打开控制台也能干这些）。"""
+    from . import pairing as pmod
+    from . import config as cfgmod
+    op = getattr(args, "op", "") or "list"
+    if op == "issue":
+        item = pmod.issue(args.label or "未命名", args.kind or pmod.KIND_DEVICE,
+                          args.uses, args.ttl, args.note or "")
+        print("已签发：%s  （%s，可用 %s）" % (
+            item["code"], item["label"],
+            "不限次" if item["maxUses"] <= 0 else "%d 次" % item["maxUses"]))
+        if item["expiresAt"]:
+            print("有效期至：%s" % item["expiresAt"])
+        cfg = cfgmod.load()
+        base = str((cfg.get("network") or {}).get("publicBase") or "")
+        if not base:
+            print("⚠ 对外地址还没配：装机包下载会被拒绝（先 init --public-base 或在控制台填）")
+        return 0
+    if op == "revoke":
+        r = pmod.revoke(args.id or "", args.reason or "cli")
+        print(r["message"])
+        return 0 if r["ok"] else 1
+    if op == "consume":
+        r = pmod.consume(args.code or "", args.uid or "", args.note or "")
+        print(r["reason"])
+        return 0 if r["ok"] else 1
+    items = pmod.listing()
+    if not items:
+        print("还没有签发过任何凭证。签发：supercloud enroll issue --label \"高一(3)班\"")
+        return 0
+    print("%-8s %-16s %-18s %-6s %-6s" % ("状态", "凭证码", "标签", "用", "有效期"))
+    for it in items:
+        used = "%d/%s" % (it["used"], "不限" if not it["maxUses"] else it["maxUses"])
+        print("%-8s %-16s %-18s %-6s %-6s" % (
+            it["status"], it["code"], it["label"], used,
+            it["expiresAt"] or "不过期"))
+    s = pmod.summary()
+    print("")
+    print("共 %d 张：可用 %d / 用完 %d / 过期 %d / 作废 %d；已核销设备 %d 台" % (
+        s["total"], s["active"], s["usedup"], s["expired"], s["revoked"], s["devices"]))
+    return 0
+
+
 def cmd_doctor(args) -> int:
     cfg = _cfg()
     r = doctormod.run(cfg)
@@ -205,6 +264,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--console-port", type=int, default=0, help="控制台端口，默认 8798")
     p.set_defaults(func=cmd_init)
 
+    p = sub.add_parser("setup", help="初始化路径：五步各自完成没、还差什么")
+    p.set_defaults(func=cmd_setup)
+
     p = sub.add_parser("doctor", help="体检：缺什么、冲突在哪、每项怎么修")
     p.set_defaults(func=cmd_doctor)
 
@@ -222,6 +284,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_status)
     p = sub.add_parser("probe", help="健康探测（端口 / 公开端点 / 鉴权门 / 令牌）")
     p.set_defaults(func=cmd_probe)
+    p = sub.add_parser("enroll", help="接入凭证：签发 / 列出 / 作废 / 核销")
+    p.add_argument("op", nargs="?", default="list",
+                   choices=["list", "issue", "revoke", "consume"], help="默认 list")
+    p.add_argument("--label", default="", help="写给自己看的标签")
+    p.add_argument("--kind", default="device", choices=["device", "batch"])
+    p.add_argument("--uses", type=int, default=1, help="可用次数，0=不限")
+    p.add_argument("--ttl", type=int, default=72, help="有效期小时，0=不过期")
+    p.add_argument("--note", default="")
+    p.add_argument("--code", default="")
+    p.add_argument("--uid", default="")
+    p.add_argument("--id", default="")
+    p.add_argument("--reason", default="")
+    p.set_defaults(func=cmd_enroll)
+
     p = sub.add_parser("backup", help="立即备份一次")
     p.add_argument("--plain", action="store_true", help="不加密，只打 zip")
     p.set_defaults(func=cmd_backup)

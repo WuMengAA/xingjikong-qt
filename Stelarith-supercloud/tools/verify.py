@@ -101,6 +101,30 @@ def main():
     ok("包内云端源码", (pkg / "app" / "src" / "index.js").exists())
     ok("包内 ws 依赖", (pkg / "app" / "node_modules" / "ws" / "package.json").exists())
     ok("包内备份加密工具", (pkg / "app" / "scripts" / "backup-vault.mjs").exists())
+    # 白板包的存在性断言：这三样"不该有"的东西，带出去就是事故
+    man_path = pkg / "manifest.json"
+    try:
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+    except Exception:
+        man = {}
+    blank = bool(man.get("blank"))
+    if blank:
+        ok("白板包不带内部文档", not (pkg / "app" / "docs").exists())
+        ok("白板包不带我方 OTA 历史", not (pkg / "app" / "ota-builds.json").exists())
+        _ota = json.loads((pkg / "app" / "ota.json").read_text(encoding="utf-8"))
+        ok("白板包的 OTA 清单是空的",
+           (_ota.get("products") or {}).get("agent", {}).get("latest") is None)
+        ok("白板包不带任何安装包",
+           not any((pkg / "app" / "assets" / "pkg").glob("*.exe")) if (pkg / "app" / "assets" / "pkg").exists() else True)
+        # 判据只查"URL 形态"的残留：纯域名出现在 instance.js 的
+        # VENDOR_BASE_RE 里是**功能**（用来拦住厂商地址），不该被擦。
+        _leaks = []
+        for _f in (pkg / "app" / "src").rglob("*"):
+            if _f.is_file() and _f.suffix.lower() in (".js", ".mjs"):
+                for _ln in _f.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if "245959623" in _ln and ("http://" in _ln or "https://" in _ln):
+                        _leaks.append(_f.name + ": " + _ln.strip()[:60])
+        ok("白板包的源码里没有指向我们域名的 URL", not _leaks, _leaks[:3])
     if FAILS:
         return 1
 
@@ -183,10 +207,101 @@ def main():
         shutil.rmtree(out_dir, ignore_errors=True)
         shutil.rmtree(bad, ignore_errors=True)
 
+    # CLI 与界面必须同一个真源：命令行的 setup 和页面上的五步不能各说各话
+    rc, out, err = run([str(py), str(cli), "setup"])
+    ok("CLI setup 有五步输出", out.count("[完成]") + out.count("[待办]") == 5, out[:200])
+    ok("CLI setup 在未完成时非 0 退出", rc != 0, rc)
+
+    rc, out, err = run([str(py), str(cli), "enroll", "issue", "--label", "CLI", "--uses", "0"])
+    ok("CLI 可签发凭证", rc == 0 and "已签发" in out, out[:150])
+    rc, out, err = run([str(py), str(cli), "enroll"])
+    ok("CLI 可列出凭证", rc == 0 and "CLI" in out, out[:200])
+
     # 数据落位检查：可写数据必须在 data/，不在 app/
     ok("库文件落在 data/", (pkg / "data" / "class-room.db").exists())
     ok("app/ 下没有运行期数据库", not any((pkg / "app").glob("*.db")))
     ok("user-claims 落在 data/", not (pkg / "app" / "user-claims.json").exists())
+
+    # ── 初始化路径 + 接入凭证（白板包的核心闭环）──
+    clog2 = (pkg / "logs" / "console-stdout.log").open("a", encoding="utf-8")
+    proc2 = subprocess.Popen([str(py), str(cli), "serve"], cwd=str(pkg), env=env,
+                             stdout=clog2, stderr=clog2)
+    issued_code = ""
+    try:
+        ok("控制台端口重新监听", wait_port(8798))
+        s, b = http(8798, "/api/super/setup", console_tok)
+        sp = b.get("setup") or {}
+        ok("初始化状态接口 200", s == 200 and sp.get("total") == 5, s)
+        keys = [x.get("key") for x in sp.get("steps") or []]
+        ok("初始化五步齐全", keys == ["site", "address", "tokens", "service", "enroll"], keys)
+        ok("初始化步骤带证据（不是打勾）",
+           all((x.get("evidence") or "") for x in sp.get("steps") or []), sp.get("steps"))
+        ok("未签发凭证时第 5 步未完成",
+           any(x["key"] == "enroll" and not x["done"] for x in sp.get("steps") or []))
+
+        s, b = http(8798, "/api/super/enroll/issue", None, "POST", {"label": "x"})
+        ok("未授权签发被拒（401）", s == 401, s)
+        s, b = http(8798, "/api/super/enroll/issue", console_tok, "POST",
+                    {"label": "验证机", "kind": "device", "maxUses": 1, "ttlHours": 2})
+        item = b.get("item") or {}
+        issued_code = item.get("code") or ""
+        ok("签发凭证成功", s == 200 and b.get("ok") is True, b.get("message"))
+        ok("凭证码是分组形态且无易混字符",
+           len(issued_code.split("-")) == 3 and not any(c in issued_code for c in "O0I1"),
+           issued_code)
+
+        s, b = http(8798, "/api/super/enroll", console_tok)
+        ok("凭证列表含刚签发那张",
+           any(x.get("code") == issued_code for x in b.get("items") or []), s)
+
+        # 装机包下载：这条链路最容易在"文件生成了但编码不对"上翻车
+        s, b = http(8798, "/api/super/enroll/bat?code=%s&uid=TEST-UID" % issued_code, console_tok)
+        ok("装机包可下载", s == 200, s)
+        s2, _ = http(8798, "/api/super/enroll/bat?code=%s&uid=X" % issued_code)
+        ok("装机包无令牌被拒（401）", s2 == 401, s2)
+
+        # 反向验证（真打接口，不是比字符串）：改一个字符就必须查不到
+        bad = issued_code[:-1] + ("A" if issued_code[-1] != "A" else "B")
+        s, b = http(8798, "/api/super/enroll/consume", console_tok, "POST",
+                    {"code": bad, "uid": "TEST-UID"})
+        ok("改一个字符的凭证码核销被拒", s == 409 and b.get("status") == "missing", b.get("reason"))
+        s, b = http(8798, "/api/super/enroll/bat?code=%s&uid=X" % bad, console_tok)
+        ok("改一个字符的凭证码下载 404", s == 404, s)
+
+        # 核销：同一台机器重复装机不该二次扣次数
+        s, b = http(8798, "/api/super/enroll/consume", console_tok, "POST",
+                    {"code": issued_code, "uid": "TEST-UID"})
+        ok("核销成功", s == 200 and b.get("ok") is True, b.get("reason"))
+        s, b = http(8798, "/api/super/enroll/consume", console_tok, "POST",
+                    {"code": issued_code, "uid": "TEST-UID"})
+        ok("同一台机器重复核销不重复扣次数", s == 200 and b.get("repeat") is True, b)
+        s, b = http(8798, "/api/super/enroll/consume", console_tok, "POST",
+                    {"code": issued_code, "uid": "TEST-UID-2"})
+        ok("超出次数后核销被拒", s == 409 and b.get("ok") is False, b.get("reason"))
+
+        s, b = http(8798, "/api/super/setup", console_tok)
+        sp = b.get("setup") or {}
+        ok("真核销之后第 5 步变成已完成",
+           any(x["key"] == "enroll" and x["done"] for x in sp.get("steps") or []),
+           [x for x in sp.get("steps") or [] if x["key"] == "enroll"])
+
+        # 作废：作废后既不能下载也不能核销
+        s, b = http(8798, "/api/super/enroll/revoke", console_tok, "POST",
+                    {"id": item.get("id"), "reason": "验证用"})
+        ok("作废成功", s == 200 and b.get("ok") is True, b.get("message"))
+        s, b = http(8798, "/api/super/enroll/bat?code=%s&uid=X" % issued_code, console_tok)
+        ok("作废后装机包下载被拒（409）", s == 409, s)
+        s, b = http(8798, "/api/super/enroll/consume", console_tok, "POST",
+                    {"code": issued_code, "uid": "TEST-UID-3"})
+        ok("作废后核销被拒", s == 409 and b.get("status") == "revoked", b)
+    finally:
+        proc2.terminate()
+        try:
+            proc2.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            proc2.kill()
+        clog2.close()
+
 
     rc, out, err = run([str(py), str(cli), "stop"])
     ok("stop 成功", rc == 0, out.strip()[:120])

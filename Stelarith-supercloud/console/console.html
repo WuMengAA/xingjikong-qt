@@ -164,6 +164,8 @@ td.mono { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
 
 <nav>
   <button data-page="overview" class="active">总览</button>
+  <button data-page="setup">初始化</button>
+  <button data-page="enroll">接入设备</button>
   <button data-page="network">网络与域名</button>
   <button data-page="tokens">令牌</button>
   <button data-page="backup">备份</button>
@@ -189,6 +191,80 @@ td.mono { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
       <h2>健康探测</h2>
       <div class="sub">端口 / 公开端点 / 鉴权门 / 令牌，四项都过才算正常。</div>
       <div id="probeOut"><div class="sub">点上面的「健康探测」。</div></div>
+    </div>
+  </section>
+
+  <!-- 初始化 -->
+  <section class="page" id="page-setup">
+    <div class="card">
+      <h2>初始化路径</h2>
+      <div class="sub">每一步的「已完成」都是算出来的，不是点出来的。能自证的写「已验证」，证不了的直说要你自己确认。</div>
+      <div id="setupSteps"><div class="sub">加载中…</div></div>
+      <div class="actions">
+        <button class="btn" id="btnSetupRefresh">重新检查</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>首次填写</h2>
+      <div class="sub">只改你填的那几项，其余配置一律不动。填完点保存，令牌会自动补齐。</div>
+      <div class="row">
+        <label><span class="lab">站点名称</span><input type="text" id="s_name" placeholder="实验中学 · 集控" /></label>
+        <label><span class="lab">学校名称（可留空）</span><input type="text" id="s_school" placeholder="实验中学" /></label>
+      </div>
+      <label><span class="lab">对外地址</span><input type="text" id="s_base" placeholder="https://cloud.school-a.edu.cn" />
+        <span class="hint">只能填 协议://主机[:端口]，不要带路径和结尾斜杠。填成官方域名会被判为不通过。</span></label>
+      <div class="row-3">
+        <label><span class="lab">监听地址</span><input type="text" id="s_bindHost" placeholder="0.0.0.0" /></label>
+        <label><span class="lab">主端口</span><input type="number" id="s_bindPort" min="1" max="65535" /></label>
+        <label><span class="lab">控制台端口</span><input type="number" id="s_consolePort" min="1" max="65535" /></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnSetupSave">保存首次配置</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>这一步不替你做的事</h2>
+      <div class="sub" id="setupNotes">加载中…</div>
+    </div>
+  </section>
+
+  <!-- 接入设备 -->
+  <section class="page" id="page-enroll">
+    <div class="card">
+      <h2>签发接入凭证</h2>
+      <div class="sub">凭证＝一次性的接入许可。可以限次、可以设有效期、可以作废；不作废的凭证等于把门一直开着。</div>
+      <div class="row">
+        <label><span class="lab">标签（写给自己看）</span><input type="text" id="e_label" placeholder="高一(3)班 讲台机" /></label>
+        <label><span class="lab">类型</span>
+          <select id="e_kind">
+            <option value="device">单机（一台用一次）</option>
+            <option value="batch">批量（一个班/机房，多次可用）</option>
+          </select></label>
+      </div>
+      <div class="row">
+        <label><span class="lab">可用次数（0=不限）</span><input type="number" id="e_maxUses" min="0" value="1" /></label>
+        <label><span class="lab">有效期（小时，0=不过期）</span><input type="number" id="e_ttl" min="0" value="72" /></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnIssue">签发</button>
+        <button class="btn" id="btnEnrollRefresh">刷新列表</button>
+      </div>
+      <div class="sub" id="enrollSummary"></div>
+    </div>
+    <div class="card">
+      <h2>已签发</h2>
+      <div id="enrollOut"><div class="sub">加载中…</div></div>
+    </div>
+    <div class="card">
+      <h2>一台机器怎么装</h2>
+      <div class="sub">信封里同时有云端地址和设备令牌 —— 它等同钥匙，别放公共盘，别进代码仓库。</div>
+      <table>
+        <tr><th>步骤</th><th>做什么</th></tr>
+        <tr><td>1</td><td>在本页选一张 <b>active</b> 的凭证，点「下载装机包」拿到 bat 与 env</td></tr>
+        <tr><td>2</td><td>把 bat 拷到那台机器上双击；它自己写 agent.env 到 %ProgramData%\Stelarith</td></tr>
+        <tr><td>3</td><td>装被控端安装包并启动；设备上线后回到本页点「刷新列表」，核销次数会 +1</td></tr>
+        <tr><td>4</td><td>凭证用完/过期/作废后，本页状态会立刻变成 usedup / expired / revoked</td></tr>
+      </table>
     </div>
   </section>
 
@@ -703,9 +779,150 @@ td.mono { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
     });
   };
 
+  // ── 初始化 ──
+  function renderSetup(sp) {
+    var out = $('setupSteps');
+    out.innerHTML = '';
+    (sp.steps || []).forEach(function (s, i) {
+      var row = el('div', 'check');
+      var ico = el('div', 'ico ' + (s.done ? 'ok' : 'warn'), s.done ? '✓' : String(i + 1));
+      var body = el('div', 'body');
+      body.appendChild(el('div', 'name', s.title));
+      body.appendChild(el('div', 'detail', s.evidence || ''));
+      if (!s.done && s.fix) body.appendChild(el('div', 'fix', '怎么过：' + s.fix));
+      row.appendChild(ico);
+      row.appendChild(body);
+      out.appendChild(row);
+    });
+    var head = el('div', 'sub',
+      '完成 ' + sp.done + ' / ' + sp.total + (sp.ok ? '　全部通过' : '　下一项：' + sp.firstOpen));
+    out.insertBefore(head, out.firstChild);
+    var notes = $('setupNotes');
+    notes.innerHTML = '';
+    (sp.notes || []).forEach(function (n) {
+      notes.appendChild(el('div', 'detail', '· ' + n));
+    });
+  }
+
+  function loadSetup() {
+    return api('/api/super/setup').then(function (r) {
+      renderSetup(r.setup || {});
+      return r.setup;
+    }).catch(function (e) { toast('初始化状态读不到：' + e.message, 'bad'); });
+  }
+
+  function fillSetupForm() {
+    return api('/api/super/config').then(function (r) {
+      cfgCache = r.config;
+      var n = cfgCache.network || {}, c = cfgCache.console || {}, s = cfgCache.site || {};
+      $('s_name').value = s.name || '';
+      $('s_school').value = s.schoolName || '';
+      $('s_base').value = n.publicBase || '';
+      $('s_bindHost').value = n.bindHost || '';
+      $('s_bindPort').value = n.bindPort || '';
+      $('s_consolePort').value = c.port || '';
+    }).catch(function () {});
+  }
+
+  $('btnSetupRefresh').onclick = function () { loadSetup(); fillSetupForm(); };
+  $('btnSetupSave').onclick = function () {
+    var body = {
+      siteName: $('s_name').value.trim(),
+      schoolName: $('s_school').value.trim(),
+      publicBase: $('s_base').value.trim(),
+      bindHost: $('s_bindHost').value.trim(),
+      bindPort: Number($('s_bindPort').value) || 0,
+      consolePort: Number($('s_consolePort').value) || 0
+    };
+    api('/api/super/setup/apply', { method: 'POST', body: body }).then(function (r) {
+      toast(r.message || '已保存', 'ok');
+      (r.problems || []).forEach(function (p) { toast(p, 'bad'); });
+      renderSetup(r.status || {});
+      fillSetupForm();
+      loadConfig();
+    }).catch(function (e) { toast(e.message, 'bad'); });
+  };
+
+  // ── 接入设备 ──
+  function renderEnroll(r) {
+    var sum = r.summary || {};
+    $('enrollSummary').textContent = '共 ' + (sum.total || 0) + ' 张：可用 ' + (sum.active || 0) +
+      ' / 用完 ' + (sum.usedup || 0) + ' / 过期 ' + (sum.expired || 0) +
+      ' / 作废 ' + (sum.revoked || 0) + '；已核销设备 ' + (sum.devices || 0) + ' 台' +
+      (r.ready ? '' : '　⚠ 对外地址未配置，装机包下载会被拒绝');
+    var out = $('enrollOut');
+    out.innerHTML = '';
+    var items = r.items || [];
+    if (!items.length) {
+      out.appendChild(el('div', 'sub', '还没有签发过任何凭证。'));
+      return;
+    }
+    var table = el('table');
+    var head = el('tr');
+    ['标签', '凭证码', '状态', '用', '有效期', '操作'].forEach(function (h) { head.appendChild(el('th', null, h)); });
+    table.appendChild(head);
+    items.forEach(function (it) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, it.label || '—'));
+      tr.appendChild(el('td', 'mono', it.code || ''));
+      var stTxt = { active: '可用', usedup: '用完', expired: '过期', revoked: '作废' }[it.status] || it.status;
+      tr.appendChild(el('td', null, stTxt));
+      tr.appendChild(el('td', 'mono', it.used + (it.maxUses ? '/' + it.maxUses : '（不限）')));
+      tr.appendChild(el('td', 'mono', it.expiresAt ? it.expiresAt.replace('T', ' ').replace('Z', '') : '不过期'));
+      var td = el('td');
+      if (it.status === 'active') {
+        var a1 = el('a', 'btn');
+        a1.href = '/api/super/enroll/bat?t=' + encodeURIComponent(token) +
+          '&code=' + encodeURIComponent(it.code) + '&uid=';
+        a1.textContent = '装机包';
+        var a2 = el('a', 'btn');
+        a2.href = '/api/super/enroll/env?t=' + encodeURIComponent(token) +
+          '&code=' + encodeURIComponent(it.code) + '&uid=';
+        a2.textContent = 'agent.env';
+        td.appendChild(a1);
+        td.appendChild(a2);
+      }
+      var b = el('button', 'btn danger', it.status === 'revoked' ? '已作废' : '作废');
+      b.disabled = it.status === 'revoked';
+      b.onclick = function () {
+        if (!confirm('作废后这张凭证不能再装机，确定？')) return;
+        api('/api/super/enroll/revoke', { method: 'POST', body: { id: it.id, reason: '控制台手动作废' } })
+          .then(function (x) { toast(x.message, x.ok ? 'ok' : 'bad'); loadEnroll(); })
+          .catch(function (e) { toast(e.message, 'bad'); });
+      };
+      td.appendChild(b);
+      tr.appendChild(td);
+      table.appendChild(tr);
+    });
+    out.appendChild(table);
+  }
+
+  function loadEnroll() {
+    return api('/api/super/enroll').then(renderEnroll)
+      .catch(function (e) { toast('凭证列表读不到：' + e.message, 'bad'); });
+  }
+
+  $('btnEnrollRefresh').onclick = loadEnroll;
+  $('btnIssue').onclick = function () {
+    var body = {
+      label: $('e_label').value.trim(),
+      kind: $('e_kind').value,
+      maxUses: Number($('e_maxUses').value) || 0,
+      ttlHours: Number($('e_ttl').value) || 0
+    };
+    api('/api/super/enroll/issue', { method: 'POST', body: body }).then(function (r) {
+      toast(r.message, 'ok');
+      $('e_label').value = '';
+      loadEnroll();
+    }).catch(function (e) { toast(e.message, 'bad'); });
+  };
+
   // ── 启动 ──
   function refreshAll() {
     refreshStatus().catch(function () { /* 登录失败已经在别处提示 */ });
+    loadSetup();
+    fillSetupForm();
+    loadEnroll();
     loadConfig().catch(function () {});
     loadBackups().catch(function () {});
     loadLog('cloud');

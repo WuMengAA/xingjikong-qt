@@ -26,6 +26,9 @@ from . import backup as backupmod
 from . import doctor as doctormod
 from . import proc as procmod
 from . import secrets as sec
+from . import setup as setupmod
+from . import pairing as pairingmod
+from . import instance_urls as iumod
 
 
 def _same(a: str, b: str) -> bool:
@@ -72,6 +75,20 @@ class Handler(BaseHTTPRequestHandler):
         if not expect:
             return False
         return _same(got, expect)
+
+    def _auth_ok_q(self) -> bool:
+        """下载链接用的鉴权：浏览器点 <a download> 发不出自定义头，所以容忍 ?t= 令牌。
+
+        为什么可以接受：控制台默认只听 127.0.0.1，且这两个下载本身已经在
+        令牌保护的页面后面；把令牌放进 URL 的代价是它会进浏览器历史，
+        所以只给这两个导出端点用，其余端点一律只认请求头。
+        """
+        if self._auth_ok():
+            return True
+        q = parse_qs(urlparse(self.path).query)
+        got = (q.get("t") or [""])[0]
+        expect = str(cfgmod.load().get("tokens", {}).get("consoleToken") or "")
+        return bool(expect) and _same(got, expect)
 
     def _body(self) -> dict:
         try:
@@ -193,6 +210,66 @@ class Handler(BaseHTTPRequestHandler):
             })
             return
 
+        if p == "/api/super/setup":
+            if not self._auth_ok():
+                self._json(401, {"ok": False, "error": "需要控制台令牌"})
+                return
+            self._json(200, {"ok": True, "setup": setupmod.status()})
+            return
+
+        if p == "/api/super/enroll":
+            if not self._auth_ok():
+                self._json(401, {"ok": False, "error": "需要控制台令牌"})
+                return
+            cfg = cfgmod.load()
+            self._json(200, {
+                "ok": True,
+                "items": pairingmod.listing(),
+                "summary": pairingmod.summary(),
+                # 装机信封需要云端地址与设备令牌；地址没配就直说缺什么，不生成半张信封
+                "ready": bool(iumod.normalize_base(str((cfg.get("network") or {}).get("publicBase") or ""))),
+                "publicBase": str((cfg.get("network") or {}).get("publicBase") or ""),
+            })
+            return
+
+        if p in ("/api/super/enroll/env", "/api/super/enroll/bat"):
+            # 下载端点：浏览器 <a download> 发不出自定义头，走 ?t= 令牌
+            if not self._auth_ok_q():
+                self._json(401, {"ok": False, "error": "需要控制台令牌（?t= 或 x-console-token）"})
+                return
+            q = parse_qs(u.query)
+            code = (q.get("code") or [""])[0]
+            uid = (q.get("uid") or [""])[0]
+            cfg = cfgmod.load()
+            item, st = pairingmod.find(code)
+            if item is None:
+                self._json(404, {"ok": False, "error": "凭证不存在"})
+                return
+            if st != "active":
+                self._json(409, {"ok": False, "error": "凭证状态是 %s，不能用于装机" % st})
+                return
+            base = iumod.normalize_base(str((cfg.get("network") or {}).get("publicBase") or ""))
+            if not base:
+                self._json(409, {"ok": False, "error": "对外地址未配置：先填 network.publicBase，否则信封里的地址是空的"})
+                return
+            payload = pairingmod.join_payload(cfg, item["code"])
+            if p.endswith("/env"):
+                body = pairingmod.env_text(payload, uid).encode("utf-8")
+                name = "agent.env"
+                ctype = "text/plain; charset=utf-8"
+            else:
+                body = pairingmod.install_bat(payload, uid).encode("ascii", "replace")
+                name = "install-agent-%s.bat" % (uid or "device")
+                ctype = "application/octet-stream"
+            self.send_response(200)
+            self.send_header("content-type", ctype)
+            self.send_header("content-length", str(len(body)))
+            self.send_header("content-disposition", 'attachment; filename="%s"' % name)
+            self.send_header("cache-control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         self._json(404, {"ok": False, "error": "未知路径 %s" % p})
 
     def do_POST(self):
@@ -228,6 +305,54 @@ class Handler(BaseHTTPRequestHandler):
             cfgmod.write_env_file(cur)
             self._json(200, {"ok": True, "tokens": cur["tokens"],
                              "message": "四把令牌已重新生成；设备令牌变了，所有教室机需重新下发"})
+            return
+
+        if p == "/api/super/setup/apply":
+            body = self._body()
+            r = setupmod.apply_bootstrap(
+                site_name=str(body.get("siteName") or ""),
+                school_name=str(body.get("schoolName") or ""),
+                public_base=str(body.get("publicBase") or ""),
+                bind_host=str(body.get("bindHost") or ""),
+                bind_port=int(body.get("bindPort") or 0),
+                console_port=int(body.get("consolePort") or 0),
+            )
+            r["message"] = "已保存" + ("：" + "、".join(r.get("changed") or []) if r.get("changed") else "（没有改动）")
+            self._json(200, r)
+            return
+
+        if p == "/api/super/enroll/issue":
+            body = self._body()
+            try:
+                max_uses = int(body.get("maxUses") or 0)
+            except (TypeError, ValueError):
+                max_uses = 0
+            try:
+                ttl_hours = int(body.get("ttlHours") or 0)
+            except (TypeError, ValueError):
+                ttl_hours = 0
+            item = pairingmod.issue(
+                label=str(body.get("label") or ""),
+                kind=str(body.get("kind") or pairingmod.KIND_DEVICE),
+                max_uses=max_uses,
+                ttl_hours=ttl_hours,
+                note=str(body.get("note") or ""),
+            )
+            self._json(200, {"ok": True, "item": item,
+                             "message": "已签发 %s（%s）" % (item["code"], item["label"])})
+            return
+
+        if p == "/api/super/enroll/revoke":
+            body = self._body()
+            self._json(200, pairingmod.revoke(str(body.get("id") or ""), str(body.get("reason") or "")))
+            return
+
+        if p == "/api/super/enroll/consume":
+            # 供安装端点调用（这里也暴露成 HTTP，便于批量装机的脚本化）
+            body = self._body()
+            r = pairingmod.consume(str(body.get("code") or ""), str(body.get("uid") or ""),
+                                   str(body.get("note") or ""))
+            self._json(200 if r.get("ok") else 409, r)
             return
 
         if p == "/api/super/action":

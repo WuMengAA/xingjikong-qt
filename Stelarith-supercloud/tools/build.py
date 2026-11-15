@@ -24,6 +24,11 @@ CLOUD = REPO / "Stelarith-cloud"
 DIST = PKG / "dist"
 
 # 从云端复制什么（白名单，避免把他线 WIP 与运行时数据带进发行包）
+# 白板模式（--blank）：交出去的是「一套能自己搭起来的系统」，不是我们的实例。
+# 差别只有三件：不带内部 docs、不带我们的 OTA 历史清单、把厂商域名从脚本文案里换掉。
+# 注意 src/ 必须带 —— Node 直接跑源码，没有可剥离的编译产物；
+# 所谓「不开源我们的数据与包体」，指的是 data/、assets/pkg 里的安装包、
+# 以及 ota-builds.json 这种带我们发版记录的运行期数据，而不是运行代码本身。
 CLOUD_DIRS = ("src", "docs")
 CLOUD_FILES = ("package.json", "README.md")
 CLOUD_ASSET_SUBS = ("provision",)   # assets 下只带装机脚本，不带 1GB 安装包
@@ -122,10 +127,11 @@ def stage_node(out: Path, node_src: Path) -> None:
     log("拷 node.exe（%.1f MB）" % (dst.stat().st_size / 1048576))
 
 
-def stage_cloud(out: Path) -> None:
+def stage_cloud(out: Path, blank: bool = False) -> None:
     app = out / "app"
     total = 0
-    for d in CLOUD_DIRS:
+    dirs = tuple(d for d in CLOUD_DIRS if not (blank and d == "docs"))
+    for d in dirs:
         src = CLOUD / d
         if not src.exists():
             log("警告：缺 %s" % src)
@@ -146,6 +152,10 @@ def stage_cloud(out: Path) -> None:
             n = copy_tree(src, app / "assets" / sub)
             log("  app/assets/%s：%d 文件" % (sub, n))
             total += n
+    if blank:
+        # 白板包不能让装机脚本里带着我们的域名当默认值：
+        # 那会让别人照抄一份直接把设备接到我们这套云端上。
+        total += _scrub_vendor(app / "assets")
     # 备份加密工具：build 时一并带上，否则包内 encrypt=true 会静默退化成明文 zip
     vault_src = REPO / "scripts" / "backup-vault.mjs"
     if vault_src.exists():
@@ -156,14 +166,110 @@ def stage_cloud(out: Path) -> None:
     else:
         log("警告：缺 scripts/backup-vault.mjs，包内加密备份将不可用")
 
-    for json_name in ("ota.json", "ota-stable.json", "ota-alpha.json", "ota-beta.json", "ota-rc.json"):
-        src = CLOUD / json_name
-        if src.exists():
-            (app / json_name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, app / json_name)
+    if blank:
+        # 白板包：OTA 清单必须是空的。照抄我们的 ota.json 会让别人那套设备的
+        # 被控端自动更新到**我们的**发行版 —— 那不是白板，那是把我们的产线接给别人。
+        for json_name in ("ota.json", "ota-stable.json", "ota-alpha.json",
+                          "ota-beta.json", "ota-rc.json"):
+            write_empty_ota(app / json_name)
             total += 1
+        log("  OTA 清单：已置空（白板包不带我们的发版记录）")
+        if blank_voicehub(app / "src" / "voicehub-sources.js"):
+            log("  外部广播站默认地址：已改为占位符")
+        total += _scrub_vendor(app / "src")
+        blank_readme(app)
+    else:
+        for json_name in ("ota.json", "ota-stable.json", "ota-alpha.json", "ota-beta.json", "ota-rc.json"):
+            src = CLOUD / json_name
+            if src.exists():
+                (app / json_name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, app / json_name)
+                total += 1
     log("app/ 共 %d 个文件" % total)
 
+
+BLANK_README = (PKG / "launcher" / "BLANK-README.md").read_text(encoding="utf-8")
+
+VENDOR_HOST = "245959623.xyz"
+BLANK_PLACEHOLDER = "https://your-domain.example"
+
+
+def _scrub_vendor(root: Path) -> int:
+    """把脚本/文档里残留的厂商域名换成占位符。返回改动文件数。
+
+    只动文本文件里**明确的 URL 面**，不改代码逻辑：白板包要能跑起来，
+    只是不该把别人默认指回我们这套云端。
+    """
+    n = 0
+    if not root.exists():
+        return 0
+    for f in root.rglob("*"):
+        if not f.is_file() or f.suffix.lower() not in (".ps1", ".bat", ".cmd", ".txt", ".md", ".json", ".js", ".mjs"):
+            continue
+        try:
+            raw = f.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if VENDOR_HOST not in raw:
+            continue
+        # 一次性把任何「带协议的我们域名」（含子域）都换掉。
+        # 只认带协议的形态：instance.js 里 VENDOR_BASE_RE 的纯域名是**功能**
+        # （用来拦住别人填我们的地址），换掉就把这道闸也拆了。
+        import re as _re
+        raw2 = _re.sub(r"https?://[A-Za-z0-9.\-]*" + _re.escape(VENDOR_HOST),
+                       BLANK_PLACEHOLDER, raw)
+        if raw2 == raw:
+            continue
+        f.write_text(raw2, encoding="utf-8", newline="")
+        n += 1
+    if n:
+        log("  厂商域名擦除：%d 个文件" % n)
+    return n
+
+
+def write_empty_ota(path: Path) -> None:
+    """写一份「没有任何版本」的 OTA 清单。
+
+    形状必须与云端 ota.js 读的一致（products 里每项含 latest），
+    否则云端会因为字段缺失报错，表现为 /api/public/ota 500。
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = {
+        "schema": 1,
+        "generatedBy": "supercloud blank package",
+        "products": {
+            "agent": {"latest": None},
+            "viewer": {"latest": None},
+        },
+    }
+    path.write_text(json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def blank_voicehub(path: Path) -> bool:
+    """白板包把「外部广播站」的默认地址换成占位符。
+
+    为什么必须换：voicehub-sources.js 里默认主源是 Netlify、备源是我方
+    music 子域。白板包交出去之后，别人那套实例的「正在播放 / 点歌」会
+    默认把请求打到我们的服务上 —— 既不礼貌，也会让对方的对账对不上。
+    换成占位符后拉取会失败并显示 unknown，这是**未配置**的诚实表现。
+    """
+    if not path.exists():
+        return False
+    raw = path.read_text(encoding="utf-8")
+    a = "export const PRIMARY_BASE = " + "'https://voicehub-2026.netlify.app';"
+    b = "export const FALLBACK_BASE = " + "'https://music.245959623.xyz';"
+    if a not in raw and b not in raw:
+        return False
+    raw = raw.replace(a, "export const PRIMARY_BASE = " + "'https://your-music.example';")
+    raw = raw.replace(b, "export const FALLBACK_BASE = " + "'';")
+    path.write_text(raw, encoding="utf-8", newline="")
+    return True
+
+
+def blank_readme(out: Path) -> None:
+    """白板包自带的说明。我们那份 README 里写满了我方域名与拓扑，不该随包出去。"""
+    body = BLANK_README
+    (out / "README.md").write_text(body, encoding="utf-8", newline="\n")
 
 def stage_deps(out: Path) -> None:
     """只装 ws。用 npm --prefix 装到目标，不拷开发机那一坨。"""
@@ -223,6 +329,8 @@ def main() -> int:
     ap.add_argument("--skip-python", action="store_true", help="不带 Python 运行时")
     ap.add_argument("--zip", action="store_true", help="组装完同时压 zip")
     ap.add_argument("--name", default="stelarith-supercloud", help="输出目录名")
+    ap.add_argument("--blank", action="store_true",
+                    help="白板模式：不带内部文档/我们的 OTA 历史/厂商域名，供别人自建")
     args = ap.parse_args()
 
     node_src = Path(args.node)
@@ -239,7 +347,7 @@ def main() -> int:
     rmtree(out)
     out.mkdir(parents=True, exist_ok=True)
 
-    stage_cloud(out)
+    stage_cloud(out, blank=args.blank)
     stage_deps(out)
     stage_self(out)
     stage_node(out, node_src)
@@ -251,6 +359,7 @@ def main() -> int:
         (out / d).mkdir(parents=True, exist_ok=True)
 
     write_manifest(out, {
+        "blank": bool(args.blank),
         "builtAt": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
         "nodeVersion": subprocess.run([str(node_src), "-v"], capture_output=True,
                                       text=True).stdout.strip(),
