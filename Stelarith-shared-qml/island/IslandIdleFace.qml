@@ -13,7 +13,7 @@ Item {
     property var  th: null
     property bool idle: true
     property int  unread: 0
-    property string className: ""   // 班级显示名（星集控右侧）
+    property string className: ""   // 班级显示名（island 右侧）
     /** 组件槽：默认本件自取（见 _slotsNow），外部喂则优先。
      *  [{id,icon,text,sub,accent,wide}] — 隐藏哪个由 C++ 决策，QML 不过滤（§10.9）。 */
     property var slots: []
@@ -71,15 +71,15 @@ Item {
             color: face.th ? face.th.fg : "#FAFAFA"
             Text {
                 anchors.centerIn: parent
-                text: "星"
+                text: "i"   // 2026-11-16 m01464：收起态品牌「星」→ island 的「i」（原文件 200 行红线，注释不另起行）
                 color: face.th ? face.th.bg : "#1E1E1E"
-                font.pixelSize: 10
+                font.pixelSize: 11
                 font.weight: Font.Medium
             }
         }
         Text {
             height: 16; verticalAlignment: Text.AlignVCenter
-            text: "星集控"
+            text: "island"
             color: face.th ? face.th.fg : "#FAFAFA"
             font.pixelSize: face.th ? face.th.fsBody : 13
             font.weight: Font.Medium
