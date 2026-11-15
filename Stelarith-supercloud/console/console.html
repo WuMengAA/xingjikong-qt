@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星集控 · 超级云端控制台</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --panel: #171b21;
+  --panel-2: #1d2229;
+  --line: #262c34;
+  --text: #e6e9ee;
+  --text-dim: #9aa4b2;
+  --text-faint: #6b7480;
+  --accent: #2fb8c6;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --bad: #f85149;
+  --radius: 10px;
+  --gap: 16px;
+  --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px; height: 56px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  flex: none;
+}
+header .brand { font-weight: 600; letter-spacing: .3px; }
+header .brand span { color: var(--accent); }
+header .spacer { flex: 1; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--panel-2); font-size: 12px; color: var(--text-dim);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); }
+.dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(63,185,80,.15); }
+.dot.off { background: var(--bad); }
+
+nav {
+  display: flex; gap: 4px; padding: 0 20px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  flex: none;
+}
+nav button {
+  background: none; border: none; color: var(--text-dim);
+  padding: 10px 14px; cursor: pointer; font-size: 13px;
+  border-bottom: 2px solid transparent; font-family: inherit;
+}
+nav button:hover { color: var(--text); }
+nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+main { flex: 1; overflow: auto; padding: 20px; }
+.page { display: none; max-width: 1100px; margin: 0 auto; }
+.page.active { display: block; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; margin-bottom: var(--gap);
+}
+.card h2 {
+  margin: 0 0 4px; font-size: 15px; font-weight: 600;
+}
+.card .sub { color: var(--text-faint); font-size: 12px; margin-bottom: 14px; }
+
+label { display: block; margin-bottom: 12px; }
+label .lab { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+label .hint { display: block; font-size: 11px; color: var(--text-faint); margin-top: 3px; }
+input[type=text], input[type=number], input[type=password], select {
+  width: 100%; padding: 8px 10px; font-family: inherit; font-size: 13px;
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input[type=checkbox] { width: auto; margin-right: 6px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+button.btn {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel-2); color: var(--text); cursor: pointer;
+  font-family: inherit; font-size: 13px;
+}
+button.btn:hover { border-color: var(--accent); }
+button.btn.primary { background: var(--accent); color: #06222a; border-color: var(--accent); font-weight: 600; }
+button.btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+button.btn:disabled { opacity: .45; cursor: not-allowed; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+
+pre.log {
+  background: #0b0e11; border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.5;
+  color: #c8d0da; max-height: 460px; overflow: auto; margin: 0;
+  white-space: pre-wrap; word-break: break-all;
+}
+.kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 14px; font-size: 13px; }
+.kv .k { color: var(--text-faint); }
+.kv .v { font-family: var(--mono); word-break: break-all; }
+
+.check { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.check:last-child { border-bottom: none; }
+.check .ico { flex: none; width: 16px; text-align: center; font-weight: 700; }
+.check .ico.ok { color: var(--ok); }
+.check .ico.warn { color: var(--warn); }
+.check .ico.bad { color: var(--bad); }
+.check .body { flex: 1; min-width: 0; }
+.check .name { font-size: 13px; }
+.check .detail { color: var(--text-dim); font-size: 12px; word-break: break-all; }
+.check .fix { color: var(--warn); font-size: 12px; margin-top: 2px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--text-faint); font-weight: 500; font-size: 12px; }
+td.mono { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+
+#login {
+  position: fixed; inset: 0; background: rgba(8,10,13,.92);
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+#login .box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 26px 28px; width: 380px;
+}
+#login h1 { margin: 0 0 6px; font-size: 17px; }
+#login p { margin: 0 0 18px; color: var(--text-faint); font-size: 12px; }
+#login .err { color: var(--bad); font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast .t {
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px; border-radius: 8px; font-size: 13px;
+  max-width: 420px; box-shadow: 0 6px 24px rgba(0,0,0,.4);
+}
+.toast .t.bad { border-left-color: var(--bad); }
+.toast .t.ok { border-left-color: var(--ok); }
+.hide { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">星集控 · <span>超级云端</span></div>
+  <div class="pill"><span class="dot" id="dotCloud"></span><span id="txtCloud">云端状态未知</span></div>
+  <div class="pill"><span id="txtPort">—</span></div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnLock">锁定</button>
+</header>
+
+<nav>
+  <button data-page="overview" class="active">总览</button>
+  <button data-page="network">网络与域名</button>
+  <button data-page="tokens">令牌</button>
+  <button data-page="backup">备份</button>
+  <button data-page="logs">日志</button>
+  <button data-page="doctor">体检</button>
+</nav>
+
+<main>
+  <!-- 总览 -->
+  <section class="page active" id="page-overview">
+    <div class="card">
+      <h2>运行状态</h2>
+      <div class="sub">这里显示的是"服务真的能回应"，不是"进程还在"。</div>
+      <div class="kv" id="kvStatus"></div>
+      <div class="actions">
+        <button class="btn primary" data-act="restart">重启云端</button>
+        <button class="btn" data-act="start">启动</button>
+        <button class="btn danger" data-act="stop">停止</button>
+        <button class="btn" id="btnProbe">健康探测</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>健康探测</h2>
+      <div class="sub">端口 / 公开端点 / 鉴权门 / 令牌，四项都过才算正常。</div>
+      <div id="probeOut"><div class="sub">点上面的「健康探测」。</div></div>
+    </div>
+  </section>
+
+  <!-- 网络 -->
+  <section class="page" id="page-network">
+    <div class="card">
+      <h2>监听与对外地址</h2>
+      <div class="sub">「绑在哪」和「别人怎么访问你」是两件事，分开填。反代/隧道时它们不一样。</div>
+      <div class="row">
+        <label>
+          <span class="lab">监听地址 bindHost</span>
+          <input type="text" id="f_bindHost" placeholder="0.0.0.0" />
+          <span class="hint">0.0.0.0 = 本机所有网卡；127.0.0.1 = 只本机</span>
+        </label>
+        <label>
+          <span class="lab">监听端口 bindPort</span>
+          <input type="number" id="f_bindPort" min="1" max="65535" placeholder="8788" />
+        </label>
+      </div>
+      <label>
+        <span class="lab">对外地址 publicBase</span>
+        <input type="text" id="f_publicBase" placeholder="https://cloud.your-school.edu.cn" />
+        <span class="hint">装机包与 OTA 里的地址由它派生。留空会拒绝生成装机包——这是刻意的。</span>
+      </label>
+      <label>
+        <input type="checkbox" id="f_behindProxy" />
+        <span style="font-size:13px">在反向代理 / 隧道后面</span>
+        <span class="hint">勾上后信任 X-Forwarded-* 头，用于取真实来源地址</span>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>闪传中继</h2>
+      <div class="sub">UDP / TCP 中继与主服务分开占端口；不需要可以关掉。</div>
+      <div class="row-3">
+        <label>
+          <span class="lab">UDP 端口</span>
+          <input type="number" id="f_udpPort" min="1" max="65535" />
+        </label>
+        <label>
+          <span class="lab">TCP 端口</span>
+          <input type="number" id="f_tcpPort" min="1" max="65535" />
+        </label>
+        <label>
+          <span class="lab">控制台端口</span>
+          <input type="number" id="f_consolePort" min="1" max="65535" />
+          <span class="hint">改完要重开控制台进程</span>
+        </label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="f_udpEnabled" /><span style="font-size:13px">启用 UDP 中继</span></label>
+        <label><input type="checkbox" id="f_tcpEnabled" /><span style="font-size:13px">启用 TCP 中继</span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>站点信息</h2>
+      <div class="row">
+        <label><span class="lab">实例名称</span><input type="text" id="f_siteName" /></label>
+        <label><span class="lab">学校名称</span><input type="text" id="f_schoolName" /></label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btnSaveNetwork">保存</button>
+      <button class="btn" id="btnApply">保存并重启云端</button>
+    </div>
+  </section>
+
+  <!-- 令牌 -->
+  <section class="page" id="page-tokens">
+    <div class="card">
+      <h2>四把令牌</h2>
+      <div class="sub">四把用途不同、互不复用。打码显示，点「显示」看明文。</div>
+      <div class="kv" id="kvTokens"></div>
+      <div class="actions">
+        <button class="btn" id="btnReveal">显示明文</button>
+        <button class="btn danger" id="btnRegen">重新生成（会打乱现有部署）</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>怎么用</h2>
+      <table>
+        <tr><th>令牌</th><th>填到哪里</th></tr>
+        <tr><td>设备令牌</td><td class="mono">教室端 agent.env 的 STE_QT_WS_TOKEN</td></tr>
+        <tr><td>管理端令牌</td><td class="mono">管理端桌面程序；控制台手敲登录</td></tr>
+        <tr><td>票据密钥</td><td class="mono">站点 .env 与云端必须完全相同；同时用作备份加密口令</td></tr>
+        <tr><td>控制台令牌</td><td class="mono">本页登录用</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 备份 -->
+  <section class="page" id="page-backup">
+    <div class="card">
+      <h2>立即备份</h2>
+      <div class="sub">把 data/ 下的库与流水打包加密；可再复制一份到另一块盘。</div>
+      <div class="row">
+        <label><span class="lab">异地副本目录（留空=只留本地）</span>
+          <input type="text" id="f_remoteDir" placeholder="D:\\StelarithBackup 或 \\\\nas\\share" /></label>
+        <label><span class="lab">保留份数</span><input type="number" id="f_keep" min="1" max="999" /></label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="f_encrypt" /><span style="font-size:13px">加密（推荐）</span></label>
+        <label><span class="lab">自动备份间隔（分钟，0=关）</span><input type="number" id="f_intervalMinutes" min="0" /></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnBackupNow">立即备份</button>
+        <button class="btn" id="btnSaveBackup">保存备份设置</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>本次会备份什么</h2>
+      <div id="invOut"><div class="sub">加载中…</div></div>
+    </div>
+    <div class="card">
+      <h2>已有备份</h2>
+      <div id="bakOut"><div class="sub">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 日志 -->
+  <section class="page" id="page-logs">
+    <div class="card">
+      <h2>日志</h2>
+      <div class="actions" style="margin-bottom:12px">
+        <button class="btn" data-log="cloud">服务日志</button>
+        <button class="btn" data-log="error">错误日志</button>
+        <button class="btn" data-log="console">控制台日志</button>
+        <button class="btn" data-log="backup">备份日志</button>
+        <button class="btn" id="btnLogRefresh">刷新</button>
+      </div>
+      <pre class="log" id="logOut">（选一个日志）</pre>
+    </div>
+  </section>
+
+  <!-- 体检 -->
+  <section class="page" id="page-doctor">
+    <div class="card">
+      <h2>体检</h2>
+      <div class="sub">把"为什么起不来"变成一张能照着改的清单。</div>
+      <div class="actions" style="margin-bottom:12px">
+        <button class="btn primary" id="btnDoctor">重新体检</button>
+      </div>
+      <div id="doctorOut"><div class="sub">点上面的「重新体检」。</div></div>
+    </div>
+  </section>
+</main>
+
+<div id="login">
+  <div class="box">
+    <h1>星集控 · 超级云端</h1>
+    <p>请输入控制台令牌（在 config/supercloud.json 的 tokens.consoleToken）</p>
+    <label>
+      <span class="lab">控制台令牌</span>
+      <input type="password" id="loginToken" autocomplete="off" />
+    </label>
+    <div class="actions"><button class="btn primary" id="btnLogin" style="width:100%">进入</button></div>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var TOKEN_KEY = 'supercloud.token';
+  var token = sessionStorage.getItem(TOKEN_KEY) || '';
+  var cfgCache = null;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function toast(msg, kind) {
+    var t = el('div', 't ' + (kind || ''), msg);
+    $('toast').appendChild(t);
+    setTimeout(function () { t.remove(); }, 4200);
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'x-console-token': token }, opts.headers || {});
+    if (opts.body && typeof opts.body !== 'string') {
+      opts.headers['content-type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    return fetch(path, opts).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+
+  // ── 登录 ──
+  function showLogin(msg) {
+    $('login').classList.remove('hide');
+    $('loginErr').textContent = msg || '';
+    setTimeout(function () { $('loginToken').focus(); }, 30);
+  }
+  function hideLogin() { $('login').classList.add('hide'); }
+  $('btnLogin').onclick = function () {
+    var v = $('loginToken').value.trim();
+    if (!v) { $('loginErr').textContent = '请填令牌'; return; }
+    token = v;
+    api('/api/super/status').then(function () {
+      sessionStorage.setItem(TOKEN_KEY, token);
+      hideLogin();
+      refreshAll();
+    }).catch(function (e) {
+      token = '';
+      $('loginErr').textContent = '令牌不对：' + e.message;
+    });
+  };
+  $('loginToken').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('btnLogin').click();
+  });
+  $('btnLock').onclick = function () {
+    sessionStorage.removeItem(TOKEN_KEY);
+    token = '';
+    showLogin('已锁定');
+  };
+
+  // ── 导航 ──
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) {
+        x.classList.toggle('active', x === b);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.page'), function (p) {
+        p.classList.toggle('active', p.id === 'page-' + b.dataset.page);
+      });
+    };
+  });
+
+  // ── 总览 ──
+  function renderStatus(st) {
+    var c = st.cloud || {};
+    $('dotCloud').className = 'dot ' + (c.running ? 'on' : 'off');
+    $('txtCloud').textContent = c.running ? ('云端运行中 pid=' + c.pid) : '云端未运行';
+    $('txtPort').textContent = '端口 ' + ((st.network && st.network.bindPort) || '—');
+    var kv = $('kvStatus');
+    kv.innerHTML = '';
+    var rows = [
+      ['运行', c.running ? '是' : '否'],
+      ['进程 pid', c.pid || '—'],
+      ['启动时间', c.startedAt || '—'],
+      ['监听端口', c.bindPort || '—'],
+      ['对外地址', (st.network && st.network.publicBase) || '（未配置）'],
+      ['控制台', 'http://' + ((st.console && st.console.bindHost) || '127.0.0.1') + ':' + ((st.console && st.console.port) || '—') + '/'],
+      ['安装根目录', st.root || '—'],
+      ['版本', st.version || '—']
+    ];
+    rows.forEach(function (r) {
+      kv.appendChild(el('div', 'k', r[0]));
+      kv.appendChild(el('div', 'v', String(r[1])));
+    });
+    (st.warnings || []).forEach(function (w) { toast(w, 'bad'); });
+  }
+
+  function refreshStatus() {
+    return api('/api/super/status').then(renderStatus);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (b) {
+    b.onclick = function () {
+      var act = b.dataset.act;
+      if (act === 'stop' && !confirm('确定停止云端服务？正在连的设备会断开。')) return;
+      b.disabled = true;
+      api('/api/super/action', { method: 'POST', body: { action: act } })
+        .then(function (r) { toast(r.message, r.ok ? 'ok' : 'bad'); setTimeout(refreshStatus, 900); })
+        .catch(function (e) { toast(e.message, 'bad'); })
+        .then(function () { b.disabled = false; });
+    };
+  });
+
+  $('btnProbe').onclick = function () {
+    $('probeOut').innerHTML = '';
+    $('probeOut').appendChild(el('div', 'sub', '探测中…'));
+    api('/api/super/probe').then(function (r) {
+      var box = $('probeOut');
+      box.innerHTML = '';
+      (r.checks || []).concat(r.relay || []).forEach(function (c) {
+        box.appendChild(checkRow(c.ok, c.name, c.detail, ''));
+      });
+      box.appendChild(el('div', 'sub', '结果：' + (r.ok ? '正常' : '异常') + '（' + r.elapsedMs + ' ms）'));
+    }).catch(function (e) {
+      $('probeOut').innerHTML = '';
+      $('probeOut').appendChild(el('div', 'sub', '探测失败：' + e.message));
+    });
+  };
+
+  function checkRow(ok, name, detail, fix) {
+    var row = el('div', 'check');
+    row.appendChild(el('div', 'ico ' + (ok ? 'ok' : 'bad'), ok ? '✓' : '✗'));
+    var body = el('div', 'body');
+    body.appendChild(el('div', 'name', name));
+    if (detail) body.appendChild(el('div', 'detail', detail));
+    if (fix) body.appendChild(el('div', 'fix', '修法：' + fix));
+    row.appendChild(body);
+    return row;
+  }
+
+  // ── 网络页 ──
+  function loadConfig() {
+    return api('/api/super/config').then(function (r) {
+      cfgCache = r.config;
+      var n = cfgCache.network || {}, relay = cfgCache.relay || {}, con = cfgCache.console || {};
+      $('f_bindHost').value = n.bindHost || '';
+      $('f_bindPort').value = n.bindPort || '';
+      $('f_publicBase').value = n.publicBase || '';
+      $('f_behindProxy').checked = !!n.behindProxy;
+      $('f_udpPort').value = relay.udpPort || '';
+      $('f_tcpPort').value = relay.tcpPort || '';
+      $('f_udpEnabled').checked = relay.udpEnabled !== false;
+      $('f_tcpEnabled').checked = relay.tcpEnabled !== false;
+      $('f_consolePort').value = con.port || '';
+      $('f_siteName').value = (cfgCache.site && cfgCache.site.name) || '';
+      $('f_schoolName').value = (cfgCache.site && cfgCache.site.schoolName) || '';
+      var b = cfgCache.backup || {};
+      $('f_remoteDir').value = b.remoteDir || '';
+      $('f_keep').value = b.keep || 30;
+      $('f_encrypt').checked = b.encrypt !== false;
+      $('f_intervalMinutes').value = b.intervalMinutes == null ? 360 : b.intervalMinutes;
+      renderTokens(cfgCache.tokens || {}, false);
+    });
+  }
+
+  function collectNetwork() {
+    return {
+      site: { name: $('f_siteName').value, schoolName: $('f_schoolName').value },
+      network: {
+        bindHost: $('f_bindHost').value.trim(),
+        bindPort: Number($('f_bindPort').value),
+        publicBase: $('f_publicBase').value.trim().replace(/\/+$/, ''),
+        behindProxy: $('f_behindProxy').checked
+      },
+      relay: {
+        udpPort: Number($('f_udpPort').value),
+        tcpPort: Number($('f_tcpPort').value),
+        udpEnabled: $('f_udpEnabled').checked,
+        tcpEnabled: $('f_tcpEnabled').checked
+      },
+      console: { port: Number($('f_consolePort').value) }
+    };
+  }
+
+  function saveConfig(body, label) {
+    return api('/api/super/config', { method: 'POST', body: { config: body } }).then(function (r) {
+      toast(r.message || '已保存', 'ok');
+      if (r.problems && r.problems.length) {
+        r.problems.forEach(function (p) { toast(p, 'bad'); });
+      }
+      return loadConfig();
+    }).catch(function (e) { toast(e.message, 'bad'); });
+  }
+
+  $('btnSaveNetwork').onclick = function () { saveConfig(collectNetwork(), '网络'); };
+  $('btnApply').onclick = function () {
+    var body = collectNetwork();
+    saveConfig(body, '网络').then(function () {
+      return api('/api/super/action', { method: 'POST', body: { action: 'apply' } });
+    }).then(function (r) {
+      toast(r.message, r.ok ? 'ok' : 'bad');
+      setTimeout(refreshStatus, 1200);
+    }).catch(function (e) { toast(e.message, 'bad'); });
+  };
+
+  // ── 令牌页 ──
+  var revealed = false;
+  function renderTokens(toks, reveal) {
+    var kv = $('kvTokens');
+    kv.innerHTML = '';
+    var meta = {
+      deviceToken: '教室端 agent.env 的 STE_QT_WS_TOKEN',
+      adminToken: '管理端桌面程序 / 控制台手敲登录',
+      ticketSecret: '站点与云端共用；也是备份加密口令',
+      consoleToken: '控制台登录令牌'
+    };
+    Object.keys(meta).forEach(function (k) {
+      kv.appendChild(el('div', 'k', k));
+      kv.appendChild(el('div', 'v', reveal ? (toks[k] || '（空）') : (toks[k] || '（空）')));
+    });
+    Array.prototype.forEach.call(kv.querySelectorAll('.v'), function (v, i) { void i; });
+  }
+  $('btnReveal').onclick = function () {
+    revealed = !revealed;
+    $('btnReveal').textContent = revealed ? '隐藏' : '显示明文';
+    loadConfig().then(function () {
+      var kv = $('kvTokens');
+      var vals = kv.querySelectorAll('.v');
+      var keys = ['deviceToken', 'adminToken', 'ticketSecret', 'consoleToken'];
+      keys.forEach(function (k, i) {
+        vals[i].textContent = revealed ? (cfgCache.tokens[k] || '（空）') : (cfgCache.tokens[k] || '（空）');
+      });
+    });
+  };
+  $('btnRegen').onclick = function () {
+    if (!confirm('重新生成会让现有部署全部失效：教室端连不上、管理端登不进。确定？')) return;
+    api('/api/super/tokens', { method: 'POST', body: {} }).then(function (r) {
+      toast(r.message, 'ok');
+      revealed = true;
+      loadConfig();
+    }).catch(function (e) { toast(e.message, 'bad'); });
+  };
+
+  // ── 备份页 ──
+  function loadBackups() {
+    return api('/api/super/backups').then(function (r) {
+      var inv = $('invOut');
+      inv.innerHTML = '';
+      if (!r.inventory.length) {
+        inv.appendChild(el('div', 'sub', 'data/ 里还没有可备份的文件'));
+      } else {
+        var t = el('table');
+        t.innerHTML = '<tr><th>文件</th><th>大小</th></tr>';
+        r.inventory.forEach(function (it) {
+          var tr = el('tr');
+          tr.appendChild(el('td', 'mono', it.name));
+          tr.appendChild(el('td', '', (it.bytes / 1024).toFixed(1) + ' KB'));
+          t.appendChild(tr);
+        });
+        inv.appendChild(t);
+      }
+      var out = $('bakOut');
+      out.innerHTML = '';
+      if (!r.items.length) {
+        out.appendChild(el('div', 'sub', '还没有备份'));
+      } else {
+        var t2 = el('table');
+        t2.innerHTML = '<tr><th>文件</th><th>大小</th><th>时间</th></tr>';
+        r.items.forEach(function (it) {
+          var tr = el('tr');
+          tr.appendChild(el('td', 'mono', it.name));
+          tr.appendChild(el('td', '', (it.bytes / 1024).toFixed(1) + ' KB'));
+          tr.appendChild(el('td', 'mono', it.mtime));
+          t2.appendChild(tr);
+        });
+        out.appendChild(t2);
+      }
+    });
+  }
+  $('btnBackupNow').onclick = function () {
+    var b = $('btnBackupNow');
+    b.disabled = true;
+    toast('备份中…');
+    api('/api/super/action', { method: 'POST', body: { action: 'backup' } })
+      .then(function (r) {
+        toast(r.message, r.ok ? 'ok' : 'bad');
+        if (r.vault) toast('产物：' + r.vault);
+        if (r.remote) toast('副本：' + r.remote);
+        return loadBackups();
+      })
+      .catch(function (e) { toast(e.message, 'bad'); })
+      .then(function () { b.disabled = false; });
+  };
+  $('btnSaveBackup').onclick = function () {
+    saveConfig({
+      backup: {
+        remoteDir: $('f_remoteDir').value.trim(),
+        keep: Number($('f_keep').value),
+        encrypt: $('f_encrypt').checked,
+        intervalMinutes: Number($('f_intervalMinutes').value)
+      }
+    }, '备份');
+  };
+
+  // ── 日志页 ──
+  var curLog = 'cloud';
+  function loadLog(which) {
+    curLog = which || curLog;
+    api('/api/super/log?file=' + encodeURIComponent(curLog) + '&lines=300').then(function (r) {
+      $('logOut').textContent = r.text || '（空）';
+      $('logOut').scrollTop = $('logOut').scrollHeight;
+    }).catch(function (e) {
+      $('logOut').textContent = '读取失败：' + e.message;
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-log]'), function (b) {
+    b.onclick = function () { loadLog(b.dataset.log); };
+  });
+  $('btnLogRefresh').onclick = function () { loadLog(); };
+
+  // ── 体检页 ──
+  $('btnDoctor').onclick = function () {
+    var out = $('doctorOut');
+    out.innerHTML = '';
+    out.appendChild(el('div', 'sub', '体检中…'));
+    api('/api/super/doctor').then(function (r) {
+      out.innerHTML = '';
+      r.checks.forEach(function (c) {
+        var levelCls = c.level === 'error' ? 'bad' : (c.level === 'warn' ? 'warn' : 'ok');
+        var row = el('div', 'check');
+        row.appendChild(el('div', 'ico ' + levelCls,
+          c.level === 'error' ? '✗' : (c.level === 'warn' ? '!' : '✓')));
+        var body = el('div', 'body');
+        body.appendChild(el('div', 'name', c.name));
+        body.appendChild(el('div', 'detail', c.detail));
+        if (c.fix && c.level !== 'info') body.appendChild(el('div', 'fix', '修法：' + c.fix));
+        row.appendChild(body);
+        out.appendChild(row);
+      });
+      out.appendChild(el('div', 'sub',
+        '结论：' + (r.ok ? '可用' : '有问题') + '（错误 ' + r.errors + ' / 警告 ' + r.warnings + '）'));
+    }).catch(function (e) {
+      out.innerHTML = '';
+      out.appendChild(el('div', 'sub', '体检失败：' + e.message));
+    });
+  };
+
+  // ── 启动 ──
+  function refreshAll() {
+    refreshStatus().catch(function () { /* 登录失败已经在别处提示 */ });
+    loadConfig().catch(function () {});
+    loadBackups().catch(function () {});
+    loadLog('cloud');
+  }
+
+  if (token) {
+    api('/api/super/status').then(function () {
+      hideLogin();
+      refreshAll();
+    }).catch(function () {
+      token = '';
+      sessionStorage.removeItem(TOKEN_KEY);
+      showLogin('');
+    });
+  } else {
+    showLogin('');
+  }
+
+  setInterval(function () {
+    if (token) refreshStatus().catch(function () {});
+  }, 5000);
+})();
+</script>
+</body>
+</html>

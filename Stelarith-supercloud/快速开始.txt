@@ -1,0 +1,24 @@
+星集控 · 超级云端 —— 三步跑起来
+
+1) 双击  launcher\初始化.vbs
+   会建好 config/ data/ logs/ 并生成四把随机令牌。
+
+2) 双击  launcher\启动控制台.vbs
+   浏览器会自动打开 http://127.0.0.1:8798/
+   控制台令牌在 config\supercloud.json 的 tokens.consoleToken
+
+3) 在控制台「网络与域名」页填「对外地址」，点「保存并重启云端」
+   例如  https://cloud.你的学校域名
+
+---
+
+打不开？双击  launcher\体检.vbs  它会告诉你缺什么、哪冲突、怎么改。
+
+端口：
+  8788  云端主服务
+  8789  UDP 闪传中继
+  8790  TCP 闪传中继
+  8798  控制台
+
+更多见 README.md
+

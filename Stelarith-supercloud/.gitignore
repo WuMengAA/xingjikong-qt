@@ -1,0 +1,17 @@
+# 只在运行期存在，绝不入库
+dist/
+config/*.json
+config/*.env
+data/*
+logs/*
+backups/*
+certs/*
+__pycache__/
+*.pyc
+
+# 但保住目录骨架
+!config/.gitkeep
+!data/.gitkeep
+!logs/.gitkeep
+!backups/.gitkeep
+!certs/.gitkeep
