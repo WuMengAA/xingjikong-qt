@@ -45,7 +45,13 @@ export function defaultDbDir() {
     ? (isAbsolute(process.env.ADMIN_DB_DIR) ? process.env.ADMIN_DB_DIR : resolve(SERVER_ROOT, process.env.ADMIN_DB_DIR))
     : join(SERVER_ROOT, 'data');
 }
-export function defaultBackupDir() { return join(defaultDbDir(), 'backups'); }
+/** 热备份目录：可由 ADMIN_DB_BACKUP_DIR 独立指定；默认 <dbDir>/backups。
+ *  相对路径按 <admin-server> 根解析，和 defaultDbDir() 同口径。 */
+export function defaultBackupDir() {
+  const v = process.env.ADMIN_DB_BACKUP_DIR;
+  if (!v) return join(defaultDbDir(), 'backups');
+  return isAbsolute(v) ? v : resolve(SERVER_ROOT, v);
+}
 
 /** 是否处在「测试进程」上下文：是则用内存库，绝不碰真库。 */
 function isTestProcess() {

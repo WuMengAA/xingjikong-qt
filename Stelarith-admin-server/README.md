@@ -175,7 +175,10 @@ PG（配了 DSN 且连上） → SQLite（默认真库） → Memory（打不开
 
 | 项 | 命令 / 结果 |
 |---|---|
-| 全量单测 | `npm test` → **53 项 / 52 pass / 0 fail / 1 skip**（原 45 + 新增 7 + 集成 1） |
+| 全量单测 | `npm test` → **59 项 / 58 pass / 0 fail / 1 skip**（原 53 + 租户闸 6） |
+| 端到端冒烟 | `node tests/smoke.mjs` → **33 通过 / 0 失败**（此前 27/3 的三条欠账本批收口） |
+| 独立部署自检 | `python scripts/check-deployment.py` → **18 通过 / 0 失败**；`python scripts/start.py --check --strict` 在无生产令牌时按预期 **exit 2** |
+| 独立部署演练 | `python scripts/standalone-drill.py` → **20 通过 / 0 失败**：真实进程 + 文件库 + 异库反向 + 同库重启不丢 + 默认备份目录 + 热备份 + 删库恢复 + 恢复后 integrity ok |
 | 真 HTTP 集成 | `tests/dev-console.test.mjs` → **1/1 PASS**：鉴权（401/403）、meta/schema/stats/health、表浏览租户过滤、8 类写/多语句 SQL 拦截、JSON 形状还原、热备份、**关服务→重开→HTTP 回读磁盘行** |
 | 适配器探针 | 35 条断言全绿：全契约往返、复合 ON CONFLICT、bind 改绑、事件落库、7 种写拦截、VACUUM INTO、**重启不丢** |
 | 反向验证 | SQLite `before=true after=true` vs Memory `before=true after=false` ⇒ **PASS**（证明「重启不丢」不是恒真断言） |
@@ -188,7 +191,7 @@ PG（配了 DSN 且连上） → SQLite（默认真库） → Memory（打不开
 2. **Redis 接管后审计全丢**：业务写的是 `state.appendEvent`，而 `RedisState` 没有事件方法 ⇒ 一配 `ADMIN_REDIS_URL` 就 TypeError、事件丢失。新增 `delegateEventMethods()` 把审计拨回结构化真库（Redis 只管实时态），并单测覆盖。
 3. **门禁 cwd 假红**：3 个门禁从 `scripts/` 目录跑会因相对路径 ENOENT 报红；从**根仓根**跑全绿（112/0、59/0、97/0）。是跑法问题，不是代码回归。
 
-**与改动无关的既有欠账（如实登记，不碰他线）**：`smoke.mjs` 27 通过 / 3 失败（OTA `latest:null`、教师 JWT 两条 401）。用 `ADMIN_DB_DISABLE=1` 退回旧 MemoryStore 默认，3 条失败**逐字相同** ⇒ 非本批引入。`test-change-contract` / `test-file-size` 的红灯全是基线之后的历史提交与他线超限文件，本批无新增违规；新文件最大 418 行 < 600 红线。
+**既有欠账收口（2026-11-15 第五批）**：`smoke.mjs` 原 27/3 的三条失败已逐条查清并修掉 —— ① OTA 断言写错字段名（真源码 `gateway/auth.js:59-64` 与端侧 `ota_update.cpp:111-118` 读的是 `latestVersion/updateUrl/updateSha256/updateNotes/updateMandatory`，不是 `latest`）；② 教师 JWT 两条 401 是冒烟没给 `ADMIN_JWT_SECRET`；③ 顺带抓到 `body.schoolId` 跨租户被静默改写成 A 校（非越权写，但违反 fail-closed），新增 `rbac/tenant-guard.js` preHandler 闸。`test-change-contract` / `test-file-size` 的红灯仍是基线之后的历史提交与他线超限文件，与本批无关。
 
 #### 【未验证】
 
@@ -196,7 +199,7 @@ PG（配了 DSN 且连上） → SQLite（默认真库） → Memory（打不开
 - **PG / Redis 真链路仍未验**：本机未装服务，`delegateEventMethods` 只做了纯函数单测，没有真连 Redis 跑一遍。
 - **并发压测未做**：WAL 单写多读是设计前提，未做 60 间教室 / 几百台设备的并发写入实测。
 - **库文件可被本机任何进程直接改写**：这是单机部署的物理事实，本后台不假装提供了数据库级访问控制；要真正的多用户隔离需上 PG + 独立账号。
-- **备份未做恢复演练**：只验了 `VACUUM INTO` 出文件且非空，未做「删库→用快照恢复」。
+- ~~备份未做恢复演练~~ **已收口**：`scripts/standalone-drill.py` 真做「热备份 → 删 admin.db/-wal/-shm → 快照放回 → 重启 → HTTP 回读 → integrity ok」，20/0。
 
 #### 开发者后台 API 一览（纯后端，UI 由产品前端自行对接）
 
@@ -215,11 +218,60 @@ PG（配了 DSN 且连上） → SQLite（默认真库） → Memory（打不开
 
 行业依据（设计取舍，非装饰）：**纵深防御**对应 PostgreSQL 的只读副本 + `SET TRANSACTION READ ONLY`；**VACUUM INTO** 对应 `pg_basebackup` 的单机形态；**复合主键带租户列**是「隔离靠表结构，不靠调用方自觉」；**在线态不落盘**对应 ftop 的 `unavailable, never zero` —— 没有读数就说没有，不编一个 0。
 
+### 第五批（2026-11-15 · 用户点单「你把后端搞好先」）
+
+把「搞好」收敛成一句可验证的话：**后端能在隔离实例里独立起、关键链路实测通、已知失败有明确结论**。不换栈、不重写、不产 HTML、不碰生产 8788、全程 Python 读写与校验（m30311）。
+
+#### 【改动清单】
+
+| 文件 | 动作 | 内容 |
+|---|---|---|
+| `src/rbac/tenant-guard.js` | 新增 28 行 | `tenantGuard(req)` 纯函数 + `installTenantGuard(app)`：在 `preHandler`（body 已解析）补跨租户 body 闸。为什么必须补：Fastify `onRequest` 阶段 `req.body` 恒空，原 TenantMiddleware 只看得到 query；body 里写别的 `schoolId` 会溜过再被 `schoolOf()` 静默改写成自己的租户 |
+| `src/server.js` | +4 行 | 装配 `installTenantGuard(app)`。`middleware.js` / `routes.js` 是他线 WIP，按 AGENTS §2 一行不碰 |
+| `src/store/index.js` | +8 行 | `defaultBackupDir()` 真正读 `ADMIN_DB_BACKUP_DIR`（相对路径按 admin-server 根解析），此前只在注释里写了这个键 |
+| `tests/smoke.mjs` | +36/−6（净 +30） | 顶层 await 动态 import 前注入 `ADMIN_JWT_SECRET` 等隔离 env；OTA 断言改对齐端侧 5 键；JWT 补 `device:write`；新增 body 跨租户 403 与同租户放行两条断言 |
+| `tests/tenant-guard.test.mjs` | 新增 30 行 | 6 条纯单测：跨租户 / 别名 / 同租户 / 空 body / 系统身份 / 公开路径 |
+| `scripts/start.py` | 新增 54 行 | 独立部署启动器：解析 `.env` 注入环境（已存在的宿主变量优先），`--strict` 拒 dev 默认令牌，`--check` 只自检不启进程。**为什么需要**：`config.js` 在模块评估期读 `process.env`，服务自身不加载 `.env`，而 `.env.example` 让用户复制为 `.env` 填值 —— 没这层填了不生效 |
+| `scripts/check-deployment.py` | 新增 63 行 | 18 条静态就绪断言：18 个配置键齐全 / 端口不是 8788 / 文件库 / 备份目录可配 / 闸已装 / PM2 单实例 / 无跨实例控制通道 / 无硬编码 64 位令牌 |
+| `scripts/standalone-drill.py` | 新增 168 行 | 真实 `node src/server.js` 进程、隔离端口 18892 与 `D:/Stelarith/_demo/standalone_root`：建租户→班级→设备→热备份→异库反向→同库重启不丢→删库→快照恢复→HTTP 回读→integrity ok |
+| `.env.example` | 26 行重写 | 补齐 18 个键、写明「由 `start.py` 注入」、删掉「自动回落内存」这句过时话（默认已是 SQLite 真库） |
+| `package.json` | +3 scripts | `start:env` / `test:deployment` / `test:standalone` |
+
+#### 【行为差异】
+
+- **显式跨租户声明不再静默改写**：A 校老师 POST `/api/devices` 带 `schoolId=school-B` 现在 403；同租户声明照常 200。此前返回 200 但把行写进 A 校（不是越权，是「调用方说错了却不告诉他」）。
+- **OTA 断言对齐真源码**：并存期 5 个升级字段全 `null` =「没发布过版本」，不是「已是最新」；端侧 `ota_update.cpp:111-118` 读的就是这 5 个，不读 `latest`。
+- **独立部署不再是纸面配置**：`.env` 有人读、缺生产令牌会拒绝、备份目录可指定、库能重启不丢、删库能恢复。
+- **生产 8788 零改动**：全部在 8855/8856/18892 隔离实例与隔离库目录完成，未重启任何在跑服务。
+
+#### 【验证证据】
+
+- `npm test` **59 项 / 58 pass / 0 fail / 1 skip**（原 53 + 租户闸 6）。
+- `node tests/smoke.mjs` **33 通过 / 0 失败**（上一批 27/3 → 本批 33/0；三条失败逐条有结论，没有靠改断言掩盖）。
+- `python scripts/check-deployment.py` **18/0**；`python scripts/start.py --check --strict` 无令牌 **exit 2** 按预期拒绝。
+- `python scripts/standalone-drill.py` **20/0**，含异库反向（换库看不到演练设备）、默认备份目录与恢复后 `integrity ok`。
+- `node --check` 6 件 JS / `python -m py_compile` 3 件脚本全 0。
+
+#### 【未验证（如实）】
+
+- PG / Redis 真链路未跑（本机未装服务），`delegateEventMethods` 仍是纯函数单测。
+- PM2 未装，`ecosystem.config.cjs` 未实跑 `pm2 start`。
+- 60 间教室 / 几百台设备并发压测未做；`STORE_STRICT=1` 下「真库打不开」的运行时分支未造坏盘实测。
+- 备份不加密 / 不异地 / 不定时；恢复要人工把快照文件放回 `admin.db`。
+- 生产 8788 与现役被控端未重启，本批所有改动只在新线隔离实例生效。
+
+#### 【下一步（待点单）】
+
+1. 真机独立装一份（不是隔离目录），走 `start.py --strict` + 正式 `.env`。
+2. PG + Redis 真链路压测 / 60 班并发写入。
+3. 备份加密、异地、定时器与保留策略。
+4. 他线 UI 收口后，产品前端对接 `/api/dev/*`。
+
 ## 七、未验证 / 边界
 
 - **PG / Redis 真库链路未验**：本机未装服务，`PgStore` / `RedisState` 只做了
   `node --check` 与 import 冒烟，没有真连库跑 SQL。`STORE_STRICT=1` 的拒绝启动
-  路径未实跑。
+  路径：`scripts/start.py --check --strict` 已实测无生产令牌 exit 2；真库打不开的运行时分支仍未造坏盘实测。
 - **PM2 未装**：`ecosystem.config.cjs` 是可直接用的配置，未实跑 `pm2 start`。
 - **设备票 verifier 未注入**：`setTicketVerifier(fn)` 是运行期接口，现役被控端用
   静态令牌即可握手；站点短票据接入需单独落地。

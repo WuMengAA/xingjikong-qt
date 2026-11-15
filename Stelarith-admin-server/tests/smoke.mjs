@@ -12,9 +12,16 @@
 
 import assert from 'node:assert/strict';
 import WebSocket from 'ws';
-import { build } from '../src/server.js';
-import { CONFIG } from '../src/config.js';
-import { makeFrame } from '../src/protocol/frame.js';
+// config.js 在模块评估期读一次 env；要自包含地测 JWT，必须在 import 前设好。
+// 顶层 await 的动态 import 保证赋值先于 config.js 求值（静态 import 会被提升）。
+process.env.ADMIN_JWT_SECRET ||= 'smoke-jwt-secret';
+process.env.ADMIN_ADMIN_TOKEN ||= 'smoke-admin-token';
+process.env.ADMIN_AGENT_TOKEN ||= 'smoke-agent-token';
+process.env.ADMIN_DB_FILE ||= ':memory:';
+process.env.ADMIN_LOG_LEVEL ||= 'error';
+const { build } = await import('../src/server.js');
+const { CONFIG } = await import('../src/config.js');
+const { makeFrame } = await import('../src/protocol/frame.js');
 
 const PORT = Number(process.env.SMOKE_PORT) || 8856;
 let PASS = 0, FAIL = 0;
@@ -98,7 +105,7 @@ async function main() {
     r = await req('POST', '/api/users', { schoolId: 'school-A', id: 'u1', role: 'teacher', name: '王老师' });
     ok('建用户', r.body.ok === true);
     r = await req('POST', '/api/scopes', {
-      schoolId: 'school-A', class_id: 'class-01', user_id: 'u1', scopes: ['device:view', 'device:command'],
+      schoolId: 'school-A', class_id: 'class-01', user_id: 'u1', scopes: ['device:view', 'device:command', 'device:write'],
     });
     ok('授班作用域', r.body.ok === true);
     r = await req('POST', '/api/automations', {
@@ -129,7 +136,15 @@ async function main() {
     ok('回执带现役被控端依赖字段 heartbeatMs/timeoutMs/uid/classCode',
       ack.payload.heartbeatMs > 0 && ack.payload.timeoutMs > 0
       && ack.payload.uid === 'dev-A1' && ack.payload.classCode === 'class-01');
-    ok('回执 latest:null（并存期不谎报 OTA）', ack.payload.latest === null);
+    // 端侧 ota_update.cpp:111-118 读的是这 5 个键，不是 latest；
+    // 并存期一律 null = 「没发布过版本」，不是「已是最新」。
+    ok('并存期不谎报 OTA（5 个升级字段全 null）',
+       ack.payload.latestVersion === null && ack.payload.updateUrl === null
+       && ack.payload.updateSha256 === null && ack.payload.updateNotes === null
+       && ack.payload.updateMandatory === null,
+       '实际 latestVersion=' + String(ack.payload.latestVersion));
+    ok('OTA 回执字段名对齐端侧（不能漂移回 latest）',
+       !('latest' in ack.payload) && 'latestVersion' in ack.payload);
 
     // ── 3. 管理端 WS：auth → admin-ready + devices ──────────────────
     console.log('[smoke] ③ 管理端 /ws/admin');
@@ -185,7 +200,7 @@ async function main() {
     const h = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
     const p = Buffer.from(JSON.stringify({
       sub: 'u1', tenantId: 'school-A', exp: Math.floor(Date.now() / 1000) + 120,
-      scopes: { 'class-01': ['device:view', 'device:command'] },
+      scopes: { 'class-01': ['device:view', 'device:command', 'device:write'] },
     })).toString('base64url');
     const sig = createHmac('sha256', CONFIG.JWT_SECRET).update(`${h}.${p}`).digest('base64url');
     const jwt = `${h}.${p}.${sig}`;
@@ -199,6 +214,21 @@ async function main() {
     const ownBody = await own.json();
     ok('A 校老师只看到 A 校设备（不含 dev-B1）',
       ownBody.ok && !ownBody.devices.some((d) => d.id === 'dev-B1'));
+
+    // body 里显式声明别的租户：必须 403，不能被静默改写成 A 校（fail-closed）
+    const crossBody = await fetch(base + '/api/devices', {
+      method: 'POST', headers: jwtH,
+      body: JSON.stringify({ schoolId: 'school-B', class_id: 'class-01', id: 'dev-CROSS', name: '越权' }),
+    });
+    ok('body 声明 B 校被租户闸拦 403（不静默改写）', crossBody.status === 403,
+       '实际 status=' + crossBody.status);
+    // 反向：同租户声明必须放行，闸不能一刀切把正常写也拦了
+    const sameBody = await fetch(base + '/api/devices', {
+      method: 'POST', headers: jwtH,
+      body: JSON.stringify({ schoolId: 'school-A', class_id: 'class-01', id: 'dev-OWN', name: '本班' }),
+    });
+    ok('同租户 body 声明放行（闸不误杀）', sameBody.status === 200,
+       '实际 status=' + sameBody.status);
 
     // 本地令牌：签发 + 绑定设备 + 权限
     r = await req('POST', '/api/local-token', {

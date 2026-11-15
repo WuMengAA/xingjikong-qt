@@ -16,6 +16,7 @@ import { createStore } from './store/index.js';
 import { MessageRouter } from './router/index.js';
 import { AutomationEngine, createBullAdapter } from './scheduler/index.js';
 import { installMiddlewares } from './rbac/index.js';
+import { installTenantGuard } from './rbac/tenant-guard.js';
 import { ConnectionGateway } from './gateway/index.js';
 import { registerRoutes } from './rest/routes.js';
 import { registerClassApplyRoutes } from './rest/class-apply-routes.js';
@@ -31,6 +32,9 @@ export async function build({ port, host } = {}) {
 
   const app = Fastify({ logger: { level: CONFIG.LOG_LEVEL }, bodyLimit: CONFIG.MAX_PAYLOAD });
   installMiddlewares(app, { state });
+  // 跨租户 body 闸：onRequest 阶段 req.body 还没解析，body 里的 schoolId 会溜过；
+  // 在 preHandler 补一道，显式声明跨租户一律 403，不静默改写（见 rbac/tenant-guard.js）。
+  installTenantGuard(app);
 
   const router = new MessageRouter({ registry: null, store, state, log });
   const scheduler = new AutomationEngine({ store, router, log });
