@@ -119,6 +119,72 @@ def stage_python_runtime(out: Path) -> None:
     log("  Python 文件 %d 个" % n)
 
 
+def stage_desktop(out: Path) -> None:
+    """把桌面控制台的 exe 与它真正需要的 Qt 运行时拷进包。
+
+    依赖清单来自 windeployqt --list relative 的实测输出，不是猜的：
+    第一版只带六个 dll + qwindows.dll，离屏自检立刻报
+    module "QtQuick" is not installed —— QML 模块是独立的 dll/qmldir，
+    光有 Qt6Quick.dll 并不等于装了 import QtQuick 2.15 这个模块。
+    """
+    desktop_build = PKG / "desktop" / "build"
+    exe = desktop_build / "stelarith-console.exe"
+    if not exe.exists():
+        raise SystemExit("[build] 缺 desktop/build/stelarith-console.exe：先按 desktop/README.md 构建桌面控制台")
+    dst = out / "desktop"
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(exe, dst / "stelarith-console.exe")
+    n = 1
+    qt_root = Path("D:/QTqwq/6.12.0/msvc2022_64")
+    qt_bin = qt_root / "bin"
+    for dll in ("Qt6Core.dll", "Qt6Gui.dll", "Qt6Qml.dll", "Qt6Quick.dll",
+                "Qt6Network.dll", "Qt6OpenGL.dll", "Qt6QmlMeta.dll",
+                "Qt6QmlModels.dll", "Qt6QmlWorkerScript.dll", "Qt6Svg.dll"):
+        src = qt_bin / dll
+        if src.exists():
+            shutil.copyfile(src, dst / dll)
+            n += 1
+    qml_modules = [
+        "QtQuick/qmldir", "QtQuick/plugins.qmltypes", "QtQuick/qtquick2plugin.dll",
+        "QtQml/qmldir", "QtQml/plugins.qmltypes", "QtQml/qmlplugin.dll",
+        "QML/qmldir", "QML/plugins.qmltypes",
+        "QtQml/Models/qmldir", "QtQml/Models/plugins.qmltypes", "QtQml/Models/modelsplugin.dll",
+        "QtQml/WorkerScript/qmldir", "QtQml/WorkerScript/plugins.qmltypes",
+        "QtQml/WorkerScript/workerscriptplugin.dll",
+        "QtQuick/Window/qmldir", "QtQuick/Window/quickwindow.qmltypes",
+        "QtQuick/Window/quickwindowplugin.dll",
+    ]
+    for rel in qml_modules:
+        src = qt_root / "qml" / rel
+        if not src.exists():
+            continue
+        target = dst / "qml" / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, target)
+        n += 1
+    for plug_name in ("qwindows.dll", "qoffscreen.dll"):
+        src = qt_root / "plugins" / "platforms" / plug_name
+        if src.exists():
+            (dst / "platforms").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst / "platforms" / plug_name)
+            n += 1
+    # arc/ 的 ArcIcon 用 data:image/svg+xml;utf8,... 当 Image source，
+    # Qt 必须带 imageformats/qsvg.dll 才能解码；少了就刷一屏
+    # "Unsupported image format" 且所有图标空白（真 GUI 实测抓到）。
+    for rel in ("imageformats/qsvg.dll", "imageformats/qico.dll",
+                "imageformats/qjpeg.dll", "imageformats/qgif.dll"):
+        src = qt_root / "plugins" / rel
+        if src.exists():
+            target = dst / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, target)
+            n += 1
+    # 插件搜路径：默认 Qt 在 exe 同目录的 plugins/ 下找，我们的布局是
+    # exe 同目录直接放 platforms/ imageformats/，所以要显式指出来。
+    # 这一步在 C++ 里做（main.cpp 的 addLibraryPath），这里只管拷文件。
+    log("  desktop/：%d 文件（控制台 exe + Qt 运行时 + QML 模块）" % n)
+
+
 def stage_node(out: Path, node_src: Path) -> None:
     """拷 node.exe。只拷可执行文件本体 —— 云端不需要 npm。"""
     dst = out / "runtime" / "node.exe"
@@ -329,6 +395,8 @@ def main() -> int:
     ap.add_argument("--skip-python", action="store_true", help="不带 Python 运行时")
     ap.add_argument("--zip", action="store_true", help="组装完同时压 zip")
     ap.add_argument("--name", default="stelarith-supercloud", help="输出目录名")
+    ap.add_argument("--with-desktop", action="store_true",
+                    help="同时打进桌面控制台（需先构建 desktop/build/stelarith-console.exe）")
     ap.add_argument("--blank", action="store_true",
                     help="白板模式：不带内部文档/我们的 OTA 历史/厂商域名，供别人自建")
     args = ap.parse_args()
@@ -350,6 +418,8 @@ def main() -> int:
     stage_cloud(out, blank=args.blank)
     stage_deps(out)
     stage_self(out)
+    if args.with_desktop:
+        stage_desktop(out)
     stage_node(out, node_src)
     if not args.skip_python:
         stage_python_runtime(out)
@@ -360,6 +430,7 @@ def main() -> int:
 
     write_manifest(out, {
         "blank": bool(args.blank),
+        "withDesktop": bool(args.with_desktop),
         "builtAt": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
         "nodeVersion": subprocess.run([str(node_src), "-v"], capture_output=True,
                                       text=True).stdout.strip(),

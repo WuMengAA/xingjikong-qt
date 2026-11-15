@@ -91,6 +91,21 @@ def main():
         print("包目录不存在。先跑：python tools/build.py --zip")
         return 2
 
+    # ★ 交付脚本必须能反复跑：verify 会签发凭证、核销、init 写配置，
+    #    这些都是运行期状态。不清就出现「刚 build 完 65/0，再跑一次 63/2」——
+    #    不是代码坏了，是上一次自己留下的状态把断言前提改了。
+    #    只删运行期可写目录里的东西，**不碰随包只读文件**。
+    for _d in ("config", "data", "logs", "backups"):
+        _dd = pkg / _d
+        if not _dd.exists():
+            continue
+        for _f in _dd.iterdir():
+            if _f.is_file() and _f.name != ".gitkeep":
+                try:
+                    _f.unlink()
+                except OSError:
+                    pass
+
     py = pkg / "runtime" / "python" / "python.exe"
     node = pkg / "runtime" / "node.exe"
     cli = pkg / "supercloud.py"
@@ -217,6 +232,57 @@ def main():
     rc, out, err = run([str(py), str(cli), "enroll"])
     ok("CLI 可列出凭证", rc == 0 and "CLI" in out, out[:200])
 
+    # 桌面控制台：--with-desktop 打进来的产物必须能真起（离屏自检）
+    desk = pkg / "desktop" / "stelarith-console.exe"
+    if desk.exists():
+        ok("包内桌面控制台 exe", desk.stat().st_size > 100000, desk.stat().st_size)
+        ok("包内桌面控制台 Qt 运行时", (pkg / "desktop" / "Qt6Quick.dll").exists())
+        ok("包内桌面控制台平台插件", (pkg / "desktop" / "platforms" / "qwindows.dll").exists())
+        ok("包内离屏自检平台插件", (pkg / "desktop" / "platforms" / "qoffscreen.dll").exists())
+        ok("包内 SVG 图像插件", (pkg / "desktop" / "imageformats" / "qsvg.dll").exists())
+        _env = dict(env)
+        _env["QT_QPA_PLATFORM"] = "offscreen"
+        _env["QT_QPA_PLATFORM_PLUGIN_PATH"] = str(pkg / "desktop" / "platforms")
+        # ★ QML 模块目录也要指到包内那份：不设的话 Qt 去系统 Qt 安装里找，
+        # 本机有就过、目标机没有就报 "module QtQuick is not installed"（假阳性）
+        _env["QML_IMPORT_PATH"] = str(pkg / "desktop" / "qml")
+        _env["QML2_IMPORT_PATH"] = str(pkg / "desktop" / "qml")
+        _env["QT_QPA_FONTDIR"] = "C:/Windows/Fonts"
+        _env["QT_SCALE_FACTOR"] = "1"
+        _env["QT_ENABLE_HIGHDPI_SCALING"] = "0"
+        _env["STE_SUPERCLOUD_ROOT"] = str(pkg)
+        _env["STE_CONSOLE_SELFTEST_MS"] = "3200"
+        _dlog = pkg / "logs" / "desktop-selftest.log"
+        _env["STE_CONSOLE_LOG"] = str(_dlog)
+        try:
+            _dlog.unlink()
+        except OSError:
+            pass
+        _dr = subprocess.run([str(desk)], cwd=str(pkg), env=_env,
+                             capture_output=True, timeout=60)
+        ok("桌面控制台离屏自检退出 0", _dr.returncode == 0, _dr.returncode)
+        _dtxt = _dlog.read_text(encoding="utf-8", errors="replace") if _dlog.exists() else ""
+        ok("桌面控制台 QML 加载成功（rootObjects=1）",
+           "SELFTEST rootObjects= 1" in _dtxt, _dtxt[-300:])
+        # 缺 imageformats/qsvg.dll 时窗口照样能起、rootObjects 照样是 1，
+        # 只是 arc/ 的 158 个 data:image/svg+xml 图标全空并刷 159 条 WARN。
+        # 只验「加载成功」会漏掉这个真缺陷，所以这里单独把解码错误挡住。
+        ok("桌面控制台图标能解码（无 Unsupported image format）",
+           "Unsupported image format" not in _dtxt
+           and "QML Image: Error decoding" not in _dtxt,
+           _dtxt[-300:])
+        # ★ 逐页自检：QML 组件只有被 Loader 实例化时才解析。
+        #    只验首页会让「某一页写错属性」混到用户点开才炸（本批真抓到过：
+        #    RelayCard 以 ArcCard 为根导致 th=null，13 条 TypeError）。
+        _secs = ["overview", "setup", "enroll", "doctor",
+                 "logs", "network", "tokens", "backup"]
+        ok("桌面控制台 8 个页面全部实例化",
+           all(("SELFTEST_SECTION \"" + s + "\"") in _dtxt for s in _secs),
+           [s for s in _secs if ("SELFTEST_SECTION \"" + s + "\"") not in _dtxt])
+        ok("桌面控制台 8 页零运行时警告",
+           "TypeError" not in _dtxt and "WARN " not in _dtxt,
+           [l for l in _dtxt.splitlines() if "WARN" in l][:3])
+
     # 数据落位检查：可写数据必须在 data/，不在 app/
     ok("库文件落在 data/", (pkg / "data" / "class-room.db").exists())
     ok("app/ 下没有运行期数据库", not any((pkg / "app").glob("*.db")))
@@ -305,6 +371,45 @@ def main():
 
     rc, out, err = run([str(py), str(cli), "stop"])
     ok("stop 成功", rc == 0, out.strip()[:120])
+
+    # ── 桌面控制台用的机器可读命令（与 C++ 侧 QProcess 契约一一对应）──
+    # config-apply 从 stdin 读 patch：这里必须真写一次再回读，否则
+    # 「保存配置」按钮在桌面端点下去是空操作，而离屏自检看不出来。
+    _patch = json.dumps({"site": {"name": "桌面控制台自检"},
+                         "network": {"bindPort": 18099}}, ensure_ascii=False).encode("utf-8")
+    _q = subprocess.run([str(py), str(cli), "config-apply", "--stdin"],
+                        input=_patch, capture_output=True, env=env, cwd=str(pkg), timeout=120)
+    ok("CLI config-apply 从 stdin 读补丁成功",
+       _q.returncode == 0 and b'"ok": true' in (_q.stdout or b""),
+       (_q.stdout or b"").decode("utf-8", "replace")[:200])
+    _cfg2 = json.loads((pkg / "config" / "supercloud.json").read_text(encoding="utf-8"))
+    ok("CLI config-apply 真的改了站点名与端口",
+       _cfg2["site"]["name"] == "桌面控制台自检" and _cfg2["network"]["bindPort"] == 18099,
+       str(_cfg2.get("site")))
+    ok("CLI config-apply 保留其它配置段",
+       all(k in _cfg2 for k in ("tokens", "tls", "relay", "backup", "console")),
+       list(_cfg2.keys()))
+
+    _before = json.loads((pkg / "config" / "supercloud.json").read_text(encoding="utf-8"))
+    rc, out, err = run([str(py), str(cli), "tokens-regen"])
+    ok("CLI tokens-regen 输出 JSON 成功", rc == 0 and '"ok": true' in out, out[:150])
+    _after = json.loads((pkg / "config" / "supercloud.json").read_text(encoding="utf-8"))
+    ok("CLI tokens-regen 四把令牌都变了",
+       all(_before["tokens"][k] != _after["tokens"][k]
+           for k in ("deviceToken", "adminToken", "ticketSecret", "consoleToken")),
+       {k: (_before["tokens"][k] == _after["tokens"][k]) for k in _before["tokens"]})
+
+    rc, out, err = run([str(py), str(cli), "snapshot", "--lines", "5"])
+    try:
+        _snap = json.loads(out)
+    except Exception:
+        _snap = {}
+    ok("CLI snapshot 带 tls/relay/backup/backups 四块",
+       all(k in _snap for k in ("tls", "relay", "backup", "backups")),
+       list(_snap.keys()))
+
+    # ↑ 放在所有 HTTP 断言之后：tokens-regen 会换 consoleToken，
+    #   放前面会让后面的 /api/super/* 全部 401（真踩过一次）。
     time.sleep(1.0)
     ok("停止后端口释放", not port_open(18099))
 

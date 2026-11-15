@@ -15,3 +15,7 @@ __pycache__/
 !logs/.gitkeep
 !backups/.gitkeep
 !certs/.gitkeep
+
+# 桌面控制台：构建产物不入库（由 tools/build.py --with-desktop 从本地构建拷入交付包）
+desktop/build/
+desktop/build-probe/

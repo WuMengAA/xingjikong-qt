@@ -1,0 +1,7 @@
+module arc
+# TKCode.Arc → Qt/QML port. Qt module URI must equal the directory name.
+# Keep this directory named "arc": qml -I <parent-of-arc> main.qml, then
+#   import arc 1.0
+# A plain directory import ("import "arc" as Arc") also works; see README.md §0.2.
+ArcAdminApp 1.0 ArcAdminApp.qml
+ArcTheme 1.0 ArcTheme.qml

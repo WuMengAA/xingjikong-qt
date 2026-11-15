@@ -123,6 +123,111 @@ def cmd_enroll(args) -> int:
     return 0
 
 
+def cmd_setup_apply(args) -> int:
+    """桌面控制台「保存首次配置」走这里。输出 JSON 供 C++ 解析。"""
+    from . import setup as setupmod
+    r = setupmod.apply_bootstrap(
+        site_name=args.site, school_name=args.school,
+        public_base=args.base, bind_host=args.bind_host,
+        bind_port=args.bind_port, console_port=args.console_port,
+    )
+    print(json.dumps({"ok": True, "changed": r["changed"],
+                      "problems": r["problems"], "done": r["status"]["done"]},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_enroll_issue(args) -> int:
+    """桌面控制台「签发」走这里。把明文 code 回给界面显示一次。"""
+    from . import pairing as pmod
+    it = pmod.issue(args.label, args.kind, args.uses, args.ttl)
+    print(json.dumps({"ok": True, "code": it["code"], "id": it["id"],
+                      "label": it["label"], "expiresAt": it["expiresAt"]},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_enroll_revoke(args) -> int:
+    from . import pairing as pmod
+    r = pmod.revoke(args.id, args.reason)
+    print(json.dumps(r, ensure_ascii=False))
+    return 0 if r["ok"] else 1
+
+
+def cmd_config_apply(args) -> int:
+    """桌面控制台「保存配置」走这里。
+
+    ★ patch 从 **stdin** 读，不从命令行参数拼：配置里有反斜杠路径、
+      引号、中文，任何一层 shell 转义都会把它们吃掉
+      （这条在本项目已经踩过两次）。C++ 侧用 QProcess::write 直接写 stdin。
+    """
+    raw = sys.stdin.read()
+    try:
+        patch = json.loads(raw)
+    except Exception as e:
+        print(json.dumps({"ok": False, "message": "配置 JSON 解析失败：%s" % e}, ensure_ascii=False))
+        return 1
+    if not isinstance(patch, dict):
+        print(json.dumps({"ok": False, "message": "配置必须是对象"}, ensure_ascii=False))
+        return 1
+
+    cur = cfgmod.load()
+    # 与网页控制台的 /api/super/config 用同一个合并函数（不复制一遍逻辑）
+    from .api import _merge_sections
+    merged = _merge_sections(cur, patch)
+    problems = cfgmod.validate(merged)
+    cfgmod.save(merged)
+    cfgmod.write_env_file(merged)
+    print(json.dumps({"ok": True, "message": "已保存配置；改端口/地址后需重启云端才生效",
+                      "problems": problems}, ensure_ascii=False))
+    return 0
+
+
+def cmd_tokens_regen(args) -> int:
+    """桌面控制台「重新生成四把令牌」走这里。输出 JSON（不含明文）。"""
+    cur = cfgmod.load()
+    cur.setdefault("tokens", {}).update(sec.generate_set())
+    cfgmod.save(cur)
+    cfgmod.write_env_file(cur)
+    print(json.dumps({"ok": True,
+                      "message": "四把令牌已重新生成；设备令牌变了，所有教室机需重新下发"},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_snapshot(args) -> int:
+    """一次性输出全部状态（JSON）。桌面控制台与排障共用这一个真源。"""
+    from . import snapshot as snapmod
+    print(json.dumps(snapmod.build(args.lines), ensure_ascii=False))
+    return 0
+
+
+def cmd_act(args) -> int:
+    """动作入口：桌面控制台点按钮时调这一条。
+
+    为什么动作也走 CLI 而不是让 Qt 直接调 Python 函数：
+    桌面端是独立进程，跨进程只能靠命令行或 HTTP。走命令行的话，
+    Qt 只需要知道「supercloud.py act start」这一条契约，
+    不必把 Python 的对象模型也搬进 C++。
+    """
+    op = args.op
+    if op == "start":
+        r = procmod.start_cloud(cfgmod.load())
+    elif op == "stop":
+        r = procmod.stop_cloud()
+    elif op == "restart":
+        procmod.stop_cloud()
+        time.sleep(0.6)
+        r = procmod.start_cloud(cfgmod.load())
+    elif op == "backup":
+        r = backupmod.run(cfgmod.load(), force_plain=args.plain)
+    else:
+        print(json.dumps({"ok": False, "message": "未知动作 %s" % op}, ensure_ascii=False))
+        return 2
+    print(json.dumps(r, ensure_ascii=False))
+    return 0 if r.get("ok") else 1
+
+
 def cmd_doctor(args) -> int:
     cfg = _cfg()
     r = doctormod.run(cfg)
@@ -263,6 +368,43 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=0, help="云端主端口，默认 8788")
     p.add_argument("--console-port", type=int, default=0, help="控制台端口，默认 8798")
     p.set_defaults(func=cmd_init)
+
+    p = sub.add_parser("setup-apply", help="桌面控制台专用：保存首次配置（JSON 输出）")
+    p.add_argument("--site", default="")
+    p.add_argument("--school", default="")
+    p.add_argument("--base", default="")
+    p.add_argument("--bind-host", default="")
+    p.add_argument("--bind-port", type=int, default=0)
+    p.add_argument("--console-port", type=int, default=0)
+    p.set_defaults(func=cmd_setup_apply)
+
+    p = sub.add_parser("enroll-issue", help="桌面控制台专用：签发凭证（JSON 输出）")
+    p.add_argument("--label", default="未命名")
+    p.add_argument("--kind", default="device", choices=["device", "batch"])
+    p.add_argument("--uses", type=int, default=1)
+    p.add_argument("--ttl", type=int, default=72)
+    p.set_defaults(func=cmd_enroll_issue)
+
+    p = sub.add_parser("enroll-revoke", help="桌面控制台专用：作废凭证（JSON 输出）")
+    p.add_argument("--id", required=True)
+    p.add_argument("--reason", default="桌面控制台")
+    p.set_defaults(func=cmd_enroll_revoke)
+
+    p = sub.add_parser("config-apply", help="桌面控制台专用：从 stdin 读配置补丁（JSON 输出）")
+    p.add_argument("--stdin", action="store_true")
+    p.set_defaults(func=cmd_config_apply)
+
+    p = sub.add_parser("tokens-regen", help="桌面控制台专用：重新生成四把令牌（JSON 输出）")
+    p.set_defaults(func=cmd_tokens_regen)
+
+    p = sub.add_parser("snapshot", help="一次性输出全部状态（JSON），桌面控制台用")
+    p.add_argument("--lines", type=int, default=200, help="日志尾部行数")
+    p.set_defaults(func=cmd_snapshot)
+
+    p = sub.add_parser("act", help="动作：start / stop / restart / backup")
+    p.add_argument("op", choices=["start", "stop", "restart", "backup"])
+    p.add_argument("--plain", action="store_true", help="备份不加密（仅 backup）")
+    p.set_defaults(func=cmd_act)
 
     p = sub.add_parser("setup", help="初始化路径：五步各自完成没、还差什么")
     p.set_defaults(func=cmd_setup)

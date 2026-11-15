@@ -44,7 +44,10 @@ python supercloud.py probe                 # 健康探测
 python supercloud.py backup [--plain]      # 立即备份
 python supercloud.py tokens [--regenerate] # 看/换令牌
 python supercloud.py env                   # 导出 cloud.env（只看）
-python supercloud.py setup                 # 初始化路径：五步各自完成没
+python supercloud.py setup
+python supercloud.py snapshot                 # 一次性输出全部状态（JSON），桌面控制台用
+python supercloud.py setup-apply --site "某校" --base https://cloud.example
+python supercloud.py enroll-issue --label "高一(3)班" --uses 1 --ttl 72                 # 初始化路径：五步各自完成没
 python supercloud.py enroll                # 接入凭证：列出
 python supercloud.py enroll issue --label "高一(3)班" --uses 1 --ttl 72
 python supercloud.py enroll revoke --id enr_xxx --reason "换机器"
@@ -107,6 +110,20 @@ python supercloud.py enroll consume --code K7QM-3XPD-9RTW --uid CLASS-X
 白板包的存在性由自检守着（`tools/verify.py` 会断言这四样「不该有的东西」确实没有）。
 
 ---
+
+## 桌面控制台（`desktop/`）
+
+用项目里已有的 `Stelarith-viewer-qt/qml/pages/home/arc` QML 移植层搭的独立 Qt 窗口，
+详见 [`desktop/README.md`](desktop/README.md)。三种控制台（网页 / CLI / 桌面）
+读同一份 `supercloud/snapshot.py`，不会互相打架。
+
+```bash
+# 先按 desktop/README.md 构建出 desktop/build/stelarith-console.exe
+python tools/build.py --blank --with-desktop --zip --name stelarith-supercloud-blank
+```
+
+不加 `--with-desktop` 就不带桌面端（默认），加了才检查并拷入。
+`verify.py` 会真起一次桌面控制台做**逐页离屏自检**（8 个页面全实例化）并断言 `rootObjects=1`；`config-apply` / `tokens-regen` 的 CLI 契约也有断言覆盖。
 
 ## 配置：`config/supercloud.json`
 
@@ -229,6 +246,7 @@ Stelarith-supercloud/
   真教室场景（一台一台装）不会撞上；要防就得给记账加锁，那是另一个量级。
 - **白板包只在构建机上验过**。没有在"干净的 Windows（无 Node 无 Python）"上
   真装一份 —— 这是最该补的一条验证。
+- **桌面控制台只在构建机上验过**：干净 Windows（无 Qt / 无 MSVC 运行库）没真装一份；GPU 后端下 `PrintWindow` 抓窗口是白屏（抓图手段限制，不是渲染失败），软件后端实拍完整。
 - **凭证库是明文 JSON**（`config/enrollment.json`）。它记的是"发给了谁"，
   不是密码；但拿到文件就能看到所有还没用掉的码，所以别把 config/ 共享出去。
 
@@ -253,6 +271,7 @@ Stelarith-supercloud/
 python tools/build.py                      # 组装到 dist/stelarith-supercloud/
 python tools/build.py --zip                # 同时压 zip
 python tools/build.py --skip-python        # 不带 Python（体积小一半）
+python tools/build.py --blank --with-desktop --zip   # 白板包 + 桌面控制台
 ```
 
 组装只拷白名单：`Stelarith-cloud/src` 与 `docs`、`package.json`、`README`、
