@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 pragma ComponentBehavior: Bound
-// 第十三批 · 单一组件收口：Grid+Repeater+delegate 两形态。m02526 三档视觉层级：当前节独占核心(60px/大字/粗进度条/倒计时)，过去节淡化(0.38/紧凑/不画进度条)，未来节次要。
+// 第十三批 · 单一组件收口：课程列表/时段/时段下进度条从两处旧面收进「一个 Grid+Repeater+delegate」，两形态只是 mode 切换。
 // 官方（实读 docs.classisland.tech/app/basic.html）：「当处于某个课程时，对应课程会展开显示，并在下方显示进度条」+「结束倒计时」。
 // ⇒ 当前节展开+主进度条+「剩 N 分」；进度=已过/总时长。包装层只接线（IslandRoot.qml:2874 / 注册表 qmlSource 不动）。
 // §10.9：startMs/endMs/nowMs/progress/remainingText/break* 全由 PanelDomain 经 IslandCourseProgress.h 算好；本文件只 ① tick 推 nowMs ② 把 0..1 画成宽度。
@@ -104,19 +104,19 @@ Item {
                     readonly property bool isActive: rowState === "now"
                     readonly property double p: card.pOf(modelData)
                     width: isStrip ? (chipLabel.implicitWidth + 20) : grid.width
-                    height: isStrip ? (isActive ? 34 : 26) : (isActive ? 60 : (rowState === "done" ? 24 : 30))
+                    height: isStrip ? 30 : (isActive ? 44 : 28)
                     radius: isStrip ? 8 : 6
                     color: isActive
                            ? (isStrip ? card.cAcc : (card.th
                                 ? (card.th.light ? Qt.rgba(0,0,0,0.06) : Qt.rgba(1,1,1,0.09))
                                 : Qt.rgba(0.4,0.4,0.4,0.12)))
                            : (isStrip ? card.cSurface : Qt.rgba(0,0,0,0))
-                    opacity: rowState === "done" ? (isStrip ? 0.28 : 0.38) : (rowState === "" ? 0.7 : 1.0)
+                    opacity: rowState === "done" ? (isStrip ? 0.45 : 0.55) : 1.0
                     Rectangle {
                         visible: isActive && !isStrip
                         anchors.left: parent.left; anchors.top: parent.top
                         anchors.bottom: parent.bottom; anchors.margins: 4
-                        width: 4; radius: 2; color: card.cAcc
+                        width: 3; radius: 1.5; color: card.cAcc
                     }
                     Text {
                         id: periodT; visible: !isStrip
@@ -139,7 +139,7 @@ Item {
                         color: isActive ? (isStrip ? (card.th ? (card.th.onAccent || "#1B1B1B")
                                                       : "#1B1B1B") : card.cAcc)
                                         : (rowState === "done" ? card.cSub : card.cFg)
-                        font.pixelSize: isActive ? (card.th ? card.th.fsTitle : 16) : (card.th ? (isStrip ? card.th.fsBodyLg : card.th.fsBody) : 13)
+                        font.pixelSize: card.th ? (isStrip ? card.th.fsBodyLg : card.th.fsBody) : 13
                         font.weight: (isActive || rowState === "next") ? Font.Bold : Font.Medium
                         elide: Text.ElideRight; maximumLineCount: 1
                     }
@@ -155,8 +155,8 @@ Item {
                         id: barBg
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.bottom: parent.bottom; anchors.margins: isStrip ? 3 : 0
-                        height: isActive ? (isStrip ? 4 : 6) : 3; radius: isActive ? 3 : 1.5
-                        visible: isActive || (!isStrip && rowState === "next")
+                        height: isActive ? (isStrip ? 3 : 5) : 3; radius: 1.5
+                        visible: !isStrip || isActive
                         color: card.th ? (card.th.light ? Qt.rgba(0,0,0,0.08) : Qt.rgba(1,1,1,0.10))
                                        : Qt.rgba(0.5,0.5,0.5,0.15)
                         Rectangle {
