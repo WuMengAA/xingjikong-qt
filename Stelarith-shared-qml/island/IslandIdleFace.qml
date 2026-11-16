@@ -165,7 +165,21 @@ Item {
         anchors.rightMargin: 12
         clip: true
         readonly property int _n: face._slotsNow.length
-        readonly property real _perSlot: _n > 0 ? Math.max(56, (width - (_n - 1) * 6) / _n) : width
+        // 2026-11-17「组件支持宽度调整」：不再按槽数均分，改为按 C++ 下发的
+        // needPx（内容像素预算，已含宽度调参档）加权分配。宽组件拿得多、窄组件拿得少，
+        // 「周二…」这类截断就是先前均分把日期槽挤窄造成的。总和守恒，不下溢、不越界。
+        readonly property real _rawAvail: width - Math.max(0, _n - 1) * 6
+        readonly property real _needSum: {
+            let s = 0
+            for (let i = 0; i < face._slotsNow.length; ++i)
+                s += Math.max(24, Number(face._slotsNow[i].needPx) || 100)
+            return s > 0 ? s : 1
+        }
+        function _widthFor(need) {
+            if (_n <= 0) return width
+            const want = _rawAvail * Math.max(24, Number(need) || 100) / _needSum
+            return Math.max(56, Math.min(want, Math.max(56, _rawAvail)))
+        }
 
         Row {
             id: slotRow
@@ -181,7 +195,7 @@ Item {
                     accent: modelData.accent === true; wide: modelData.wide === true
                     isClock: modelData.isClock === true
                     scalePercent: modelData.scale !== undefined ? modelData.scale : 100
-                    maxWidth: slotArea._perSlot; progress: modelData.progress !== undefined ? modelData.progress : -1
+                    maxWidth: slotArea._widthFor(modelData.needPx); progress: modelData.progress !== undefined ? modelData.progress : -1
                     anchors.verticalCenter: parent.verticalCenter
                     onPicked: (id) => face.slotPicked(id)
                     onLongPressed: (id) => face.slotLongPressed(id)
