@@ -181,7 +181,7 @@ Item {
                     accent: modelData.accent === true; wide: modelData.wide === true
                     isClock: modelData.isClock === true
                     scalePercent: modelData.scale !== undefined ? modelData.scale : 100
-                    maxWidth: slotArea._perSlot
+                    maxWidth: slotArea._perSlot; progress: modelData.progress !== undefined ? modelData.progress : -1
                     anchors.verticalCenter: parent.verticalCenter
                     onPicked: (id) => face.slotPicked(id)
                     onLongPressed: (id) => face.slotLongPressed(id)

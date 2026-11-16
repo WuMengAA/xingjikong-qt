@@ -38,6 +38,8 @@ Item {
      *  不可能上课有人滑动组件来看没显示到的组件吧？」——收起条不再横滑，改为按槽数
      *  均分可用宽度，超出的文本 elide（教室大屏前没人会去拖横条）。 */
     property real maxWidth: 0
+    // 课程进度条（2026-11-16 · m02514）：-1 = 无进度条；0~1 = 药丸贴底填充宽度。
+    property real progress: -1
     signal picked(int id)
     signal longPressed(int id)
 
@@ -85,6 +87,23 @@ Item {
             color: th ? th.fg : "#FAFAFA"
             opacity: ma.pressed ? 0.10 : 0
             Behavior on opacity { NumberAnimation { duration: th ? th.durShort : 160 } }
+        }
+    }
+
+    // 课程进度条：贴在药丸底边，不改槽高（不撑 26*k）。
+    Rectangle {
+        visible: slot.progress >= 0
+        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.leftMargin: 8 * slot.k; anchors.rightMargin: 8 * slot.k; anchors.bottomMargin: 2 * slot.k
+        height: 2 * slot.k
+        radius: height / 2
+        color: th ? Qt.alpha(th.sub, 0.35) : "#5A5A5A"
+        Rectangle {
+            objectName: "courseProgressFill"
+            width: parent.width * Math.max(0, Math.min(1, slot.progress))
+            height: parent.height
+            radius: parent.radius
+            color: th ? th.accent : "#D0BCFF"
         }
     }
 
