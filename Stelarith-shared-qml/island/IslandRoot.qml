@@ -165,6 +165,11 @@ Item {
             root.face = 0;
             root.faceUserPick = -1;
         }
+        // 2026-11-17 m07102：新通知到达 → 播对应 severity 的入场动效。
+        // noticeTime 是"新通知"可靠信号（同上），bridge 全部属性共用 changed()，
+        // 此处 _severity 已是本条通知最新档位；动效层自带空档/重复防护。
+        if (bridgeRef && root._noticeTime !== "")
+            notifyFx.play(root._severity)
     }
     // 媒体占据岛面时标题行被播放条挤用，且"媒体不是通知" ⇒ 不显示通知时间。
     readonly property bool   _showNoticeTime: root._noticeTime !== ""
@@ -944,6 +949,17 @@ Item {
         bridgeRef: root.bridgeRef
         time: root._showNoticeTime ? root._noticeTime : ""
         visible: root._formKind === "fullscreen"
+    }
+
+    // ── 通知入场动效层（2026-11-17 · m07102）──────────────────────
+    // 覆盖在四个通知面之上按 severity 播专属入场；只画不接事件（enabled:false），
+    // 不参与 root 几何（不碰 width/height/radius 的 Behavior）。触发点在
+    // on_NoticeTimeChanged；同分钟连发的第二条不重播（noticeTime 不变，既存口径）。
+    IslandNotifyFx {
+        id: notifyFx
+        anchors.fill: parent
+        th: root.th
+        z: 50
     }
 
     // ══════════════════════════════════════════════════════════
