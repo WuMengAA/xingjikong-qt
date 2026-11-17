@@ -30,7 +30,7 @@ Item {
     visible: toast.open
     opacity: toast.open ? 1 : 0
     Behavior on opacity {
-        NumberAnimation { duration: toast.th ? toast.th.durMid : 200; easing.type: Easing.OutQuad }
+        NumberAnimation { duration: toast.th ? toast.th.durMid : 200; easing.type: Easing.Bezier; easing.bezierCurve: toast.th ? toast.th.easeStandard : [0.22, 1, 0.36, 1, 1, 1] }
     }
 
     implicitWidth: box.width

@@ -80,7 +80,7 @@ Item {
     // 时长走令牌（2026-11-02 门禁收口）：原来写死 200，值等于 durMid，
     // 但写死就意味着以后调令牌它不跟，形态淡入会比全岛其它过渡慢半拍。
     Behavior on opacity {
-        NumberAnimation { duration: morph.th ? morph.th.durMid : 200; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: morph.th ? morph.th.durMid : 200; easing.type: Easing.Bezier; easing.bezierCurve: morph.th ? morph.th.easeStandard : [0.22, 1, 0.36, 1, 1, 1] }
     }
 
     // 声波竖线动画节拍：仅在 audio 形态推进，驱动竖线高度重算

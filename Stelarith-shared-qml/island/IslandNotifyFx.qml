@@ -11,8 +11,8 @@ import QtQuick 2.15
 // IslandRoot 在 on_NoticeTimeChanged 调 play(sev)，本组件不碰网络/数据。
 // 覆盖层 clip 自身、enabled:false 不拦点击、不作用于 root ⇒ 不露窗口边、
 // 不与几何 Behavior 打架；播放完 visible 归 false，常驻零开销。
-// ⚠️ 时长一律走 IslandTheme 的 dur* 令牌（island-tasks 门禁第十二节），
-//    不新增硬编码白名单；回落值等于令牌浅色档，语义与主题一致。
+// ⚠️ 时长走 IslandTheme dur* 令牌、曲线走 ease* 令牌（对齐 Arc ArcMotion），
+//    回落值等于令牌浅色档，语义与主题一致（island-tasks 门禁第十二节）。
 Item {
     id: fx
     property var th: null
@@ -24,6 +24,10 @@ Item {
     readonly property int dShort:   fx.th ? fx.th.durShort   : 160
     readonly property int dMid:     fx.th ? fx.th.durMid     : 200
     readonly property int dLong:    fx.th ? fx.th.durLong    : 380
+
+    // 统一曲线：走 IslandTheme（对齐 Arc ArcMotion.Easings），过渡平滑不抖
+    readonly property var easeStandard: fx.th ? fx.th.easeStandard : [0.22, 1, 0.36, 1, 1, 1]
+    readonly property var easeInOut:    fx.th ? fx.th.easeInOut    : [0.65, 0, 0.35, 1, 1, 1]
 
     clip: true
     visible: false
@@ -74,7 +78,7 @@ Item {
     SequentialAnimation {
         id: aRemind
         ParallelAnimation {
-            NumberAnimation { target: beam; property: "y"; from: -4; to: 0; duration: fx.dXShort; easing.type: Easing.OutCubic }
+            NumberAnimation { target: beam; property: "y"; from: -4; to: 0; duration: fx.dXShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
             NumberAnimation { target: beam; property: "opacity"; from: 0; to: 0.9; duration: fx.dXShort }
             NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.10; duration: fx.dXShort }
         }
@@ -91,8 +95,8 @@ Item {
         id: aInform
         SequentialAnimation {
             loops: 2
-            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.24; duration: fx.dShort; easing.type: Easing.InOutSine }
-            NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dShort; easing.type: Easing.InOutSine }
+            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.24; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
+            NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
         }
         ScriptAction { script: fx.finish() }
     }

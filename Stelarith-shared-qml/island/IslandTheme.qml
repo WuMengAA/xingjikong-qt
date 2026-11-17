@@ -154,4 +154,21 @@ QtObject {
     // 旧名别名（迁移桥）—— 语义同 durLong / durMid
     property int durShape: durLong   // 几何缓动 380（管理端 DynamicIsland 同值）
     property int durFade:  durMid    // 淡入淡出 220 → 归到 mid 档 200
+
+    // ── 统一过渡曲线（2026-11-18 · 数值对齐 Arc ArcMotion.Easings）───────
+    //   过渡"流畅"的核心＝曲线。岛侧所有动效收敛到这一套平滑贝塞尔，
+    //   替掉散落的 OutBack(overshoot≈1.7 会抖)/OutCubic/InOutSine/OutQuad。
+    //   六值 bezierCurve 直接配 Easing.Bezier 用，逐值等于 Arc 组件 th.ease()
+    //   （真源 D:/Stelarith/arc/ArcMotion.js Easings）——两端过渡语言数值一致。
+    //   ⚠️ Arc 组件用自带 ArcTheme.ease()，不读本文件；统一的是"数值标准"，
+    //      不是共享同一对象。改这里不会改 Arc，改 Arc 也不会改这里，需同步。
+    readonly property var easeEnter:    [0.16, 1, 0.30, 1, 1, 1]  // 入场：快减速
+    readonly property var easeStandard: [0.22, 1, 0.36, 1, 1, 1]  // 常规/主用：平滑减速
+    readonly property var easeInOut:    [0.65, 0, 0.35, 1, 1, 1]  // 呼吸/往返
+    readonly property var easeExit:     [0.70, 0, 0.84, 0, 1, 1]  // 退场：平滑加速
+
+    //   2026-11-18 统一口径：岛侧圆角档位**只有上面四个**（rCard/rRow/rSection/rPill），
+    //   各 face 一律引用它们，不再新增第三档或写死 12/13 等散值（见 §9.2 零硬编码）。
+    //   跨端圆角数值统一（岛 10/8/6 ↔ 全局 Theme ↔ Arc 18/26）涉及 Theme.qml 真源，
+    //   该文件由他线占用，本轮不动，登记待裁决。
 }
