@@ -1,10 +1,9 @@
 import QtQuick 2.15
 import "."
 pragma ComponentBehavior: Bound
-// 第十三批 · 单一组件收口：课程列表/时段/时段下进度条从两处旧面收进「一个 Grid+Repeater+delegate」，两形态只是 mode 切换。
-// 官方（实读 docs.classisland.tech/app/basic.html）：「当处于某个课程时，对应课程会展开显示，并在下方显示进度条」+「结束倒计时」。
-// ⇒ 当前节展开+主进度条+「剩 N 分」；进度=已过/总时长。包装层只接线（IslandRoot.qml:2874 / 注册表 qmlSource 不动）。
-// §10.9：startMs/endMs/nowMs/progress/remainingText/break* 全由 PanelDomain 经 IslandCourseProgress.h 算好；本文件只 ① tick 推 nowMs ② 把 0..1 画成宽度。
+// 第十三批：课程/时段/进度条收进一个 Grid+Repeater+delegate；当前节展开+进度条+剩N分。
+// 官方 basic.html：正在上的课程展开显示进度条+倒计时。包装层只接线（IslandRoot.qml:2874 不动）。
+// §10.9：startMs/endMs/nowMs/progress/剩余/break* 全由 C++ 算好（IslandCourseProgress.h），本文件只 tick 走字+画 0..1 宽度。
 Item {
     id: card
     property var th: null
@@ -25,31 +24,28 @@ Item {
     readonly property color cSub: card.th ? card.th.sub : "#6E6E6E"
     readonly property color cAcc: card.th ? card.th.accent : "#6750A4"
     readonly property color cSurface: card.th ? card.th.surfaceVariant : "#2A2A2A"
-    // 秒级滴答（IslandDateFace 同口径）：C++ 给 epoch，续走用墙钟差；info 换掉时重置 wallAtOpen 防双重计时。
-    property int tick: 0
-    Timer { interval: 1000; repeat: true; running: true; onTriggered: card.tick++ }
+    // 秒级滴答：C++ 给 epoch，续走用墙钟差；info 换掉重置 wallAtOpen 防双重计时。
+    property int tick: 0; Timer { interval: 1000; repeat: true; running: true; onTriggered: card.tick++ }
     property double wallAtOpen: Date.now()
-    onInfoChanged: card.wallAtOpen = Date.now()
-    readonly property double liveNowMs: {
-        card.tick
+    // strip 全称提示：4s 自动收/再点同节收/换数据或形态清空（修「点一次永久挂着」）
+    Timer { id: hintTimer; interval: 4000; onTriggered: card.fullHint = "" }
+    onInfoChanged: { card.wallAtOpen = Date.now(); card.fullHint = "" }
+    onModeChanged: card.fullHint = ""
+    readonly property double liveNowMs: { card.tick
         const base = Number(card.info && card.info.nowMs ? card.info.nowMs : 0)
-        return base > 0 ? base + (Date.now() - card.wallAtOpen) : Date.now()
-    }
+        return base > 0 ? base + (Date.now() - card.wallAtOpen) : Date.now() }
     function pOf(ls) {
-        const s = Number(ls && ls.startMs ? ls.startMs : 0)
-        const e = Number(ls && ls.endMs ? ls.endMs : 0)
+        const s = Number(ls && ls.startMs ? ls.startMs : 0), e = Number(ls && ls.endMs ? ls.endMs : 0)
         if (e <= s) return Number(ls && ls.progress ? ls.progress : 0)
         const p = (card.liveNowMs - s) / (e - s)
-        return p < 0 ? 0 : (p > 1 ? 1 : p)
-    }
+        return p < 0 ? 0 : (p > 1 ? 1 : p) }
     function remainOf(ls) {
         const t = (ls && ls.remainingText) ? ls.remainingText : ""
         if (t) return t
         const e = Number(ls && ls.endMs ? ls.endMs : 0)
         if (e <= 0) return ""
         const left = Math.ceil((e - card.liveNowMs) / 60000)
-        return left > 0 ? "剩 " + left + " 分" : "已结束"
-    }
+        return left > 0 ? "剩 " + left + " 分" : "已结束" }
     // ── 表头 ──
     Item {
         id: head; visible: card.showHeader; height: card.showHeader ? 22 : 0
@@ -172,9 +168,12 @@ Item {
                         anchors.bottomMargin: 8; text: card.remainOf(modelData)
                         color: card.cAcc; font.pixelSize: 11 }
                     TapHandler {
-                        onTapped: if (isStrip) card.fullHint =
-                            (modelData.period || "") + " · " + (modelData.subject || "")
-                            + (modelData.end ? "（到 " + modelData.end + "）" : "")
+                        onTapped: if (isStrip) {
+                            const text = (modelData.period || "") + " · " + (modelData.subject || "")
+                                + (modelData.end ? "（到 " + modelData.end + "）" : "");
+                            card.fullHint = (card.fullHint === text) ? "" : text;
+                            if (card.fullHint !== "") hintTimer.restart(); else hintTimer.stop();
+                        }
                     }
                 }
             }
@@ -192,9 +191,10 @@ Item {
             width: parent.width * Number(card.info && card.info.breakProgress ? card.info.breakProgress : 0)
             radius: 1.5; color: card.cAcc }
     }
-    // 横向简称条的全称提示行
+    // 全称提示行：点它/再点课程即收，4s 自动收
     Text { visible: card.mode === "strip" && card.fullHint !== ""
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.margins: card.pad; text: card.fullHint; color: card.cSub
-        font.pixelSize: card.th ? card.th.fsNote : 12; elide: Text.ElideRight }
+        font.pixelSize: card.th ? card.th.fsNote : 12; elide: Text.ElideRight
+        TapHandler { onTapped: { card.fullHint = ""; hintTimer.stop() } } }
 }
