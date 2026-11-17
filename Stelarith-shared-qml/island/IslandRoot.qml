@@ -10,10 +10,9 @@ import "."
 //   bridge.title / desc / icon / form / severity / light / idle / expanded
 //   bridge.states [{k,t,d,p}] / bridge.actions [{label, role}] / bridge.fireAction(label)
 //   bridge.requestExpand(bool) 手势 → C++
-//   bridge 的 history 系列接口（列表 / 恢复 / 清空）C++ 侧仍保留，供记录页与管理端使用；
-//   但 2026-11-12 起岛面不再渲染历史通知列表：旧完整面板既打不开（开关恒假、审计 H1），
-//   又留着不可逆零缓冲的清空入口（审计 H3），本批按用户「删净」裁决整块退役 ——
-//   最近通知改由铃铛到概览当前通知承接（入口改指 / 连面板体删净 / 改语义三件套）。
+//   bridge 的 history 系列接口（列表 / 恢复 / 清空）C++ 侧保留；
+//   2026-11-17 用户裁决恢复历史：默认收起，点右上角铃铛/空白弹出历史面板（共享 Arc 组件重构），
+//   面板是根级独立浮层，不依赖已禁用的展开态；管理端岛预览无 bridge.history 时浮层不弹。
 //
     // ── 尺寸模型 ───────────────────────────────────────────
     //   ⚠️ 2026-10-15 组件1 实证（纠正旧注释）：宿主 QQuickWidget 用
@@ -840,7 +839,11 @@ Item {
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
-        onTapped: {   // 2026-11-12：点空白/右上角铃铛到概览当前通知（历史面板已删净退役）
+        onTapped: {   // 2026-11-17：点铃铛/空白 → 弹出历史浮层（默认收起，Arc 重构）；管理端无 history 时退回概览当前通知
+            if (root.bridgeRef && root.bridgeRef.history !== undefined) {
+                root._toggleHistory()
+                return
+            }
             const was = root._expanded && root.faceNow === 0
             root.face = 0; root.faceUserPick = 0
             if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(!was)
@@ -860,6 +863,25 @@ Item {
         onSlotLongPressed: (id) => {
             if (typeof panelSource !== "undefined" && panelSource && panelSource.openEditor)
                 panelSource.openEditor(id)
+        }
+    }
+
+    // ── 历史通知浮层（2026-11-17 恢复 · Arc 重构 · 默认收起）──────────────
+    // 独立顶层 Window：岛本体窗口仅 320x56，内联列表会被裁掉。
+    // 仅被控端（bridge.history 存在）加载；viewer 岛预览无 history，不弹。
+    Loader {
+        id: historyOverlay
+        active: !!(root.bridgeRef && root.bridgeRef.history !== undefined)
+        source: active ? "IslandHistoryOverlay.qml" : ""
+    }
+    function _toggleHistory() {
+        if (!historyOverlay.item) return
+        var p = root.mapToGlobal(Qt.point(0, root.height))
+        if (historyOverlay.item.visible) historyOverlay.item.close()
+        else {
+            historyOverlay.item.bridgeRef = root.bridgeRef
+            historyOverlay.item.dark = !root._light
+            historyOverlay.item.open(p.x, p.y)
         }
     }
 
