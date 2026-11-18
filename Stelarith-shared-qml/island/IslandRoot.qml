@@ -853,14 +853,14 @@ Item {
         }
         onHistoryTapped: root._toggleHistory()
         onAnnotatePicked: { root.face = 4; root.faceUserPick = 4; if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true) }
-        // 点组件槽 → 展开并打开那一面（不是笼统展开）
+        // 点组件槽→真实界面(m09253)：老 openFace 弹关不掉"今天第N节…"假胶囊；钩子是老 exe 自带 Q_INVOKABLE，纯 QML 绕过即可不重编。
         onSlotPicked: (id) => {
-            if (typeof panelSource !== "undefined" && panelSource
-                    && panelSource.openFace && panelSource.openFace(id))
-                return
-            // 该面当时没有数据（如倒计时没配目标）→ 退回笼统展开，别让点击石沉大海
-            if (root.bridgeRef && root.bridgeRef.requestExpand)
-                root.bridgeRef.requestExpand(true)
+            var ps = typeof panelSource !== "undefined" && panelSource
+            var opened = false
+            if (ps && id === 7 && ps.openTimetableHub) opened = ps.openTimetableHub()      // 今→课表中心
+            if (ps && (id === 10 || id === 8 || id === 9) && ps.openHome) opened = ps.openHome()  // 钟/期/倒→主界面
+            if (opened) return
+            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true)  // 兜底展开，绝不回退 openFace
         }
         // 长按 → 进编辑模式（2026-11-04 · m16757）：打开设置页「主界面」分类，
         // 那张组件卡本就有拖动/启停/缩放 −/+。走 panelSource 钩子（未注入时静默 false）。
