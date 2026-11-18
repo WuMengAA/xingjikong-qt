@@ -33,6 +33,7 @@ Item {
     // ⚠️ 取数放本件而非 IslandRoot：那边 3220 行已顶门禁线（§10.2 职能文件）。
 
     signal tapped()
+    signal historyTapped()   // m08955：铃铛专属历史入口；整条 tapped() 留给打开灵动岛
     signal slotPicked(int id)
     signal slotLongPressed(int id)
     signal annotatePicked()
@@ -115,8 +116,7 @@ Item {
                 tint: face.th ? face.th.sub : "#C8C8C8"
                 px: 16
             }
-            // 2026-11-12：右上角铃铛 = 「最近通知」显式入口（此前靠整条 MouseArea 兜底）。
-            TapHandler { onTapped: face.tapped() }
+            TapHandler { onTapped: face.historyTapped() }  // m08955：铃铛=历史，不占整条点击
 
             Rectangle {
                 visible: face.unread > 0

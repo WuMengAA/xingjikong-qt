@@ -845,15 +845,13 @@ Item {
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
-        onTapped: {   // 2026-11-17：点铃铛/空白 → 弹出历史浮层（默认收起，Arc 重构）；管理端无 history 时退回概览当前通知
-            if (root.bridgeRef && root.bridgeRef.history !== undefined) {
-                root._toggleHistory()
-                return
-            }
+        // 2026-11-18 m08955：点空白/非铃铛区恢复「打开灵动岛」；历史只走铃铛的 onHistoryTapped。
+        onTapped: {
             const was = root._expanded && root.faceNow === 0
             root.face = 0; root.faceUserPick = 0
             if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(!was)
         }
+        onHistoryTapped: root._toggleHistory()
         onAnnotatePicked: { root.face = 4; root.faceUserPick = 4; if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true) }
         // 点组件槽 → 展开并打开那一面（不是笼统展开）
         onSlotPicked: (id) => {
