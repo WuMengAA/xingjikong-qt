@@ -40,7 +40,21 @@
 - 安装包脚本（ISCC/NSIS，归他线 WIP）只在本批 CMake 接入确认后，由用户明确点单才改。
 - 出包后做无 FFmpeg DLL 的降级测试：缺 DLL 时 `VideoDecoder::open()` 返回 `errorText`，QML 显示错误，不崩溃、不影响其它功能。
 
-## 5. 已验证 / 未验
+## 5. 源码归档与版本关系（2026-11-18 18:5x 补）
+
+- 用户提供的源码归档：`D:/Download/ffmpeg-9.0.2.tar.xz`，12040788 B，
+  SHA256 `8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e`。
+- 用受管 Python `lzma.open` + `tarfile` 实测可读：10525 个成员，根 `ffmpeg-9.0.2/`，
+  `VERSION`、`RELEASE` 均为 `9.0.2`，`README.md` / `Changelog` 完整。
+- **版本关系说明**：SDK 是 2026-11-13 的 nightly 构建 `N-128889-g88c46fce27`
+  （libavcodec 63.28.100 / libavformat 63.20.101 / libavutil 61.20.100）；
+  源码归档是稳定版 9.0.2。两者不是同一 commit，**不满足 LGPL「对应源码」的严格口径**。
+- 合规要求二选一（部署前必须完成，本轮只登记不执行）：
+  ① 用这个 9.0.2 源码在相同配置下自行编译 shared DLL，并把编译产物/配置串/源码对应上；
+  ② 保留 nightly 构建，另从 FFmpeg git 取 `88c46fce27` 对应 commit 源码归档随包提供。
+- 当前这份 9.0.2 tarball 可先作为「上游源码可得性」凭证，但不能直接充当 nightly DLL 的对应源码。
+
+## 6. 已验证 / 未验
 
 - ✅ MSVC 链接 MinGW(x86_64-w64-mingw32) FFmpeg import lib（生死点1）。
 - ✅ d3d11va/dxva2 硬解首帧、transfer 落 NV12（生死点2）。
