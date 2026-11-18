@@ -53,7 +53,9 @@ const OK_MODULES = ["QtQuick", "QtQuick.Window", "QtQuick.Layouts", "QtQuick.Eff
  * 与 OK_MODULES 分开列，是为了让「部署里有 dll 的通用模块」和「本 exe 自建的单例」不混为一谈
  * —— 前者能抄去别的页面用，后者只有本 exe 认。
  */
-const OK_SELF_REGISTERED = ["Stelarith.Mic", "Stelarith.Ota"];
+// 2026-11-18 补 Stelarith.Video：VideoSurface.cpp 里 qmlRegisterType 自注册
+// （FFmpeg 硬解 + QQuickWindow GPU 纹理绘制，VideoSurface.cpp:8-18）；回放页 import 它即可。
+const OK_SELF_REGISTERED = ["Stelarith.Mic", "Stelarith.Ota", "Stelarith.Video"];
 
 /** 只在 QtQuick.Controls 里存在的类型名（被控端 shell 下不该出现）。 */
 const CONTROLS_TYPES = [
@@ -137,7 +139,7 @@ for (const f of files) {
 			throw new Error(
 				`出现 Controls 专有类型：${hits.join(", ")}\n` +
 				`        ⇒ 该页会在被控端加载失败（"X is not a type"）。` +
-				`改用 QtQuick 基础类型或共享 md3/ 组件（如 Md3Btn / Md3SwitchRow）。`
+				`改用 QtQuick 基础类型或 fresh 组件族（如 FreshBtn / FreshCard / FreshPill）。`
 			);
 	});
 }
