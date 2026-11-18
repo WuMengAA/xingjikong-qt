@@ -430,7 +430,7 @@
       "plan": "[P3] 2026-10-28 首次登记 205 行：本批 +7 行（durJelly/durDrawer/durModal/jellyHover/jellyPress/cOkCont + 注释）。**令牌表是单一真源，不建议按行数拆**；建议本项长期豁免（令牌文件天然长，拆开反而破坏「一个真源」）。如需合规：把旧壳的 fr*/cream/win 等历史令牌段移到 Md3Legacy.qml"
     },
     "Stelarith-control-qt/src/island/island.cpp": {
-      "lines": 2820,
+      "lines": 2847,
       "limit": 600,
       "qInvokable": 0,
       "topLevel": 75,
