@@ -100,6 +100,7 @@ Item {
     readonly property bool   _light:      bridgeRef ? bridgeRef.light       : false
     readonly property bool   _interactive:bridgeRef ? bridgeRef.interactive : false
     readonly property string _severity:   bridgeRef ? bridgeRef.severity    : ""
+    readonly property string _fxKind:     bridgeRef ? bridgeRef.fxKind      : ""   // C++ 单点算好的入场动效种类（none/slide/breathe/flash）
     readonly property string _title:      bridgeRef ? bridgeRef.title       : ""
 
     // ── 形态（2026-10-17 · #330 形态多样化）──────────────────────
@@ -165,11 +166,11 @@ Item {
             root.face = 0;
             root.faceUserPick = -1;
         }
-        // 2026-11-17 m07102：新通知到达 → 播对应 severity 的入场动效。
-        // noticeTime 是"新通知"可靠信号（同上），bridge 全部属性共用 changed()，
-        // 此处 _severity 已是本条通知最新档位；动效层自带空档/重复防护。
+        // 新通知到达 → 播 C++ 算好的动效（2026-11-18 m07266 收敛）。
+        // fxKind 由 notifystyle::fxKindOf 单点裁决（含全局管控开关），here 只读照播；
+        // kind=none 时动效层直接返回，实现"通知呈现方式可管控"。
         if (bridgeRef && root._noticeTime !== "")
-            notifyFx.play(root._severity)
+            notifyFx.play(root._fxKind, root._severity)
     }
     // 媒体占据岛面时标题行被播放条挤用，且"媒体不是通知" ⇒ 不显示通知时间。
     readonly property bool   _showNoticeTime: root._noticeTime !== ""

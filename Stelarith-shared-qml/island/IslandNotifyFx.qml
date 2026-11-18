@@ -7,8 +7,9 @@ import QtQuick 2.15
 //   · inform（琥珀）—— 整面呼吸脉冲两次，约 640ms，提醒"请看一眼"
 //   · urgent（红） —— 红色快闪三次 + 光条横向抖动，约 540ms，压住桌面
 //
-// 纯 QML、只画不判断：档位由 C++ 算好经 bridge.severity 注入，
-// IslandRoot 在 on_NoticeTimeChanged 调 play(sev)，本组件不碰网络/数据。
+// 纯 QML、只画不判断：动效种类由 C++ 算好经 bridge.fxKind 注入，
+// IslandRoot 在 on_NoticeTimeChanged 调 play(kind, sev)，本组件不碰网络/数据。
+// kind=none（全局管控关闭）时不播任何入场动效。
 // 覆盖层 clip 自身、enabled:false 不拦点击、不作用于 root ⇒ 不露窗口边、
 // 不与几何 Behavior 打架；播放完 visible 归 false，常驻零开销。
 // ⚠️ 时长走 IslandTheme dur* 令牌、曲线走 ease* 令牌（对齐 Arc ArcMotion），
@@ -51,14 +52,18 @@ Item {
         opacity: 0
     }
 
-    function play(sev) {
-        if (sev !== "remind" && sev !== "inform" && sev !== "urgent") return
+    // C++ 单点裁决动效种类（fxKind）：QML 只读照播，不再拿 severity 自己解释（§10.9）。
+    // kind 为 none/未传时回落按 sev 映射（兼容旧调用与 viewer 预览）。
+    function play(kind, sev) {
+        const k = (kind === "slide" || kind === "breathe" || kind === "flash")
+                  ? kind : (sev === "urgent" ? "flash" : sev === "inform" ? "breathe" : "slide");
+        if (k === "none") return
         aRemind.stop(); aInform.stop(); aUrgent.stop()
         fx.reset()
         fx.severity = sev
         fx.visible = true
-        if (sev === "remind") aRemind.start()
-        else if (sev === "inform") aInform.start()
+        if (k === "slide") aRemind.start()
+        else if (k === "breathe") aInform.start()
         else aUrgent.start()
     }
 
