@@ -717,8 +717,9 @@ Item {
             // 组件5：点到禁用态控件上不切换（穿透会误把岛收起，见
             // hitDisabledControl 注释）
             if (root.hitDisabledControl(mouse.x, mouse.y)) return
+            // m09368 只留横条：点岛=收起（生产旧 exe 无展开守卫，!expanded 会弹废弃展开面）
             if (root.bridgeRef && root.bridgeRef.requestExpand)
-                root.bridgeRef.requestExpand(!root._expanded)
+                root.bridgeRef.requestExpand(false)
         }
     }
 
@@ -847,12 +848,12 @@ Item {
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
         // 2026-11-18 m08955：点空白/非铃铛区恢复「打开灵动岛」；历史只走铃铛的 onHistoryTapped。
         onTapped: {
-            const was = root._expanded && root.faceNow === 0
+            // m09368 只留横条：点整条只回空闲，不再触发展开（生产旧 exe 会弹展开面）
             root.face = 0; root.faceUserPick = 0
-            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(!was)
+            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(false)
         }
         onHistoryTapped: root._toggleHistory()
-        onAnnotatePicked: { root.face = 4; root.faceUserPick = 4; if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true) }
+        onAnnotatePicked: { /* m09368 只留横条：批注走自身面，不弹展开 */ root.face = 4; root.faceUserPick = 4 }
         // 点组件槽→真实界面(m09253)：老 openFace 弹关不掉"今天第N节…"假胶囊；钩子是老 exe 自带 Q_INVOKABLE，纯 QML 绕过即可不重编。
         onSlotPicked: (id) => {
             var ps = typeof panelSource !== "undefined" && panelSource
@@ -860,7 +861,7 @@ Item {
             if (ps && id === 7 && ps.openTimetableHub) opened = ps.openTimetableHub()      // 今→课表中心
             if (ps && (id === 10 || id === 8 || id === 9) && ps.openHome) opened = ps.openHome()  // 钟/期/倒→主界面
             if (opened) return
-            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(true)  // 兜底展开，绝不回退 openFace
+            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(false)  // m09368 只留横条：兜底也只收起，不弹废弃展开面
         }
         // 长按 → 进编辑模式（2026-11-04 · m16757）：打开设置页「主界面」分类，
         // 那张组件卡本就有拖动/启停/缩放 −/+。走 panelSource 钩子（未注入时静默 false）。
