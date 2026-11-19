@@ -871,7 +871,6 @@ Item {
         }
     }
 
-    // ── 历史通知浮层（2026-11-17 恢复 · Arc 重构 · 默认收起）──────────────
     // 独立顶层 Window：岛本体窗口仅 320x56，内联列表会被裁掉。
     // 仅被控端（bridge.history 存在）加载；viewer 岛预览无 history，不弹。
     Loader {
@@ -879,6 +878,7 @@ Item {
         active: !!(root.bridgeRef && root.bridgeRef.history !== undefined)
         source: active ? "IslandHistoryOverlay.qml" : ""
     }
+    Loader { id: minimizeHandle; active: typeof islandCapsule !== "undefined" && !!islandCapsule; source: active ? "IslandMinimizeHandle.qml" : "" }
     function _toggleHistory() {
         if (!historyOverlay.item) return
         var p = root.mapToGlobal(Qt.point(0, root.height))
