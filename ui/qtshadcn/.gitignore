@@ -38,8 +38,19 @@ logs
 
 # CMake / Qt build
 build/
+# make consumer-smoke 的安装前缀 (build-install) 与消费方构建目录 (build-consumer)
+build-*/
 cmake-build-*/
 *.user
 
 # Hermes agent
 .hermes
+.workbuddy
+
+# Python build outputs and editable-install resources
+.venv/
+*.egg-info/
+__pycache__/
+python/common/QtShadcn/qml/
+python/common/icons/
+python/icons/

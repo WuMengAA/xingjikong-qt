@@ -18,13 +18,17 @@ description: Use when building a Qt 6 / QML app that consumes the QtShadcn compo
 
 ## 接入铁律
 
+以下 CMake / C++ 规则适用于 C++ 工程。PyQt6 工程使用 `pip install pyqtshadcn`，
+在加载 QML 前调用 `setup(engine)`，无需 CMake 或 C++ 插件；用法与限制见
+[README 的 Python 绑定章节](../../README.zh.md#python-绑定)。
+
 按 [build](references/consumer/build.md)「消费方脚手架」落地：
 
 1. 根目录无 `Makefile` → 新增 `build` / `run` / `clean` / `fresh` / `info`；已有则**只补缺、不覆盖**
 2. 最小工程：`CMakeLists.txt` + `main.cpp` + QML + Makefile + `third_party/qtshadcn`
 3. 库放 `third_party/qtshadcn`（submodule 或 clone），然后 `add_subdirectory(third_party/qtshadcn)`（作为子项目时默认不编 showcase）
 4. `QQuickStyle::setStyle("Basic")` **必做**；窗口内先放一个 `QtShadcnTheme`
-5. `find_package(QtShadcn)` **尚未提供**，不要写假的 install 导入
+5. 库支持两种接入：源码子项目（`add_subdirectory`，链接 `QtShadcn`）或安装后 `find_package(QtShadcn 0.2 REQUIRED)` + 链接 `QtShadcn::QtShadcn`。别写第三种（如自己手搓 `find_library`）
 
 ```bash
 mkdir -p third_party
@@ -37,7 +41,9 @@ add_subdirectory(third_party/qtshadcn)
 target_link_libraries(myapp PRIVATE QtShadcn Qt6::Quick Qt6::QuickControls2)
 ```
 
-`make run` 要把 `QML_IMPORT_PATH` 指向 **QtShadcn 模块目录的父路径**（上述布局为 `build/third_party/qtshadcn/src`）。完整模板（CMake / `main.cpp` / Makefile）见 [build](references/consumer/build.md)。
+链接上 `QtShadcn` 就够 `import QtShadcn`，**不需要设 `QML_IMPORT_PATH`**：qmldir 里是 `prefer :/qt/qml/QtShadcn/`，QML 模块（qmldir、类型信息、全部 .qml）都编译进了库资源。只有「不链接库、纯靠 import 路径加载」（例如单独跑 `.qml` 文件、给 qmllint 指路）时才需要，那时指到模块目录的**父路径**（`build/third_party/qtshadcn/src`）。
+
+库自 0.2.0 起也支持安装后 `find_package(QtShadcn 0.2 REQUIRED)` + `target_link_libraries(app PRIVATE QtShadcn::QtShadcn)`。完整模板（CMake / `main.cpp` / Makefile）见 [build](references/consumer/build.md)。
 
 ## 使用组件
 
@@ -81,15 +87,17 @@ Window {
 
 | 组件 | 说明 | 参考 |
 |------|------|------|
-| `ShadcnInput` | 单行输入（36px + 6px 圆角 + 聚焦环） | [component-form](references/consumer/component-form.md) |
+| `ShadcnInput` | 单行输入（`h-8` 32px + `radiusLg` 圆角 + 聚焦环） | [component-form](references/consumer/component-form.md) |
 | `ShadcnInputGroup` | 输入框前缀/后缀（icon 或文本） | [component-form](references/consumer/component-form.md) |
 | `ShadcnTextarea` | 多行输入（Flickable 实现，`maxHeight` 内部滚动） | [component-form](references/consumer/component-form.md) |
 | `ShadcnCheckbox` | 复选框（16px + 选中 primary 底 + check） | [component-form](references/consumer/component-form.md) |
 | `ShadcnRadio` / `ShadcnRadioGroup` | 单选组（16px 正圆 + 内圆点） | [component-form](references/consumer/component-form.md) |
-| `ShadcnSwitch` | 开关（Default 44×20 / Small 28×16） | [component-form](references/consumer/component-form.md) |
+| `ShadcnSwitch` | 开关（Default 32×18 / Small 24×14） | [component-form](references/consumer/component-form.md) |
 | `ShadcnSlider` | 滑块（4px muted 轨道 + 12px 正圆 thumb） | [component-form](references/consumer/component-form.md) |
 | `ShadcnProgress` | 进度条（12px 轨道 + primary 指示条 + 百分比） | [component-form](references/consumer/component-form.md) |
 | `ShadcnSelect` | 下拉选择（trigger + chevron + popover 弹层） | [component-form](references/consumer/component-form.md) |
+| `ShadcnInputOTP` | 验证码输入（N 格 + 首末格外圆角 + `completed` 信号） | [component-form](references/consumer/component-form.md) |
+| `ShadcnField` 组 | 表单字段容器（label / 描述 / 错误 / 必填 + orientation） | [component-form](references/consumer/component-form.md) |
 
 ### Layout & Feedback（M3 ✅）
 
@@ -100,6 +108,12 @@ Window {
 | `ShadcnAvatar` | 圆形头像（图片/图标/首字母 + 5 尺寸 + StatusDot 覆盖） | [component-display](references/consumer/component-display.md) |
 | `ShadcnStatusDot` | 语义色状态圆点（Online/Away/Busy/Offline/Success/Warning/Danger） | [component-display](references/consumer/component-display.md) |
 | `ShadcnDialog` | 对话框（Base UI 规格 + sticky footer + 可滚动 body） | [component-overlay](references/consumer/component-overlay.md) |
+| `ShadcnEmpty` + `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent` | 空状态占位（居中列 + 可选虚线描边，Shape 实现） | [component-feedback](references/consumer/component-feedback.md) |
+| `ShadcnPopover` 组 | 点击浮层（Trigger / Content / Header / Title / Description），边界自动翻转 | [component-overlay](references/consumer/component-overlay.md) |
+| `ShadcnHoverCard` 组 | 悬停预览卡（delay 600 / closeDelay 300，复用 Popover 弹层） | [component-overlay](references/consumer/component-overlay.md) |
+| `ShadcnAccordion` 组 | 手风琴（multiple / collapsible / value，高度动画） | [component-navigation](references/consumer/component-navigation.md) |
+| `ShadcnCollapsible` 组 | 单块折叠（open 受控，复用 Accordion 的 Trigger/Content） | [component-navigation](references/consumer/component-navigation.md) |
+| `ShadcnCommand` 组 | 命令面板 ⌘K（声明式组合 + C++ 过滤 + 键盘导航） | [component-navigation](references/consumer/component-navigation.md) |
 
 ### Navigation（M3 ✅）
 
@@ -136,6 +150,11 @@ Window {
 | 第三方路径不统一 | 库放 `third_party/qtshadcn` 再 `add_subdirectory`；不要散落绝对路径 |
 | `ShadcnButton.Variant` 无 `Default` | 枚举只有 `Primary/Secondary/Outline/Ghost/Destructive/Link` |
 | 内联属性语法对 `Item` 子类不兼容 | `ShadcnXxx.text: "..."` 简写对 `QQC.ToolTip` 子类有效，对 `Item` 子类报 `Non-existent attached object`；一律用 `ShadcnXxx { text: "..." }` 完整语法 |
+| **`textInteractionFlags` 在 Qt 6.11 不存在** | `Text` / `TextEdit` / `TextInput` 都没有这个属性（`strings QtQuick.framework/Versions/A/QtQuick \| grep -x textInteractionFlags` 查不到属性名），写了会 `Cannot assign to non-existent property` 让**整个 QML 加载失败**（`QQmlApplicationEngine failed to load component`）。要「只读 + 可鼠标选中复制」：`TextEdit { readOnly: true; selectByMouse: true; persistentSelection: true }`；`Text` 完全不可选。`TextEdit` 的 `implicitHeight` 是只读的，自动高度用 `height: Math.max(18, contentHeight)` |
+| **工程在网络盘上 → 构建目录必须挪到本机** | 源码在 SMB/NFS 盘（如 `/Volumes/Keil_v5`）且 `build/` 也在盘上时，CMake 生成的中间文件会在编译阶段\"找不到\"：`include could not find requested file: build/.qt/<app>_qml.cmake`，或 `CMakeFiles/Makefile2` 缺失导致 `make` 报 `No rule to make target 'all'`（重新 configure 也没用）。Makefile 里把 `BUILD_DIR` 默认指向本机（`LOCAL_BUILD ?= $(HOME)/dev/qt/<项目名>-build`），`QML_IMPORT` 跟着 `$(BUILD_DIR)` 走 |
+| **`ShadcnSelect` 可以直喂 C++ 模型（0.2.0 起）** | 委托文本已改为从 delegate 注入的 `modelData` 按 `textRole` 取字段，取不到才退回 `String(modelData)`。旧实现用 `Array.isArray(model)` 分流，而 C++ 的 `QVariantList`/`QStringList` 在 QML 里 `Array.isArray` 为 false，会显示字面量 `"undefined"`。现在 JS 字符串数组、对象数组 + `textRole`、`ListModel`、C++ list 都能直接用，不必再手动转成字符串数组 |
+| **`ShadcnCard` 里要「撑满剩余高度」的内容（0.2.0 起）** | Card 的内容容器是 `ColumnLayout`，子项直接写 `Layout.fillHeight: true`，不用再手算「卡片高 − Header − Footer − 内边距」（旧实现是 `Column`，既不吃 `Layout.*` 也禁竖向 `anchors`，卡片被压扁时固定高度子项会冲出边框）。副作用：Card 直接子项不能再靠 `x`/`y` 自由定位（会被 Layout 接管），居中改用 `Layout.alignment: Qt.AlignCenter` |
+| **隐式宽度来自内容的项放进 Layout 会撑宽整列** | `ShadcnCard` 自 0.2.0 起内部已声明 `Layout.minimumWidth: 0`，不再被 `implicitWidth: 320` 顶住（此前一行 4 张统计卡 = 最小宽 1316px，把整个界面顶宽、右侧被切）。但其他隐式宽来自内容的项（`TextEdit` / `Flickable` / `ComboBox` / `ShadcnSelect`）放进布局时仍要显式 `Layout.minimumWidth: 0`，否则会层层上传撑宽整列；再给不该变宽的列加 `Layout.maximumWidth` 卡住。定位手法：加个 600ms `Timer` 打印各级 `width / Layout.minimumWidth`，一眼看出谁在要求超宽（`onCompleted` 时布局还没收敛，量不准） |
 
 ## References
 

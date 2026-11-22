@@ -1,3 +1,6 @@
+// delegate 里访问外层 id，显式声明后静态分析能确认来源
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtShadcn
@@ -27,8 +30,9 @@ ShadcnCard {
     ShadcnCardContent {
         id: cardContent
 
-        // 撑满卡片剩余高度（Card 高 - Header - Footer - 4×内边距，兜底防 NaN）
-        height: Math.max(200, card.height - cardHeader.height - cardFooter.height - card.padding * 4)
+        // 撑满卡片剩余高度：交给 ColumnLayout 的 Layout.fillHeight，
+        // 不再手算「Card 高 - Header - Footer - 内边距」
+        Layout.fillHeight: true
 
         ListView {
             id: messageList

@@ -1,3 +1,6 @@
+// 页内 SectionTitle 等内联组件要访问外层 theme，显式声明后静态分析能确认来源
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -53,7 +56,11 @@ Item {
                 spacing: 16
                 ShadcnButton {
                     text: qsTr("悬停我")
-                    ShadcnTooltip { text: qsTr("这是一个简单的提示") }
+                    // 截图模式下强制显示气泡，否则文档效果图只有一个按钮
+                    ShadcnTooltip {
+                        text: qsTr("这是一个简单的提示")
+                        open: ThemeManager.screenshotMode()
+                    }
                 }
                 ShadcnButton {
                     text: qsTr("带说明")

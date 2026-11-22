@@ -24,8 +24,9 @@ TabButton {
     leftPadding: 12
     rightPadding: 12
 
-    // 宽度按内容撑开（TabBar 里若不指定，会被均分压窄导致文字截断）。
-    // 2026-11-22：补显式 implicitWidth，TabBar 据此排布而非压缩。
+    // 2026-11-22 星集控补丁：宽度按内容撑开。TabBar 在窄容器里均分宽度时，
+    // 没有 implicitWidth 的 TabButton 会被压窄，配合下面写死的 ElideRight
+    // 直接把「可安装」切成「可安…」（实测截图见 _qs_docs/）。
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
 
     // ============================================================
@@ -61,7 +62,7 @@ TabButton {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: 120
+                    duration: theme.durationQuick
                 }
             }
         }
@@ -83,9 +84,7 @@ TabButton {
     }
     contentItem: Text {
         color: root.checked || root.hovered ? theme.foreground : Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.6)
-        // 只在真被压窄时省略；默认 TabButton 按内容撑宽，不该动辄切成「可安…」。
-        // （2026-11-22 修：原写死 ElideRight，TabBar 在窄容器里均分宽度后
-        //   四个状态标签被截成 2 个字 + 省略号，肉眼像布局坏了。）
+        // 只在真被压窄时省略；默认不该动辄切字（同上补丁）。
         elide: root.implicitContentWidth > root.width ? Text.ElideRight : Text.ElideNone
         font.pixelSize: 14
         font.weight: Font.Medium
@@ -95,7 +94,7 @@ TabButton {
 
         Behavior on color {
             ColorAnimation {
-                duration: 120
+                duration: theme.durationQuick
             }
         }
     }
@@ -163,7 +162,7 @@ TabButton {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 150
+                duration: theme.durationNormal
             }
         }
     }

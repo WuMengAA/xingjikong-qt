@@ -38,6 +38,9 @@ description: Use when adding, modifying, or aligning components inside the QtSha
 
 ## 构建与验证（摘要）
 
+Python 开发、`make fmt`、Ruff / clang-tidy 与 CI 检查见 [build](references/build.md#python-开发与代码检查)。
+以下 qmlcache / C++ 构建说明适用于 C++ 路线。
+
 ```bash
 make build     # 产物 build/src/QtShadcn（QML 模块）+ build/bin/showcase
 QT_QPA_PLATFORM=offscreen \
@@ -50,6 +53,18 @@ bash scripts/screenshot.sh button select      # 组件效果图 → docs/public/
 - 独立 `qml` 工具无法加载本库插件（Qt 官方签名 vs 本地编译 Team ID 不同，dlopen 被拒）→ 只用 showcase 验证
 
 更多（TableView 归属、qmlcache AOT、`QVariant::compare`、截图裁剪参数、showcase 三处同步）见 [build](references/build.md)。
+
+## Python 绑定（pyqtshadcn / pysideshadcn）
+
+双发行包结构：`python/common/`（共享 token 字典、图标工具、qmldir）+ `python/pyqt6/`（→ `pyqtshadcn`）+
+`python/pyside6/`（→ `pysideshadcn`，独立包、只依赖 PySide6，与 PyQt6 包不混装）。QML 与图标资源不入库，
+构建时从 `src/qml`、`src/assets/icons` 打包进包。
+
+**被 QML 调用的每个方法必须加 `@pyqtSlot`（PyQt6）/ `@Slot`（PySide6）**——未修饰的普通 Python 方法
+不在 metaobject 里，QML 调用直接报 `TypeError`（见开发坑表）。
+
+结构与构建验证命令、QML 暴露面核对清单、已知限制、文档同步规则见
+[python-bindings](references/python-bindings.md)。
 
 ## 开发坑（务必先读）
 
@@ -67,6 +82,24 @@ bash scripts/screenshot.sh button select      # 组件效果图 → docs/public/
 | TextArea 内部滚动 | QQC.TextArea 无 Flickable、TextEdit 不响应滚轮 → Flickable + TextEdit + ScrollBar |
 | contentHeight 早期 undefined | Math.min/max 遇 NaN 传播 → `> 0` 兜底 |
 | SF Mono 字体不存在 | macOS 上不在系统字体列表（触发 ~108ms 加载警告 + 构建字体别名表）→ 用 `Menlo`（`Qt.platform.os === "osx"` 判定） |
+| 虚线边框不能用 Rectangle.border | QML `Rectangle` 只有实线 `border.width/color`，`BorderImage` 也不支持描边。虚线用 `Shape` + `ShapePath { strokeStyle: ShapePath.DashLine; dashPattern: [4,4] }`（见 `ShadcnEmpty`）。两个坑：① 描边以路径为中线向两侧各展开 `strokeWidth/2`，路径必须内缩半个线宽，否则外侧被父项裁掉；② dash 长度会乘 pen width（QPainter 规则），线宽 1 时 `[4,4]` 才是 4px 实 4px 空 |
+| CSS `items-center` 无对应属性 | `ColumnLayout.alignment` 只管「自己相对父布局」，不管子项。要复刻 flex 的 `items-center`（子项默认居中、但尊重子项自设的 `Layout.alignment`），只能用 `function centerChildren()` + `onChildrenChanged` + `Component.onCompleted` 遍历 children 补 `Layout.alignment`。跨文件不能共享函数，`ShadcnEmpty` / `EmptyHeader` / `EmptyContent` 各有一份同名副本 |
+| `Overlay.overlay` 在 QtObject 里恒为 null | attached property 需要 Item 作用域。定位 helper 不能内部取 overlay，须由调用方在自己的 Item 作用域取到后传进来（`ShadcnPopupPosition` 的 `container` / `frame` 就是这么设计的） |
+| `mapToItem()` 不建立 QML 绑定依赖 | 它是 C++ 调用，改 `anchor.y` 后坐标不重算。需手工遍历祖先几何补依赖（见 `ShadcnPopupPosition._depTick`） |
+| Rectangle 不支持分边描边 | `border.width` 是整圈，设单边会被裁成直角。像素级还原 CSS 的 `border-y border-r`（如 InputOTP 格子）要么自绘线段，要么接受「整圈描边」的等价实现并注明 |
+| examples 的 QML 要 lint 构建副本 | 对**源文件**跑 qmllint 时，`Main.qml` 里引用同模块 `pages/` 子目录的类型会报满屏 `XxxPage was not found [import]`（showcase 一次 36 条假警告）—— 它按源码树推断模块边界，而 `qt_add_qml_module` 已把页面注册进 qmldir。改对 `build/examples/<mod>/` 下的模块副本即可，实测同一文件源 36 条 / 副本 0 条 |
+| qmllint 无 `--import-path` | 该选项**不存在**，传了会被静默忽略（不是报错），于是你以为通过了其实没检查。模块搜索路径只有 `-I` / `--qmldirs` |
+| 注释里出现「qmllint + 版本号」会被当指令 | 写 `// qmllint 6.8 报 xxx` 会让 qmllint 把它解析成指令，报 `Invalid qmllint directive "6.8"` 并 exit 255。改成「Qt 6.8 的 lint 报 xxx」 |
+| showcase 页面必须带 pragma Bound | 每个页面都在文末用 `component SectionTitle: Text {...}` 声明内联标题组件（33 份副本），它访问外层 `theme`。缺 `pragma ComponentBehavior: Bound` 就报 unqualified —— 新增页面照抄老页面时容易漏 |
+| 内层组件访问外层 delegate 的 index | `Repeater` 的 delegate 属性（index / modelData）被嵌套子项直接引用时靠隐式作用域链生效，重构就会静默取错值。给 delegate 加 `id`，子项写 `id.index` |
+| Layout 子项不能写 width/height | `QtQuick.Layouts` 管理的子项用 `Layout.preferredWidth/Height`，写 `width`/`height` 是 Qt 文档明说的 undefined behavior（qmllint 报 Quick.layout-positioning） |
+| 高度展开动画不能绑 childrenRect | 外层 clip + 动画自己的 height，内容高度由**独立 host** 固定。若让外层 anchors.fill host，每帧中间值会挤扁内容布局、读回的 implicitHeight 跟着变（动画目标自己在动 → 塌缩环，与 DialogContent/ScrollArea 同源）。且整条链用 `Column` 不用 `ColumnLayout`：Layout 在布局 pass 接管子项高度，会直接覆盖动画 |
+| clip: true 不参与命中测试 | 裁剪只是不画，点击照样穿透到被裁掉的内容。收起态要 `contentHost.visible = height > 0`，否则隐藏内容会吃掉点击 |
+| QQC.Popup.CloseOnEscape 在组件嵌套下不可靠 | 实测即使 focus:true 也收不到 Esc（弹层不在焦点链里）。改用 `Shortcut { sequence: "Escape" }`，变异验证证明 Shortcut 路线是承重的 |
+| Basic style 按钮只认 Space 不认 Enter | `keyClick(Return)` 不触发 clicked（6.11 实测）。需要 Enter 时自己 `Keys.onReturnPressed` / `onEnterPressed` 接管并 accepted，跨版本一致且不双触发 |
+| Button.text 在 Qt 6.8 起是 FINAL | 子类不能 `property string text`，直接编译失败。用基类属性即可 |
+| Python 适配方法未加 @pyqtSlot/@Slot 不被 QML 可见 | PyQt6/PySide6 只把 `@pyqtSlot`/`@Slot` 修饰的方法暴露给 QML，普通 Python 方法不在 metaobject 里，QML 调用直接 `TypeError: Property 'xxx' is not a function`。C++ 的 `Q_INVOKABLE` 没有 Python 等价物——被 QML 调用的每个方法都必须加修饰符；改 Python 适配时先 grep `src/qml` 实际调用的成员逐个核对 |
+| default property alias 要声明在根项上 | 写在 ColumnLayout 内部时那是布局自己的 default，用户子项会掉进外层 Rectangle（实测 Header 宽塌 0） |
 
 ## 新增组件后必做
 
@@ -77,12 +110,16 @@ bash scripts/screenshot.sh button select      # 组件效果图 → docs/public/
 5. 本项目 skills 同步：`qtshadcn` 的组件索引表 + `references/consumer/component-*.md`；有新坑补本 skill「开发坑」
 6. 修 bug / 加组件走 issue 驱动（先 `gh issue create` → 实现 → 验证 → commit + push → `gh issue close` 附验证摘要）
 
+新增、重命名或删除 QML 文件时，同步检查 `python/common/QtShadcn/qmldir`；Python 包直接使用
+`src/qml` 和 `src/assets/icons`，无需维护资源副本。构建与刷新方式见 [build](references/build.md#python-开发与代码检查)。
+
 ## References
 
 | 主题 | 参考 |
 |------|------|
 | 组件开发全流程（抓规范 → 对照表 → 实现 → showcase → 截图） | [workflow](references/workflow.md) |
 | 本仓库构建 / offscreen 验证 / qmlcache / 截图 / showcase 结构 | [build](references/build.md) |
+| Python 绑定双包结构、构建验证、QML 暴露面铁律、已知限制 | [python-bindings](references/python-bindings.md) |
 | M6 七个组件的 shadcn/ui 对齐修复记录与坑（DropdownMenu / Alert / Kbd） | [m6-compliance-fix](references/m6-compliance-fix.md) |
 | 主题与 token 契约（跨 skill，在 `qtshadcn`） | `skill_view(name='qtshadcn', file_path='references/common/core-theme.md')` |
 | 通用「shadcn/ui → QML」移植方法论（抓规范技巧、QQC 定制、验证手法、长期坑） | `qml-component-library-dev` skill |

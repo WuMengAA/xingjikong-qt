@@ -22,6 +22,47 @@ make info     # 打印 Qt / 产物路径
 - 库文件名随平台：`libQtShadcn.dylib`（macOS）/ `.so`（Linux）/ `.dll`（Windows）
 - **沙箱 shell 跑不了 GUI**，`make run` 让用户在自己的终端执行
 
+## Python 开发与代码检查
+
+在仓库根目录执行：
+
+```bash
+uv sync --locked --extra dev
+make fmt
+uv run --locked --extra dev ruff check
+uv run --locked --extra dev ruff format --check --extend-exclude '*.md'
+uv build
+uv run --locked --extra dev python examples/prototype/main.py
+```
+
+- `make fmt` 修改 Python 和 C++ 源文件；CI 只检查格式，不改文件。开发工具版本由 `uv.lock` 锁定。
+- `python/` 映射为 `pyqtshadcn` 包；构建时从 `src/qml`、`src/assets/icons` 打包资源。
+  新增、重命名或删除 QML 文件时检查 `python/QtShadcn/qmldir`（此索引不会自动生成）。
+- editable 安装后修改共享资源，需重新执行 `uv sync --locked --extra dev --reinstall-package pyqtshadcn`，
+  或在已激活的开发环境中执行 `pip install -e .`，刷新包内资源。
+- Python 用法与已知限制见 [README](../../../README.zh.md#python-绑定)。Python 示例会进入 Qt 事件循环，验证后用 Ctrl+C 退出。
+
+clang-tidy 是可选的 C++ 编译检查，不属于 `make fmt`。可在独立构建目录启用：
+
+```bash
+cmake -S . -B build-tidy \
+  -DCMAKE_CXX_CLANG_TIDY="$PWD/.venv/bin/clang-tidy" \
+  -DCMAKE_PREFIX_PATH="$QT_PREFIX" \
+  -DQTSHADCN_BUILD_EXAMPLES=ON \
+  -DQTSHADCN_BUILD_TESTS=ON
+cmake --build build-tidy
+```
+
+C++ CI 先检查 clang-format，再构建并运行 clang-tidy、QML lint、测试和安装消费方验证；
+clang-tidy 的项目警告在 CI 中视为失败。macOS SDK 头文件路径处理见
+[ci.yml](../../../.github/workflows/ci.yml)。
+
+Python CI 在 Python 3.10–3.15 上构建 wheel 并编译字节码，以检查打包结果。
+
+Python 3.13 离屏冒烟检查复用矩阵构建的 wheel，验证安装后的 QML 绑定；
+其他 Python 版本的运行时兼容性仍未验证。详见
+[python.yml](../../../.github/workflows/python.yml)。
+
 ## QML 静态验证（无窗口，本仓库 showcase）
 
 ```bash
@@ -128,6 +169,15 @@ SKIP_OVERVIEW=1 bash scripts/screenshot.sh    # 跳过 form 等非纯组件页
 - 环境：`QT_QPA_PLATFORM=offscreen`、`QTSHADCN_SCREENSHOT=1`（关 MultiEffect 等 GPU 特效，否则 Card 等空白）
 - `SHOT_DELAY_MS` 默认 1200；`SLEEP` 默认 0.6
 - offscreen 下 `grabWindow` 走软件渲染，沙箱可跑
+
+### 浮层类组件（Popup）的截图三坑
+
+1. **弹层默认不展开 → 图上只剩触发按钮**。DropdownMenu / Tooltip 这类要交互才出现浮层的，页面里用截图模式自动展开：
+   `open: ThemeManager.screenshotMode()`（`ThemeManager.screenshotMode()` 是 `Q_INVOKABLE`，可绑定）。
+2. **`layer + MultiEffect` 在离屏下整块空白**，弹层比卡片更容易踩：`ShadcnDropdownMenuContent` / `ShadcnDialog` / `ShadcnSelect` 的弹层都要
+   `layer.enabled: !ThemeManager.screenshotMode()`。漏掉时症状是「菜单展开了但看不到」，很容易误判成 Popup 没打开。
+3. **Popup 渲染在 window overlay 层，不受父项 `visible` 约束**。强制 `open` 后，被 StackLayout 隐藏的页面里的浮层依然会画出来，
+   串到别的页面截图上。组件内用 `_ancestorsVisible`（沿 parent 链查 `visible`）把它压住——新增弹层组件时记得照抄。
 
 ## showcase 结构
 

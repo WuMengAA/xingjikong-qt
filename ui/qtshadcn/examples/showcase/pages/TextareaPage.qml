@@ -1,3 +1,6 @@
+// 页内 SectionTitle 等内联组件要访问外层 theme，显式声明后静态分析能确认来源
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -31,7 +34,7 @@ Item {
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("基于 QQC.TextArea：min-h 64 + 6px 圆角 + bg-input/50 + 聚焦环；行数多时随内容增高。")
+            text: qsTr("基于 QQC.TextArea：min-h 64 + rounded-lg 圆角 + bg-input/50 + 聚焦环；行数多时随内容增高。")
             color: theme.mutedForeground
             font.pixelSize: 13
         }

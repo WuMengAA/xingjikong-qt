@@ -27,6 +27,7 @@ qt_add_qml_module(showcase
         pages/ProgressPage.qml
         pages/SelectPage.qml
         pages/InputGroupPage.qml
+        pages/InputOTPPage.qml
         pages/FormPage.qml
         pages/AvatarPage.qml
         pages/StatusDotPage.qml
@@ -38,6 +39,15 @@ qt_add_qml_module(showcase
         pages/AlertPage.qml
         pages/SkeletonPage.qml
         pages/KbdPage.qml
+        pages/FieldPage.qml
+        pages/EmptyPage.qml
+        pages/MotionPage.qml
+        pages/PopoverPage.qml
+        pages/HoverCardPage.qml
+        pages/AccordionPage.qml
+        pages/CollapsiblePage.qml
+        pages/CommandPage.qml
+        pages/ScrollAreaPage.qml
 )
 
 target_link_libraries(showcase PRIVATE QtShadcn Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2)

@@ -27,6 +27,9 @@ Item {
     property string variant: "default"   // "default" | "line"
 
     // 把 root.variant 同步到每个 ShadcnTabsTrigger（Trigger 有 variant 属性）
+    // itemAt() 静态类型是 QQuickItem，看不到 Trigger 上的 variant，这里做的是
+    // 动态属性赋值，静态分析必然报 missing-property，故局部关闭该告警。
+    // qmllint disable missing-property
     function _syncVariant() {
         for (var i = 0; i < tabBar.count; i++) {
             var item = tabBar.itemAt(i);
@@ -34,6 +37,7 @@ Item {
                 item.variant = root.variant;
         }
     }
+    // qmllint enable missing-property
 
     // 坑：Item 的 height 不会自动采用 implicitHeight（默认 0）——组件自包含显式高度，
     // 否则容器/TabBar 高度塌缩、标签文字全部重叠
@@ -66,11 +70,9 @@ Item {
     TabBar {
         id: tabBar
 
-        // 2026-11-22 修：原 anchors.fill 让 TabBar 被撑到容器宽，但 TabBar 会把
-        // 超出均分给每个 trigger，于是「可安装」被压成「可安…」。
-        // 官方是 inline-flex w-fit（容器贴内容宽），这里改成宽度跟随内容：
-        // 宽度取 implicitWidth（= 各 trigger implicitWidth + spacing），
-        // 高度仍填满；容器本身宽度也按内容算，父级布局不应强拉。
+        // 2026-11-22 星集控补丁：原 anchors.fill 让 TabBar 被撑到容器宽，
+        // TabBar 会把超出均分给每个 trigger →「可安装」被压成「可安…」。
+        // 官方是 inline-flex w-fit（容器贴内容宽）。改为宽度跟内容、高度填满。
         width: implicitWidth
         height: parent.height
         x: 0

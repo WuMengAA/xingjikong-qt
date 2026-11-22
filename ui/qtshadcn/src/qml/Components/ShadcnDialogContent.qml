@@ -31,45 +31,76 @@ Item {
 
     readonly property int _pad: 16        // p-4
     readonly property int _gap: 16        // gap-4
-    readonly property int _radius: 14     // rounded-xl（Base UI 默认；overlay 比 inline 容器略大）
+    // rounded-xl：从 theme.radius 派生（v4 @theme 里 xl = --radius × 1.4），
+    // 默认 radius 8 → 11。与 ShadcnDialog 背景共用同一来源，改主题一起动。
+    readonly property int _radius: theme.radiusXl
 
     // 宽度由 Dialog 固定（384，见 ShadcnDialog），content 直接撑满 parent.width。
-    // 注意：不能在此绑定 implicitWidth（会读 bodyColumn.implicitWidth → ScrollView.implicitWidth
-    // → 又读回 bodyColumn.implicitWidth，造成 ScrollView 的 implicitWidth binding loop）。
+    // 注意：不能在此绑定 implicitWidth（会读 bodyColumn.implicitWidth → 滚动视口的
+    // implicitWidth → 又读回 bodyColumn.implicitWidth，造成 implicitWidth binding loop）。
     width: parent ? parent.width : 320
 
     // 关键：bodyColumn.height 固定为自身 implicitHeight，使「自然内容高度」独立于滚动视口高度，
-    // 避免 ScrollView 把 bodyColumn 压成视口高 → childrenRect 失真 → implicitHeight 塌缩的循环
+    // 避免滚动容器把 bodyColumn 压成视口高 → childrenRect / implicitHeight 塌缩的循环
     readonly property int _footerH: footerSlot.children.length > 0
         ? footerSlot.childrenRect.height + _pad * 2 : 0
-    implicitHeight: Math.min(bodyColumn.implicitHeight + _pad * 2 + _footerH, maxHeight)
+    // footerBar 自身向下留了 1px（bottomMargin，见下方圆角对齐说明），这段空间也是
+    // 布局真实消耗掉的。不计进来会让「自然高度」比实际需要少 1px → 视口比 contentHeight
+    // 矮 1px → 内容明明放得下却冒出滚动条（8px 竖条贴着右边框）。
+    readonly property int _footerBlock: _footerH > 0 ? _footerH + 1 : 0
+    // 取整（ceil）而不是直接求和：文本换行后的隐式高度常带小数（83.4），
+    // 视口是整数像素，差 0.4px 就会让滚动条的 size 变成 0.99x，看起来「总是有一条」。
+    // ceil 后视口高度恒等于 contentHeight（两者都向上取整到同一个整数）。
+    implicitHeight: Math.min(Math.ceil(bodyColumn.implicitHeight + _pad * 2 + _footerBlock), maxHeight)
 
     // ── 可滚动 body ──────────────────────────────
-    ScrollView {
+    //
+    // 基座是 Flickable 而不是 ScrollView：ScrollView **不会拉伸它 attached 的
+    // ScrollBar**（实测 bar.height 停在 implicitHeight=10px，于是 thumb 高度
+    // = size×10，内容再长也只有几像素，视觉上是个小圆点）。连 Qt 自带的
+    // Basic ScrollBar 也一样。Flickable 下 bar 随视口高拉伸，thumb 才按比例。
+    //
+    // 代价是 padding 要自己算（ScrollView 有 topPadding/leftPadding），
+    // 下面用内容偏移 + contentHeight 补足，视觉效果与原版一致。
+    Flickable {
         id: bodyScroll
+        objectName: "bodyScroll"
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.bottom: footerBar.top
-        anchors.bottomMargin: _footerH > 0 ? 0 : _pad
-        // 注意：不要写 contentWidth: width —— 那会让内容宽=整个 ScrollView 宽(含 padding 区)，
-        // 比 body 实际可用宽多出一截 → ScrollView 误判需要水平滚动条 → 滚动条又挤占可用宽 →
-        // 反复横跳，产生 implicitWidth binding loop（并表现为「左右乱跳/不支持滑动」）。
-        // 去掉后由 bodyColumn.width(=availableWidth) 决定内容宽，无水平溢出、无水平滚动条。
-        contentHeight: bodyColumn.implicitHeight
+        // 无 footer 时直接贴底（footerBar 那时高度为 0，但仍有 1px bottomMargin，
+        // 会白占视口 1px → contentHeight 比视口多 1px → 又冒出滚动条）
+        anchors.bottom: root._footerH > 0 ? footerBar.top : parent.bottom
+        // 不留 bottomMargin：底部留白由 contentHeight 里的 _padBottom 提供。
+        // 早先这里在「无 footer」时留了 _pad，结果是视口比内容矮 16px →
+        // 内容明明放得下也永远能滚一下（滚轮能推动文字，很怪）。
+        anchors.bottomMargin: 0
+
+        readonly property int _padTop: root._pad
+        readonly property int _padBottom: root._footerH > 0 ? root._gap : root._pad
+
         clip: true
-        topPadding: _pad
-        leftPadding: _pad
-        rightPadding: _pad
-        bottomPadding: _footerH > 0 ? _gap : _pad
-        ScrollBar.vertical.policy: ScrollBar.AsNeeded
-        background: Item {}
+        boundsBehavior: Flickable.StopAtBounds
+
+        // 内容宽 = 视口宽（bodyColumn 自己再内缩 padding），不会产生横向溢出。
+        // 注意这里不能像 ScrollView 那样用 availableWidth：Flickable 没有这个属性，
+        // 而滚动条是 overlay、不挤占宽度，所以 contentWidth: width 是安全的
+        // （这正是原来那段「不要写 contentWidth: width」警告的适用前提不同之处）。
+        contentWidth: width
+        contentHeight: Math.ceil(_padTop + bodyColumn.implicitHeight + _padBottom)
+
+        ScrollBar.vertical: ShadcnScrollBar {
+            policy: ScrollBar.AsNeeded
+            parent: bodyScroll
+        }
 
         Column {
             id: bodyColumn
-            spacing: _gap
-            width: bodyScroll.availableWidth
-            height: implicitHeight   // 固定为自然高度，供 ScrollView 滚动 + 供外层 implicitHeight 计算
+            x: root._pad
+            y: bodyScroll._padTop
+            width: bodyScroll.width - root._pad * 2
+            spacing: root._gap
+            height: implicitHeight   // 固定为自然高度，供滚动 + 供外层 implicitHeight 计算
         }
     }
 
@@ -78,14 +109,15 @@ Item {
     // 与对话框背景「内边缘」圆角对齐，否则 footer 圆角比内边缘大 1px → 底部两角露出方角
     Item {
         id: footerBar
+        objectName: "footerBar"
         anchors.left: parent.left
         anchors.leftMargin: 1
         anchors.right: parent.right
         anchors.rightMargin: 1
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 1
-        height: _footerH
-        visible: _footerH > 0
+        height: root._footerH
+        visible: root._footerH > 0
         clip: true
 
         // bg-muted/50（半透明 muted 底）——仅底部圆角（与对话框 rounded-b-xl 对齐），
@@ -95,10 +127,10 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.top: parent.top
-            anchors.topMargin: -_radius
+            anchors.topMargin: -root._radius
             color: theme.muted
             opacity: 0.5
-            radius: _radius
+            radius: root._radius
         }
         // border-t（顶部分隔线）
         Rectangle {
@@ -111,9 +143,9 @@ Item {
         // footer 内容（带 padding，底部留白给 rounded-b 圆角）
         Item {
             id: footerSlot
-            x: _pad
-            y: _pad
-            width: parent.width - _pad * 2
+            x: root._pad
+            y: root._pad
+            width: parent.width - root._pad * 2
             height: footerSlot.childrenRect.height
             clip: false
         }
@@ -122,6 +154,7 @@ Item {
     // ── 关闭钮（ghost）：absolute top-2/right-2，size-7(28)，hover bg-muted ──
     Item {
         id: closeButton
+        objectName: "closeButton"
         visible: root.showCloseButton
         width: 28
         height: 28
@@ -131,14 +164,17 @@ Item {
         property bool _hovered: false
         Rectangle {
             anchors.fill: parent
-            radius: Math.min(theme.radius, 12)
+            // 关闭钮就是 Button size="icon-sm"（size-7），圆角跟随 sm 档：
+            // rounded-[min(var(--radius-md),12px)]，与 ShadcnButton 的 Small 同源
+            radius: Math.min(theme.radiusMd, 12)
             color: closeButton._hovered ? theme.muted : "transparent"
         }
-        Text {
+        // 官方用 lucide XIcon（size-4 = 16px，currentColor 取 button 前景色）
+        ShadcnIcon {
             anchors.centerIn: parent
-            text: "✕"
-            color: theme.mutedForeground
-            font.pixelSize: 14
+            name: "x"
+            size: 16
+            color: theme.foreground
         }
         MouseArea {
             anchors.fill: parent

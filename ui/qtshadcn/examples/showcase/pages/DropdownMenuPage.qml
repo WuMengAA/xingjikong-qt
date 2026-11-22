@@ -1,3 +1,6 @@
+// 页内 SectionTitle 等内联组件要访问外层 theme，显式声明后静态分析能确认来源
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -52,6 +55,8 @@ Item {
             Row {
                 spacing: 16
                 ShadcnDropdownMenu {
+                    // 截图模式下自动展开首个示例，否则文档效果图只有触发按钮
+                    open: ThemeManager.screenshotMode()
                     ShadcnDropdownMenuTrigger { text: qsTr("打开菜单") }
                     ShadcnDropdownMenuContent {
                         ShadcnDropdownMenuItem { text: qsTr("个人中心"); iconName: "user" }
