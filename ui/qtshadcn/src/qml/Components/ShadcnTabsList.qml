@@ -66,8 +66,15 @@ Item {
     TabBar {
         id: tabBar
 
-        anchors.fill: parent
-        anchors.margins: root._isLine ? 0 : 3
+        // 2026-11-22 修：原 anchors.fill 让 TabBar 被撑到容器宽，但 TabBar 会把
+        // 超出均分给每个 trigger，于是「可安装」被压成「可安…」。
+        // 官方是 inline-flex w-fit（容器贴内容宽），这里改成宽度跟随内容：
+        // 宽度取 implicitWidth（= 各 trigger implicitWidth + spacing），
+        // 高度仍填满；容器本身宽度也按内容算，父级布局不应强拉。
+        width: implicitWidth
+        height: parent.height
+        x: 0
+        y: root._isLine ? 0 : 3
         spacing: root._isLine ? 4 : 0
 
         // 关闭 Qt Quick Controls 自带背景

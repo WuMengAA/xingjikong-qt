@@ -24,6 +24,10 @@ TabButton {
     leftPadding: 12
     rightPadding: 12
 
+    // 宽度按内容撑开（TabBar 里若不指定，会被均分压窄导致文字截断）。
+    // 2026-11-22：补显式 implicitWidth，TabBar 据此排布而非压缩。
+    implicitWidth: implicitContentWidth + leftPadding + rightPadding
+
     // ============================================================
     // Background
     // ============================================================
@@ -79,7 +83,10 @@ TabButton {
     }
     contentItem: Text {
         color: root.checked || root.hovered ? theme.foreground : Qt.rgba(theme.foreground.r, theme.foreground.g, theme.foreground.b, 0.6)
-        elide: Text.ElideRight
+        // 只在真被压窄时省略；默认 TabButton 按内容撑宽，不该动辄切成「可安…」。
+        // （2026-11-22 修：原写死 ElideRight，TabBar 在窄容器里均分宽度后
+        //   四个状态标签被截成 2 个字 + 省略号，肉眼像布局坏了。）
+        elide: root.implicitContentWidth > root.width ? Text.ElideRight : Text.ElideNone
         font.pixelSize: 14
         font.weight: Font.Medium
         horizontalAlignment: Text.AlignHCenter
