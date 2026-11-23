@@ -66,9 +66,14 @@ Item {
         return s + p.entry
     }
 
-    function _ctx() {
+    // 2026-11-22（侧载）：ctx 带「当前声明」，通用宿主据此知道渲染哪个插件页。
+    function _ctx(i) {
+        if (i === undefined) i = currentIndex
+        var cur = (i >= 0 && i < count) ? pages[i] : null
         return {
             theme: theme,
+            pageId: cur ? cur.id : "",
+            pluginPageId: cur && cur.pluginPageId ? cur.pluginPageId : "",
             window: window,
             registry: registry,
             host: pageHost,
@@ -95,7 +100,7 @@ Item {
         }
         // 用 createObject 注入 ctx（而不是 Loader + onLoaded），
         // 免得 entry 的 Component.onCompleted 早于 onLoaded 拿不到 ctx。
-        var it = comp.createObject(pageArea, { "ctx": _ctx() })
+        var it = comp.createObject(pageArea, { "ctx": _ctx(i) })
         if (!it) { console.log("[UiPageHost] 实例化失败：", url); return null }
         it.visible = false
         _cache[p.id] = it

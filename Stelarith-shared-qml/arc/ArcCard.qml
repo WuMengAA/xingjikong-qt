@@ -13,13 +13,18 @@ Rectangle {
     property alias footer: _footer.data
     property bool showFooter: false
 
-    readonly property real _pad: th.pad(th.n("card","ContentPadding"))
+    // ── th 判空兜底（2026-11-23）────────────────────────────────────
+    // 原实现直接 th.pad(...)，th 为 null 时整组属性抛 "Cannot call method of null"，
+    // 组件渲染成空壳且刷一屏 TypeError。谁会把 th 传成 null？忘了传的页面、
+    // 或页面在 th 就绪前先建了子组件（实测：清掉过期 qmlc 后课表页一次刷 14 条）。
+    // 兜底取与令牌浅色档接近的中性值，看得见但不假装是对的配色。
+    readonly property real _pad: th ? th.pad(th.n("card","ContentPadding")) : 20
 
     implicitHeight: _col.implicitHeight + 2 * _pad
-    radius: th.t4(th.design("RadiusPanel"), 0)
-    color: th.c("Surface")
-    border.width: th.design("EdgeThickness")
-    border.color: th.c("Border")
+    radius: th ? th.t4(th.design("RadiusPanel"), 0) : 16
+    color: th ? th.c("Surface") : "#FFFFFF"
+    border.width: th ? th.design("EdgeThickness") : 1
+    border.color: th ? th.c("Border") : "#E0E0E4"
 
     Column {
         id: _col
@@ -28,29 +33,29 @@ Rectangle {
         width: root.width - 2 * root._pad
         spacing: 8
 
-        Text { renderType: Text.NativeRendering; font.family: root.th ? root.th.fontFamily : "Segoe UI"; 
+        Text { renderType: Text.NativeRendering; font.family: "Segoe UI"; 
             visible: root.title !== ""
             width: parent.width
             text: root.title
-            color: root.th.c("Foreground")
-            font.pixelSize: root.th.design("TypeBase")
-            font.weight: root.th.design("WeightMedium")
-            lineHeight: root.th.n("card","TitleLineHeight") / root.th.design("TypeBase")
+            color: root.th ? root.th.c("Foreground") : "#1A1A1E"
+            font.pixelSize: root.th ? root.th.design("TypeBase") : 16
+            font.weight: root.th ? root.th.design("WeightMedium") : Font.Medium
+            lineHeight: root.th ? root.th.n("card","TitleLineHeight") / root.th.design("TypeBase") : 1.4
             lineHeightMode: Text.FixedHeight
         }
-        Text { renderType: Text.NativeRendering; font.family: root.th ? root.th.fontFamily : "Segoe UI"; 
+        Text { renderType: Text.NativeRendering; font.family: "Segoe UI"; 
             visible: root.description !== ""
             width: parent.width
             text: root.description
-            color: root.th.c("TextSecondary")
-            font.pixelSize: root.th.design("TypeSM")
+            color: root.th ? root.th.c("TextSecondary") : "#5A5A62"
+            font.pixelSize: root.th ? root.th.design("TypeSM") : 13
             wrapMode: Text.WordWrap
         }
 
         Column {
             id: _body
             width: parent.width
-            spacing: root.th.n("card","FooterGap")
+            spacing: root.th ? root.th.n("card","FooterGap") : 8
         }
 
         Column {
@@ -58,7 +63,7 @@ Rectangle {
             visible: root.showFooter
             width: parent.width
             spacing: 8
-            topPadding: root.th.t4(root.th.n("card","FooterMargin"), 1)
+            topPadding: root.th ? root.th.t4(root.th.n("card","FooterMargin"), 1) : 12
         }
     }
 }

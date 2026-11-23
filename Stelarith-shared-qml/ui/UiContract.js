@@ -80,6 +80,12 @@ var FIELDS = [
     // 形状：字面量对象（{ value: 60 }）。空/null = 不发参数，行为与改造前逐字一致。
     { name: "params",   type: "object", dflt: null },
     { name: "entry",    type: "string", dflt: "" },
+    // ── 2026-11-23（插件页侧载）：这条声明归属哪个插件 ─────────────────
+    // 为什么必须在白名单里：normalize() 只拷 FIELDS 里的字段，不在表里就被**静默丢掉**。
+    // 实测踩过：AgentShell 给插件页塞了 pluginPageId，UiPageHost 的 pages 里却没有，
+    // 于是 PluginPageHost 拿不到归属插件、整页空白（UiPageHost.qml:126 TypeError 同源）。
+    // 空串 = 内置页（无归属插件）。
+    { name: "pluginPageId", type: "string", dflt: "" },
     { name: "keys",     type: "list",   dflt: [] },
     { name: "tip",      type: "string", dflt: "" },
     // ── 动作面专用（U4）────────────────────────────────────────────
