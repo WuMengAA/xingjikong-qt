@@ -1,0 +1,21 @@
+[Unit]
+Description=Stelarith Cloud (Node 20, port 8788)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=stelarith
+Group=stelarith
+WorkingDirectory=/opt/stelarith-cloud
+EnvironmentFile=/opt/stelarith-cloud/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# 1GB 机器：限制 Node 内存，避免 OOM 拖垮系统
+Environment=NODE_OPTIONS=--max-old-space-size=512
+
+[Install]
+WantedBy=multi-user.target
