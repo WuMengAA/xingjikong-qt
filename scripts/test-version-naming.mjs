@@ -69,7 +69,15 @@ for (const [a, b, want, name] of cases) {
 	ok(cmpVersion(a, b) === want, `${name}  ← ${a} vs ${b}`);
 }
 
-// ── C. 真源一致（CMakeLists 与源码字面量）────────────────────────────────
+// ── C. 真源一致（VERSION 全局真源 / CMakeLists / 源码字面量）───────────────
+const globalVer = read(path.join(ROOT, 'VERSION')).trim();
+ok((isStable(globalVer) || isCandidate(globalVer)), `C0 VERSION 合命名规范（${globalVer}）`);
+const cloudPkg = JSON.parse(read(path.join(cloud, 'package.json')));
+ok(cloudPkg.version === globalVer, `C0b cloud/package.json 跟随 VERSION（${cloudPkg.version}）`);
+const cloudLock = JSON.parse(read(path.join(cloud, 'package-lock.json')));
+ok(cloudLock.version === globalVer && cloudLock.packages[''].version === globalVer,
+	`C0c cloud/package-lock.json 跟随 VERSION（${cloudLock.version} / ${cloudLock.packages[''].version}）`);
+
 function cmakeVer(dir, varname) {
 	const m = read(path.join(dir, 'CMakeLists.txt'))
 		.match(new RegExp(`set\\(${varname}\\s+"([^"]+)"\\)`));
@@ -87,6 +95,7 @@ const pairs = [
 for (const [dir, cv, sv, tag] of pairs) {
 	const v1 = cmakeVer(dir, cv), v2 = cppVer(dir, sv);
 	ok(v1 !== null && v1 === v2, `${tag}：CMake 真源(${v1}) == 源码回落值(${v2})`);
+	ok(v1 === globalVer, `${tag}：CMake 真源(${v1}) == VERSION(${globalVer})`);
 	ok(v1 !== null && (isStable(v1) || isCandidate(v1)), `${tag}：真源值合命名规范（${v1}）`);
 }
 
