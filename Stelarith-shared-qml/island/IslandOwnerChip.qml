@@ -29,7 +29,7 @@ Item {
 
     /** 含中文 = 真班级名（「1班」「高一(3)班」）；纯 ASCII 短码 = 设备 UID，不上岛。 */
     readonly property bool bound: chip._isName(chip.raw)
-    readonly property string label: chip.bound ? chip.raw.trim() : "未绑定"
+    readonly property string label: chip.bound ? ("班级 · " + chip.raw.trim()) : "未绑定"
 
     // 判据单点。为什么用两个正则而不是字符串比较：
     //   班级名可能含中文/括号/数字（「一年级(3)班」），UID 恒为 ASCII 字母数字+连字符。

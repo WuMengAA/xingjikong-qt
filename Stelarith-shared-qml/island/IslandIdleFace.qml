@@ -70,12 +70,10 @@ Item {
         Rectangle {
             width: 16; height: 16; radius: 4
             color: face.th ? face.th.fg : "#FAFAFA"
-            Text {
+            Image {
                 anchors.centerIn: parent
-                text: "★"   // 品牌章用星标，旁注才是产品名「星集控」，避免「星 星集控」重复
-                color: face.th ? face.th.bg : "#1E1E1E"
-                font.pixelSize: 9
-                font.weight: Font.Medium
+                source: "brand-star.svg"; sourceSize.width: 11; sourceSize.height: 11
+                width: 11; height: 11; fillMode: Image.PreserveAspectFit
             }
         }
         Text {
@@ -91,7 +89,7 @@ Item {
         IslandOwnerChip {
             anchors.verticalCenter: parent.verticalCenter
             th: face.th
-            raw: face.className
+            raw: face.className && face.className.length > 0 ? face.className : (typeof panelSource !== "undefined" && panelSource && panelSource.className ? panelSource.className() : "")
             onTapped: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettingsTab)
                           panelSource.openSettingsTab("about")
         }
