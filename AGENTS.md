@@ -29,9 +29,8 @@
 5. **分层**：域只算数；域服务只定策略；应用服务抓帧/序列化；只有传输与装配层知道 WS。
    `connect(域信号, ws, []{ sendEvent(...) })` 视为违规。
 
-> 现状：2026-10-31 已拆到 **4443 行**（峰值 9026，降 50.8%），16 个域模块。
-> 新代码不知道放哪，先翻 `src/` 下已有目录；实在没有就新建一个，别塞 main。
-> 依据见 `docs\main拆分方案-2026-10-30.md`。
+> 现状：2026-11-25 门禁实测 **4399 行**（峰值 9026，降 51.3%），新代码只进 16 个域模块。
+> 行数只降不升：`node Stelarith-control-qt/scripts/check-main-size.mjs` 比台账，多一行就 exit 1。
 
 ---
 
@@ -93,6 +92,17 @@
 | 云端令牌 | Qt 线持有 | 改一处**必须成对**改客户端（见 `docs\配置与凭据清单.md`） |
 | `D:\Stelarith\_deploy\` | 旧线包已清 | 新产物只认 `Stelarith-control-qt\dist\stelarith-agent-setup.exe` |
 
+### 4.1 设备命名（真源不在此处）
+
+**设备 uid / 显示名的唯一真源**：`ai-docs/docs/命名与版本约定.md` §九（2026-11-27 立）。
+本节只留三条硬约束，细则一律以 §九 为准，不在此复制：
+
+1. **uid 唯一、全小写**，结构 `<role>_<school>[_<campus>]_<cohort>[_<class>][_<seat>]`，`role ∈ {class, admin, test}`。
+2. **不用出厂主机名、昵称、单字母、无前缀测试名**（`DESKTOP-*`、`u1`、`probe_*` 全部禁止）。
+3. **改 uid = 云端新增记录**，旧行不会自动消失，须 24 小时内从 `device-ledger.db` 的 `devices` 表删旧行（删前导出 csv）。
+
+校验工具：`scripts\check-device-naming.ps1`（只读拉 `/api/devices` 输出违规清单）。
+
 ---
 
 ## 5. 发现冲突怎么办
@@ -128,7 +138,7 @@ node D:/DeepSeekHarness/workbuddy-deepseek-workbench/bin/wbds.mjs kickoff xingji
 两条任一有东西 → **先停，问清楚再动**。
 
 > 第三条（2026-11-01 加，双线共用）：`kickoff` 直接列出 `shared/project/xingjikong/coordination`
-> 的**正文**（超长按头+尾截断，尾段是最新增量）+ `projectNotes` + `counts`。
+> 的**正文**（超长时**头部截断**到约 2000 字，不取尾段；要看增量去直接读该条目）+ `projectNotes` + `counts`。
 > ⚠️ 它是**便签墙不是闸** —— 不查不会拦你，但会撞车；撞车成本远高于一条命令。
 > 边界：工作台只放跨线便签与待协商项，**状态真源仍是指挥台 + `.workbuddy/memory/`**，不得往那里复制状态表。
 > WorkBuddy 侧无 `wbds_*` 工具（那是 DSH 插件工具），只能用这条 CLI。
@@ -277,58 +287,63 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 | 规范骨架 | 本项目唯一实现 | 说明 |
 |---|---|---|
 | **主框架 MainWindow** | `Stelarith-viewer-qt/qml/shell/MainWindow.qml` | 管理端唯一应用外壳：240 侧栏 + 64 顶栏 + 内容区（边缘 padding 24）+ 32 状态条 + SideSheet/Toast 上层 |
-| **弹窗遮罩 Modal Overlay** | `Stelarith-shared-qml/ui/md3/Md3Dialog.qml`（居中模态）+ `qml/shell/SideSheet.qml`（右侧抽屉） | 模态一律 Md3Dialog；设备详情抽屉用 SideSheet |
+| **弹窗遮罩 Modal Overlay** | `Stelarith-shared-qml/ui/AppDialog.qml`（居中模态）+ `qml/shell/SideSheet.qml`（右侧抽屉） | 模态一律 AppDialog（或 QtShadcn `ShadcnDialog`）；设备详情抽屉用 SideSheet |
 | **OOBE 独立窗口** | `Stelarith-control-qt/qml/oobe/`（被控端首次引导） | 无侧栏，居中流式；管理端 `qml/layout/OobeConfig.qml` 同理 |
 
 **新页面 = 在 `qml/pages/` 新增一个文件 + 在 MainWindow 里挂载（StackLayout/Loader）。**
 禁止：自绘侧栏/顶栏/状态条、新建第二个应用外壳、在页面里另起一套布局。
 
-### 9.2 设计令牌（单一真源 `Stelarith-shared-qml/ui/Md3.qml`）
+### 9.2 设计令牌（单一真源 `Stelarith-shared-qml/ui/theme/Theme.qml`）
 
-- 颜色 / 形状 / 间距 / 字阶 / 动效**全部从 Md3 取**。深浅两实例由宿主经
-  `ctx.window.th`（或 `md3:` 属性）注入——**禁止新建第二个 Theme/令牌文件**
-  （旧 Theme.qml 已退役并入 Md3.qml；外部规范的 Theme.qml Singleton 形态不采用：
-  应用需要深浅两套并存，单例持一份值做不到，详见 Md3.qml 头注释）。
-- **零硬编码**：颜色、字号、圆角、间距禁止写字面量。`md3` 可能为 null 的组件用
-  `md3 ? md3.x : <浅色令牌值>` 兜底，**兜底值必须等于令牌浅色值**（防止"兜底比令牌好看"
-  被故意触发）。兜底是容错不是默认路径——宿主必须传令牌。
+> 2026-11-25 勘误：旧版本节写「单一真源 `ui/Md3.qml`、旧 Theme.qml 已退役并入 Md3.qml」——
+> **事实正好相反**。Md3 体系已整体退役（2026-10-29 两端全量 QtShadcn；2026-10-31 meta `c0b884c`
+> 删除 `ui/md3/` 13 件），`Theme.qml` 是现役唯一令牌真源。UI 库本体是仓库内 `ui/qtshadcn`
+> （shadcn/ui 体系，`import QtShadcn`），`ui/App*.qml` 是其上的项目包装层。**本项目不是 MD3。**
+
+- 颜色 / 形状 / 间距 / 字阶 / 动效**全部从 Theme 取**（`Theme.color.*` / `Theme.radius.*` /
+  `Theme.spacing.*`）。Theme 是 `pragma Singleton`，全局可达；深浅由主外壳唯一写入口
+  `Theme.dark = darkMode` 切换——**禁止新建第二个令牌文件**。岛侧例外：`island/IslandTheme.qml`
+  是非单例实例（岛需深浅并存），令牌与 Theme 对齐但实现独立，不可互相直连。
+- **零硬编码**：颜色、字号、圆角、间距禁止写字面量（唯一定义处是 Theme.qml 自身的调色板）。
 - **骨架结构尺寸**（侧栏 240 / 顶栏 64 / 导航项 56 / 状态条 32 / Toast 偏移 28 等）
   以组件内 `readonly property` **命名常量**集中声明，禁止散落魔法数。
-- **间距刻度只有 4/8/16/24/32**（spXS/spS/spM/spL/spXL）。既有布局里不在刻度上的
+- **间距刻度只有 4/8/16/24/32**。既有布局里不在刻度上的
   微调值（6/12/20）legacy 保留但**不得新增**；新代码一律取刻度值。
 
 ### 9.3 全局组件库（只能用这些；严禁原生控件）
 
 | 规范名 | 本项目组件（真源） | 规格 |
 |---|---|---|
-| AppButton | `ui/md3/Md3Btn.qml` | 高 40、默认药丸（shape.full）；filled/tonal/text 为主 |
-| AppCard | `ui/md3/Md3Card.qml` | 圆角 16（shape.lg）、elevated 变体带极微弥散阴影、默认无边框 |
-| AppDialog | `ui/md3/Md3Dialog.qml` | 圆角 28、50% 黑底、居中、进场缩放+淡入动效 |
-| AppTopBar | `qml/shell/TopBar.qml` | 高 64、surface 底、标题 titleM(16) |
-| Chip | `ui/md3/Md3Chip.qml` | 筛选 chip 一律用它，与集控/监控页同语言 |
-| Snackbar | `ui/md3/Md3Snackbar.qml` 或 inverse 令牌自绘 Toast | — |
+| AppButton | `ui/AppButton.qml`（包装层）或 QtShadcn `ShadcnButton` | 高 md=40 / sm=32；变体 primary/solid/secondary/destructive/ghost；被控端主操作用 solid（去紫） |
+| AppCard | `ui/AppCard.qml` 或 `ShadcnCard`（CardHeader/CardContent/CardFooter 组合） | 圆角 `Theme.radius.lg`、无边框、靠底色差分区 |
+| AppDialog | `ui/AppDialog.qml` 或 `ShadcnDialog` | 居中模态、背景变暗 + 进场动效 |
+| AppTopBar | `qml/shell/PreviewTopBar.qml`（由 `PreviewConsole` 装配） | 高 64、surface 底 |
+| Chip | `ui/AppChip.qml` 或 `ShadcnBadge` | 筛选 chip 一律用它 |
+| Snackbar | `ui/AppSnackbar.qml` 或 `ShadcnAlert` | — |
 
 - **严禁直接使用** QtQuick.Controls 的 `Button` / `TextField` / `Switch` 默认样式；
-  一律用上表组件。既有特许：TopBar 班级下拉用原生 `Menu`（项目没有自带下拉框，
-  2026-10-21 决议），新增场景先问再扩。
+  一律用上表组件（App* 或 Shadcn*）。既有特许：TopBar 班级下拉用原生 `Menu`（项目没有自带下拉框，
+  2026-10-21 决议；新场景可用 `ShadcnDropdownMenu`/`ShadcnSelect`），新增场景先问再扩。
 - **按钮圆角例外（已登记）**：监控中心与 ActionBar 的方角按钮（radius 12）是用户
-  2026-10-19 明确点单；**新代码默认药丸**，要方角必须在注释里引用本条。
+  2026-10-19 明确点单（AppButton 支持 `radius` 局部覆写）；**新代码默认 `Theme.radius.md`**，
+  要方角必须在注释里引用本条。
 
 ### 9.4 排版与色彩法则
 
-- **层级排版**：卡片标题 `titleM`(16 加粗) / 正文 `bodyM`(14) / 辅助 `bodyS`(12) 或
-  `body13`(13，项目"正"字号) / 读数 `labelS`(11)。禁止所有字一样大。
+- **层级排版**：卡片标题加粗大号 / 正文常规 / 辅助小一号 / 读数最小。字号以组件内
+  命名常量集中声明（App* / Shadcn* 已内置档位，如 `ShadcnLabel.Size.Small`）。禁止所有字一样大。
 - **无边框原则**：严禁 `border.width` / `border.color`。区块隔离靠
-  `surface ↔ surfaceContainer` 色差 + 圆角 + 极微投影。既有特许（改前先读注释）：
-  DeviceCard 选中描边、Md3Chip 未选描边、Sidebar/TopBar 发丝分隔线（分隔线不是边框）。
-- 品牌点缀「终末地工业青」= 令牌 `cAccent`，禁止再写 `#2FB8C6`。
+  `background ↔ surface ↔ surfaceVariant` 色差 + 圆角 + 极微投影。既有特许（改前先读注释）：
+  DeviceCard 选中描边、AppChip 未选描边、Sidebar/TopBar 发丝分隔线（分隔线不是边框）。
+- 品牌点缀色 = 令牌 `Theme.color` 语义位，禁止再写品牌色字面量；被控端经
+  `Theme.neutralAccent = true` 全局去品牌紫（2026-10-30 用户点单）。
 
 ### 9.5 动效法则
 
-- 颜色变化必须 `Behavior on color { ColorAnimation { duration: md3.durShort } }`
+- 颜色变化必须 `Behavior on color { ColorAnimation { duration: Theme.motion.fast } }`
   （时长走令牌，不写死数字）。
-- 弹窗弹出必须背景变暗 + 微小缩放（Md3Dialog 已内置），**禁止生硬闪现**。
-- hover/press 用 MD3 状态层（onSurface @ stHover/stPress）叠透明度，不改底色——
+- 弹窗弹出必须背景变暗 + 微小缩放（AppDialog / ShadcnDialog 已内置），**禁止生硬闪现**。
+- hover/press 用透明度叠加或 `Theme.motion.hoverScale/pressScale` 微缩放，不改底色——
   改底色是"塑料感"主因（DeviceCard 注释有完整说明）。
 
 ### 9.6 执行与门禁
@@ -349,7 +364,7 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 >
 > **落地前提（先看这段，别重建轮子）**：外部规范里要求新建的东西，本项目**大半已有唯一真源**：
 > QML 模块化引用（`import "components"` 等，见 10.3）**已全面落地**；
-> 组件库（AppButton/AppCard/AppDialog）**已映射到 `Md3*` 单一真源**（见 §9.3）。
+> 组件库（AppButton/AppCard/AppDialog）**已映射到 `ui/App*.qml` + QtShadcn（`ui/qtshadcn`）单一真源**（见 §9.3）。
 > **在 §10 框架下新增能力 = 扩充既有真源，不是另起一套。两份真源必然漂移。**
 
 ### 10.1 命名表（照抄，不许自由发挥）
@@ -360,7 +375,7 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 | C++ **文件名** | PascalCase | ✗ 历史大量 snake_case / 全小写（`screen_capture.cpp`、`edge_tts.cpp`、`viewerbackend.cpp`、`vnc_client.cpp`） | **新文件一律 PascalCase 且与类名一致；老文件不重命名**——重命名会切断 git 历史与 blame，收益不抵成本 |
 | C++ 变量 / 函数 | camelCase | ✅ 已遵守（`stelarithHideChildConsole`、`isPlayAllowedNow`） | 维持 |
 | C++ 成员变量 | `m_` 前缀 | ✅ 已遵守 | 维持 |
-| QML 组件文件 | PascalCase | ✅ 已遵守（`Md3Card.qml` / `Md3Chip.qml`） | 维持 |
+| QML 组件文件 | PascalCase | ✅ 已遵守（`AppCard.qml` / `AppChip.qml` / `ShadcnCard.qml`） | 维持 |
 | QML 页面 | PascalCase + `Page` | ✅ 已遵守（`ControlPage` / `AgentSettingsPage`） | 维持 |
 | QML 属性 / 函数 | camelCase | ✅ 已遵守 | 维持 |
 | 云端路由 | kebab-case | ✅ 已遵守（`/api/device/activate`、`/api/interact/song-requests`） | 维持 |
@@ -377,7 +392,7 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 ### 10.3 QML 引用：已模块化，禁止退回相对路径
 
 **现状：全库已用"目录即模块"**——`main.cpp` 里 `addImportPath` 注册后，任意深度的 QML 直接写
-`import "components"` / `import "components/md3"` / `import "island"` / `import "schedule"` / `import "pages"`。
+`import "components"` / `import "components/theme"` / `import "island"` / `import "schedule"` / `import "pages"`。
 全库最深引用仅 **2 跳**（`../../components`），**没有任何 `../../../` 灾难**。
 
 - ✅ 继续用目录导入。禁写三级以上相对路径；见到有人写 `../../../` 直接打回。
@@ -408,8 +423,9 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 2. 白名单内 + **比登记时还长了 1 行** → **error**（烂地基上不许再叠叠乐）；
 3. 白名单外 + 超线 → **error**（新代码一律从严）。
 
-白名单 = 拆分台账 `Stelarith-shared-qml/scripts/fixtures/oversize-legacy.json`（2026-10-22 登记 **46 项**，
-每项带 `plan` 与 P1/P2/P3 优先级）。**拆完一项就从台账里删一项**——台账只许变短，不许变长。
+白名单 = 拆分台账 `Stelarith-shared-qml/scripts/fixtures/oversize-legacy.json`（2026-11-25 重建 **59 项**，
+每项只留一行 `next` 动作）。**拆完一项就从台账里删一项**——台账只许变短，不许变长。
+历史长文已移到 `ai-docs/archive/oversize-history-2026-11-25.json`，不再把提交日记塞进 JSON。
 
 ### 10.6 禁上帝类
 
@@ -420,12 +436,12 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 
 **已挂号（白名单内，按 P1 优先拆）**：
 
-| 文件 | 信号 |
+| 文件 | 信号（2026-11-25 门禁实测） |
 |---|---|
-| `Stelarith-control-qt/src/main.cpp` | 8142 行 / 217 个顶层定义 |
-| `Stelarith-viewer-qt/src/viewerbackend.{h,cpp}` | 971 行头文件 / 61 个 `Q_INVOKABLE` |
-| `Stelarith-control-qt/src/island.cpp` | 2446 行 / 67 个顶层定义 |
-| `Stelarith-shared-qml/island/IslandRoot.qml` | 3095 行（两端同源，拆前先同步） |
+| `Stelarith-control-qt/src/main.cpp` | 4399 行 / 120 个顶层定义 |
+| `Stelarith-viewer-qt/src/viewerbackend.{h,cpp}` | 头 1126 行 / 70 个 `Q_INVOKABLE`；实现 2409 行 / 73 个顶层定义 |
+| `Stelarith-control-qt/src/island/island.cpp` | 2871 行 / 75 个顶层定义 |
+| `Stelarith-shared-qml/island/IslandRoot.qml` | 2803 行 |
 
 ### 10.7 数据契约：C++ 喂给 QML 的列表必须强类型
 
@@ -489,3 +505,25 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 
 **2026-10-27 审计结论**：本库 QML 已约 90% 合规（仅 `ClassTimetablePane.qml` 两处 `JSON.parse` 解析 C++ 丢来的原始
 JSON 字符串，属 §10.7/§10.9 要消灭的反模式，见 §10.8 步 5）。后续靠 §10.8 步 4 的 `qml-no-network` 门禁守住，不靠人肉 review。
+
+---
+
+## 11. 工程卫生与对话风格（2026-11-25 立）
+
+> 完整版：`ai-docs/工程治理与协作风格-2026-11-25.md`。本条只放会立刻用到的硬规则。
+
+1. **单一真源**：一个主题只留一份现行文档/组件；复制件必须由构建生成，不进源树。
+2. **根目录只允许** `.gitignore`、`AGENTS.md`、`PROJECT_MAP.md` 与明确密钥文件；
+   `.obj` / `.tmp*` / `_probe` / `%SystemDrive%` 一律不进根。
+3. **台账只许变短**：`oversize-legacy.json` 每条只留一行动作；提交日记进
+   `ai-docs/archive/`，不许再塞回 `plan`。
+4. **新代码不登白名单**：新增超限当场拆；确需登记必须用户确认，禁止 `--update-whitelist` 洗白。
+5. **注释解释 why**：单段 ≤3 行；不写提交日记、不写「+27/-13」、不拿日期当权威。
+6. **对话结论先行**：先报「做完/没做完/卡点」，再给 `path:line`、命令、数字、截图；
+   验证与未验证分开写。
+7. **批量推进**：一次给 3–5 个可执行项 + 默认建议，不一件一问；用户纠正先改源，不辩护。
+8. **不拿旧注释/旧文档当裁决**：先 grep 当前源与 `CURRENT` 文档，历史只作参考。
+9. **改动边界**：用户点 A，不顺手改 B；发现 B 有问题只登记，等点单。
+10. **每刀收工**：构建/门禁/探针证据 + commit message（含未验证项）；不把「构建过」说成「功能对」。
+11. **门禁先对齐事实**：白名单/fixture/基线过期就更新到当前事实，并写明依据；不放宽判定标准，
+    更不为过门禁删测试。2026-11-25 全量 15 件已全绿，红了先修或拆债，不带红开发。
