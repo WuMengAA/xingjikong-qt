@@ -739,7 +739,7 @@ Item {
         // 2026-10-27（G4/G5/G6）：**面板态也不画** —— 面板是看板（课表/倒计时），
         // 右下角一只鲸鱼 + 一句标题气泡（"今天"/"今日课表"）纯属重复信息，
         // 还会压住课表最后一行（640×320 里第 7~8 节正好在右下）。
-        visible: !root._compactForm && !root._bigForm && !root._panelOn && !root._idle
+        visible: !root._compactForm && !root._bigForm && !root._panelOn && !root._idle && !(root.bridgeRef && root.bridgeRef.morphMode === "progress")
         // 空闲态鲸鱼正常大小（28px），底层扩大了能放下
         px: root._idle ? 28 : (root._expanded ? 36 : 28)
         bridgeRef: root.bridgeRef

@@ -55,7 +55,14 @@ Item {
     }
     function collapsedText() {
         switch (morph.mode) {
-        case "progress":  return "接收中 " + Math.round((morph.mdata.bytes||0)/(morph.mdata.total||1)*100) + "%"
+        case "progress": {
+            if (morph.mdata.ota) {
+                var p = Math.round((morph.mdata.bytes||0)/(morph.mdata.total||1)*100)
+                var v = morph.mdata.version ? ("v" + morph.mdata.version) : ""
+                return (morph.mdata.phase === "installing" ? "安装中 " : "更新 ") + v + " " + p + "%"
+            }
+            return "接收中 " + Math.round((morph.mdata.bytes||0)/(morph.mdata.total||1)*100) + "%"
+        }
         case "countdown": return morph.formatMMSS(morph.mdata.remainSec||0)
         case "alert":     return morph.mdata.title || "已拦截应用"
         case "marquee": {
@@ -126,66 +133,18 @@ Item {
     }
 
     // ════════════════════════════════════════════════════════════
-    // 1) 进度环形态（文件下发 / OTA）
-    //    收起态：图标绕环形进度；展开态：文件名 + 速度 + 暂停/取消
+    // 1) 进度卡形态（文件下发 / OTA）
+    //    收起态：左侧进度环 + 标题/字节数 + 底部线性进度条。
+    //    展开态已按用户裁决删除（setExpanded(true) 会 dismiss），组件不再画按钮。
     // ════════════════════════════════════════════════════════════
-    Canvas {
-        id: ring
-        // 收起态左侧进度环；展开态仅在无更高优先级面层时画（overlaysOn 时让位，
-        // 否则环会压在历史列表/面板首行上 —— 与 2026-11-05 重叠同批修正）。
+    IslandProgressCard {
         visible: morph.mode === "progress" && !morph.overlaysOn
         anchors.fill: parent
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.clearRect(0, 0, width, height)
-            var cx = 14 + 15, cy = height / 2, r = 13
-            var total = morph.mdata.total || 0
-            var p = total > 0 ? Math.min(1, (morph.mdata.bytes||0) / total) : 0
-            ctx.lineWidth = 3
-            ctx.strokeStyle = morph.track
-            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke()
-            ctx.strokeStyle = morph.accent
-            ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + p*Math.PI*2); ctx.stroke()
-        }
-        // 进度变化 / 展开态变化都要重绘
-        Connections {
-            target: morph.bridgeRef
-            function onChanged() { ring.requestPaint() }
-        }
-        Component.onCompleted: ring.requestPaint()
-
-        Text {
-            visible: morph.ownSurface
-            text: (morph.mdata.name || "文件") + "\n" +
-                  Math.round((morph.mdata.bytes||0)/1048576) + " / " +
-                  Math.round((morph.mdata.total||0)/1048576) + " MB  ·  " +
-                  (morph.mdata.speedKbps||0) + " KB/s"
-            color: morph.th.fg
-            font.pixelSize: morph.th ? morph.th.fsBody : 13
-            wrapMode: Text.WrapAnywhere
-            anchors.left: parent.left
-            anchors.leftMargin: 42
-            anchors.top: parent.top
-            anchors.topMargin: 14
-            anchors.right: parent.right
-            anchors.rightMargin: 14
-        }
-        Row {
-            visible: morph.ownSurface
-            spacing: 10
-            anchors.left: parent.left
-            anchors.leftMargin: 42
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 14
-            ActionButton {
-                theme: morph.th; light: morph.th.light; role: "primary"
-                label: "暂停"; onClicked: morph.bridgeRef.morphAction("pause")
-            }
-            ActionButton {
-                theme: morph.th; light: morph.th.light; role: "secondary"
-                label: "取消"; onClicked: morph.bridgeRef.morphAction("cancel")
-            }
-        }
+        bridgeRef: morph.bridgeRef
+        mdata: morph.mdata
+        th: morph.th
+        accent: morph.accent
+        track: morph.track
     }
 
     // ════════════════════════════════════════════════════════════
