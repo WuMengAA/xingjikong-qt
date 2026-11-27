@@ -102,8 +102,9 @@ Item {
     SvgIcon {
         id: mIcon
         visible: !morph.expanded && morph.mode !== "progress" && morph.mode !== "audio"
+                 && morph.mode !== "notice"
         name: morph.iconForMode(morph.mode)
-        tint: morph.th.fg
+        tint: morph.mode === "alert" ? morph.th.severityColor("urgent") : morph.th.fg
         px: 22
         anchors.left: parent.left
         anchors.leftMargin: 14
@@ -115,13 +116,13 @@ Item {
         // ⚠️ 2026-11-05 修「跑马灯与固定通知重叠」：这一行只给**没有专用收起态渲染器**的
         //    形态兜底。countdown(:180 Text) / marquee(MarqueeText) / dock(dock Row) 各有
         //    专属组件，再画这一行就是同一块区域叠两遍（收起态直接糊成双影）。
-        //    progress/audio 由 mIcon.visible 已排除（它们不画左侧图标）。
+        //    progress/audio/notice 由 mIcon.visible 已排除（各有专用收起态卡片）。
         //    dock 的收起态没有专用渲染器（大图标坞只在展开态），保留这一行「快捷操作」。
         visible: !morph.expanded && mIcon.visible && morph.collapsedText() !== ""
                  && morph.mode !== "countdown"
                  && morph.mode !== "marquee"
         text: morph.collapsedText()
-        color: morph.th.fg
+        color: morph.mode === "alert" ? morph.th.severityColor("urgent") : morph.th.fg
         font.pixelSize: morph.th.fsTitle
         font.weight: Font.Bold
         elide: Text.ElideRight
@@ -145,6 +146,18 @@ Item {
         th: morph.th
         accent: morph.accent
         track: morph.track
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // 1b) 普通通知卡（收起态）
+    //     按 severity 分色/分图标/分类型标签；展开态由主内容区接管。
+    // ════════════════════════════════════════════════════════════
+    IslandNoticeCard {
+        visible: morph.mode === "notice" && !morph.expanded && !morph.overlaysOn
+        anchors.fill: parent
+        bridgeRef: morph.bridgeRef
+        mdata: morph.mdata
+        th: morph.th
     }
 
     // ════════════════════════════════════════════════════════════

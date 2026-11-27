@@ -1,0 +1,141 @@
+import QtQuick 2.15
+import "."
+
+// 灵动岛 · 收起态通知卡（2026-11-27）
+//
+// 通知类型与样式在此收口：severity 不再只影响全屏/入场动效，普通胶囊也按
+// remind / inform / urgent 分色、分图标、分标签。数据全部来自 bridge 的强类型
+// 字段；本文件只做展示映射，不解析 JSON、不联网、不判断业务优先级。
+//
+// 尺寸按收起态 56px 设计：左侧 34px 图标座 + 标题/描述两行 + 右上类型标签。
+Item {
+    id: card
+
+    property var bridgeRef: null
+    property var mdata: ({})
+    property var th: null
+
+    readonly property string severity: (bridgeRef && bridgeRef.severity)
+        ? bridgeRef.severity : (mdata.severity || "")
+    readonly property string titleText: (bridgeRef && bridgeRef.title)
+        ? bridgeRef.title : (mdata.title || "收到通知")
+    readonly property string descText: (bridgeRef && bridgeRef.desc)
+        ? bridgeRef.desc : (mdata.desc || "")
+
+    // 类型样式表：新增档位只改这里，不在各渲染分支里散落 if/else。
+    readonly property var styles: ({
+        "urgent": { label: "紧急", icon: "triangle-alert" },
+        "inform": { label: "注意", icon: "info" },
+        "remind": { label: "提醒", icon: "bell" },
+        "":       { label: "通知", icon: "bell" }
+    })
+    readonly property var style: styles[card.severity] || styles[""]
+    // 渠道（"课程提醒"/"考试"）就是通知类型：有渠道优先显示渠道，没有才退回
+    // severity 档位名。severity 仍由图标、底色、强调线表达，不丢信息。
+    readonly property string typeText: (bridgeRef && bridgeRef.channel)
+        ? bridgeRef.channel : style.label
+    readonly property string timeText: (bridgeRef && bridgeRef.noticeTime)
+        ? bridgeRef.noticeTime : ""
+    readonly property string iconName: style.icon
+    readonly property color accent: {
+        if (!card.th) return "#4f9dff"
+        if (card.severity === "urgent" || card.severity === "inform"
+                || card.severity === "remind")
+            return card.th.severityColor(card.severity)
+        return card.th.accent
+    }
+    readonly property color soft: Qt.rgba(accent.r, accent.g, accent.b,
+                                          card.th && card.th.light ? 0.10 : 0.16)
+
+    // 左侧图标座：颜色/底色都由 severity 决定，扫一眼能分清轻重。
+    Rectangle {
+        id: badge
+        width: 34
+        height: 34
+        radius: 10
+        color: card.soft
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+
+        SvgIcon {
+            name: card.iconName
+            tint: card.accent
+            px: 19
+            anchors.centerIn: parent
+        }
+    }
+
+    Column {
+        anchors.left: badge.right
+        anchors.leftMargin: 8
+        anchors.right: typeTag.left
+        anchors.rightMargin: 4
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 3
+
+        Text {
+            width: parent.width
+            text: card.titleText
+            color: card.th ? card.th.fg : "#ffffff"
+            font.family: "Microsoft YaHei UI"
+            font.pixelSize: card.th ? card.th.fsTitle - 1 : 14
+            font.weight: Font.Bold
+            elide: Text.ElideRight
+        }
+
+        Text {
+            width: parent.width
+            visible: text !== ""
+            text: card.descText
+            color: card.th ? card.th.sub : "#9aa7b8"
+            font.family: "Microsoft YaHei UI"
+            font.pixelSize: card.th ? card.th.fsNote : 12
+            elide: Text.ElideRight
+        }
+    }
+
+    // 右上类型标签：优先渠道（课程提醒/考试），无渠道时显示通知级别。
+    Text {
+        id: typeTag
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.top: parent.top
+        anchors.topMargin: 8
+        width: Math.min(implicitWidth, 52)
+        text: card.typeText
+        color: card.accent
+        font.family: "Microsoft YaHei UI"
+        font.pixelSize: card.th ? card.th.fsNote - 2 : 10
+        font.weight: Font.DemiBold
+        horizontalAlignment: Text.AlignRight
+        elide: Text.ElideRight
+    }
+
+    // 通知时间：贴类型标签下方，保留旧版「通知写上时间」的信息。
+    Text {
+        visible: text !== ""
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.top: typeTag.bottom
+        anchors.topMargin: 3
+        text: card.timeText
+        color: card.th ? card.th.sub : "#9aa7b8"
+        font.family: "Microsoft YaHei UI"
+        font.pixelSize: card.th ? card.th.fsNote - 3 : 9
+        horizontalAlignment: Text.AlignRight
+    }
+
+    // 底部强调线：把"这是一条有 severity 的通知"收在视觉底部，不占正文宽度。
+    Rectangle {
+        anchors.left: badge.left
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 5
+        height: 2
+        radius: 1
+        color: card.accent
+        opacity: 0.55
+    }
+}
