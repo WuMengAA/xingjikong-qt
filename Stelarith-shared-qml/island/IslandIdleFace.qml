@@ -2,10 +2,7 @@ import QtQuick 2.15
 import "."
 
 // 灵动岛 · 顶部菜单栏面部（macOS 菜单栏风格 · 2026-11-04 组件化重写）
-// 结构照 ClassIsland 实测主界面：一条常驻横条，每个组件一个并排单元。
-//   左＝应用标识 + 身份标签｜中＝组件槽横排（序由 C++ 布局模型定）｜右＝铃铛 + 未读 + 收起。
-// 交互：点槽 → 展开那一面；长按槽 → 进编辑；点空白 → 最近通知（2026-11-11 用户点单）。
-// 依赖一律显式声明成 property（隐式作用域不跟着搬进独立文件 —— D 档拆分踩过）。
+// 左身份｜中组件槽（C++ 定序）｜右铃铛/未读/收起；槽点开、长按编辑；依赖一律显式 property。
 Item {
     id: face
 
@@ -39,8 +36,11 @@ Item {
     signal annotatePicked()
 
     visible: face.idle
-    opacity: face.idle ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: face.th ? face.th.durShort : 160 } }
+    property real intro: 1
+    opacity: (face.idle ? 1 : 0) * face.intro
+    Behavior on opacity { enabled: face.intro >= 1; NumberAnimation { duration: face.th ? face.th.durShort : 160 } }
+    // 启动动画只在首帧跑一次；关掉即直出（IslandBootAnim）。
+    IslandBootAnim { target: face }
 
     // 整条可点（空白区）—— 组件槽自己会先抢到点击，见下方槽的 TapHandler
     MouseArea {
