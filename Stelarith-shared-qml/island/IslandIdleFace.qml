@@ -70,10 +70,12 @@ Item {
         Rectangle {
             width: 16; height: 16; radius: 4
             color: face.th ? face.th.fg : "#FAFAFA"
-            Image {
+            Text {
                 anchors.centerIn: parent
-                source: "brand-star.svg"; sourceSize.width: 11; sourceSize.height: 11
-                width: 11; height: 11; fillMode: Image.PreserveAspectFit
+                text: "星"
+                color: face.th ? face.th.bg : "#1E1E1E"
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
             }
         }
         Text {
