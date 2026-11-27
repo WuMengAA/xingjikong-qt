@@ -1,19 +1,59 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 收起态通知卡（2026-11-27）
-//
-// 通知类型与样式在此收口：severity 不再只影响全屏/入场动效，普通胶囊也按
-// remind / inform / urgent 分色、分图标、分标签。数据全部来自 bridge 的强类型
-// 字段；本文件只做展示映射，不解析 JSON、不联网、不判断业务优先级。
-//
-// 尺寸按收起态 56px 设计：左侧 34px 图标座 + 标题/描述两行 + 右上类型标签。
+// 灵动岛 · 收起态通知卡（2026-11-27）：severity 分色/图标/标签 + 渠道 + 时间。
+// 数据全部来自 bridge 强类型字段；本文件只做展示映射，不解析 JSON、不联网。
+// 尺寸按 56px 设计：34px 图标座 + 标题/描述两行 + 右上类型标签。
 Item {
     id: card
 
     property var bridgeRef: null
     property var mdata: ({})
     property var th: null
+
+    property real introCardOpacity: 1
+    property real introX: 12
+    property real introTagOpacity: 1
+    property real introTagOffset: 0
+    property real introTitleOpacity: 1
+    property real introTitleOffset: 0
+    property real introDetailOpacity: 1
+    property real introScale: 1
+    readonly property int titleDelay: severity === "urgent" ? 500 : 2000
+    property string _introKey: ""
+
+    opacity: introCardOpacity
+    transform: Scale {
+        origin.x: card.width / 2
+        origin.y: card.height / 2
+        xScale: card.introScale
+        yScale: card.introScale
+    }
+
+    function playIntro() {
+        introCardOpacity = 0
+        introX = 78
+        introTagOpacity = 0
+        introTagOffset = 22
+        introTitleOpacity = 0
+        introTitleOffset = 6
+        introDetailOpacity = 0
+        introScale = 0.96
+        if (badge) badge.rotation = 0
+        intro.restart()
+    }
+
+    function maybePlayIntro() {
+        if (!visible) return
+        var k = timeText + "|" + titleText + "|" + severity + "|"
+                + (bridgeRef ? bridgeRef.channel : "")
+        if (k === _introKey) return
+        _introKey = k
+        playIntro()
+    }
+
+    Component.onCompleted: maybePlayIntro()
+    onVisibleChanged: if (visible) maybePlayIntro()
 
     readonly property string severity: (bridgeRef && bridgeRef.severity)
         ? bridgeRef.severity : (mdata.severity || "")
@@ -54,8 +94,7 @@ Item {
         height: 34
         radius: 10
         color: card.soft
-        anchors.left: parent.left
-        anchors.leftMargin: 12
+        x: card.introX
         anchors.verticalCenter: parent.verticalCenter
 
         SvgIcon {
@@ -64,6 +103,13 @@ Item {
             px: 19
             anchors.centerIn: parent
         }
+    }
+
+    IslandNoticeIntro {
+        id: intro
+        panel: card
+        bell: badge
+        titleDelay: card.titleDelay
     }
 
     Column {
@@ -79,9 +125,12 @@ Item {
             text: card.titleText
             color: card.th ? card.th.fg : "#ffffff"
             font.family: "Microsoft YaHei UI"
-            font.pixelSize: card.th ? card.th.fsTitle - 1 : 14
+            font.pixelSize: card.th ? card.th.fsTitle : 15
             font.weight: Font.Bold
+            renderType: Text.NativeRendering
             elide: Text.ElideRight
+            opacity: card.introTitleOpacity
+            transform: Translate { y: card.introTitleOffset }
         }
 
         Text {
@@ -91,15 +140,16 @@ Item {
             color: card.th ? card.th.sub : "#9aa7b8"
             font.family: "Microsoft YaHei UI"
             font.pixelSize: card.th ? card.th.fsNote : 12
+            renderType: Text.NativeRendering
             elide: Text.ElideRight
+            opacity: card.introDetailOpacity
         }
     }
 
     // 右上类型标签：优先渠道（课程提醒/考试），无渠道时显示通知级别。
     Text {
         id: typeTag
-        anchors.right: parent.right
-        anchors.rightMargin: 12
+        x: parent.width - width - 12 + card.introTagOffset
         anchors.top: parent.top
         anchors.topMargin: 8
         width: Math.min(implicitWidth, 52)
@@ -108,8 +158,10 @@ Item {
         font.family: "Microsoft YaHei UI"
         font.pixelSize: card.th ? card.th.fsNote - 2 : 10
         font.weight: Font.DemiBold
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
+        opacity: card.introTagOpacity
     }
 
     // 通知时间：贴类型标签下方，保留旧版「通知写上时间」的信息。
@@ -122,8 +174,10 @@ Item {
         text: card.timeText
         color: card.th ? card.th.sub : "#9aa7b8"
         font.family: "Microsoft YaHei UI"
-        font.pixelSize: card.th ? card.th.fsNote - 3 : 9
+        font.pixelSize: card.th ? card.th.fsNote - 2 : 10
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
+        opacity: card.introDetailOpacity
     }
 
     // 底部强调线：把"这是一条有 severity 的通知"收在视觉底部，不占正文宽度。
@@ -137,5 +191,10 @@ Item {
         radius: 1
         color: card.accent
         opacity: 0.55
+    }
+
+    Connections {
+        target: card.bridgeRef
+        function onChanged() { card.maybePlayIntro() }
     }
 }
