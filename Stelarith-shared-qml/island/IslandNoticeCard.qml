@@ -65,7 +65,7 @@ Item {
     // 类型样式表：新增档位只改这里，不在各渲染分支里散落 if/else。
     readonly property var styles: ({
         "urgent": { label: "紧急", icon: "triangle-alert" },
-        "inform": { label: "注意", icon: "info" },
+        "inform": { label: "警告", icon: "info" },
         "remind": { label: "提醒", icon: "bell" },
         "":       { label: "通知", icon: "bell" }
     })
