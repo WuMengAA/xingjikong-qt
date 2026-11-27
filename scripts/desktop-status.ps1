@@ -3,7 +3,7 @@
 # 监控对象：生产云端 147.139.166.233 / server.245959623.xyz（阿里云 · 雅加达 轻量应用服务器）
 #
 # 数据口径：
-#   · CPU / 内存 / 磁盘 / 负载 → SSH 到服务器读 /proc（scripts\node-stats.sh）
+#   · CPU / 内存 / 磁盘 / 负载 → 服务器常驻 nodestat（scripts\nodestat.cpp）每 60 秒吐一行，走一条常驻 SSH 管道回传
 #   · 服务存活 / 发行版本 → 云端 /health、/api/public/ota（各 1 次 HTTP）
 #
 # 为什么不用云监控 API：这台是轻量应用服务器，云监控没有对应命名空间
@@ -44,7 +44,7 @@ $CtrlBase = "https://control.245959623.xyz"
 $SshExe = "C:\Windows\System32\OpenSSH\ssh.exe"
 $SshUser = "root"
 $SshKey = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
-$StatsSh = Join-Path $PSScriptRoot "node-stats.sh"
+# 采集端：服务器 /root/nodestat（源码 scripts\nodestat.cpp，g++ -O2 编译，常驻 RSS 约 1 MB）
 
 $script:ok = "#31d192"
 $script:warn = "#e0a94a"
@@ -55,54 +55,47 @@ function Get-Brush([string]$hex) {
 	return [System.Windows.Media.SolidColorBrush]::new($c)
 }
 
-$probeBlock = {
-	param($ip, $api, $user, $key, $sshExe, $statsScript)
+$streamBlock = {
+	param($sshExe, $user, $ip, $key, $queue)
+
+	# 一条常驻 SSH：远端 /root/nodestat 每 60 秒吐一行，连接只建一次
+	$sshArgs = @(
+		"-o", "StrictHostKeyChecking=accept-new",
+		"-o", "BatchMode=yes",
+		"-o", "LogLevel=ERROR",
+		"-o", "ServerAliveInterval=30",
+		"-o", "ServerAliveCountMax=3",
+		"-i", $key,
+		"$user@$ip",
+		"/root/nodestat 60"
+	)
+	& $sshExe @sshArgs 2>&1 | ForEach-Object {
+		if ("$_" -match '^CPU=') { $queue.Enqueue("$_") }
+	}
+}
+
+$svcBlock = {
+	param($api, $ctrl)
 
 	$out = @{}
-	$kv = @{}
-	$out.at = (Get-Date).ToString("HH:mm:ss")
-
-	# 资源读数：一次 SSH，远端 bash 读 /proc（零部署、无常驻进程）
-	$sw = [Diagnostics.Stopwatch]::StartNew()
 	try {
-		$raw = (& $sshExe -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR `
-				-o ConnectTimeout=12 -i $key "$user@$ip" $statsScript 2>&1) -join "`n"
-		$out.ssh = $true
-		$out.sshMs = [int]$sw.ElapsedMilliseconds
-		foreach ($m in [regex]::Matches($raw, '([A-Z0-9]+)=([0-9.]+)')) { $kv[$m.Groups[1].Value] = [double]$m.Groups[2].Value }
-		if ($kv.ContainsKey('CPU')) {
-			$out.cpu = $kv['CPU']
-			$out.mem = $kv['MEM']
-			$out.memTotal = [int]$kv['MT']
-			$out.memUsed = [int]$kv['MU']
-			$out.disk = $kv['DISK']
-			$out.diskTotal = [int]$kv['DT']
-			$out.load = $kv['LOAD']
-			$out.uptime = [int]$kv['UP']
-			$out.ncpu = [int]$kv['NC']
-		} else {
-			$out.err = "SSH 输出无法解析"
-		}
-	} catch {
-		$out.ssh = $false
-		$out.sshMs = [int]$sw.ElapsedMilliseconds
-		$out.err = "SSH: " + $_.Exception.Message
-	}
-
-	# 服务存活
-	try {
-		$r = Invoke-WebRequest -Uri "$api/health" -UseBasicParsing -TimeoutSec 12 -ErrorAction Stop
+		$r = Invoke-WebRequest -Uri "$api/health" -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
 		$out.health = [int]$r.StatusCode
-		if (-not $kv.ContainsKey('UP')) {
-			$j = $r.Content | ConvertFrom-Json
-			$out.uptime = [int]$j.uptimeSec
-		}
+		$j = $r.Content | ConvertFrom-Json
+		$out.uptime = [int]$j.uptimeSec
 	} catch { $out.health = 0 }
 
-	# 发行通道
+	try {
+		$r = Invoke-WebRequest -Uri "$ctrl/health" -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
+		$out.ctrl = [int]$r.StatusCode
+	} catch {
+		$resp = $_.Exception.Response
+		$out.ctrl = if ($resp -and $resp.StatusCode) { [int]$resp.StatusCode } else { 0 }
+	}
+
 	$out.ota = "取不到"
 	try {
-		$r = Invoke-WebRequest -Uri "$api/api/public/ota?product=agent" -UseBasicParsing -TimeoutSec 12 -ErrorAction Stop
+		$r = Invoke-WebRequest -Uri "$api/api/public/ota?product=agent" -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
 		$j = $r.Content | ConvertFrom-Json
 		$out.ota = if ($j.published -and $j.latest) { "$($j.latest.version)" } else { "未发布" }
 	} catch { }
@@ -337,133 +330,199 @@ function Draw-Trend {
 	$n["TrendRange"].Text = "低 $([int]$min)% · 高 $([int]$max)%"
 }
 
-function Apply-Result($d) {
+function Parse-Res([string]$line) {
+	$kv = @{}
+	foreach ($m in [regex]::Matches($line, '([A-Z]+)=([0-9.\-]+)')) { $kv[$m.Groups[1].Value] = $m.Groups[2].Value }
+	if (-not $kv.ContainsKey("CPU")) { return $false }
+	$script:res = @{
+		cpu       = [double]$kv["CPU"]
+		mem       = [double]$kv["MEM"]
+		memTotal  = [int]$kv["MT"]
+		memUsed   = [int]$kv["MU"]
+		disk      = [double]$kv["DISK"]
+		diskTotal = [int]$kv["DT"]
+		load      = $kv["LOAD"]
+		uptime    = [int]$kv["UP"]
+		ncpu      = [int]$kv["NC"]
+		at        = (Get-Date).ToString("HH:mm:ss")
+	}
+	return $true
+}
+
+function Push-Hist([double]$cpu) {
+	$script:hist += [int][math]::Round($cpu)
+	if ($script:hist.Count -gt 12) { $script:hist = $script:hist[($script:hist.Count - 12)..($script:hist.Count - 1)] }
+	Draw-Trend
+	$n["TrendLast"].Text = "最近 $([int]$script:hist[-1])%"
+	$n["TrendAvg"].Text = "均值 $([int][math]::Round(($script:hist | Measure-Object -Average).Average))%"
+	$n["TrendPeak"].Text = "峰值 $([int]($script:hist | Measure-Object -Maximum).Maximum)%"
+}
+
+function Format-Up([int]$sec) {
+	if ($sec -le 0) { return "" }
+	$d = [math]::Floor($sec / 86400)
+	$h = [math]::Floor(($sec % 86400) / 3600)
+	if ($d -gt 0) { return "$d 天 $h 小时" }
+	return "$h 小时 $([math]::Floor(($sec % 3600) / 60)) 分"
+}
+
+function Render {
+	$r = $script:res
+	$s = $script:svc
 	$issues = New-Object System.Collections.Generic.List[string]
 
-	# —— 资源读数 ——
-	$cpu = $d.cpu
-	$mem = $d.mem
-	$disk = $d.disk
-	$ncpu = if ($d.ncpu) { $d.ncpu } else { 2 }
+	$cpu = $r.cpu
+	$mem = $r.mem
+	$disk = $r.disk
+	$ncpu = if ($r.ncpu) { $r.ncpu } else { 2 }
 	Set-Read "CpuPct" "CpuSub" "CpuBar" $cpu "$ncpu vCPU" "无数据"
 	Set-Read "MemPct" "MemSub" "MemBar" $mem "内存占用" "无数据"
 	Set-Read "DiskPct" "DiskSub" "DiskBar" $disk "磁盘占用" "无数据"
 
-	if ($null -ne $cpu) { $n["CpuSub"].Text = "$ncpu vCPU · 负载 $($d.load)" }
-	if ($null -ne $mem -and $d.memTotal) { $n["MemSub"].Text = "$($d.memUsed) / $($d.memTotal) MB" }
-	if ($null -ne $disk -and $d.diskTotal) { $n["DiskSub"].Text = "根分区 $($d.diskTotal) GB" }
-
-	# —— 服务 ——
-	if ($d.health -eq 200) {
-		$n["DotApi"].Fill = Get-Brush $script:ok
-		$n["ValApi"].Text = "在线"
-		$n["ValApi"].Foreground = Get-Brush $script:ok
-		$n["SubApi"].Text = if ($d.ssh) { "SSH 采集 $($d.sshMs) ms" } else { "/health 200" }
-	} else {
-		$n["DotApi"].Fill = Get-Brush $script:bad
-		$n["ValApi"].Text = "失联"
-		$n["ValApi"].Foreground = Get-Brush $script:bad
-		$n["SubApi"].Text = "/health 无应答"
-		$issues.Add("云端服务") | Out-Null
-	}
-
-	try {
-		$sw = [Diagnostics.Stopwatch]::StartNew()
-		$r = Invoke-WebRequest -Uri "$CtrlBase/health" -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-		$n["DotCtrl"].Fill = Get-Brush $script:ok
-		$n["ValCtrl"].Text = "通达"
-		$n["ValCtrl"].Foreground = Get-Brush $script:ok
-		$n["SubCtrl"].Text = "control.* · $([int]$sw.ElapsedMilliseconds) ms"
-	} catch {
-		$n["DotCtrl"].Fill = Get-Brush $script:bad
-		$n["ValCtrl"].Text = "中断"
-		$n["ValCtrl"].Foreground = Get-Brush $script:bad
-		$n["SubCtrl"].Text = "control.* 无应答"
-		$issues.Add("控制台域名") | Out-Null
-	}
-
-	if ("$($d.ota)" -match '^\d') {
-		$n["DotOta"].Fill = Get-Brush $script:ok
-		$n["ValOta"].Text = "v$($d.ota)"
-		$n["ValOta"].Foreground = Get-Brush $script:ok
-	} else {
-		$n["DotOta"].Fill = Get-Brush $script:warn
-		$n["ValOta"].Text = "$($d.ota)"
-		$n["ValOta"].Foreground = Get-Brush $script:warn
-	}
-
-	# —— 趋势 ——
 	if ($null -ne $cpu) {
-		$script:hist += [int][math]::Round($cpu)
-		if ($script:hist.Count -gt 12) { $script:hist = $script:hist[($script:hist.Count - 12)..($script:hist.Count - 1)] }
-		Draw-Trend
-		$n["TrendLast"].Text = "最近 $([int][math]::Round($cpu))%"
-		$n["TrendAvg"].Text = "均值 $([int][math]::Round(($script:hist | Measure-Object -Average).Average))%"
-		$n["TrendPeak"].Text = "峰值 $([int]($script:hist | Measure-Object -Maximum).Maximum)%"
+		$cpuSub = "$ncpu vCPU"
+		if ($r.load) { $cpuSub = "$ncpu vCPU · 负载 $($r.load)" }
+		$n["CpuSub"].Text = $cpuSub
+	}
+	if ($null -ne $mem -and $r.memTotal) { $n["MemSub"].Text = "$($r.memUsed) / $($r.memTotal) MB" }
+	if ($null -ne $disk -and $r.diskTotal) { $n["DiskSub"].Text = "根分区 $($r.diskTotal) GB" }
+
+	if ($null -ne $cpu -and $cpu -ge 85) { $issues.Add("CPU 高") | Out-Null }
+	if ($null -ne $mem -and $mem -ge 85) { $issues.Add("内存紧") | Out-Null }
+	if ($null -ne $disk -and $disk -ge 90) { $issues.Add("磁盘满") | Out-Null }
+
+	# 云端服务
+	if ($s.health) {
+		if ($s.health -eq 200) {
+			$n["DotApi"].Fill = Get-Brush $script:ok
+			$n["ValApi"].Text = "在线"
+			$n["ValApi"].Foreground = Get-Brush $script:ok
+			$up = Format-Up $(if ($r.uptime) { $r.uptime } else { $s.uptime })
+			$n["SubApi"].Text = if ($up) { "/health 200 · 已跑 $up" } else { "/health 200" }
+		} else {
+			$n["DotApi"].Fill = Get-Brush $script:bad
+			$n["ValApi"].Text = "异常 $($s.health)"
+			$n["ValApi"].Foreground = Get-Brush $script:bad
+			$n["SubApi"].Text = "/health 返回 $($s.health)"
+			$issues.Add("云端服务") | Out-Null
+		}
 	}
 
-	# —— 总评 ——
-	$total = if ($null -ne $cpu -and $null -ne $mem) { "$([int][math]::Round($cpu))% CPU · $([int][math]::Round($mem))% 内存" } else { "资源数据未接入" }
-	if ($d.err -and $null -eq $cpu) {
-		$n["Verdict"].Text = "取数失败"
-		$n["Verdict"].Foreground = Get-Brush "#e0a94a"
-		$n["VerdictDot"].Fill = Get-Brush $script:bad
-		$n["VerdictSub"].Text = "$($d.err)"
-	} elseif ($issues.Count -gt 0) {
-		$n["Verdict"].Text = "$($issues.Count) 项需处置"
+	# 控制台域名
+	if ($s.ctrl) {
+		if ($s.ctrl -eq 200) {
+			$n["DotCtrl"].Fill = Get-Brush $script:ok
+			$n["ValCtrl"].Text = "通达"
+			$n["ValCtrl"].Foreground = Get-Brush $script:ok
+		} else {
+			$n["DotCtrl"].Fill = Get-Brush $script:warn
+			$n["ValCtrl"].Text = "异常 $($s.ctrl)"
+			$n["ValCtrl"].Foreground = Get-Brush $script:warn
+			$issues.Add("控制台域名") | Out-Null
+		}
+	}
+
+	# 发行通道
+	if ($s.ota) {
+		if ("$($s.ota)" -match '^\d') {
+			$n["DotOta"].Fill = Get-Brush $script:ok
+			$n["ValOta"].Text = "v$($s.ota)"
+			$n["ValOta"].Foreground = Get-Brush $script:ok
+		} else {
+			$n["DotOta"].Fill = Get-Brush $script:warn
+			$n["ValOta"].Text = "$($s.ota)"
+			$n["ValOta"].Foreground = Get-Brush $script:warn
+		}
+	}
+
+	# 总评
+	$stale = ((Get-Date) - $script:lastResAt).TotalSeconds -gt 240
+	if ($issues.Count -gt 0) {
+		$n["Verdict"].Text = "$($issues.Count) 项需留意"
 		$n["Verdict"].Foreground = Get-Brush "#f2d7a6"
 		$n["VerdictDot"].Fill = Get-Brush $script:warn
 		$n["VerdictSub"].Text = ($issues -join " · ")
-	} else {
+	} elseif ($null -ne $cpu) {
 		$n["Verdict"].Text = "节点在线 · 负载正常"
 		$n["Verdict"].Foreground = Get-Brush "#dce8f5"
 		$n["VerdictDot"].Fill = Get-Brush $script:ok
-		$n["VerdictSub"].Text = $total
+		$n["VerdictSub"].Text = "$([int][math]::Round($cpu))% CPU · $([int][math]::Round($mem))% 内存 · $([int][math]::Round($disk))% 磁盘"
+	} elseif ($stale -and $script:res.Count -gt 0) {
+		$n["Verdict"].Text = "数据流中断"
+		$n["Verdict"].Foreground = Get-Brush "#f2d7a6"
+		$n["VerdictDot"].Fill = Get-Brush $script:bad
+		$n["VerdictSub"].Text = "SSH 管道已 4 分钟无数据，正在重连"
+	} else {
+		$n["Verdict"].Text = "取数中"
+		$n["Verdict"].Foreground = Get-Brush "#dce8f5"
+		$n["VerdictDot"].Fill = Get-Brush "#5d728d"
+		$n["VerdictSub"].Text = "正在建立到雅加达节点的采集管道"
 	}
 
-	if ($d.err) { $n["FootRight"].Text = "取数异常 · 60 秒重试" }
-	else { $n["FootRight"].Text = "60 秒一巡 · 右键退出" }
-
+	if ($r.at) {
+		$n["Foot"].Text = "采样 $($r.at)"
+		$n["FootRight"].Text = "60 秒采样 · 右键退出"
+	}
 	$n["Clock"].Text = (Get-Date).ToString("HH:mm")
-	$n["Foot"].Text = "巡检 $($d.at)"
-
-	if ($null -ne $cpu -and $script:hist.Count -lt 2) { $script:countdown = 0 }
 }
 
-function Start-Probe {
-	if ($script:job) { return }
-	$statsScript = ((Get-Content -LiteralPath $StatsSh -Raw) -replace "`r", "").TrimEnd()
-	$n["Foot"].Text = "取数中"
-	$script:job = Start-ThreadJob -ScriptBlock $probeBlock -ArgumentList $NodeIp, $ApiBase, $SshUser, $SshKey, $SshExe, $statsScript
-	$script:countdown = 60
+function Start-Stream {
+	if ($script:streamJob) { return }
+	if ((Get-Date) -lt $script:reconnectAt) { return }
+	$n["FootRight"].Text = "数据流连接中"
+	$script:streamJob = Start-ThreadJob -ScriptBlock $streamBlock -ArgumentList $SshExe, $SshUser, $NodeIp, $SshKey, $script:queue
 }
+
+function Start-Svc {
+	if ($script:svcJob) { return }
+	$script:svcJob = Start-ThreadJob -ScriptBlock $svcBlock -ArgumentList $ApiBase, $CtrlBase
+}
+
+$script:queue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+$script:res = @{}
+$script:svc = @{}
+$script:streamJob = $null
+$script:svcJob = $null
+$script:lastResAt = Get-Date
+$script:reconnectAt = [datetime]::MinValue
+$script:svcCountdown = 0
 
 $timer = [System.Windows.Threading.DispatcherTimer]::new()
-$timer.Interval = [TimeSpan]::FromSeconds(1)
+$timer.Interval = [TimeSpan]::FromMilliseconds(500)
 $timer.Add_Tick({
 	try {
-		if ($script:job -and $script:job.State -eq "Completed") {
-			$d = Receive-Job -Job $script:job -ErrorAction SilentlyContinue
-			Remove-Job -Job $script:job -Force -ErrorAction SilentlyContinue
-			$script:job = $null
-			if ($d) { Apply-Result $d }
-		} elseif ($script:job -and $script:job.State -eq "Failed") {
-			$msg = $(try { Receive-Job -Job $script:job -ErrorAction Stop } catch { "$($_.Exception.Message)" })
-			Remove-Job -Job $script:job -Force -ErrorAction SilentlyContinue
-			$script:job = $null
-			$n["Verdict"].Text = "取数失败"
-			$n["VerdictSub"].Text = if ($msg.Length -gt 60) { $msg.Substring(0, 60) } else { $msg }
-			$n["VerdictDot"].Fill = Get-Brush $script:bad
-			$n["FootRight"].Text = "60 秒重试"
-			$script:countdown = 60
-		} else {
-			if ($script:countdown -gt 0) {
-				$script:countdown--
-				if (-not $script:job -and $script:countdown -eq 0) { Start-Probe }
-			} elseif (-not $script:job) {
-				Start-Probe
+		$line = $null
+		$got = $false
+		while ($script:queue.TryDequeue([ref]$line)) {
+			if (Parse-Res $line) {
+				Push-Hist $script:res.cpu
+				$script:lastResAt = Get-Date
+				$got = $true
 			}
 		}
+		if ($got) { Render }
+
+		# 管道断了：8 秒后重连
+		if ($script:streamJob -and $script:streamJob.State -in @("Completed", "Failed", "Stopped")) {
+			Remove-Job -Job $script:streamJob -Force -ErrorAction SilentlyContinue
+			$script:streamJob = $null
+			$script:reconnectAt = (Get-Date).AddSeconds(8)
+			$n["FootRight"].Text = "数据流重连中"
+		}
+		if (-not $script:streamJob) { Start-Stream }
+
+		# 服务检查 60 秒一轮（500ms × 120）
+		if ($script:svcJob -and $script:svcJob.State -in @("Completed", "Failed", "Stopped")) {
+			$svc = Receive-Job -Job $script:svcJob -ErrorAction SilentlyContinue
+			Remove-Job -Job $script:svcJob -Force -ErrorAction SilentlyContinue
+			$script:svcJob = $null
+			if ($svc) { $script:svc = $svc; Render }
+		}
+		if (-not $script:svcJob) {
+			$script:svcCountdown--
+			if ($script:svcCountdown -le 0) { Start-Svc; $script:svcCountdown = 120 }
+		}
+
 		$n["Clock"].Text = (Get-Date).ToString("HH:mm")
 	} catch { }
 })
@@ -492,7 +551,8 @@ $win.Add_Loaded({
 			$y = $rc.B - $h - 32
 			[void][DpiSetup]::SetWindowPos($hwnd, [IntPtr]::new(-1), $x, $y, 0, 0, 0x0011)
 		}
-		Start-Probe
+		Start-Stream
+		Start-Svc
 	})
 
 $win.Show()
