@@ -72,15 +72,15 @@ Item {
             color: face.th ? face.th.fg : "#FAFAFA"
             Text {
                 anchors.centerIn: parent
-                text: "i"   // 2026-11-16 m01464：收起态品牌「星」→ island 的「i」（原文件 200 行红线，注释不另起行）
+                text: "★"   // 品牌章用星标，旁注才是产品名「星集控」，避免「星 星集控」重复
                 color: face.th ? face.th.bg : "#1E1E1E"
-                font.pixelSize: 11
+                font.pixelSize: 9
                 font.weight: Font.Medium
             }
         }
         Text {
             height: 16; verticalAlignment: Text.AlignVCenter
-            text: "island"
+            text: "星集控"
             color: face.th ? face.th.fg : "#FAFAFA"
             font.pixelSize: face.th ? face.th.fsBody : 13
             font.weight: Font.Medium
