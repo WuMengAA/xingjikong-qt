@@ -82,3 +82,11 @@
   - **已部署生产**（147.139.166.233，`stelarith-cloud`）：6 文件上线，备份 `.bak-org-20261127-154811`；PASS 实测 `xianlin` 校区 capacity 12，台账回填两班（2028/08、2028/09）⇒ classCount 2 / deviceCount 6 / remaining 10，未归属仅 `cls-fbe3c89dc4`(N7)；warn 实证 `uid=2026_xlzx_208` 记警告仍推帧。
   - **未验证**：enforce 模式（默认 warn，切换需另行点单+重启）。**事故已闭环**：隔离验证曾漏设 `CLOUD_DEVICE_LEDGER_DB_FILE` 写到生产台账（假行 DESKTOP-ISO0001 + 一台版本号被刷），已按 11-26 快照逐字段回滚，备份 `device-ledger.db.bak-iso-20261127-145611`。
 - ③ 历史班级码 `xlzx_2028_08` / `cls-<10hex>` 属 class-dir 体系，与 §9 的 uid 规范是两套键，并存不冲突，别混改。
+
+## 10 遗留令牌救援闸（11-27，默认关闭）
+
+- 起因：两条老机（`DESKTOP-I15OM55`、`我是刚子我牛逼`）agent.env 写死内置 `dev-cloud-token`，约 39 条/分钟 BAD_TOKEN。纯线上救不了：OTA 要在线才推（死锁），`config_push` 白名单只认 `feature/ui/play`（`src/config/config_push.h:50-57`），推不了 `STE_QT_WS_TOKEN`；端侧能远程改令牌的唯一入口是「远程终端」，而它在机器旁没人点头时会拒绝（`main.cpp:2530-2540`）。
+- 做法：`src/rescue-alias.js` 纯判定 + `config.js` 两键 `CLOUD_WS_TOKEN_ALIASES` / `CLOUD_WS_TOKEN_ALIAS_UIDS`（默认空 = 闸关死），`index.js` register 在 `safeEqual(token, DEV_TOKEN)` 不通过时才有这一段：uid 与令牌**双白名单**精确命中才放行，并 `pushEvent('warn','设备使用遗留令牌登录（救援白名单）')` 留痕；启动时若开了闸打 `console.warn`。
+- 纪律：旧令牌是公开值 ⇒ uid 白名单只放"确实要救的那几台"，**不许整校通配**；宁可留空也不要留一个长期开着的闸。
+- 验证：`tests/unit-rescue-alias.mjs` **11/0**；`npm run test:unit` 23 套 EXIT=0；服务器隔离实例（18789 + 临时库）三例实测：白名单 uid+旧令牌→registered+watch、非白名单 uid→BAD_TOKEN、白名单 uid+错令牌→BAD_TOKEN，事件 warn 1 / error 2。生产已部署（备份 `.bak-rescue-20261127-155629`，PID 161767），未配 env 时行为与改造前一致。
+- 未做：**尚未对真实两台开闸**（安全边界变更需用户拍板）；真修复仍是到机器跑 `scripts\repair-agent-token.ps1 -Token <20字符>`。
