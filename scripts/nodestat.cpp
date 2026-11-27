@@ -69,6 +69,29 @@ static double readFileDouble(const char *path, int field) {
     return v;
 }
 
+static void readNet(unsigned long long *rx, unsigned long long *tx) {
+    FILE *f = fopen("/proc/net/dev", "r");
+    *rx = 0;
+    *tx = 0;
+    if (!f) return;
+    char line[512];
+    fgets(line, sizeof line, f);   // 两行表头
+    fgets(line, sizeof line, f);
+    while (fgets(line, sizeof line, f)) {
+        char ifname[64] = {0};
+        if (sscanf(line, " %63[^:]", ifname) != 1) continue;
+        if (!strcmp(ifname, "lo")) continue;      // 回环不算带宽
+        char *colon = strchr(line, ':');
+        if (!colon) continue;
+        unsigned long long r = 0, t = 0;
+        if (sscanf(colon + 1, "%llu %*u %*u %*u %*u %*u %*u %*u %llu", &r, &t) == 2) {
+            *rx += r;
+            *tx += t;
+        }
+    }
+    fclose(f);
+}
+
 int main(int argc, char **argv) {
     int interval = 60;
     if (argc > 1) {
@@ -77,13 +100,16 @@ int main(int argc, char **argv) {
     }
 
     unsigned long long t0 = 0, i0 = 0, t1 = 0, i1 = 0;
+    unsigned long long rx0 = 0, tx0 = 0, rx1 = 0, tx1 = 0;
     readCpu(&t0, &i0);
+    readNet(&rx0, &tx0);
     int first = 1;
 
     for (;;) {
         sleep(first ? 1 : interval);
         first = 0;
         readCpu(&t1, &i1);
+        readNet(&rx1, &tx1);
 
         unsigned long long dt = t1 - t0;
         unsigned long long di = i1 - i0;
@@ -109,12 +135,21 @@ int main(int argc, char **argv) {
         long nc = sysconf(_SC_NPROCESSORS_ONLN);
         if (nc < 1) nc = 1;
 
-        printf("CPU=%d MEM=%d MT=%ld MU=%ld DISK=%d DT=%ld LOAD=%.2f UP=%ld NC=%ld\n",
-               cpu, mem, mt, mu, disk, dtGb, load, up, nc);
+        // 带宽：本窗口平均速率，换算成 KB/s（整数，便于本机解析）
+        long rxk = 0, txk = 0;
+        if (rx1 >= rx0 && tx1 >= tx0) {
+            rxk = (long)((rx1 - rx0) / 1024 / (unsigned long long)interval);
+            txk = (long)((tx1 - tx0) / 1024 / (unsigned long long)interval);
+        }
+
+        printf("CPU=%d MEM=%d MT=%ld MU=%ld DISK=%d DT=%ld LOAD=%.2f RXKB=%ld TXKB=%ld UP=%ld NC=%ld\n",
+               cpu, mem, mt, mu, disk, dtGb, load, rxk, txk, up, nc);
         fflush(stdout);
 
         t0 = t1;
         i0 = i1;
+        rx0 = rx1;
+        tx0 = tx1;
     }
     return 0;
 }

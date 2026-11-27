@@ -67,7 +67,7 @@ $streamBlock = {
 		"-o", "ServerAliveCountMax=3",
 		"-i", $key,
 		"$user@$ip",
-		"/root/nodestat 60"
+		"journalctl -u stelarith-nodestat -f -n 1 --output=cat --no-pager"
 	)
 	& $sshExe @sshArgs 2>&1 | ForEach-Object {
 		if ("$_" -match '^CPU=') { $queue.Enqueue("$_") }
@@ -109,11 +109,11 @@ $svcBlock = {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="星集控 · 云端节点" Width="452" Height="612"
+        Title="星集控 · 云端节点" Width="452" Height="726"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
         FontFamily="Microsoft YaHei UI" UseLayoutRounding="True">
-  <Border CornerRadius="16" BorderThickness="1" BorderBrush="#22314a" Margin="12">
+  <Border x:Name="RootCard" CornerRadius="16" BorderThickness="1" BorderBrush="#22314a" Margin="12">
     <Border.Effect>
       <DropShadowEffect BlurRadius="26" ShadowDepth="0" Opacity="0.55" Color="#000000"/>
     </Border.Effect>
@@ -149,7 +149,7 @@ $xaml = @'
       </Grid>
 
       <!-- 总评 -->
-      <Border Grid.Row="1" Margin="0,16,0,0" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="14,11">
+      <Border x:Name="VerdictCard" Grid.Row="1" Margin="0,16,0,0" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="14,11">
         <Grid>
           <Ellipse x:Name="VerdictDot" Width="8" Height="8" Fill="#5d728d" HorizontalAlignment="Left" VerticalAlignment="Center"/>
           <StackPanel Margin="19,0,0,0">
@@ -159,16 +159,19 @@ $xaml = @'
         </Grid>
       </Border>
 
-      <!-- 三块读数 -->
+      <!-- 四块读数（2×2） -->
       <Grid Grid.Row="2" Margin="0,14,0,0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Margin="0,0,6,0" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="11,10,11,11">
+        <Border Grid.Row="0" Grid.Column="0" Margin="0,0,6,6" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="12,10,12,11">
           <StackPanel>
             <TextBlock Text="C P U" Foreground="#4f6580" FontSize="9" FontFamily="Consolas"/>
-            <TextBlock x:Name="CpuPct" Text="—" Foreground="#e9f1fb" FontSize="21" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,6,0,0"/>
+            <TextBlock x:Name="CpuPct" Text="—" Foreground="#e9f1fb" FontSize="22" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,5,0,0"/>
             <TextBlock x:Name="CpuSub" Text="待接入" Foreground="#62768f" FontSize="9.5" Margin="0,1,0,0"/>
             <Grid Height="3" Margin="0,9,0,0">
               <Rectangle Fill="#152034" RadiusX="1.5" RadiusY="1.5"/>
@@ -177,10 +180,10 @@ $xaml = @'
           </StackPanel>
         </Border>
 
-        <Border Grid.Column="1" Margin="0,0,6,0" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="11,10,11,11">
+        <Border Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="12,10,12,11">
           <StackPanel>
             <TextBlock Text="M E M" Foreground="#4f6580" FontSize="9" FontFamily="Consolas"/>
-            <TextBlock x:Name="MemPct" Text="—" Foreground="#e9f1fb" FontSize="21" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,6,0,0"/>
+            <TextBlock x:Name="MemPct" Text="—" Foreground="#e9f1fb" FontSize="22" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,5,0,0"/>
             <TextBlock x:Name="MemSub" Text="待接入" Foreground="#62768f" FontSize="9.5" Margin="0,1,0,0"/>
             <Grid Height="3" Margin="0,9,0,0">
               <Rectangle Fill="#152034" RadiusX="1.5" RadiusY="1.5"/>
@@ -189,14 +192,26 @@ $xaml = @'
           </StackPanel>
         </Border>
 
-        <Border Grid.Column="2" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="11,10,11,11">
+        <Border Grid.Row="1" Grid.Column="0" Margin="0,0,6,0" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="12,10,12,11">
           <StackPanel>
             <TextBlock Text="D I S K" Foreground="#4f6580" FontSize="9" FontFamily="Consolas"/>
-            <TextBlock x:Name="DiskPct" Text="—" Foreground="#e9f1fb" FontSize="21" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,6,0,0"/>
-            <TextBlock x:Name="DiskSub" Text="30 GB" Foreground="#62768f" FontSize="9.5" Margin="0,1,0,0"/>
+            <TextBlock x:Name="DiskPct" Text="—" Foreground="#e9f1fb" FontSize="22" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,5,0,0"/>
+            <TextBlock x:Name="DiskSub" Text="根分区" Foreground="#62768f" FontSize="9.5" Margin="0,1,0,0"/>
             <Grid Height="3" Margin="0,9,0,0">
               <Rectangle Fill="#152034" RadiusX="1.5" RadiusY="1.5"/>
               <Rectangle x:Name="DiskBar" Fill="#31d192" HorizontalAlignment="Left" Width="0" RadiusX="1.5" RadiusY="1.5"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="1" CornerRadius="9" Background="#121e31" BorderThickness="1" BorderBrush="#1b2a41" Padding="12,10,12,11">
+          <StackPanel>
+            <TextBlock Text="N E T" Foreground="#4f6580" FontSize="9" FontFamily="Consolas"/>
+            <TextBlock x:Name="NetRate" Text="—" Foreground="#e9f1fb" FontSize="22" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,5,0,0"/>
+            <TextBlock x:Name="NetSub" Text="下行 / 上行" Foreground="#62768f" FontSize="9.5" Margin="0,1,0,0"/>
+            <Grid Height="3" Margin="0,9,0,0">
+              <Rectangle Fill="#152034" RadiusX="1.5" RadiusY="1.5"/>
+              <Rectangle x:Name="NetBar" Fill="#31d192" HorizontalAlignment="Left" Width="0" RadiusX="1.5" RadiusY="1.5"/>
             </Grid>
           </StackPanel>
         </Border>
@@ -274,13 +289,17 @@ $reader = [System.Xml.XmlReader]::Create([System.IO.StringReader]::new($xaml))
 $win = [System.Windows.Markup.XamlReader]::Load($reader)
 
 $n = @{}
-foreach ($k in "Clock", "CloseBtn", "VerdictDot", "Verdict", "VerdictSub",
+foreach ($k in "Clock", "CloseBtn", "VerdictDot", "Verdict", "VerdictSub", "RootCard", "VerdictCard",
 	"CpuPct", "CpuSub", "CpuBar", "MemPct", "MemSub", "MemBar", "DiskPct", "DiskSub", "DiskBar",
+	"NetRate", "NetSub", "NetBar",
 	"Spark", "TrendRange", "TrendLast", "TrendAvg", "TrendPeak",
 	"DotApi", "SubApi", "ValApi", "DotCtrl", "SubCtrl", "ValCtrl", "DotOta", "ValOta",
 	"Foot", "FootRight") {
 	$n[$k] = $win.FindName($k)
 }
+
+$script:alertPct = 85.0   # CPU/内存告警阈值；自测可用 STELARITH_ALERT_PCT 覆盖
+if ($env:STELARITH_ALERT_PCT) { try { $script:alertPct = [double]$env:STELARITH_ALERT_PCT } catch { } }
 
 $script:hist = @()      # 最近 12 个 CPU 采样（%）
 $script:countdown = 0
@@ -293,7 +312,10 @@ function Get-Tone([double]$v) {
 }
 function Set-Bar($bar, [double]$pct) {
 	$pct = [math]::Max(0, [math]::Min(100, $pct))
-	$bar.Width = [math]::Round(108 * $pct / 100)
+	$w = 176.0
+	try { if ($bar.Parent -and $bar.Parent.ActualWidth -gt 0) { $w = $bar.Parent.ActualWidth } } catch { }
+	$bar.Width = [math]::Round($w * $pct / 100)
+	if ($pct -gt 0 -and $bar.Width -lt 3) { $bar.Width = 3 }
 	$bar.Fill = Get-Brush $(if ($pct -ge 85) { $script:bad } elseif ($pct -ge 60) { $script:warn } else { $script:ok })
 }
 function Set-Read($pctName, $subName, $barName, $pct, [string]$sub, [string]$fallbackSub) {
@@ -342,6 +364,8 @@ function Parse-Res([string]$line) {
 		disk      = [double]$kv["DISK"]
 		diskTotal = [int]$kv["DT"]
 		load      = $kv["LOAD"]
+		rxkb      = [int]$kv["RXKB"]
+		txkb      = [int]$kv["TXKB"]
 		uptime    = [int]$kv["UP"]
 		ncpu      = [int]$kv["NC"]
 		at        = (Get-Date).ToString("HH:mm:ss")
@@ -356,6 +380,12 @@ function Push-Hist([double]$cpu) {
 	$n["TrendLast"].Text = "最近 $([int]$script:hist[-1])%"
 	$n["TrendAvg"].Text = "均值 $([int][math]::Round(($script:hist | Measure-Object -Average).Average))%"
 	$n["TrendPeak"].Text = "峰值 $([int]($script:hist | Measure-Object -Maximum).Maximum)%"
+}
+
+function Format-Rate([int]$kb) {
+	if ($kb -lt 0) { $kb = 0 }
+	if ($kb -ge 1024) { return "$([math]::Round($kb / 1024, 1)) MB/s" }
+	return "$kb KB/s"
 }
 
 function Format-Up([int]$sec) {
@@ -387,8 +417,30 @@ function Render {
 	if ($null -ne $mem -and $r.memTotal) { $n["MemSub"].Text = "$($r.memUsed) / $($r.memTotal) MB" }
 	if ($null -ne $disk -and $r.diskTotal) { $n["DiskSub"].Text = "根分区 $($r.diskTotal) GB" }
 
-	if ($null -ne $cpu -and $cpu -ge 85) { $issues.Add("CPU 高") | Out-Null }
-	if ($null -ne $mem -and $mem -ge 85) { $issues.Add("内存紧") | Out-Null }
+	# 网络（下行大字，上行写副标题；条按 200 Mbps 满量程）
+	if ($null -ne $r.rxkb) {
+		$n["NetRate"].Text = Format-Rate $r.rxkb
+		$n["NetRate"].Foreground = Get-Brush "#e9f1fb"
+		$n["NetSub"].Text = "下行 · 上行 $(Format-Rate $r.txkb)"
+		Set-Bar $n["NetBar"] ([math]::Min(100, $r.rxkb * 0.004))
+	}
+
+	# 阈值 85%：CPU 或内存越线就把整张卡染红
+	$alertParts = @()
+	if ($null -ne $cpu -and $cpu -ge $script:alertPct) { $alertParts += "CPU $([int]$cpu)%" }
+	if ($null -ne $mem -and $mem -ge $script:alertPct) { $alertParts += "内存 $([int]$mem)%" }
+	$alert = $alertParts.Count -gt 0
+	if ($alert) {
+		$n["RootCard"].BorderThickness = 2
+		$n["RootCard"].BorderBrush = Get-Brush "#e2595f"
+		$n["VerdictCard"].Background = Get-Brush "#2a1620"
+		$n["VerdictCard"].BorderBrush = Get-Brush "#5c2430"
+	} else {
+		$n["RootCard"].BorderThickness = 1
+		$n["RootCard"].BorderBrush = Get-Brush "#22314a"
+		$n["VerdictCard"].Background = Get-Brush "#121e31"
+		$n["VerdictCard"].BorderBrush = Get-Brush "#1b2a41"
+	}
 	if ($null -ne $disk -and $disk -ge 90) { $issues.Add("磁盘满") | Out-Null }
 
 	# 云端服务
@@ -437,7 +489,12 @@ function Render {
 
 	# 总评
 	$stale = ((Get-Date) - $script:lastResAt).TotalSeconds -gt 240
-	if ($issues.Count -gt 0) {
+	if ($alert) {
+		$n["Verdict"].Text = "资源告警"
+		$n["Verdict"].Foreground = Get-Brush "#ffb3b7"
+		$n["VerdictDot"].Fill = Get-Brush $script:bad
+		$n["VerdictSub"].Text = ($alertParts -join " · ") + " 超过 $([int]$script:alertPct)% 阈值"
+	} elseif ($issues.Count -gt 0) {
 		$n["Verdict"].Text = "$($issues.Count) 项需留意"
 		$n["Verdict"].Foreground = Get-Brush "#f2d7a6"
 		$n["VerdictDot"].Fill = Get-Brush $script:warn
