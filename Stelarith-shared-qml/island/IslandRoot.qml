@@ -126,7 +126,8 @@ Item {
     readonly property bool _miniOrb: root._formKind === "mini"
                                      && (bridgeRef ? (bridgeRef.desc === "") : true)
     // 最小化态 / 启动首帧：外壳收成正圆，不再是 112×26 小胶囊。
-    readonly property bool _miniCapsule: bridgeRef ? bridgeRef.minimized === true : false
+    // 窗口已经缩到 <220 时也按圆处理——C++ sync 晚到一帧也不会露出胶囊尾巴。
+    readonly property bool _miniCapsule: (bridgeRef ? bridgeRef.minimized === true : false) || root.width < 220
     readonly property bool _bootOrb: idleFace ? idleFace.bootOrb : false
     readonly property bool _bootMorph: idleFace ? idleFace.bootMorph : false
     readonly property string _icon:       bridgeRef ? bridgeRef.icon        : ""
@@ -906,6 +907,7 @@ Item {
         idle: root._idle
         bridgeRef: root.bridgeRef
         shellRadius: shell.radius
+        miniRequested: root.bridgeRef ? root.bridgeRef.minimized === true : false
         // 2026-10-31：菜单栏右铃角标用未读条数
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）

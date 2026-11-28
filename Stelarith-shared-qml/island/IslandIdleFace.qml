@@ -21,7 +21,9 @@ Item {
     // 最小化胶囊态：几何由 C++ 收到 112×26，本件按自身宽度决定是否退紧凑（不动 island_bridge.h）。
     readonly property bool _mini: face.width < 200 || face.bootOrb || face.bootMorph
     // 收起/展开不再在 200px 处硬切：内容随宽度淡出，中心点淡入，避免裁切和错位。
-    readonly property real _contentOpacity: Math.max(0, Math.min(1, (face.width - 220) / 160))
+    // miniRequested 在 C++ 一置位就立即淡内容，等窗口缩到 220px 时已经空了，不会看到半截文字。
+    property bool miniRequested: false
+    readonly property real _contentOpacity: face.miniRequested ? 0 : Math.max(0, Math.min(1, (face.width - 220) / 160))
     // 启动首帧正圆；bridgeRef 供 BootAnim 等 C++ show 后的 bridge.sync()。
     property bool bootOrb: false; property bool bootMorph: false
     property var bridgeRef: null; property real shellRadius: 0
@@ -59,6 +61,7 @@ Item {
     // 最小态 = 一个圆：只留中心小点，不再画会被裁的时钟。
     Rectangle { visible: face._contentOpacity < 0.99; z: 101; anchors.centerIn: parent; width: 7; height: 7; radius: 3.5
                 opacity: 1 - face._contentOpacity
+                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 color: face.th ? face.th.fg : "#E8E8EA" }
 
     // ── 左：应用标识 + 班级名 ──────────────────────────────
@@ -67,6 +70,7 @@ Item {
         visible: face._contentOpacity > 0.01
         enabled: face._contentOpacity > 0.5
         opacity: face._contentOpacity
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         anchors.left: parent.left
         anchors.leftMargin: 14
         anchors.verticalCenter: parent.verticalCenter
@@ -108,6 +112,7 @@ Item {
         visible: face._contentOpacity > 0.01
         enabled: face._contentOpacity > 0.5
         opacity: face._contentOpacity
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         anchors.right: parent.right
         anchors.rightMargin: 14
         anchors.verticalCenter: parent.verticalCenter
@@ -166,6 +171,7 @@ Item {
         visible: face._contentOpacity > 0.01
         enabled: face._contentOpacity > 0.5
         opacity: face._contentOpacity
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         anchors.left: leftRow.right
         anchors.right: rightRow.left
         anchors.top: parent.top
