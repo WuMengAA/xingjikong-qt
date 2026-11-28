@@ -38,6 +38,14 @@ Item {
     property real shellHeight: 240
     property bool _revealed: false
 
+    IslandRevealTimeline {
+        id: intro
+        duration: cardFace.th ? cardFace.th.durLong : 380
+        distance: 10
+    }
+
+    function playIntro() { intro.play() }
+
     readonly property color tintColor: {
         if (cardFace.severity === "urgent") return cardFace.th ? cardFace.th.severityUrgent : "#B3261E"
         if (cardFace.severity === "inform") return cardFace.th ? cardFace.th.severityInform : "#C88C0A"
@@ -57,7 +65,6 @@ Item {
         width: Math.min(parent.width - 48, 420)
         spacing: 0
         opacity: cardFace._revealed ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         SvgIcon {
             id: bellIcon
@@ -69,6 +76,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             rotation: 0
             transformOrigin: Item.Center
+            opacity: intro.iconP
+            scale: 0.76 + 0.24 * intro.iconP
         }
 
         // 铃铛由遮罩层单独摇；这里只保留正片里的静态图标
@@ -90,6 +99,8 @@ Item {
             maximumLineCount: 2
             elide: Text.ElideRight
             lineHeight: 0.95
+            opacity: intro.titleP
+            transform: Translate { y: intro.offset(intro.titleP) }
         }
 
         Item {
@@ -108,6 +119,8 @@ Item {
             wrapMode: Text.WordWrap
             maximumLineCount: 3
             elide: Text.ElideRight
+            opacity: intro.descP
+            transform: Translate { y: intro.offset(intro.descP) }
         }
 
         Item {
@@ -120,6 +133,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 8
             visible: cardFace.actions.length > 0
+            opacity: intro.extraP
+            transform: Translate { y: intro.offset(intro.extraP) }
 
             Repeater {
                 model: cardFace.actions
@@ -148,7 +163,7 @@ Item {
         text: cardFace.time
         color: cardFace.th ? cardFace.th.sub : "#C8C8C8"
         font.pixelSize: cardFace.th ? cardFace.th.fsNote : 12
-        opacity: cardFace._revealed ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        opacity: cardFace._revealed ? intro.extraP : 0
+        transform: Translate { y: intro.offset(intro.extraP) }
     }
 }

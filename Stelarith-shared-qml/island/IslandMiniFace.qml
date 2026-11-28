@@ -33,19 +33,39 @@ Item {
     property string desc: ""
     readonly property bool hasDesc: miniFace.desc !== ""
     readonly property bool orb: !miniFace.hasDesc
+    readonly property real bellCenterX: mIcon.x + mIcon.width / 2
+    readonly property real bellCenterY: mIcon.y + mIcon.height / 2
+
+    IslandRevealTimeline {
+        id: intro
+        duration: miniFace.th ? miniFace.th.durLong : 380
+        distance: 5
+    }
+    function _replay() { if (miniFace.visible) intro.play() }
+    function resetIntro() { intro.reset() }
+    Component.onCompleted: _replay()
+    onVisibleChanged: if (visible) _replay()
+    onTitleChanged: _replay()
+    onDescChanged: _replay()
+    onIconChanged: _replay()
 
     SvgIcon {
         id: mIcon
+        objectName: "miniIcon"
         name: miniFace.icon
         tint: miniFace.th ? miniFace.th.fg : "#FAFAFA"
         px: miniFace.hasDesc ? 32 : 30
         anchors.horizontalCenter: parent.horizontalCenter
         // 正圆档：图标整体偏上 8px，给下面那行标题留位（视觉重心不下坠）
         y: miniFace.hasDesc ? 18 : Math.round((miniFace.height - height) / 2 - 8)
+        opacity: intro.iconP
+        scale: 0.6 + 0.4 * intro.iconP
+        transformOrigin: Item.Center
     }
 
     Text {
         id: mTitle
+        objectName: "miniTitle"
         anchors.top: mIcon.visible ? mIcon.bottom : parent.top
         anchors.topMargin: mIcon.visible ? (miniFace.hasDesc ? 6 : 4) : 10
         anchors.horizontalCenter: parent.horizontalCenter
@@ -60,10 +80,13 @@ Item {
         // 方牌给 2 行（信息量换面积）；正圆只留 1 行（圆里两行会顶到边缘）
         maximumLineCount: miniFace.hasDesc ? 2 : 1
         visible: text !== ""
+        opacity: intro.titleP
+        transform: Translate { y: intro.offset(intro.titleP) }
     }
 
     Text {
         id: mDesc
+        objectName: "miniDesc"
         visible: miniFace.hasDesc && text !== ""
         anchors.top: mTitle.bottom
         anchors.topMargin: 2
@@ -75,5 +98,7 @@ Item {
         font.pixelSize: miniFace.th ? miniFace.th.fsNote : 12
         elide: Text.ElideRight
         maximumLineCount: 1
+        opacity: intro.descP
+        transform: Translate { y: intro.offset(intro.descP) }
     }
 }

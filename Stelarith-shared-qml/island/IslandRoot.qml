@@ -125,6 +125,12 @@ Item {
     //    就会出现"窗口是圆的、底色是方牌"这种一眼假。
     readonly property bool _miniOrb: root._formKind === "mini"
                                      && (bridgeRef ? (bridgeRef.desc === "") : true)
+    // 遮罩铃铛要落到当前形态自己的图标上；胶囊没有独立图标面，保持居中退场。
+    readonly property var _noticeBellFace: root._formKind === "centered"  ? cardFace
+                                         : root._formKind === "banner"    ? bannerFace
+                                         : root._formKind === "fullscreen"? fullFace
+                                         : root._formKind === "mini"      ? miniFace
+                                         : null
     // 最小化态：只看 C++ 的 minimized，不再用窗口宽度兜底。
     // 宽度兜底（曾 220）会把正常的 200px 收起通知也画成圆，导致“只剩一个球、没有字"。
     readonly property bool _miniCapsule: (bridgeRef ? bridgeRef.minimized === true : false)
@@ -1066,10 +1072,27 @@ Item {
         noticeKey: root._noticeTime !== ""
                    ? (root._noticeTime + "|" + root._title + "|" + root._desc + "|" + root._severity)
                    : ""
-        targetX: cardFace.bellCenterX
-        targetY: cardFace.bellCenterY
-        onStarted: cardFace._revealed = false
-        onFinished: cardFace._revealed = true
+        targetX: root._noticeBellFace
+                 ? root.mapFromItem(root._noticeBellFace, root._noticeBellFace.bellCenterX,
+                                    root._noticeBellFace.bellCenterY).x
+                 : -1
+        targetY: root._noticeBellFace
+                 ? root.mapFromItem(root._noticeBellFace, root._noticeBellFace.bellCenterX,
+                                    root._noticeBellFace.bellCenterY).y
+                 : -1
+        onStarted: {
+            cardFace._revealed = false
+            if (root._noticeBellFace && root._noticeBellFace.resetIntro)
+                root._noticeBellFace.resetIntro()
+        }
+        onFinished: {
+            if (root._formKind === "centered") {
+                cardFace._revealed = true
+                cardFace.playIntro()
+            } else if (root._noticeBellFace && root._noticeBellFace._replay) {
+                root._noticeBellFace._replay()
+            }
+        }
     }
 
     // ══ 组件面板（2026-10-27 · G4/G5/G6）—— 日期 / 课表 / 倒计时 ══

@@ -26,6 +26,21 @@ Item {
     // 字号跟描述同级 —— 最后一排看不清的字等于没写，不做 10px 小字。
     property string time: ""
     property string _bellKey: ""
+    readonly property real bellCenterX: col.x + bellIcon.x + bellIcon.width / 2
+    readonly property real bellCenterY: col.y + bellIcon.y + bellIcon.height / 2
+
+    IslandRevealTimeline {
+        id: intro
+        duration: fullFace.th ? fullFace.th.durXLong : 600
+        distance: 12
+    }
+
+    function _replay() {
+        if (!fullFace.visible) return
+        intro.play()
+        fullFace.maybePlayBell()
+    }
+    function resetIntro() { intro.reset() }
 
     function maybePlayBell() {
         if (!visible) return
@@ -37,8 +52,13 @@ Item {
         bellSwing.restart()
     }
 
-    Component.onCompleted: maybePlayBell()
-    onVisibleChanged: if (visible) maybePlayBell()
+    Component.onCompleted: _replay()
+    onVisibleChanged: if (visible) _replay()
+    onTitleChanged: _replay()
+    onDescChanged: _replay()
+    onIconChanged: _replay()
+    onTimeChanged: _replay()
+    onActionsChanged: _replay()
 
     // 全屏是强提示：文字用**纯白/纯黑**而不是主题 fg（红/绿底上主题色会发灰）
     // 2026-11-05 修「浅色主题下红底黑字看不清」（用户报「风格没有适配」的实证条目）：
@@ -67,6 +87,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             rotation: 0
             transformOrigin: Item.Center
+            opacity: intro.iconP
+            scale: 0.78 + 0.22 * intro.iconP
         }
 
         SequentialAnimation {
@@ -84,6 +106,7 @@ Item {
         }
 
         Text {
+            objectName: "fullTitle"
             width: parent.width
             visible: fullFace.title !== ""
             text: fullFace.title
@@ -95,6 +118,8 @@ Item {
             maximumLineCount: 3
             elide: Text.ElideRight
             lineHeight: 0.95
+            opacity: intro.titleP
+            transform: Translate { y: intro.offset(intro.titleP) }
         }
 
         Item {
@@ -103,6 +128,7 @@ Item {
         }
 
         Text {
+            objectName: "fullDesc"
             width: parent.width
             visible: fullFace.desc !== ""
             text: fullFace.desc
@@ -112,6 +138,8 @@ Item {
             wrapMode: Text.WordWrap
             maximumLineCount: 4
             elide: Text.ElideRight
+            opacity: intro.descP
+            transform: Translate { y: intro.offset(intro.descP) }
         }
 
         Item {
@@ -128,6 +156,8 @@ Item {
             // 所以这里必须配 transformOrigin: Center，否则放大后会整体偏右下。
             scale: 1.35
             transformOrigin: Item.Center
+            opacity: intro.extraP
+            transform: Translate { y: intro.offset(intro.extraP) }
 
             Repeater {
                 model: fullFace.actions
@@ -148,6 +178,7 @@ Item {
     // 发生时刻（右上角）：公告板语义 ⇒ 与描述同字号（fsTitleSm），不缩成小字。
     Text {
         id: fTime
+        objectName: "fullTime"
         visible: fullFace.time !== ""
         anchors.right: parent.right
         anchors.rightMargin: 40
@@ -156,6 +187,8 @@ Item {
         text: fullFace.time
         color: fullFace.onSub
         font.pixelSize: fullFace.th ? fullFace.th.fsTitleSm : 18
+        opacity: intro.extraP
+        transform: Translate { y: intro.offset(intro.extraP) }
     }
 
     Connections {

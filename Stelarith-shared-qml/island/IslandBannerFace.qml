@@ -40,15 +40,35 @@ Item {
     readonly property int padR: 20
     readonly property int gap: 12
     readonly property int iconBlock: bIcon.visible ? (bIcon.width + bannerFace.gap) : 0
+    // 遮罩铃铛的接力落点（本面坐标 = root 坐标）
+    readonly property real bellCenterX: bIcon.x + bIcon.width / 2
+    readonly property real bellCenterY: bIcon.y + bIcon.height / 2
+
+    IslandRevealTimeline {
+        id: intro
+        duration: bannerFace.th ? bannerFace.th.durLong : 380
+        distance: 6
+    }
+    function _replay() { if (bannerFace.visible) intro.play() }
+    function resetIntro() { intro.reset() }
+    Component.onCompleted: _replay()
+    onVisibleChanged: if (visible) _replay()
+    onTitleChanged: _replay()
+    onDescChanged: _replay()
+    onIconChanged: _replay()
+    onTimeChanged: _replay()
 
     SvgIcon {
         id: bIcon
+        objectName: "bannerIcon"
         name: bannerFace.icon
         tint: bannerFace.th ? bannerFace.th.fg : "#FAFAFA"
         px: 26
         anchors.left: parent.left
         anchors.leftMargin: 20
         anchors.verticalCenter: parent.verticalCenter
+        opacity: intro.iconP
+        transform: Translate { y: intro.offset(intro.iconP) }
     }
 
     // 标题自然宽度度量器（不参与布局）。
@@ -74,6 +94,7 @@ Item {
 
     Text {
         id: bTitle
+        objectName: "bannerTitle"
         anchors.left: bIcon.visible ? bIcon.right : parent.left
         anchors.leftMargin: bIcon.visible ? bannerFace.gap : bannerFace.padL
         anchors.verticalCenter: parent.verticalCenter
@@ -95,10 +116,13 @@ Item {
         elide: Text.ElideRight
         maximumLineCount: 1
         visible: text !== ""
+        opacity: intro.titleP
+        transform: Translate { y: intro.offset(intro.titleP) }
     }
 
     Text {
         id: bDesc
+        objectName: "bannerDesc"
         anchors.left: bTitle.visible ? bTitle.right : (bIcon.visible ? bIcon.right : parent.left)
         anchors.leftMargin: 12
         // 有时间的横幅：描述右边让出时间的宽度（时间贴最右缘）。
@@ -111,11 +135,14 @@ Item {
         elide: Text.ElideRight
         maximumLineCount: 1
         visible: text !== ""
+        opacity: intro.descP
+        transform: Translate { y: intro.offset(intro.descP) }
     }
 
     // 发生时刻：横幅里放在最右端，13px 次色（和描述同层，不抢标题）
     Text {
         id: bTime
+        objectName: "bannerTime"
         visible: bannerFace.hasTime
         anchors.right: parent.right
         anchors.rightMargin: bannerFace.padR
@@ -123,5 +150,7 @@ Item {
         text: bannerFace.time
         color: bannerFace.th ? bannerFace.th.sub : "#C8C8C8"
         font.pixelSize: bannerFace.th ? bannerFace.th.fsNote : 12
+        opacity: intro.extraP
+        transform: Translate { y: intro.offset(intro.extraP) }
     }
 }
