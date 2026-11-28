@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校区后台 · 设计稿 · 2026-11-28</title>
+<style>
+:root{
+  --paper:#f6f3ea;--paper-2:#eee9db;--card:#fbf9f3;
+  --ink:#1a1c19;--ink-2:#4b5049;--ink-3:#8b8f83;
+  --line:#ddd6c5;--line-2:#c9c1ad;
+  --accent:#a8791b;--accent-soft:#f3e6c4;
+  --ok:#3f7d58;--warn:#b4552f;--bad:#9d2f2f;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,Georgia,serif;
+  --sans:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 40px}
+.serif{font-family:var(--serif)}
+.mono{font-family:var(--mono)}
+
+/* 封面 */
+.cover{padding:72px 0 44px;border-bottom:2px solid var(--ink)}
+.cover .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--ink-3)}
+.cover h1{font-family:var(--serif);font-size:clamp(34px,5vw,58px);line-height:1.16;margin:16px 0 0;letter-spacing:-.01em}
+.cover .sub{margin-top:18px;max-width:640px;color:var(--ink-2);font-size:16px}
+.cover .meta{margin-top:26px;display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+
+/* 章节 */
+section{padding:64px 0 0}
+.sec-k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ink-3)}
+h2{font-family:var(--serif);font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:10px 0 0;font-weight:700}
+.lead{margin:14px 0 0;max-width:720px;color:var(--ink-2);font-size:15px}
+.rule{height:1px;background:var(--line);margin:30px 0 0}
+
+/* 原则 */
+.principles{margin-top:28px;border-top:1px solid var(--line)}
+.p{display:grid;grid-template-columns:minmax(0,.32fr) minmax(0,.68fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.p .n{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--ink-3)}
+.p h3{margin:6px 0 0;font-size:17px;font-weight:600}
+.p p{margin:6px 0 0;color:var(--ink-2);font-size:14px}
+.p p b{color:var(--ink)}
+
+/* 树 */
+.tree{margin-top:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:22px 26px;font-family:var(--mono);font-size:12.5px;line-height:2.1;color:var(--ink-2);overflow:auto;white-space:pre-wrap}
+.tree b{color:var(--ink);font-weight:600}
+.tree .note{color:var(--ink-3)}
+
+/* 表 */
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:13.5px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-3);font-weight:500;padding:0 12px 10px 0;border-bottom:2px solid var(--ink)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+td.first{color:var(--ink);font-weight:600}
+td .mono{font-size:11.5px;color:var(--ink-3)}
+.yes{color:var(--ok);font-weight:600}
+.no{color:var(--ink-3)}
+.ro{color:var(--accent)}
+
+/* 生命周期 */
+.life{margin-top:26px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.step{padding:18px 14px;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .n{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3)}
+.step h4{margin:8px 0 0;font-size:14px;font-weight:600}
+.step .who{margin-top:8px;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.step .audit{margin-top:6px;font-family:var(--mono);font-size:10.5px;color:var(--accent)}
+.step.now{background:var(--accent-soft)}
+
+/* 设计稿框 */
+.frame{margin-top:26px;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 10px 30px -24px rgba(26,28,25,.4)}
+.frame .bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--paper-2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.08em}
+.frame .bar i{width:7px;height:7px;border-radius:50%;background:#c9c1ad}
+.cap{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+
+/* mockup 内部（纸感后台） */
+.app{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:560px;font-size:12.5px}
+.app .side{background:#f1ede1;border-right:1px solid var(--line);padding:16px 12px}
+.app .brand{font-family:var(--serif);font-size:15px;padding:4px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.app .brand span{display:block;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.14em;margin-top:3px}
+.app .nav a{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:4px;color:var(--ink-2);font-size:12px}
+.app .nav a.on{background:#e6dfcc;color:var(--ink);font-weight:600}
+.app .nav a .c{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.app .main{padding:22px 26px;background:#fbf9f3;display:flex;flex-direction:column}
+.app .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.app .head h1{font-family:var(--serif);font-size:26px;margin:0;line-height:1.2}
+.app .head .sub{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.1em;margin-top:4px}
+.app .head .btns{display:flex;gap:8px}
+.app .btn{font-size:11.5px;padding:6px 12px;border:1px solid var(--line-2);border-radius:4px;color:var(--ink-2);background:#fff}
+.app .btn.primary{background:var(--ink);color:#f6f3ea;border-color:var(--ink)}
+.app .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:16px;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.app .kpi{padding:12px 14px;border-right:1px solid var(--line);background:#fff}
+.app .kpi:last-child{border-right:0}
+.app .kpi .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink-3)}
+.app .kpi .v{font-family:var(--serif);font-size:24px;line-height:1.2;margin-top:4px}
+.app .kpi .v small{font-family:var(--sans);font-size:11px;color:var(--ink-3);margin-left:4px}
+.app .kpi.hot .v{color:var(--warn)}
+.app .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;margin-top:18px;flex:1}
+.app .panel{border:1px solid var(--line);border-radius:5px;background:#fff}
+.app .panel .ph{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-3)}
+.app .panel .pb{padding:10px 14px;flex:1;display:flex;flex-direction:column}
+.app .todo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.app .todo:last-child{border-bottom:0}
+.app .todo .tag{font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:3px;background:var(--accent-soft);color:var(--accent)}
+.app .todo .tag.red{background:#f6e2dc;color:var(--warn)}
+.app .tl{position:relative;padding-left:16px}
+.app .tl::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--line-2)}
+.app .ev{position:relative;padding:7px 0 9px;font-size:12px}
+.app .ev::before{content:"";position:absolute;left:-15px;top:13px;width:7px;height:7px;border-radius:50%;background:#c9c1ad}
+.app .ev.on::before{background:var(--accent)}
+.app .ev .t{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.04em}
+.app .ev .x{color:var(--ink-2);margin-top:1px}
+.app .ev .x b{color:var(--ink);font-weight:600}
+.app .badge{display:inline-block;font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:3px;letter-spacing:.06em}
+.app .badge.ok{background:#e3ece4;color:var(--ok)}
+.app .badge.warn{background:#f6e2dc;color:var(--warn)}
+.app .badge.mute{background:#eee9db;color:var(--ink-3)}
+
+/* mockup B 设备档案 */
+.app .devhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.app .devhead .uid{font-family:var(--mono);font-size:26px;letter-spacing:.02em;line-height:1.2}
+.app .devhead .meta2{margin-top:6px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+.app .own{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin-top:16px}
+.app .own .o{padding:12px 14px;background:#fff;border-right:1px solid var(--line)}
+.app .own .o:last-child{border-right:0}
+.app .own .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink-3)}
+.app .own .v{margin-top:3px;font-size:13px;font-weight:600}
+.app .own .v .link{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--accent)}
+.app .ops{display:flex;gap:8px;margin-top:14px}
+.app .ops .btn{flex:none}
+.app .ops .danger{border-color:#e2c3ba;color:var(--bad)}
+
+/* token 表 */
+.tokens{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.tok{border:1px solid var(--line);border-radius:5px;background:var(--card);padding:14px 16px}
+.tok .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-3)}
+.tok .v{margin-top:5px;font-size:13px;color:var(--ink-2)}
+.swatches{display:flex;gap:6px;margin-top:9px}
+.sw{width:26px;height:18px;border-radius:3px;border:1px solid rgba(0,0,0,.08)}
+
+/* 状态清单 */
+.states{margin-top:26px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.state{border-left:2px solid var(--accent);padding:4px 0 4px 16px}
+.state h4{margin:0;font-size:14px;font-weight:600}
+.state p{margin:5px 0 0;font-size:13px;color:var(--ink-3)}
+
+/* 落地 */
+.plan{margin-top:26px;border-top:1px solid var(--line)}
+.plan .li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.plan .no{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.12em;padding-top:4px}
+.plan h4{margin:0;font-size:14.5px;font-weight:600}
+.plan p{margin:4px 0 0;font-size:13px;color:var(--ink-3)}
+
+footer{margin-top:80px;border-top:1px solid var(--line);padding:26px 0 60px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .wrap{padding:0 22px}
+  .p,.principles{grid-template-columns:minmax(0,1fr)}
+  .p{gap:8px}
+  .life{grid-template-columns:repeat(2,1fr)}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .app .side{display:none}
+  .app .cols,.tokens,.states{grid-template-columns:minmax(0,1fr)}
+  .app .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  body{background:#fff}
+  .frame{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap cover">
+  <div class="k">STELARITH · 校区后台 · 设计稿</div>
+  <h1 class="serif">校区不是一个筛选项，<br>是一份有历史的关系。</h1>
+  <p class="sub">这一稿试图回答三件事：人怎么进来、设备归谁、变化怎么留下痕迹。它先是一套规则，然后才是一组界面——所以「美」在这里不是装饰，而是秩序本身。</p>
+  <div class="meta">
+    <span>2026-11-28</span><span>STATUS · 待评审</span><span>SCOPE · 校区 / 班级 / 设备 / 人</span><span>REV · 01</span>
+  </div>
+</div>
+
+<!-- 1 命题 -->
+<section class="wrap">
+  <div class="sec-k">01 / 命题</div>
+  <h2>先承认错在哪</h2>
+  <p class="lead">现阶段的后台把设备当成「内容」：一张卡片、一行 uid、在线或离线。于是列表越做越长，问题一个没解决——老师换了，设备跟谁走？班级重组，旧归属去哪了？谁有权把一台机器从三楼挪到一楼？</p>
+  <div class="rule"></div>
+  <div class="principles">
+    <div class="p">
+      <div><div class="n">P.01</div><h3>设备是资产，不是条目</h3></div>
+      <p>资产有三样东西是条目没有的：<b>责任人、历史、状态机</b>。所以设备的首页不是列表里的一行，而是一页「档案」——当前归谁、从哪来、动过几次、每次为什么。</p>
+    </div>
+    <div class="p">
+      <div><div class="n">P.02</div><h3>归属是关系，不是字段</h3></div>
+      <p>不要在 device 表上写 <b>class_id</b>，那是把历史压成一个瞬间。归属应该是一张带生效时间的 assignment 表：谁在什么时候把哪台设备从 A 挪到 B，原因是什么，谁批的。</p>
+    </div>
+    <div class="p">
+      <div><div class="n">P.03</div><h3>颜色只表达状态</h3></div>
+      <p>纸面是米白，字是墨，只有三种颜色有资格出现：<b>赭黄=进行中</b>、<b>绿=正常</b>、<b>砖红=需要人处理</b>。装饰不用色，用留白和线。</p>
+    </div>
+    <div class="p">
+      <div><div class="n">P.04</div><h3>空态是待办，不是错误</h3></div>
+      <p>「未归属」不是脏数据，是今天要做的三件事之一。界面把它放在第一屏的待办里，而不是藏在筛选器后面等人去找。</p>
+    </div>
+    <div class="p">
+      <div><div class="n">P.05</div><h3>总览要疏，档案要密</h3></div>
+      <p>校区的第一屏只放四件事：容量、责任人、待办、最近变化。设备档案相反——时间线、审计、维修记录全摊开，让人一眼看完一台机器的一生。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 信息架构 -->
+<section class="wrap">
+  <div class="sec-k">02 / 信息架构</div>
+  <h2>四层，一层都不能省</h2>
+  <p class="lead">平台 → 校区 → 班级 → 设备／人。班级是归属的锚点，人是责任的主体；设备只在「被谁负责」的意义上存在。</p>
+  <div class="tree"><b>平台</b>
++-- <b>校区</b>（容量：班级上限 / 设备上限；责任人：校区管理员）
+|   +-- <b>班级</b>（年级 + 班号；班主任；状态：在用 / 合并 / 撤销）
+|   |   +-- <b>设备</b>（uid；当前归属；状态：在用 / 维修 / 退役）
+|   |   +-- <b>课表</b>（同步状态；最后同步时间）
+|   +-- <b>人</b>（校区管理员 / 班主任 / 信息老师；权限各异）
+|   +-- <b>审计</b>（本校区全部归属变更）
++-- <b>未归属池</b>（有 uid 但无班级的设备；按校简称推断候选校区）  <span class="note">← 每天要清的待办</span>
+</div>
+</section>
+
+<!-- 3 权限 -->
+<section class="wrap">
+  <div class="sec-k">03 / 权限</div>
+  <h2>四种人，四种边界</h2>
+  <p class="lead">不是「一个 admin 全权」。权限按校区切开，跨校区默认无权；班主任能看见本班设备，但不能改归属——因为归属变更会影响别人。</p>
+  <table>
+    <thead><tr><th>角色</th><th>查看</th><th>改归属 / 移交</th><th>报修</th><th>退役</th><th>跨校调拨</th><th>审计</th></tr></thead>
+    <tbody>
+      <tr><td class="first">平台超管</td><td class="yes">全部</td><td class="yes">全部</td><td class="yes">全部</td><td class="yes">全部</td><td class="yes">发起+批准</td><td class="yes">全部</td></tr>
+      <tr><td class="first">校区管理员</td><td class="yes">本校区</td><td class="yes">本校区内</td><td class="yes">本校区</td><td class="ro">发起，平台批</td><td class="ro">发起，双方批</td><td class="yes">本校区</td></tr>
+      <tr><td class="first">班主任</td><td class="yes">本班</td><td class="no">只读</td><td class="yes">本班设备</td><td class="no">无</td><td class="no">无</td><td class="no">只读本班</td></tr>
+      <tr><td class="first">信息老师</td><td class="yes">本校区</td><td class="no">只读</td><td class="ro">处理维修</td><td class="ro">建议，管理员批</td><td class="no">无</td><td class="yes">维修记录</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">注：所有「改归属」动作强制填原因（≥ 8 字），并落审计账本；跨校调拨需要调出、调入两个校区管理员先后确认。</p>
+</section>
+
+<!-- 4 生命周期 -->
+<section class="wrap">
+  <div class="sec-k">04 / 生命周期</div>
+  <h2>一台设备，六步一生</h2>
+  <p class="lead">每一步都有发起人、批准人和一条审计记录。界面只在「当前步骤」上给行动按钮，其余步骤是历史。</p>
+  <div class="life">
+    <div class="step"><div class="n">S.01</div><h4>入库</h4><div class="who">信息老师登记<br>型号 / 序列号 / uid</div><div class="audit">device.provision</div></div>
+    <div class="step now"><div class="n">S.02</div><h4>绑定</h4><div class="who">校区管理员<br>挂到班级 + 指定责任人</div><div class="audit">device.bind</div></div>
+    <div class="step"><div class="n">S.03</div><h4>移交</h4><div class="who">管理员发起<br>填原因，落生效时间</div><div class="audit">device.transfer</div></div>
+    <div class="step"><div class="n">S.04</div><h4>维修</h4><div class="who">信息老师处理<br>记录故障与更换件</div><div class="audit">device.repair</div></div>
+    <div class="step"><div class="n">S.05</div><h4>退役</h4><div class="who">管理员建议<br>平台批准后解绑归档</div><div class="audit">device.retire</div></div>
+    <div class="step"><div class="n">S.06</div><h4>跨校调拨</h4><div class="who">调出批 → 调入批<br>设备不中断在线</div><div class="audit">device.relocate</div></div>
+  </div>
+  <p class="cap">数据模型（核心五张表）：campus / class / user / device / assignment（device_id, from_class, to_class, reason, actor, approved_by, effective_at）。设备表只存「当前归属快照」，历史全在 assignment。</p>
+</section>
+
+<!-- 5 设计稿 A -->
+<section class="wrap">
+  <div class="sec-k">05 / 设计稿 A</div>
+  <h2>校区总览：第一屏只回答四件事</h2>
+  <p class="lead">容量还剩多少、谁负责、今天要处理什么、最近发生了什么。没有图表墙，没有「设备总数」这种只能看不能动的数字。</p>
+  <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span>STELARITH · 校区总览 · 1440 × 900</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">咸林校区<span>CAMPUS · XLZX</span></div>
+        <nav class="nav">
+          <a class="on" href="#">校区总览</a>
+          <a href="#">班级<span class="c">12</span></a>
+          <a href="#">设备<span class="c">19</span></a>
+          <a href="#">人<span class="c">7</span></a>
+          <a href="#">审计<span class="c">142</span></a>
+          <a href="#">设置<span class="c">·</span></a>
+        </nav>
+      </aside>
+      <div class="main">
+        <div class="head">
+          <div>
+            <h1>咸林校区</h1>
+            <div class="sub">CAMPUS · 建于 2026-10 · 责任人 吴老师 · 最近变更 11-27 15:40</div>
+          </div>
+          <div class="btns"><div class="btn">导出档案</div><div class="btn primary">发起移交</div></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">班级</div><div class="v">2<small>/ 12 上限</small></div></div>
+          <div class="kpi"><div class="k">设备</div><div class="v">19<small>/ 40 上限</small></div></div>
+          <div class="kpi"><div class="k">责任人</div><div class="v">7<small>人</small></div></div>
+          <div class="kpi hot"><div class="k">待处理</div><div class="v">3<small>件事</small></div></div>
+        </div>
+        <div class="cols">
+          <div class="panel">
+            <div class="ph"><span>今日待办</span><span>3 ITEMS</span></div>
+            <div class="pb">
+              <div class="todo"><span><b>u1</b> 有 uid 但未归班，推断候选：2028 级 08 班</span><span class="tag red">未归属</span></div>
+              <div class="todo"><span><b>class_xlzx_2028_07</b> 移交待批：从 07 班到 03 班</span><span class="tag">待审批</span></div>
+              <div class="todo"><span><b>admin_xlzx_2028_08</b> 报修：画面卡顿，已 2 天</span><span class="tag red">维修</span></div><div style="margin-top:auto;padding-top:10px"><span class="tag" style="background:transparent;border:1px solid var(--line-2);color:var(--ink-2)">去清理未归属 →</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span>最近变化</span><span>AUDIT TAIL</span></div>
+            <div class="pb">
+              <div class="tl">
+                <div class="ev on"><div class="t">11-27 15:40</div><div class="x"><b>移交</b> 08 班 → 03 班 · 因教室调整 · 吴老师批</div></div>
+                <div class="ev"><div class="t">11-26 09:12</div><div class="x"><b>绑定</b> class_xlzx_2028_08 · 班主任 李老师</div></div>
+                <div class="ev"><div class="t">11-24 16:20</div><div class="x"><b>维修</b> 更换投影线 · 信息老师 王</div></div>
+                <div class="ev"><div class="t">11-20 10:05</div><div class="x"><b>入库</b> 3 台新机 · 序列号已登记</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cap">A · 校区总览：左窄导航、右纸面主体；待办在视线第一落点，变化时间线在第二落点。</div>
+</section>
+
+<!-- 6 设计稿 B -->
+<section class="wrap">
+  <div class="sec-k">06 / 设计稿 B</div>
+  <h2>设备档案：一页纸，一台机器的一生</h2>
+  <p class="lead">uid 是这页的标题，当前归属是正文第一段，时间线是全文。操作按钮只在右侧，且「退役」永远是危险色、二次确认。</p>
+  <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span>STELARITH · 设备档案 · 1440 × 900</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">咸林校区<span>CAMPUS · XLZX</span></div>
+        <nav class="nav">
+          <a href="#">校区总览<span class="c">01</span></a>
+          <a href="#">班级<span class="c">12</span></a>
+          <a class="on" href="#">设备<span class="c">19</span></a>
+          <a href="#">人<span class="c">7</span></a>
+          <a href="#">审计<span class="c">142</span></a>
+          <a href="#">设置<span class="c">·</span></a>
+        </nav>
+      </aside>
+      <div class="main">
+        <div class="devhead">
+          <div>
+            <div class="uid">class_xlzx_2028_08</div>
+            <div class="meta2">教室机 · DESKTOP-08 · v0.6.23 · 序列号 SN-2026-1108 · 入库 2026-10-12</div>
+          </div>
+          <div style="text-align:right">
+            <div><span class="badge ok">在线</span></div>
+            <div class="meta2" style="margin-top:6px">延迟 12ms · 最后心跳 16:52</div>
+          </div>
+        </div>
+        <div class="own">
+          <div class="o"><div class="k">校区</div><div class="v">咸林校区</div></div>
+          <div class="o"><div class="k">当前班级</div><div class="v">2028 级 08 班 <span class="link">since 11-26</span></div></div>
+          <div class="o"><div class="k">责任人</div><div class="v">李老师 <span class="link">班主任</span></div></div>
+        </div>
+        <div class="ops"><div class="btn primary">发起移交</div><div class="btn">报修</div><div class="btn">查看审计</div><div class="btn danger">退役</div></div>
+        <div class="cols" style="margin-top:16px">
+          <div class="panel">
+            <div class="ph"><span>归属与状态时间线</span><span>ASSIGNMENT LOG</span></div>
+            <div class="pb">
+              <div class="tl">
+                <div class="ev on"><div class="t">11-26 09:12 · 生效</div><div class="x"><b>绑定</b> 08 班 · 责任人 李老师 · 原因：新班成立</div></div>
+                <div class="ev"><div class="t">10-12 14:00</div><div class="x"><b>入库</b> 咸林校区仓库 · 信息老师 王 · 序列号已登记</div></div>
+                <div class="ev"><div class="t">10-12 14:05</div><div class="x"><b>首次上线</b> 连云端 8788 · 注册成功</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span>运行与维修</span><span>HEALTH</span></div>
+            <div class="pb">
+              <div class="todo"><span>最近 7 天在线</span><span class="badge ok">6.8 / 7 天</span></div>
+              <div class="todo"><span>课表同步</span><span class="badge ok">11-27 08:12</span></div>
+              <div class="todo"><span>维修记录</span><span class="badge mute">无</span></div>
+              <div class="todo"><span>OTA 通道</span><span class="badge mute">stable · 待升级 v0.6.23</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cap">B · 设备档案：标题是 uid，正文是归属，全文是时间线；右侧操作区与主体分离，避免误触。</div>
+</section>
+
+<!-- 7 视觉 -->
+<section class="wrap">
+  <div class="sec-k">07 / 视觉语言</div>
+  <h2>纸、墨、赭，三样就够</h2>
+  <p class="lead">这一稿刻意不用深色。后台是白天在办公室看的东西，纸面比暗色更耐久；深色留给教室屏——同一家族，不同场景。</p>
+  <div class="tokens">
+    <div class="tok"><div class="k">BASE</div><div class="v">纸 #F6F3EA · 卡 #FBF9F3 · 线 #DDD6C5</div><div class="swatches"><div class="sw" style="background:#f6f3ea"></div><div class="sw" style="background:#fbf9f3"></div><div class="sw" style="background:#ddd6c5"></div></div></div>
+    <div class="tok"><div class="k">INK</div><div class="v">墨 #1A1C19 · 次 #4B5049 · 弱 #8B8F83</div><div class="swatches"><div class="sw" style="background:#1a1c19"></div><div class="sw" style="background:#4b5049"></div><div class="sw" style="background:#8b8f83"></div></div></div>
+    <div class="tok"><div class="k">STATE</div><div class="v">赭 #A8791B · 绿 #3F7D58 · 砖红 #B4552F</div><div class="swatches"><div class="sw" style="background:#a8791b"></div><div class="sw" style="background:#3f7d58"></div><div class="sw" style="background:#b4552f"></div></div></div>
+    <div class="tok"><div class="k">TYPE</div><div class="v">衬线=档案标题 · 雅黑=正文 · 等宽=uid/时间</div></div>
+    <div class="tok"><div class="k">SPACE</div><div class="v">4 / 8 / 16 / 24 / 32，仅此五档</div></div>
+    <div class="tok"><div class="k">MOTION</div><div class="v">120ms 淡入 · 归属变更时时间线插入一条，不弹窗</div></div>
+  </div>
+</section>
+
+<!-- 8 状态 -->
+<section class="wrap">
+  <div class="sec-k">08 / 状态</div>
+  <h2>四种边角，也要设计</h2>
+  <div class="states">
+    <div class="state"><h4>空校区</h4><p>不显示空图表。一句话 + 一个动作：「这个校区还没有班级。先建第一个班级。」</p></div>
+    <div class="state"><h4>未归属</h4><p>不是红字报错，是待办卡片；给出推断候选班，一键挂载，挂载前必须选责任人。</p></div>
+    <div class="state"><h4>移交进行中</h4><p>设备状态标「移交中」，两校区都可见；生效时间未到前可撤回，到了自动生效并落审计。</p></div>
+    <div class="state"><h4>退役</h4><p>两步确认：填原因 → 输入 uid 末四位。退役后档案保留只读，不删除历史。</p></div>
+  </div>
+</section>
+
+<!-- 9 落地 -->
+<section class="wrap">
+  <div class="sec-k">09 / 落地</div>
+  <h2>先规则，后界面，最后才是像素</h2>
+  <div class="plan">
+    <div class="li"><div class="no">STEP 1</div><div><h4>数据模型</h4><p>campus / class / user / device / assignment 五张表 + 迁移；assignment 带 from/to/reason/actor/approved_by/effective_at。</p></div></div>
+    <div class="li"><div class="no">STEP 2</div><div><h4>API 与权限</h4><p>六个端点：列表、档案、绑定、移交、退役、调拨；每个端点按校区过滤，跨校区默认 403。</p></div></div>
+    <div class="li"><div class="no">STEP 3</div><div><h4>审计</h4><p>六种 action 全部接 audit-core；移交与调拨强制 reason；审计可回放到任意一天。</p></div></div>
+    <div class="li"><div class="no">STEP 4</div><div><h4>界面</h4><p>只做三页：校区总览、设备档案、移交流程。其余页面等这三页跑通再说。</p></div></div>
+  </div>
+</section>
+
+<footer>
+  <span>STELARITH · 校区后台设计稿 · 2026-11-28 · REV 01</span>
+  <span>待评审 · 未落地</span>
+</footer>
+
+</body>
+</html>
+
+
+
+
