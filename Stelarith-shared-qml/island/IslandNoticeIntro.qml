@@ -10,14 +10,18 @@ ParallelAnimation {
 
     property var panel: null
     property var bell: null
-    property int titleDelay: 2000
-    property int detailDelay: titleDelay + 250
+    // 2026-11-28：通知卡不再"先空白壳、2 秒后补字"。
+    // 旧时序只让整卡淡入 160ms，却把标题压到 2000ms、详情 2250ms 才出现，
+    // 实测就是「一张黑卡只有铃铛，两秒后文字突然蹦出来」，且窗口从收起条长成卡片
+    // 的 420ms 里只剩一块没有内容的灰板。改为整卡一次成型：文字随首帧一起在。
+    property int titleDelay: 0
+    property int detailDelay: 120
 
     SequentialAnimation {
         NumberAnimation {
             target: intro.panel
             property: "introCardOpacity"
-            from: 0; to: 1; duration: 160
+            from: 0.82; to: 1; duration: 140
         }
     }
 
@@ -26,42 +30,5 @@ ParallelAnimation {
         NumberAnimation { target: intro.bell; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
         NumberAnimation { target: intro.bell; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }
         NumberAnimation { target: intro.bell; property: "rotation"; from: -8; to: 0; duration: 90; easing.type: Easing.InOutSine }
-        NumberAnimation {
-            target: intro.panel
-            property: "introX"
-            from: 78; to: 12; duration: 260; easing.type: Easing.OutCubic
-        }
-    }
-
-    SequentialAnimation {
-        PauseAnimation { duration: 650 }
-        NumberAnimation { target: intro.panel; property: "introTagOpacity"; from: 0; to: 1; duration: 300 }
-        NumberAnimation {
-            target: intro.panel
-            property: "introTagOffset"
-            from: 22; to: 0; duration: 300; easing.type: Easing.OutCubic
-        }
-    }
-
-    SequentialAnimation {
-        PauseAnimation { duration: intro.titleDelay }
-        NumberAnimation { target: intro.panel; property: "introTitleOpacity"; from: 0; to: 1; duration: 220 }
-        NumberAnimation {
-            target: intro.panel
-            property: "introTitleOffset"
-            from: 6; to: 0; duration: 220; easing.type: Easing.OutCubic
-        }
-    }
-
-    SequentialAnimation {
-        PauseAnimation { duration: intro.detailDelay }
-        ParallelAnimation {
-            NumberAnimation { target: intro.panel; property: "introDetailOpacity"; from: 0; to: 1; duration: 200 }
-            NumberAnimation {
-                target: intro.panel
-                property: "introScale"
-                from: 0.96; to: 1; duration: 250; easing.type: Easing.OutCubic
-            }
-        }
     }
 }

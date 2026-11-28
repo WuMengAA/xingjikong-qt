@@ -19,7 +19,7 @@ Item {
     property real introTitleOffset: 0
     property real introDetailOpacity: 1
     property real introScale: 1
-    readonly property int titleDelay: severity === "urgent" ? 500 : 2000
+    readonly property int titleDelay: 0      // 2026-11-28：标题随首帧出现，不再延时 2 秒
     property string _introKey: ""
 
     opacity: introCardOpacity
@@ -31,14 +31,14 @@ Item {
     }
 
     function playIntro() {
-        introCardOpacity = 0
-        introX = 78
-        introTagOpacity = 0
-        introTagOffset = 22
-        introTitleOpacity = 0
-        introTitleOffset = 6
-        introDetailOpacity = 0
-        introScale = 0.96
+        introCardOpacity = 0.82
+        introX = 12
+        introTagOpacity = 1
+        introTagOffset = 0
+        introTitleOpacity = 1
+        introTitleOffset = 0
+        introDetailOpacity = 1
+        introScale = 1
         if (badge) badge.rotation = 0
         intro.restart()
     }
