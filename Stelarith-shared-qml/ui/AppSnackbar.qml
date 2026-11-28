@@ -58,7 +58,9 @@ Item {
 
             Text {
                 id: snackText
-                font.pixelSize: 14
+                font.family: Theme.type.body.family
+                font.pixelSize: Theme.type.body.pixelSize
+                font.weight: Theme.type.body.weight
                 color: Theme.color.background   // 反色字（近白）
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -79,7 +81,8 @@ Item {
                     id: actTx
                     anchors.centerIn: parent
                     text: root.actionText
-                    font.pixelSize: 12
+                    font.family: Theme.type.caption.family
+                    font.pixelSize: Theme.type.caption.pixelSize
                     font.weight: Font.Medium
                     color: Theme.color.textPrimary
                 }

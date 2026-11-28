@@ -53,7 +53,8 @@ Item {
         id: label
         anchors.centerIn: parent
         text: root.text
-        font.pixelSize: 13
+        font.family: Theme.type.body.family
+        font.pixelSize: Theme.type.body.pixelSize
         font.weight: root.selected ? Font.Medium : Font.Normal
         color: root.selected ? Theme.accentStrongForeground : Theme.color.textPrimary
     }

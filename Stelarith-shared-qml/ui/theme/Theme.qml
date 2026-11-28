@@ -105,6 +105,47 @@ QtObject {
         readonly property int xl: 32
     }
 
+
+    // ═══ 字阶（语义五档；组件只准引用档位，禁止再写字面量 pixelSize）═══
+    // 档位按「用途」分，不按像素分：
+    //   display 页首大标题 / 大数字；title 卡片 / 弹窗标题；
+    //   body    正文与主操作文字；caption 辅助说明 / 次要按钮；
+    //   mono    等宽（时间戳 / 代码 / 数值读数）。
+    // family 留空 = 跟随应用默认字体族；mono 档给等宽族。lineHeight 为比例行高
+    // （配 Text.ProportionalHeight 使用）。weight 取 Font 枚举值。
+    readonly property QtObject type: QtObject {
+        readonly property QtObject display: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 24
+            readonly property int weight: Font.DemiBold
+            readonly property real lineHeight: 1.2
+        }
+        readonly property QtObject title: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 14
+            readonly property int weight: Font.Medium
+            readonly property real lineHeight: 1.3
+        }
+        readonly property QtObject body: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 14
+            readonly property int weight: Font.Normal
+            readonly property real lineHeight: 1.4
+        }
+        readonly property QtObject caption: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 12
+            readonly property int weight: Font.Normal
+            readonly property real lineHeight: 1.35
+        }
+        readonly property QtObject mono: QtObject {
+            readonly property string family: "Consolas"
+            readonly property int pixelSize: 13
+            readonly property int weight: Font.Normal
+            readonly property real lineHeight: 1.4
+        }
+    }
+
     // ═══ 动效（果冻质感）═══
     readonly property QtObject motion: QtObject {
         readonly property int fast: 150        // hover 变色

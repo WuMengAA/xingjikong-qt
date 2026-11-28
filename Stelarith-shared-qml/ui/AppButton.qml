@@ -47,7 +47,7 @@ Item {
     readonly property bool _sm: size === "sm"
     readonly property int _h: _sm ? 32 : 40
     readonly property int _hPad: _sm ? 12 : 16
-    readonly property int _fontSize: _sm ? 12 : 14
+    readonly property int _fontSize: _sm ? Theme.type.caption.pixelSize : Theme.type.body.pixelSize
     readonly property int _r: radius >= 0 ? radius : Theme.radius.md
 
     implicitWidth: label.implicitWidth + _hPad * 2
@@ -98,7 +98,9 @@ Item {
         id: label
         anchors.centerIn: parent
         text: root.text
+        font.family: (root._sm ? Theme.type.caption : Theme.type.body).family
         font.pixelSize: root._fontSize
+        // 按钮标签一律 Medium（shadcn font-medium 约定），不随 body 档的 Normal。
         font.weight: Font.Medium
         color: root.enabled ? root._fg : Theme.color.disabled
     }

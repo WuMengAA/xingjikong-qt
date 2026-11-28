@@ -38,8 +38,11 @@ ColumnLayout {
     Text {
         Layout.fillWidth: true
         text: root.text
-        font.pixelSize: 14
-        font.weight: Font.Medium
+        font.family: Theme.type.title.family
+        font.pixelSize: Theme.type.title.pixelSize
+        font.weight: Theme.type.title.weight
+        lineHeight: Theme.type.title.lineHeight
+        lineHeightMode: Text.ProportionalHeight
         color: Theme.color.textPrimary
         wrapMode: Text.Wrap
     }
@@ -48,7 +51,11 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: root.supporting !== ""
         text: root.supporting
-        font.pixelSize: 12
+        font.family: Theme.type.caption.family
+        font.pixelSize: Theme.type.caption.pixelSize
+        font.weight: Theme.type.caption.weight
+        lineHeight: Theme.type.caption.lineHeight
+        lineHeightMode: Text.ProportionalHeight
         color: Theme.color.textSecondary
         wrapMode: Text.Wrap
     }
