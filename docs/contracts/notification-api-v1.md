@@ -175,13 +175,13 @@ Authorization: Bearer <同上>
 云端查询面每个回执至少有 `uid`、`state`、`result`。
 **规范要求**：`skipped` 必须保留为 `skipped`，不得归并为 `failed`。
 
-> 已知实现偏差（2026-11-29，冻结时登记，不顺手改）：
-> 1. `notify_entry.cpp:116` 本地 `notifyEnabled` 关闭返回普通错误串，被 `execute_notice.cpp`
->    落成 `failed`，与「总开关命中 = skipped」不一致。
-> 2. `registry.js:1082` 只放行 `done/started/confirmed`，`store.js:139` 把非 `done`
->    一律落成 `failed`，因此即使设备回了 `skipped`，云端仍显示 `failed`。
-> 这两条是 v1 冻结后、晋升稳定版前必须修的实现缺口；不改变本契约的规范语义，
-> 修复前不得对外宣称“跳过与失败已区分”。
+> 实现缺口（2026-11-29 冻结时登记，同日已修源码，生产待发布）：
+> 1. 设备 `notify_entry.cpp` 本地 `notifyEnabled` 关闭返回普通错误串，被 `execute_notice.cpp`
+>    落成 `failed`；已改为 `skipped:notify-disabled-by-local-setting`。
+> 2. 云端 `registry.js` 只放行 `done/started/confirmed`，`store.js` 把非 `done`
+>    一律落成 `failed`；已放行 `skipped`，并让 `done/confirmed` 落成 `done`。
+> **发布前生产仍可能把 `skipped` 显示成 `failed`**；修复后必须用
+> `tests/unit-skipped-receipt.mjs` + 真机门控回执复核，不得只凭单测宣称已通。
 
 ## 8. 错误码
 
@@ -213,6 +213,9 @@ node scripts/check-contracts.mjs
 # 通知确认回执链路回归（隔离实例）
 cd Stelarith-cloud
 node tests/regression-confirm-receipt.cjs 8095
+
+# 回执状态语义（skipped / confirmed / failed）
+node tests/unit-skipped-receipt.mjs
 ```
 
 人工验收至少覆盖：在线发送 200、离线 409 DV3001、越权 403 PV4002、
