@@ -893,7 +893,7 @@
       </a>
       <span class="top-divider" aria-hidden="true"></span>
       <span class="top-context">通知 API · <b>v1</b></span>
-      <span class="top-status"><i class="status-dot"></i>docs / 2026-11-28</span>
+      <span class="top-status"><i class="status-dot"></i>docs / 2026-11-29</span>
       <span class="top-spacer"></span>
       <button class="search-trigger" id="searchTrigger" aria-label="搜索文档">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -933,7 +933,7 @@
         </div>
       </nav>
       <div class="sidebar-foot">
-        <b>API v1 · 2026-11-28</b>
+        <b>API v1 · 2026-11-29</b>
         Qt agent 0.6.79<br/>
         源码：Stelarith-control-qt/src/notify
       </div>
@@ -1035,7 +1035,7 @@
             <span class="step-num">2</span>
             <div>
               <h4>向设备下发 notify</h4>
-              <p>请求体只有三层：<span class="inline-code">uid</span>、<span class="inline-code">action</span>、<span class="inline-code">params</span>。通知内容全部放在 <span class="inline-code">params</span> 里，顶层写 <span class="inline-code">title</span> 会被设备拒绝。</p>
+              <p>请求体只有三层：<span class="inline-code">uid</span>、<span class="inline-code">action</span>、<span class="inline-code">params</span>。通知内容全部放在 <span class="inline-code">params</span> 里，顶层写 <span class="inline-code">title</span> 不生效，设备回执 <span class="inline-code">notify 缺 title</span>。</p>
             </div>
           </div>
           <div class="step">
@@ -1276,6 +1276,7 @@ print(r.status_code, r.json())</code></pre>
             <pre id="payloadPreview"></pre>
             <div class="out-actions">
               <button class="mini-btn" id="copyPayload">复制 JSON</button>
+              <button class="mini-btn" id="copyCurl">复制 cURL</button>
               <button class="mini-btn" id="resetPayload">重置</button>
             </div>
           </div>
@@ -1680,6 +1681,34 @@ print(r.status_code, r.json())</code></pre>
           </div>
         </div>
 
+        <h3>上线前自测</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>检查</th><th>期望</th><th>失败时先看</th></tr></thead>
+            <tbody>
+              <tr><td>① 鉴权</td><td>带令牌请求 <span class="inline-code">/api/devices</span> 返回 200。</td><td><span class="inline-code">AU1003</span>：令牌缺失、过期或票据无权访问管理面。</td></tr>
+              <tr><td>② 设备在线</td><td>目标 uid 的 <span class="inline-code">online</span> 为 true。</td><td><span class="inline-code">DV3001</span>：设备离线或 uid 不存在。</td></tr>
+              <tr><td>③ 最小请求</td><td>body 只有 <span class="inline-code">uid / action / params</span>，<span class="inline-code">params.title</span> 非空。</td><td>回执 <span class="inline-code">notify 缺 title</span>，或 <span class="inline-code">CM1002</span>。</td></tr>
+              <tr><td>④ 回执对账</td><td><span class="inline-code">notice_id</span> 能在 <span class="inline-code">/api/instructions/notice</span> 查到。</td><td>没带 <span class="inline-code">notice_id</span>，或查询用的 id 不一致。</td></tr>
+              <tr><td>⑤ 门控状态</td><td>回执为 <span class="inline-code">done</span> 或按预期 <span class="inline-code">skipped</span>。</td><td>考试激活、总开关、黑名单、提供方命中。</td></tr>
+              <tr><td>⑥ 形态与样式</td><td>先只发 <span class="inline-code">kind</span>，确认默认形态，再加 <span class="inline-code">flags</span>。</td><td><span class="inline-code">styleForm</span> / 全局样式覆盖了 kind。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>常见故障</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>现象</th><th>最可能原因</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>200 <span class="inline-code">sent</span>，设备没弹</td><td>指令写入了，但被本机门控丢弃或走了托盘。</td><td>查 notice 回执；是 <span class="inline-code">skipped</span> 就查考试/总开关/黑名单；远控期间只走托盘。</td></tr>
+              <tr><td>回执 <span class="inline-code">failed</span></td><td>参数不完整或执行失败。</td><td>看回执里的错误文案，优先检查 <span class="inline-code">title</span> 和 <span class="inline-code">kind</span>。</td></tr>
+              <tr><td>Banner / Mini 按钮挤出</td><td>这两种形态不会因 <span class="inline-code">confirm</span> 升级。</td><td>确认类改用 <span class="inline-code">island</span> / <span class="inline-code">popup</span> / <span class="inline-code">fullscreen</span>。</td></tr>
+              <tr><td>考试期间插件仍弹</td><td><span class="inline-code">island_show</span> 是旁路，不经过考试门控。</td><td>插件改走 <span class="inline-code">notify(params)</span>，或先查 <span class="inline-code">examActive</span>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <h3>调试入口</h3>
         <p>只有 build 测试实例在设置 <span class="inline-code">STE_ISLAND_TEST_SERVER=1</span> 时监听 <span class="inline-code">127.0.0.1:17879</span>：<span class="inline-code">GET /state</span>、<span class="inline-code">GET /trace</span>、<span class="inline-code">POST /notify</span>、<span class="inline-code">POST /grab</span>、<span class="inline-code">POST /history</span>。生产进程没有测试口。</p>
       </section>
@@ -1691,6 +1720,11 @@ print(r.status_code, r.json())</code></pre>
         <p class="lede">通知系统从多个弹窗收敛到唯一灵动岛，再把形态、样式、门控和入场动画逐层收口。下面是影响 API 的节点。</p>
 
         <div class="timeline">
+          <div class="tl-item">
+            <span class="tl-date">2026-11-29</span>
+            <span class="tl-title">开发者 Wiki 增补</span>
+            <span class="tl-desc">补上线自测清单与常见故障排查；参数构建器支持一键复制 cURL。</span>
+          </div>
           <div class="tl-item">
             <span class="tl-date">2026-11-28</span>
             <span class="tl-title">开发者 Wiki 建立</span>
@@ -1752,7 +1786,7 @@ print(r.status_code, r.json())</code></pre>
       </span>
       <span>Stelarith · Developer Wiki</span>
     </div>
-    <div><span class="mono">notification-api / v1 / 2026-11-28</span></div>
+    <div><span class="mono">notification-api / v1 / 2026-11-29</span></div>
   </footer>
 
   <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="搜索文档">
@@ -1894,6 +1928,20 @@ print(r.status_code, r.json())</code></pre>
       $("#copyPayload").addEventListener("click", async (e) => {
         const old = e.currentTarget.textContent;
         const ok = await copyText(preview.textContent);
+        e.currentTarget.textContent = ok ? "已复制" : "复制失败";
+        setTimeout(() => { e.currentTarget.textContent = old; }, 1400);
+      });
+      $("#copyCurl").addEventListener("click", async (e) => {
+        const body = JSON.stringify(buildPayload(), null, 2);
+        const safeBody = body.replace(/'/g, "'\\''");
+        const curl = [
+          'curl -X POST "$CLOUD_BASE/api/instructions" \\',
+          '  -H "Authorization: Bearer $VIEWER_TOKEN" \\',
+          '  -H "Content-Type: application/json" \\',
+          `  -d '${safeBody}'`
+        ].join("\n");
+        const old = e.currentTarget.textContent;
+        const ok = await copyText(curl);
         e.currentTarget.textContent = ok ? "已复制" : "复制失败";
         setTimeout(() => { e.currentTarget.textContent = old; }, 1400);
       });
