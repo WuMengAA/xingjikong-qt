@@ -125,9 +125,9 @@ Item {
     //    就会出现"窗口是圆的、底色是方牌"这种一眼假。
     readonly property bool _miniOrb: root._formKind === "mini"
                                      && (bridgeRef ? (bridgeRef.desc === "") : true)
-    // 最小化态 / 启动首帧：外壳收成正圆，不再是 112×26 小胶囊。
-    // 窗口已经缩到 <220 时也按圆处理——C++ sync 晚到一帧也不会露出胶囊尾巴。
-    readonly property bool _miniCapsule: (bridgeRef ? bridgeRef.minimized === true : false) || root.width < 220
+    // 最小化态：只看 C++ 的 minimized，不再用窗口宽度兜底。
+    // 宽度兜底（曾 220）会把正常的 200px 收起通知也画成圆，导致“只剩一个球、没有字"。
+    readonly property bool _miniCapsule: (bridgeRef ? bridgeRef.minimized === true : false)
     readonly property bool _bootOrb: idleFace ? idleFace.bootOrb : false
     readonly property bool _bootMorph: idleFace ? idleFace.bootMorph : false
     readonly property string _icon:       bridgeRef ? bridgeRef.icon        : ""
