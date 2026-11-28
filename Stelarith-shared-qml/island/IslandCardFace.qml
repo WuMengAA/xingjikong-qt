@@ -20,6 +20,7 @@ import "."
 //       按钮行一出现就更容易溢出（520×250 里尤其明显）。
 Item {
     id: cardFace
+    objectName: "islandCardFace"   // 2026-11-28 验收：测试口读内容透明度
 
     // ── 接口（由 IslandRoot 显式传入；隐式作用域不会跟着搬进独立文件）──
     property var    th: null
@@ -32,6 +33,25 @@ Item {
     // 2026-10-17「通知写上时间」：发生时刻（HH:mm）。放**卡片右上角**，
     // 不塞进居中的 Column —— 塞进去会让整块内容往下坠，且图标+标题本来就居中。
     property string time: ""
+    // 2026-11-28：壳高由 IslandRoot 传入。卡片内容等壳长到 120px 才淡入，
+    // 避免从 40×40 圆直接切卡片时「字先出来、壳还在长」。
+    property real shellHeight: 240
+    property string _bellKey: ""
+
+    opacity: Math.max(0, Math.min(1, (cardFace.shellHeight - 120) / 80))
+
+    function maybePlayBell() {
+        if (!visible || cardFace.opacity < 0.99) return
+        if (cardFace.icon.indexOf("bell") !== 0) return
+        var k = cardFace.title + "|" + cardFace.severity + "|" + cardFace.time
+        if (k === cardFace._bellKey) return
+        cardFace._bellKey = k
+        bellIcon.rotation = 0
+        bellSwing.restart()
+    }
+
+    Component.onCompleted: maybePlayBell()
+    onOpacityChanged: maybePlayBell()
 
     readonly property color tintColor: {
         if (cardFace.severity === "urgent") return cardFace.th ? cardFace.th.severityUrgent : "#B3261E"
@@ -48,11 +68,24 @@ Item {
         spacing: 0
 
         SvgIcon {
+            id: bellIcon
+            objectName: "cardFaceBell"   // 2026-11-28 验收：测试口读铃铛旋转角
             name: cardFace.icon
             tint: cardFace.tintColor
             px: 34
             visible: cardFace.icon !== ""
             anchors.horizontalCenter: parent.horizontalCenter
+            rotation: 0
+            transformOrigin: Item.Center
+        }
+
+        // 铃铛摇摆：与收起态 IslandNoticeIntro 同一节奏（-12 → 10 → -8 → 0）
+        SequentialAnimation {
+            id: bellSwing
+            NumberAnimation { target: bellIcon; property: "rotation"; from: 0; to: -12; duration: 80; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellIcon; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellIcon; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellIcon; property: "rotation"; from: -8; to: 0; duration: 90; easing.type: Easing.InOutSine }
         }
 
         Item { // 图标 → 标题 的间距
@@ -131,5 +164,10 @@ Item {
         text: cardFace.time
         color: cardFace.th ? cardFace.th.sub : "#C8C8C8"
         font.pixelSize: cardFace.th ? cardFace.th.fsNote : 12
+    }
+
+    Connections {
+        target: cardFace.bridgeRef
+        function onChanged() { cardFace.maybePlayBell() }
     }
 }

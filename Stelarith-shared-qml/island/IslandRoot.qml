@@ -1029,6 +1029,7 @@ Item {
         actions: root._actions
         bridgeRef: root.bridgeRef
         time: root._showNoticeTime ? root._noticeTime : ""
+        shellHeight: shell.height
         visible: root._formKind === "centered"
     }
 

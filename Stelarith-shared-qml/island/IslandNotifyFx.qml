@@ -16,6 +16,7 @@ import QtQuick 2.15
 //    回落值等于令牌浅色档，语义与主题一致（island-tasks 门禁第十二节）。
 Item {
     id: fx
+    objectName: "islandNotifyFx"
     property var th: null
     property string severity: ""
 
@@ -41,7 +42,7 @@ Item {
     }
 
     // 整面染色层
-    Rectangle { id: wash; anchors.fill: parent; color: fx.fxColor; opacity: 0 }
+    Rectangle { id: wash; objectName: "notifyFxWash"; anchors.fill: parent; color: fx.fxColor; opacity: 0 }
     // 光条用纯坐标定位（不设 anchors）：动画要改 x/y，anchor 与显式坐标会互相覆盖。
     Rectangle {
         id: beam

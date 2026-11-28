@@ -13,6 +13,7 @@ import "."
 //     不自己算配色 —— 配色是"双绘 parity"的一部分，改一处必须改两处。
 Item {
     id: fullFace
+    objectName: "islandFullFace"
 
     property var    th: null
     property string icon: ""
@@ -24,6 +25,20 @@ Item {
     // 2026-10-17「通知写上时间」：发生时刻。全屏是公告板，时间放**右上角**、
     // 字号跟描述同级 —— 最后一排看不清的字等于没写，不做 10px 小字。
     property string time: ""
+    property string _bellKey: ""
+
+    function maybePlayBell() {
+        if (!visible) return
+        if (fullFace.icon.indexOf("bell") !== 0) return
+        var k = fullFace.title + "|" + fullFace.severity + "|" + fullFace.time
+        if (k === fullFace._bellKey) return
+        fullFace._bellKey = k
+        bellIcon.rotation = 0
+        bellSwing.restart()
+    }
+
+    Component.onCompleted: maybePlayBell()
+    onVisibleChanged: if (visible) maybePlayBell()
 
     // 全屏是强提示：文字用**纯白/纯黑**而不是主题 fg（红/绿底上主题色会发灰）
     // 2026-11-05 修「浅色主题下红底黑字看不清」（用户报「风格没有适配」的实证条目）：
@@ -43,11 +58,23 @@ Item {
         spacing: 0
 
         SvgIcon {
+            id: bellIcon
+            objectName: "fullFaceBell"
             name: fullFace.icon
             tint: fullFace.onColor
             px: 56
             visible: fullFace.icon !== ""
             anchors.horizontalCenter: parent.horizontalCenter
+            rotation: 0
+            transformOrigin: Item.Center
+        }
+
+        SequentialAnimation {
+            id: bellSwing
+            NumberAnimation { target: bellIcon; property: "rotation"; from: 0; to: -12; duration: 80; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellIcon; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellIcon; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellIcon; property: "rotation"; from: -8; to: 0; duration: 90; easing.type: Easing.InOutSine }
         }
 
         Item {
@@ -128,5 +155,10 @@ Item {
         text: fullFace.time
         color: fullFace.onSub
         font.pixelSize: fullFace.th ? fullFace.th.fsTitleSm : 18
+    }
+
+    Connections {
+        target: fullFace.bridgeRef
+        function onChanged() { fullFace.maybePlayBell() }
     }
 }
