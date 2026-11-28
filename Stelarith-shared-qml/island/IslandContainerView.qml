@@ -82,7 +82,7 @@ Item {
         Text {
             visible: view.kind === "group"
             text: (view.node && view.node.props && view.node.props.title) ? view.node.props.title : ""
-            color: view.th ? view.th.textSecondary : "#71717A"
+            color: (view.th && view.th.textPrimary) ? view.th.textPrimary : "#71717A"
             font.pixelSize: 11
             font.bold: true
         }

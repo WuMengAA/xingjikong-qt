@@ -93,8 +93,8 @@ Item {
                 height: 4
                 radius: 2
                 color: index === root.cur
-                       ? (root.th ? root.th.textPrimary : "#FAFAFA")
-                       : (root.th ? root.th.textSecondary : "#71717A")
+                       ? ((root.th && root.th.textPrimary) ? root.th.textPrimary : "#FAFAFA")
+                       : ((root.th && root.th.sub) ? root.th.sub : "#71717A")
                 opacity: index === root.cur ? 1.0 : 0.4
             }
         }
