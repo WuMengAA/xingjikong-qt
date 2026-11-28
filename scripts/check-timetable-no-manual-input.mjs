@@ -14,6 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const files = {
   cell: join(root, "Stelarith-control-qt/qml/shell/pages/TimetableEditCell.qml"),
   sheet: join(root, "Stelarith-control-qt/qml/shell/pages/TimetableSheetCard.qml"),
+  profile: join(root, "Stelarith-control-qt/qml/shell/pages/TimetableProfileBar.qml"),
 };
 
 const forbidden = [
@@ -24,6 +25,8 @@ const forbidden = [
   { file: "sheet", needle: "editRow", why: "表格重新引入编辑态" },
   { file: "sheet", needle: "editDay", why: "表格重新引入编辑态" },
   { file: "sheet", needle: "双击可手动输入", why: "界面重新提示手动输入课程名" },
+  { file: "profile", needle: "ArcInput", why: "档案条重新出现手动输入框" },
+  { file: "profile", needle: "createClassGroup", why: "档案条重新允许手输班级名" },
 ];
 
 let failed = 0;
@@ -41,4 +44,4 @@ if (failed > 0) {
   console.error(`\n${failed} 项违规：课表只能从课程池点选/拖入，不允许手动输入课程名。`);
   process.exit(1);
 }
-console.log("PASS 课表格子无手动输入入口（TextInput / applySubjectText / 编辑态 均为 0）");
+console.log("PASS 课表无手动输入：格子无 TextInput/applySubjectText/编辑态，档案条无手输班级名");
