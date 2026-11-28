@@ -36,22 +36,7 @@ Item {
     // 2026-11-28：壳高由 IslandRoot 传入。卡片内容等壳长到 120px 才淡入，
     // 避免从 40×40 圆直接切卡片时「字先出来、壳还在长」。
     property real shellHeight: 240
-    property string _bellKey: ""
-
-    opacity: Math.max(0, Math.min(1, (cardFace.shellHeight - 120) / 80))
-
-    function maybePlayBell() {
-        if (!visible || cardFace.opacity < 0.99) return
-        if (cardFace.icon.indexOf("bell") !== 0) return
-        var k = cardFace.title + "|" + cardFace.severity + "|" + cardFace.time
-        if (k === cardFace._bellKey) return
-        cardFace._bellKey = k
-        bellIcon.rotation = 0
-        bellSwing.restart()
-    }
-
-    Component.onCompleted: maybePlayBell()
-    onOpacityChanged: maybePlayBell()
+    property bool _revealed: false
 
     readonly property color tintColor: {
         if (cardFace.severity === "urgent") return cardFace.th ? cardFace.th.severityUrgent : "#B3261E"
@@ -66,6 +51,8 @@ Item {
         // 内容宽：卡片 520 时是 420，两侧各留 50；窄屏（<300）时退到 width-48
         width: Math.min(parent.width - 48, 420)
         spacing: 0
+        opacity: cardFace._revealed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         SvgIcon {
             id: bellIcon
@@ -79,17 +66,8 @@ Item {
             transformOrigin: Item.Center
         }
 
-        // 铃铛摇摆：与收起态 IslandNoticeIntro 同一节奏（-12 → 10 → -8 → 0）
-        SequentialAnimation {
-            id: bellSwing
-            loops: 2
-            NumberAnimation { target: bellIcon; property: "rotation"; from: 0; to: -12; duration: 80; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellIcon; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellIcon; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellIcon; property: "rotation"; from: -8; to: 0; duration: 90; easing.type: Easing.InOutSine }
-        }
-
-        Item { // 图标 → 标题 的间距
+        // 铃铛由遮罩层单独摇；这里只保留正片里的静态图标
+        Item {
             width: 1
             height: cardFace.icon !== "" ? 16 : 0
         }
@@ -165,10 +143,7 @@ Item {
         text: cardFace.time
         color: cardFace.th ? cardFace.th.sub : "#C8C8C8"
         font.pixelSize: cardFace.th ? cardFace.th.fsNote : 12
-    }
-
-    Connections {
-        target: cardFace.bridgeRef
-        function onChanged() { cardFace.maybePlayBell() }
+        opacity: cardFace._revealed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
     }
 }

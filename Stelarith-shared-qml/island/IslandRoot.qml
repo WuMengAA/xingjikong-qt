@@ -174,7 +174,11 @@ Item {
         // 新通知到达 → 播 C++ 算好的动效（2026-11-18 m07266 收敛）。
         // fxKind 由 notifystyle::fxKindOf 单点裁决（含全局管控开关），here 只读照播；
         // kind=none 时动效层直接返回，实现"通知呈现方式可管控"。
-        if (bridgeRef && root._noticeTime !== "")
+        if (root._noticeTime !== "") {
+            cardFace._revealed = false
+            introMask.play(root._icon)
+        }
+        if (bridgeRef && root._noticeTime !== "" && root._formKind !== "centered")
             notifyFx.play(root._fxKind, root._severity)
     }
     // 媒体占据岛面时标题行被播放条挤用，且"媒体不是通知" ⇒ 不显示通知时间。
@@ -1047,24 +1051,25 @@ Item {
         visible: root._formKind === "fullscreen"
     }
 
-    // ── 通知入场动效层（2026-11-17 · m07102）──────────────────────
-    // 覆盖在四个通知面之上按 severity 播专属入场；只画不接事件（enabled:false），
-    // 不参与 root 几何（不碰 width/height/radius 的 Behavior）。触发点在
-    // on_NoticeTimeChanged；同分钟连发的第二条不重播（noticeTime 不变，既存口径）。
+    // 通知入场动效层（按 severity 播专属入场，只画不接事件；同分钟第二条不重播）
     IslandNotifyFx {
         id: notifyFx
         anchors.fill: parent
         th: root.th
-        z: 50
+        z: 10
     }
 
-    // ══════════════════════════════════════════════════════════
-    // 组件面板（2026-10-27 · G4/G5/G6）—— 日期 / 课表 / 倒计时
-    // ══════════════════════════════════════════════════════════
-    // 只在展开态显示：收起态用面板自带的 title/desc 摘要（不是空板子）。
-    // 与下面"活动态"互斥：面板在时，通知那一套内容整体让位 —— 两套版式同时画
-    // 会互相压（同 banner/mini 与胶囊的互斥理由）。
-    // ⚠️ 宿主只是 Loader 壳子，三枚面各自独立文件、按需加载（项目铁律丙）。
+    // 2026-11-28：遮罩必须挂 root —— 卡片要等壳长完才可见，挂卡内会露出琥珀色空窗。
+    IslandNoticeMask {
+        id: introMask
+        anchors.fill: parent
+        th: root.th
+        z: 200
+        onFinished: cardFace._revealed = true
+    }
+
+    // ══ 组件面板（2026-10-27 · G4/G5/G6）—— 日期 / 课表 / 倒计时 ══
+    // 只在展开态显示；与活动态互斥，宿主只是 Loader 壳，三枚面各自独立文件。
     IslandPanelFace {
         id: panelFaceItem
         anchors.fill: parent
