@@ -17,8 +17,13 @@ Item {
     readonly property bool _on: (typeof panelSource !== "undefined" && panelSource && panelSource.startupAnimation)
                                 ? panelSource.startupAnimation() : false
 
+    // 启动序列必须等岛真正 show 出来再跑。QML 在预热阶段就构造完成，
+    // QQuickWidget 的内部窗口一直是 visible，不能用 Window.visible 判断；
+    // C++ enterIdle 在 show() 之后会 bridge.sync() → changed，拿这个当“已经上屏”。
+    readonly property var _bridge: target ? target.bridgeRef : null
+
     // 启动遮罩至少跑满两轮（每轮 760ms）；面板预热实测约 2.5s，旧版无标记时按 4.2s 兜底。
-    readonly property int _minMs: 1600
+    readonly property int _minMs: 1200
     readonly property int _fallbackReadyMs: 4200
     readonly property int _maxMs: 6000
 
@@ -31,6 +36,7 @@ Item {
     }
 
     property bool _active: false
+    property bool _started: false
     property bool _done: false
     property bool _dataReady: false
     property int  _elapsed: 0
@@ -43,9 +49,14 @@ Item {
     Rectangle {
         id: backdrop
         anchors.fill: parent
-        radius: boot.target && boot.target.height > 0
-                ? Math.min(18, boot.target.height / 2) : 18
-        color: boot.target && boot.target.th ? boot.target.th.bg : "#1A1A1C"
+        radius: boot.target && boot.target.shellRadius > 0
+                ? boot.target.shellRadius
+                : (boot.target && boot.target.height > 0 ? Math.min(18, boot.target.height / 2) : 18)
+        Behavior on radius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        // 必须不透明：启动阶段不能让下层时钟/班级名透出来（主题 bg 带 alpha）。
+        color: boot.target && boot.target.th
+               ? Qt.rgba(boot.target.th.bg.r, boot.target.th.bg.g, boot.target.th.bg.b, 1)
+               : "#1A1A1C"
     }
 
     IslandSweep {
@@ -60,14 +71,75 @@ Item {
         lineColor: boot.target && boot.target.th && boot.target.th.light ? "#99000000" : "#99FFFFFF"
     }
 
-    Component.onCompleted: {
-        if (!target || !target.idle || !_on) return
-        _active = true
+    // 启动圆不等 bridge 的 idle：bridge 首次 sync 可能晚于窗口上屏，等它会漏掉圆。
+    function _arm() {
+        if (!target || !_on || _done) return
+        if (!_active) {
+            _active = true
+            if (target.bootOrb !== undefined) target.bootOrb = true
+            if (target.bootMorph !== undefined) target.bootMorph = true
+        }
+    }
+
+    function _begin() {
+        if (!target || !_on || _done || _started) return
+        _arm()
+        _started = true
         _dataReady = _panelReadyNow()
-        _elapsed = 0
-        sweep.fire()
+        _elapsed = 2000
+        orbOpen.start()
         tick.start()
         maxTimer.start()
+    }
+
+    Component.onCompleted: {
+        if (!target || !_on) return
+        _arm()
+        if (_bridge === null || _bridge === undefined) startSoon.start()
+        else bridgeWait.start()
+    }
+
+    Connections {
+        target: boot._bridge
+        ignoreUnknownSignals: true
+        function onChanged() {
+            if (boot._started || boot._done) return
+            if (!bridgeWait.running) bridgeWait.start()
+        }
+    }
+
+    Timer {
+        id: startSoon
+        interval: 30
+        repeat: false
+        onTriggered: boot._begin()
+    }
+
+    // bridge 首次 sync / 进入 idle 后 600ms 再展开；启动总时长压到 3s 内，不再让圆干等。
+    Timer {
+        id: bridgeWait
+        interval: 600
+        repeat: false
+        onTriggered: boot._begin()
+    }
+
+    Timer {
+        id: orbOpen
+        interval: 120
+        repeat: false
+        onTriggered: {
+            if (!boot._active || boot._done) return
+            if (boot.target && boot.target.bootOrb !== undefined) boot.target.bootOrb = false
+            morphDone.start()
+            sweep.fire()
+        }
+    }
+
+    Timer {
+        id: morphDone
+        interval: 420
+        repeat: false
+        onTriggered: if (boot.target && boot.target.bootMorph !== undefined) boot.target.bootMorph = false
     }
 
     Timer {
@@ -98,6 +170,12 @@ Item {
         _done = true
         tick.stop()
         maxTimer.stop()
+        startSoon.stop()
+        bridgeWait.stop()
+        orbOpen.stop()
+        morphDone.stop()
+        if (target && target.bootOrb !== undefined) target.bootOrb = false
+        if (target && target.bootMorph !== undefined) target.bootMorph = false
         sweep.stop()
         if (immediate) {
             _active = false
@@ -112,8 +190,11 @@ Item {
         property: "opacity"
         from: 1
         to: 0
-        duration: 220
+        duration: 180
         easing.type: Easing.OutCubic
         onFinished: boot._active = false
     }
 }
+
+
+

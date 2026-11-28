@@ -19,7 +19,10 @@ Item {
     property var _auto: []
     readonly property var _slotsNow: face.slots.length > 0 ? face.slots : face._auto
     // 最小化胶囊态：几何由 C++ 收到 112×26，本件按自身宽度决定是否退紧凑（不动 island_bridge.h）。
-    readonly property bool _mini: face.width < 200
+    readonly property bool _mini: face.width < 200 || face.bootOrb || face.bootMorph
+    // 启动首帧正圆；bridgeRef 供 BootAnim 等 C++ show 后的 bridge.sync()。
+    property bool bootOrb: false; property bool bootMorph: false
+    property var bridgeRef: null; property real shellRadius: 0
 
     // 1s 重取：秒针够准，又不至于让整条 Row 每秒重排两次。
     Timer {
@@ -35,7 +38,8 @@ Item {
     signal slotLongPressed(int id)
     signal annotatePicked()
 
-    visible: face.idle
+    // 启动圆要先于 bridge 的 idle 同步上屏：此时父件按 idle 会隐藏，必须让 bootOrb 把脸抬起来。
+    visible: face.idle || face.bootOrb
     property real intro: 1
     opacity: (face.idle ? 1 : 0) * face.intro
     Behavior on opacity { enabled: face.intro >= 1; NumberAnimation { duration: face.th ? face.th.durShort : 160 } }
@@ -50,13 +54,9 @@ Item {
         onClicked: face.tapped()
     }
 
-    // 最小化胶囊：112×26 只装得下「星」标 + 时间，其余全隐身（点它走 C++ setMinimized(false)）
-    IslandClock {
-        visible: face._mini
-        anchors.centerIn: parent
-        theme: face.th
-        timePx: 11
-    }
+    // 最小态 = 一个圆：只留中心小点，不再画会被裁的时钟。
+    Rectangle { visible: face._mini; z: 101; anchors.centerIn: parent; width: 7; height: 7; radius: 3.5
+                color: face.th ? face.th.fg : "#E8E8EA" }
 
     // ── 左：应用标识 + 班级名 ──────────────────────────────
     Row {

@@ -125,6 +125,10 @@ Item {
     //    就会出现"窗口是圆的、底色是方牌"这种一眼假。
     readonly property bool _miniOrb: root._formKind === "mini"
                                      && (bridgeRef ? (bridgeRef.desc === "") : true)
+    // 最小化态 / 启动首帧：外壳收成正圆，不再是 112×26 小胶囊。
+    readonly property bool _miniCapsule: bridgeRef ? bridgeRef.minimized === true : false
+    readonly property bool _bootOrb: idleFace ? idleFace.bootOrb : false
+    readonly property bool _bootMorph: idleFace ? idleFace.bootMorph : false
     readonly property string _icon:       bridgeRef ? bridgeRef.icon        : ""
     readonly property string _desc:       bridgeRef ? bridgeRef.desc        : ""
     // ── 通知时间（2026-10-17 · 用户「通知写上时间」）──────────────────
@@ -200,18 +204,31 @@ Item {
     // ⚠️ 同样点访问绑定（不是 bridge["x"]），靠 changed() 一把全 NOTIFY 重读。
     // ⚠️ qint64 用 real 承接（同 fileTransferBytes 口径，Qt 6.12 严格化）。
     readonly property bool   _mediaActive:    bridgeRef ? bridgeRef.mediaActive    : false
-    readonly property string _mediaTitle:     bridgeRef ? bridgeRef.mediaTitle     : ""
-    readonly property real   _mediaElapsedMs: bridgeRef ? bridgeRef.mediaElapsedMs : 0
-    readonly property real   _mediaTotalMs:   bridgeRef ? bridgeRef.mediaTotalMs   : 0
-    readonly property string _mediaNextTitle: bridgeRef ? bridgeRef.mediaNextTitle : ""
-    readonly property string _mediaNextCover: bridgeRef ? bridgeRef.mediaNextCover : ""
+    // ── 广播播出（2026-11-24）──────────────────────────────────────
+    // 优先级：广播 > 本机 ffplay > VoiceHub。广播机全屏播出时必须压过 SMTC/别的播放条。
+    readonly property bool _bcLive: root.broadcastObj
+        ? (root.broadcastObj.ready && (root.broadcastObj.playing || root.broadcastObj.paused
+            || String(root.broadcastObj.statusText).indexOf("\u95f4\u671c") >= 0)) : false
+    readonly property string _mediaTitle: root._bcLive
+        ? root.broadcastObj.currentTitle : (bridgeRef ? bridgeRef.mediaTitle : "")
+    readonly property real   _mediaElapsedMs: root._bcLive
+        ? root.broadcastObj.positionMs : (bridgeRef ? bridgeRef.mediaElapsedMs : 0)
+    readonly property real   _mediaTotalMs: root._bcLive
+        ? root.broadcastObj.durationMs : (bridgeRef ? bridgeRef.mediaTotalMs : 0)
+    readonly property string _mediaNextTitle: root._bcLive
+        ? root.broadcastObj.nextTitle : (bridgeRef ? bridgeRef.mediaNextTitle : "")
+    readonly property string _mediaNextCover: root._bcLive
+        ? "" : (bridgeRef ? bridgeRef.mediaNextCover : "")
 
     // ── 组件1 点歌互动（2026-10-15）─────────────────────────
     // 媒体播放呈现上岛（C++ setMediaSession 内 showIsland）：收起态画播放条、
     // 展开态画互动区 + 弹幕输入行。通知顶掉媒体时 presenting 仍 true（媒体还在播），
     // 但岛面画的是通知 ⇒ 用「标题==媒体标题」判"岛面是媒体"，回落默认通知布局。
     readonly property bool _mediaPresenting: bridgeRef ? bridgeRef.mediaPresenting : false
-    readonly property bool mediaIsContent: root._mediaPresenting && root._title === root._mediaTitle
+    // 广播只在"岛面当前画的就是它"时接管媒体版式（通知顶掉时仍按通知画，别硬盖）。
+    readonly property bool _bcContent: root._bcLive && root._title === root._mediaTitle
+    readonly property bool mediaIsContent: root._bcContent
+        || (root._mediaPresenting && root._title === root._mediaTitle)
 
     // ── VoiceHub 联动（#329，2026-10-17）────────────────────────
     // 数据来自**内置 voicehub 模块**（main.cpp 在岛构造后
@@ -222,6 +239,11 @@ Item {
     // ⚠️ 不能写成 readonly 直绑 voicehub —— 那样属性在模块注入前就定死成 null；
     //    必须经中间 property var（setProperty 可写、绑定可重算）。
     property var voicehubObj: null
+    // 广播播出桥（2026-11-24，用户口径：播放一律上岛、主界面只留配置）：
+    // main.cpp 经 setQmlObjectProperty("broadcastObj") 注入；管理端/viewer 没有此模块 ⇒ null。
+    // 为什么用 var 而不是 context property：与 voicehubObj 同坑（注入前绑定会定死 null），
+    // 且岛与合规壳是两个 QQuickWidget、各自的 context 不共享。
+    property var broadcastObj: null
     // 自动化规则引擎（Phase 3 · 2026-10-27）：main.cpp 经 setQmlObjectProperty 注入
     // （同 voicehub 模式）。引擎是纯 QObject，QML 只调其 Q_INVOKABLE / 读 Q_PROPERTY。
     property var automationObj: null
@@ -279,7 +301,7 @@ Item {
     //     等它恢复（系统替我记住"最近看过媒体"）；
     //   · 用户主动选过 ⇒ 失效就**彻底回概览**（尊重用户最后一次选择，不被拽回）。
     property int faceUserPick: -1
-    readonly property bool mediaFaceOn: root._mediaActive || root.mediaIsContent
+    readonly property bool mediaFaceOn: root._bcLive || root._mediaActive || root.mediaIsContent
         || (root.vhRef && root.vhRef.active)
     // 面清单由 C++ `IslandLayoutModel` 出（开关/排序/缩放）；未注入时回落内置序（与 builtinRows() 逐项一致，A 断言盯）。「媒」「自」是条件面。
     readonly property var faceModel: {
@@ -360,11 +382,12 @@ Item {
     // 旧「⋯」弹层整块退役：条目单一真源搬到 island/IslandMenuRail.qml，常驻堆叠在
     // 右缘 48px 让位带；弹层那两个布尔开关与完整历史面板一并删净（功能退役三件套）。
     // 媒体面的数据源：本机 ffplay 优先，其次 VoiceHub 远程广播。
-    readonly property bool faceUseLocal: root._mediaActive || root.mediaIsContent
+    readonly property bool faceUseLocal: root._bcLive || root._mediaActive || root.mediaIsContent
     readonly property string faceTitle: root.faceUseLocal ? root._mediaTitle
                                        : (root.vhRef ? root.vhRef.title : "")
-    readonly property string faceArtist: root.faceUseLocal ? ""
-                                       : (root.vhRef ? root.vhRef.artist : "")
+    readonly property string faceArtist: root._bcLive
+        ? String(root.broadcastObj.statusText)
+        : (root.faceUseLocal ? "" : (root.vhRef ? root.vhRef.artist : ""))
     readonly property real facePos: root.faceUseLocal
         ? (root._mediaElapsedMs / 1000.0) : (root.vhRef ? root.vhRef.positionSec : 0)
     readonly property real faceDur: root.faceUseLocal
@@ -622,6 +645,15 @@ Item {
     // 组件7：播放条左下文案（四态口径集中在这里，收起态/展开态共用一份，
     // 免得两处各写一遍各错一处）。空串 = 不显示。
     function mediaLeftText() {
+        // 广播：时间必须读桥（墙钟口径），不用岛自己的 1s 累加计时器 —— 暂停/seek 会漂。
+        if (root._bcLive) {
+            const b = root.broadcastObj
+            const t = root.fmtMediaTime(root._mediaElapsedMs)
+                  + (root._mediaTotalMs > 0 ? " / " + root.fmtMediaTime(root._mediaTotalMs) : "")
+            if (b.paused) return "已暂停 · " + t
+            if (!b.playing) return "间期 · " + t
+            return t
+        }
         if (root._mediaStarting) return "即将播放"
         if (root._mediaEnding)
             return "剩余 " + root.fmtMediaTime(Math.max(0, root._mediaTotalMs - root._mediaElapsedMs))
@@ -701,6 +733,7 @@ Item {
         anchors.fill: parent
         z: -1   // 确保在所有内容之下
         enabled: root._interactive || !root._idle
+                 || (!!root.bridgeRef && root.bridgeRef.minimized === true)
         acceptedButtons: Qt.LeftButton
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         // 2026-11-02（用户：「有触摸就等到无触摸才收起」）：按下即冻结自动收起，松手才重新起表。
@@ -712,8 +745,27 @@ Item {
         onCanceled: if (root.bridgeRef && root.bridgeRef.notifyTouching) root.bridgeRef.notifyTouching(false)
         // 函数式签名（qmllint 建议）：mouse 形参显式传入，不靠隐式参数名
         onClicked: function(mouse) {
+            // 最小态（112×26 小胶囊）轻点整颗胶囊即恢复完整收起条。
+            // 以前只有岛下方那个独立把手能点；把手是独立 Window，失焦/被遮挡时就“回不来”。
+            if (!!root.bridgeRef && root.bridgeRef.minimized === true) {
+                if (typeof islandCapsule !== "undefined" && islandCapsule) islandCapsule.restore()
+                return
+            }
             // 有动作按钮时不做展开/收起（避免点按钮周围误触展开）
             if (root._showActionsNow) return
+            // 2026-11-27 交互补齐：可打开的文件提示，点正文=打开（QML 形态此前只有画出来的「▸ 打开」，
+            // 没有点击入口；原生绘制路径有 hitOpenButton，QML 这条是空的）。
+            if (!!root.bridgeRef && root.bridgeRef.canOpen) {
+                root.bridgeRef.openFile()
+                return
+            }
+            // 普通通知（无按钮/非面板/非紧急）点一下=收掉，toast 惯例。
+            // 原来点空白只 setExpanded(false)，卡片照挂，用户感知就是「点了没反应」。
+            if (!!root.bridgeRef && !root._idle && !root._panelOn && !root.facePanelOn
+                    && root.bridgeRef.severity !== "urgent") {
+                root.bridgeRef.dismissNotice()
+                return
+            }
             // 组件5：点到禁用态控件上不切换（穿透会误把岛收起，见
             // hitDisabledControl 注释）
             if (root.hitDisabledControl(mouse.x, mouse.y)) return
@@ -770,7 +822,10 @@ Item {
     //   实现见 IslandSurface.qml（Canvas 超椭圆；QtQuick.Shapes 在被控端不可用）。
     IslandSurface {
         id: shell
-        anchors.fill: parent
+        anchors.centerIn: parent
+        // 最小化 / 启动首帧：宽度=高度 ⇒ 正圆；正常态铺满。
+        width: (root._miniCapsule || root._bootOrb) ? height : parent.width
+        height: parent.height
         // 圆角六档（#330 形态多样化 + 2026-10-17 补 Centered/Fullscreen 两档）
         //   2026-10-31 菜单栏 → 12（圆角矩形，不是全圆 pill —— 520 宽 pill 像巨型胶囊）
         //   Mini 正圆档  → 正圆（无描述时收成角标，与 C++ geometryForForm 同口径）
@@ -779,7 +834,8 @@ Item {
         //   Centered     → 24（最宽 560、高 240/280 的卡片，24 ≈ 12% 短边，iOS 卡片的手感）
         //   Fullscreen   → 28（铺满屏的大面板，再大就"像被啃掉角"）
         //   胶囊收起/展开 → height/2 / 18（原样不动）
-        radius: root._idle ? 12
+        radius: (root._miniCapsule || root._bootOrb || root._bootMorph) ? height / 2
+                            : (root._idle ? 12
                             : (root._formKind === "mini"
                                ? (root._miniOrb ? height / 2 : 28)
                                : (root._formKind === "banner"
@@ -788,7 +844,9 @@ Item {
                                      ? 24
                                      : (root._formKind === "fullscreen"
                                         ? 28
-                                        : (root._expanded ? 18 : height / 2)))))
+                                        : (root._expanded ? 18 : height / 2))))))
+        // 圆态用超椭圆指数 2（正圆）；方牌/胶囊保持 iOS squircle 的 5。
+        superness: (root._miniCapsule || root._bootOrb || root._bootMorph) ? 2 : 5
         // 底色：全屏档按 severity 换底（与 C++ paintBigForm 的 full 分支同口径 ——
         //   urgent 红 / inform 琥珀 / remind 绿，alpha 210/205 也是手绘版的值）。
         //   "双绘 parity" 铁律：改这里必须同步 island.cpp，否则 QML 挂掉退回手绘时
@@ -806,14 +864,18 @@ Item {
         // 圆角此前**没有缓动**（线性 380ms）—— 与带曲线的尺寸动画叠在一起时，
         // 圆角和尺寸各走各的，收起的最后一截会看到"角是直的、边还在动"的生硬感。
         Behavior on radius {
+            enabled: !root._bootOrb
             NumberAnimation {
                 duration: root._expanded ? root.th.durLong : 240
                 easing.type: root._expanded ? Easing.OutBack : Easing.OutCubic
                 easing.overshoot: root._expanded ? 1.15 : 1.0
             }
         }
-
-        // 严重度：只做顶部细条。
+        // 圆 → 胶囊/完整条：只在这一段加宽度缓动；窗口本身不动，外部透明区不占视觉。
+        Behavior on width {
+            enabled: !root._bootOrb
+            NumberAnimation { duration: 420; easing.type: Easing.InOutCubic }
+        }
         // ⚠️ 左右必须内缩到 radius 之外：细条是**直角**，铺满宽度时会在圆角段
         //    切出一条直线（观感是"角上贴了个方片"）。内缩后整条落在直边上。
         Rectangle {
@@ -842,12 +904,20 @@ Item {
         anchors.fill: parent
         th: root.th
         idle: root._idle
+        bridgeRef: root.bridgeRef
+        shellRadius: shell.radius
         // 2026-10-31：菜单栏右铃角标用未读条数
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
         // 2026-11-18 m08955：点空白/非铃铛区恢复「打开灵动岛」；历史只走铃铛的 onHistoryTapped。
         onTapped: {
+            // 圆/小胶囊态点一下 = 先恢复完整收起条，不能走 requestExpand(false)
+            // （那条只收起，C++ 里 minimized 分支要求 on=true 才还原）。
+            if (!!root.bridgeRef && root.bridgeRef.minimized === true) {
+                if (typeof islandCapsule !== "undefined" && islandCapsule) islandCapsule.restore()
+                return
+            }
             // m09368 只留横条：点整条只回空闲，不再触发展开（生产旧 exe 会弹展开面）
             root.face = 0; root.faceUserPick = 0
             if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(false)
@@ -1067,7 +1137,7 @@ Item {
             }
 
             Text {
-                visible: text !== ""
+                // 2026-11-24：媒体态由下方 visible 统一裁决（见文件尾部 mediaIsContent 判断）
                 // 有渠道标签时描述让位到标签右侧（6px）；无标签时逐字回到旧版式
                 anchors.left: csChannel.visible ? csChannel.right : csTitle.left
                 anchors.leftMargin: csChannel.visible ? 6 : 0
@@ -1079,6 +1149,8 @@ Item {
                 color: root.th.sub
                 font.pixelSize: root.th.fsNote
                 elide: Text.ElideRight
+                // 2026-11-24：媒体态的描述行让位给进度条，状态统一走 mediaLeftText()。
+                visible: text !== "" && !root.mediaIsContent
             }
 
             // ── 组件1：收起态媒体播放条（2026-10-15）────────────
@@ -1118,7 +1190,10 @@ Item {
                             : 0
                         radius: 1.5
                         // 组件7：快结束 → 进度条转琥珀（"要完了"的预警）；其余走强调色。
-                        color: root._mediaEnding ? root.mediaWarnColor() : root.th.accent
+                        // 2026-11-24：广播的面板强调色是近黑（被控端 neutralAccent），
+                        // 深色胶囊上等于看不见 ⇒ 广播态改用前景色（白/黑随主题）。
+                        color: root._mediaEnding ? root.mediaWarnColor()
+                               : (root._bcContent ? root.th.fg : root.th.accent)
                     }
                 }
 
@@ -1150,10 +1225,12 @@ Item {
                     anchors.rightMargin: 42
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 12
-                    text: root._mediaEnding ? "即将结束" : "点按展开互动"
-                    color: root._mediaEnding ? root.mediaWarnColor() : root.th.accent
+                    // 2026-11-24：展开态已删，「点按展开互动」是死提示（点一下只会收岛）。
+                    //   只保留"快要结束了"这一条真提示。
+                    text: "即将结束"
+                    color: root.mediaWarnColor()
                     font.pixelSize: 10
-                    visible: parent.width >= 230 && !root._mediaNoProgress
+                    visible: root._mediaEnding
                 }
             }
         }
@@ -2766,3 +2843,5 @@ Item {
     }
 
 }
+
+
