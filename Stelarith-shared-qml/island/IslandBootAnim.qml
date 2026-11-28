@@ -4,9 +4,9 @@ import QtQuick
 //
 // 语义不是「首帧淡入 200ms」，而是启动遮罩：
 //   ① 岛一出现就先盖住内容，自左到右循环扫光 —— 即便数据/组件还没加载；
-//   ② 等岛自身首轮槽数据到位（IslandIdleFace._slotsNow 非空）并至少跑满两轮，
-//      才开始收遮罩；组件全关/取不到数据时 2.6s 兜底放行。
-//   ③ 遮罩淡出后露出正常岛界面。最长 2.6s 兜底，绝不无限挡。
+//   ② 等面板预热完成（panelSource.panelReady()）并至少跑满两轮，才开始收遮罩；
+//      旧版 exe 还没有这个标记，按面板预热实测窗口 4.2s 兜底放行。
+//   ③ 遮罩淡出后露出正常岛界面。最长 6s 兜底，绝不无限挡。
 //
 // 开关仍读 panelSource.startupAnimation()；关掉即完全不遮，直出界面。
 // 只画、不接鼠标；z 高于面部内容。
@@ -17,9 +17,18 @@ Item {
     readonly property bool _on: (typeof panelSource !== "undefined" && panelSource && panelSource.startupAnimation)
                                 ? panelSource.startupAnimation() : false
 
-    // 启动遮罩至少跑满两轮（每轮 760ms），避免数据秒到位时只闪一下。
+    // 启动遮罩至少跑满两轮（每轮 760ms）；面板预热实测约 2.5s，旧版无标记时按 4.2s 兜底。
     readonly property int _minMs: 1600
-    readonly property int _maxMs: 2600
+    readonly property int _fallbackReadyMs: 4200
+    readonly property int _maxMs: 6000
+
+    // 面板预热完成：新版 exe 由 panelSource.panelReady() 给真信号；
+    // 旧版 exe 没这个方法，按实测窗口兜到 4.2s，不能无限等。
+    function _panelReadyNow() {
+        if (typeof panelSource === "undefined" || !panelSource) return true
+        if (typeof panelSource.panelReady !== "function") return _elapsed >= _fallbackReadyMs
+        return panelSource.panelReady() === true
+    }
 
     property bool _active: false
     property bool _done: false
@@ -54,7 +63,7 @@ Item {
     Component.onCompleted: {
         if (!target || !target.idle || !_on) return
         _active = true
-        _dataReady = !!(target._slotsNow && target._slotsNow.length > 0)
+        _dataReady = _panelReadyNow()
         _elapsed = 0
         sweep.fire()
         tick.start()
@@ -78,7 +87,7 @@ Item {
     function _tick() {
         if (!_active || _done) return
         _elapsed += 100
-        _dataReady = !!(target && target._slotsNow && target._slotsNow.length > 0)
+        _dataReady = _panelReadyNow()
         // 岛被通知顶掉/切走时立即收遮罩，别让扫光盖住真实业务。
         if (target && !target.idle) { _finish(true); return }
         if (_dataReady && _elapsed >= _minMs) _finish(false)
