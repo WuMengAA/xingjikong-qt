@@ -1070,7 +1070,7 @@
       "kind": "island",
       "title": "临时通知",
       "content": "第二节课后到操场集合",
-      "notice_id": "notice-20261128-001",
+      "notice_id": 20261128001,
       "flags": { "severity": "remind" }
     }
   }'</code></pre>
@@ -1087,7 +1087,7 @@
       kind: "island",
       title: "临时通知",
       content: "第二节课后到操场集合",
-      notice_id: "notice-20261128-001",
+      notice_id: 20261128001,
       flags: { severity: "remind" }
     }
   })
@@ -1108,7 +1108,7 @@ r = requests.post(
             "kind": "island",
             "title": "临时通知",
             "content": "第二节课后到操场集合",
-            "notice_id": "notice-20261128-001",
+            "notice_id": 20261128001,
             "flags": {"severity": "remind"},
         },
     },
@@ -1142,7 +1142,7 @@ print(r.status_code, r.json())</code></pre>
     "title": "临时通知",
     "content": "第二节课后到操场集合",
     "seconds": 0,
-    "notice_id": "notice-20261128-001",
+    "notice_id": 20261128001,
     "from": "admin-web",
     "provider": "admin",
     "channel": "admin.notice",
@@ -1176,7 +1176,7 @@ print(r.status_code, r.json())</code></pre>
               <tr><td><code>content</code><span class="opt">可选</span></td><td>string</td><td>正文。没有正文时，部分形态会用标题兜底。</td></tr>
               <tr><td><code>kind</code><span class="opt">可选</span></td><td>string</td><td><span class="inline-code">island</span> / <span class="inline-code">popup</span> / <span class="inline-code">fullscreen</span> / <span class="inline-code">banner</span> / <span class="inline-code">mini</span> / <span class="inline-code">danmaku</span>。空或未知 → <span class="inline-code">Centered</span>。</td></tr>
               <tr><td><code>seconds</code><span class="opt">可选</span></td><td>number</td><td>展示秒数，0–3600。0 / 缺省 = 按字数自适应（约 5 秒起）。</td></tr>
-              <tr><td><code>notice_id</code><span class="opt">可选</span></td><td>string</td><td>通知业务 id。用于回执对账、循环提醒幂等；也可用 <span class="inline-code">id</span>。</td></tr>
+              <tr><td><code>notice_id</code><span class="opt">可选</span></td><td>整数</td><td>回执对账键，必须是正整数（JSON number，不要加引号）；也可用 <span class="inline-code">id</span> 做业务幂等。</td></tr>
               <tr><td><code>from</code><span class="opt">可选</span></td><td>string</td><td>来源键，用于本机黑名单；空 = 不适用。</td></tr>
               <tr><td><code>provider</code><span class="opt">可选</span></td><td>string</td><td>通知提供方，如 <span class="inline-code">admin</span> / <span class="inline-code">class</span> / <span class="inline-code">plugin</span>。影响门控、优先级与样式。</td></tr>
               <tr><td><code>channel</code><span class="opt">可选</span></td><td>string</td><td>提供方内渠道，如 <span class="inline-code">admin.notice</span> / <span class="inline-code">class.upcoming</span>。用于渠道开关与内置样式。</td></tr>
@@ -1257,7 +1257,7 @@ print(r.status_code, r.json())</code></pre>
             <div class="field"><label for="bContent">content</label><textarea id="bContent">请各班班长组织同学有序前往，注意楼道安全。</textarea></div>
             <div class="field-row">
               <div class="field"><label for="bUid">uid</label><input id="bUid" value="class_xlzx_2028_08" /></div>
-              <div class="field"><label for="bNotice">notice_id</label><input id="bNotice" value="notice-20261128-001" /></div>
+              <div class="field"><label for="bNotice">notice_id</label><input id="bNotice" value="20261128001" /></div>
             </div>
             <div class="field">
               <label>flags</label>
@@ -1907,7 +1907,10 @@ print(r.status_code, r.json())</code></pre>
           title: title.value || "（必填）",
           content: content.value || ""
         };
-        if (notice.value.trim()) params.notice_id = notice.value.trim();
+        if (notice.value.trim()) {
+          const nid = Number(notice.value.trim());
+          if (Number.isInteger(nid) && nid > 0) params.notice_id = nid;
+        }
         if (Object.keys(f).length) params.flags = f;
         return {
           uid: uid.value || "class_xlzx_2028_08",
@@ -1951,7 +1954,7 @@ print(r.status_code, r.json())</code></pre>
         title.value = "第二节课后到操场集合";
         content.value = "请各班班长组织同学有序前往，注意楼道安全。";
         uid.value = "class_xlzx_2028_08";
-        notice.value = "notice-20261128-001";
+        notice.value = "20261128001";
         Object.values(flags).forEach((el) => { el.checked = false; });
         render();
       });
