@@ -1,26 +1,110 @@
 import QtQuick
 
-// 灵动岛启动淡入：只跑首帧，之后交回 IslandIdleFace 的 160ms 切换动效。
-// 开关读 panelSource.startupAnimation()（C++ 落 QSettings），关掉即直出。
+// 灵动岛启动扫光（2026-11-28 用户裁决）。
+//
+// 语义不是「首帧淡入 200ms」，而是启动遮罩：
+//   ① 岛一出现就先盖住内容，自左到右循环扫光 —— 即便数据/组件还没加载；
+//   ② 等岛自身首轮槽数据到位（IslandIdleFace._slotsNow 非空）并至少跑满两轮，
+//      才开始收遮罩；组件全关/取不到数据时 2.6s 兜底放行。
+//   ③ 遮罩淡出后露出正常岛界面。最长 2.6s 兜底，绝不无限挡。
+//
+// 开关仍读 panelSource.startupAnimation()；关掉即完全不遮，直出界面。
+// 只画、不接鼠标；z 高于面部内容。
 Item {
     id: boot
     property Item target
+
     readonly property bool _on: (typeof panelSource !== "undefined" && panelSource && panelSource.startupAnimation)
                                 ? panelSource.startupAnimation() : false
 
+    // 启动遮罩至少跑满两轮（每轮 760ms），避免数据秒到位时只闪一下。
+    readonly property int _minMs: 1600
+    readonly property int _maxMs: 2600
+
+    property bool _active: false
+    property bool _done: false
+    property bool _dataReady: false
+    property int  _elapsed: 0
+
+    anchors.fill: parent
+    visible: _active
+    z: 100
+
+    // 遮住真实内容：启动阶段只让扫光可见。
+    Rectangle {
+        id: backdrop
+        anchors.fill: parent
+        radius: boot.target && boot.target.height > 0
+                ? Math.min(18, boot.target.height / 2) : 18
+        color: boot.target && boot.target.th ? boot.target.th.bg : "#1A1A1C"
+    }
+
+    IslandSweep {
+        id: sweep
+        anchors.fill: parent
+        radius: backdrop.radius
+        th: boot.target ? boot.target.th : null
+        loading: true
+        repeat: true
+        active: false
+        highlight: boot.target && boot.target.th && boot.target.th.light ? "#33000000" : "#33FFFFFF"
+        lineColor: boot.target && boot.target.th && boot.target.th.light ? "#99000000" : "#99FFFFFF"
+    }
+
     Component.onCompleted: {
         if (!target || !target.idle || !_on) return
-        target.intro = 0
-        anim.start()
+        _active = true
+        _dataReady = !!(target._slotsNow && target._slotsNow.length > 0)
+        _elapsed = 0
+        sweep.fire()
+        tick.start()
+        maxTimer.start()
+    }
+
+    Timer {
+        id: tick
+        interval: 100
+        repeat: true
+        onTriggered: boot._tick()
+    }
+
+    Timer {
+        id: maxTimer
+        interval: boot._maxMs
+        repeat: false
+        onTriggered: boot._finish(true)
+    }
+
+    function _tick() {
+        if (!_active || _done) return
+        _elapsed += 100
+        _dataReady = !!(target && target._slotsNow && target._slotsNow.length > 0)
+        // 岛被通知顶掉/切走时立即收遮罩，别让扫光盖住真实业务。
+        if (target && !target.idle) { _finish(true); return }
+        if (_dataReady && _elapsed >= _minMs) _finish(false)
+    }
+
+    function _finish(immediate) {
+        if (_done) return
+        _done = true
+        tick.stop()
+        maxTimer.stop()
+        sweep.stop()
+        if (immediate) {
+            _active = false
+            return
+        }
+        reveal.start()
     }
 
     NumberAnimation {
-        id: anim
-        target: boot.target
-        property: "intro"
-        from: 0
-        to: 1
-        duration: boot.target && boot.target.th ? boot.target.th.durMid : 200
+        id: reveal
+        target: boot
+        property: "opacity"
+        from: 1
+        to: 0
+        duration: 220
         easing.type: Easing.OutCubic
+        onFinished: boot._active = false
     }
 }

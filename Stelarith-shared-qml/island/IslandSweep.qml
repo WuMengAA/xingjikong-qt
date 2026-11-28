@@ -1,7 +1,10 @@
 import QtQuick 2.15
 
-// 灵动岛展开扫光：点开那一刻先给一条自左到右的高亮，不等内容加载。
-// 只画，不接鼠标事件；内容随后到位时扫光已经跑过，不会盖住真实界面。
+// 灵动岛启动/展开扫光：自左到右的高亮，不等内容加载。
+// 只画，不接鼠标事件。
+// · 默认单次（展开用）：跑完一遍自动隐藏。
+// · repeat=true（启动用）：一直循环，直到调用 stop() —— 由 IslandBootAnim
+//   在初始化/预加载完成后收掉，再露出真实界面。
 Item {
     id: sweep
 
@@ -11,6 +14,10 @@ Item {
     property var th: null
     property bool active: false
     property real progress: 1
+    /** true = 循环扫，直到 stop()；false = 老行为，跑一遍即隐。 */
+    property bool repeat: false
+    /** 启动档稍慢一些，避免像频闪；展开档保持 durLong。 */
+    property bool loading: false
 
     visible: active
     z: 2
@@ -49,15 +56,28 @@ Item {
         property: "progress"
         from: 0
         to: 1
-        duration: sweep.th ? sweep.th.durLong : 380
-        easing.type: Easing.OutCubic
+        duration: sweep.loading ? 760 : (sweep.th ? sweep.th.durLong : 380)
+        easing.type: sweep.loading ? Easing.InOutSine : Easing.OutCubic
+        onFinished: {
+            if (sweep.repeat) {
+                sweep.progress = 0
+                anim.start()
+            } else {
+                sweep.active = false
+            }
+        }
     }
-
-    onProgressChanged: if (progress >= 1) active = false
 
     function fire() {
         active = true
         progress = 0
         anim.restart()
+    }
+
+    /** 启动档收尾：停掉循环并立即隐藏；展开档不调用。 */
+    function stop() {
+        repeat = false
+        anim.stop()
+        active = false
     }
 }
