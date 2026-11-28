@@ -41,6 +41,7 @@ Item {
     // 2026-10-18：主题令牌（可选）。传入则颜色过渡时长走 durMid，未传回落 200。
     // ⚠️ 新增但**不改任何既有行为**：不传 theme 的调用方（如 viewer 侧）与改造前完全一致。
     property var th: null
+    property bool _sweepArmed: false
 
     default property alias content: host.data
 
@@ -61,6 +62,29 @@ Item {
     Item {
         id: host
         anchors.fill: parent
+    }
+
+    // 展开扫光：尺寸一长高就在首帧起跑，不等内容加载。
+    IslandSweep {
+        id: sweep
+        anchors.fill: parent
+        radius: surface.radius
+        th: surface.th
+        highlight: surface.th && surface.th.light ? "#33000000" : "#33FFFFFF"
+        lineColor: surface.th && surface.th.light ? "#99000000" : "#99FFFFFF"
+    }
+
+    onHeightChanged: {
+        if (height > 100 && !_sweepArmed) {
+            _sweepArmed = true
+            sweep.fire()
+        } else if (height < 70) {
+            _sweepArmed = false
+        }
+    }
+    Component.onCompleted: if (height > 100) {
+        _sweepArmed = true
+        sweep.fire()
     }
 
     onRadiusChanged: cv.requestPaint()
