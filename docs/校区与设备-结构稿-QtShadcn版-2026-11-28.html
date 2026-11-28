@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>校区与设备 · QtShadcn 版 2026-11-28</title>
+<style>
+:root{
+  /* 以下全部取自 Stelarith-shared-qml/ui/theme/Theme.qml，无自创值 */
+  --bg:#FAFAFA; --surface:#FFFFFF; --variant:#F4F4F5;
+  --ink:#09090B; --ink2:#71717A;
+  --primary:#18181B; --primary-fg:#FAFAFA;
+  --destructive:#EF4444; --destructive-fg:#FAFAFA;
+  --success:#16A34A; --warning:#D97706;
+  --accent:#F4F4F5;
+  --r-sm:8px; --r-md:10px; --r-lg:14px; --r-xl:20px;
+  --shadow:0 4px 20px rgba(0,0,0,.04);
+  --sans:"Microsoft YaHei UI","Microsoft YaHei",-apple-system,sans-serif;
+  --mono:Consolas,"Cascadia Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);padding:48px 32px 80px}
+.page{max-width:1440px;margin:0 auto}
+
+.head{padding-bottom:24px;margin-bottom:32px}
+.head h1{font-size:26px;font-weight:600;margin:0 0 8px;letter-spacing:-.2px}
+.head p{color:var(--ink2);font-size:13px;margin:0;max-width:860px}
+.meta{font:11px/1.8 var(--mono);color:var(--ink2);margin-top:12px;letter-spacing:.4px}
+.meta b{color:var(--ink);font-weight:600}
+
+section{margin:40px 0}
+.sec-h{font:11px/1 var(--mono);color:var(--ink2);letter-spacing:1.2px;margin-bottom:12px}
+h2{font-size:19px;font-weight:600;margin:0 0 6px;letter-spacing:-.2px}
+h2 .en{font:11px/1 var(--mono);color:var(--ink2);font-weight:400;margin-left:8px}
+.lead{color:var(--ink2);font-size:13px;margin:0 0 20px;max-width:860px}
+
+/* frame = 一张 1440 画布，白底圆角，柔阴影 */
+.frame{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;margin:0 0 8px}
+.frame-bar{display:flex;align-items:center;gap:10px;background:var(--variant);padding:10px 16px;font:11px/1 var(--mono);color:var(--ink2)}
+.frame-bar b{color:var(--ink);font-weight:600}
+.chip{background:var(--surface);color:var(--ink);padding:3px 8px;border-radius:var(--r-sm);font:10px/1.3 var(--mono)}
+.chip.w{background:var(--warning);color:#fff}
+.chip.r{background:var(--surface);color:var(--ink2)}
+
+/* buttons：对照 AppButton.qml（md 40 / sm 32，radius md，无边框） */
+.btn{height:40px;padding:0 16px;border-radius:var(--r-md);font:500 14px/1 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--variant);color:var(--ink)}
+.btn.primary{background:var(--primary);color:var(--primary-fg)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.destructive{background:var(--destructive);color:var(--destructive-fg)}
+.btn.sm{height:32px;padding:0 12px;font-size:12px}
+
+/* badge：对照 shadcn badge / AppChip */
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:var(--r-sm);background:var(--variant);color:var(--ink2);font:11px/1 var(--sans)}
+.badge.on{background:rgba(22,163,74,.10);color:var(--success)}
+.badge.w{background:var(--warning);color:#fff}
+.badge.off{background:var(--variant);color:var(--ink2)}
+
+/* top bar：高 64，surface 底，靠色差与主体分区（无底边线） */
+.top{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);padding:0 24px}
+.top .brand{font-size:13px;font-weight:600;letter-spacing:.4px}
+.top .ctx{height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r-md);background:var(--variant);color:var(--ink2);font:12px/1 var(--sans)}
+.acts{display:flex;gap:8px}
+
+/* shell：侧栏 240 + 主区 page 底 */
+.shell{display:flex;min-height:520px;background:var(--bg)}
+.side{width:240px;background:var(--surface);padding:16px}
+.side .lbl{font:10px/1 var(--mono);color:var(--ink2);letter-spacing:1px;margin:8px 0 8px}
+.side .item{padding:10px 12px;border-radius:var(--r-md);margin-bottom:4px}
+.side .item.sel{background:var(--variant)}
+.side .item .n{font-size:13px;font-weight:600}
+.side .item .d{font:11px/1.5 var(--mono);color:var(--ink2);margin-top:2px}
+.side .pool{margin-top:16px;padding:10px 12px;border-radius:var(--r-md);background:var(--variant);font-size:12px;color:var(--ink2);display:flex;justify-content:space-between}
+.main{flex:1;padding:24px}
+
+/* 校区卡：AppCard default */
+.campus{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px}
+.campus-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:12px}
+.campus-h .t{font-size:16px;font-weight:600;letter-spacing:-.2px}
+.campus-h .code{font:11px/1 var(--mono);color:var(--ink2);margin-left:8px}
+.campus-h .sum{font:11px/1.7 var(--mono);color:var(--ink2);text-align:right}
+
+/* 班级块：surfaceVariant 后退一层，无阴影 */
+.cls{background:var(--variant);border-radius:var(--r-md);padding:8px;margin-top:8px}
+.cls-h{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 8px;font-size:12px}
+.cls-h b{font-weight:600}
+.cls-h .meta{font:11px/1 var(--mono);color:var(--ink2)}
+
+/* 设备行：透明底，悬停 accent，无分隔线 */
+.dev{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:var(--r-sm);background:var(--surface)}
+.dev + .dev{margin-top:4px}
+.dev .uid{font:12px/1 var(--mono)}
+.dev .sp{flex:1}
+.dot{width:6px;height:6px;border-radius:3px;background:var(--success);display:inline-block}
+.dot.off{background:#A1A1AA}
+.dev .last{font:11px/1 var(--mono);color:var(--ink2)}
+
+.empty{margin-top:8px;padding:12px;border-radius:var(--r-md);background:var(--variant);color:var(--ink2);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+
+/* 四步：四张白卡 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px;background:var(--bg)}
+.step{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;font-size:12px;min-height:118px}
+.step.now{background:var(--variant);box-shadow:none}
+.step .n{display:inline-block;font:10px/1 var(--mono);color:var(--ink2);background:var(--bg);padding:3px 6px;border-radius:var(--r-sm);margin-bottom:10px}
+.step.now .n{background:var(--primary);color:var(--primary-fg)}
+.step .h{font-size:13px;font-weight:600;margin-bottom:6px}
+.step .b{color:var(--ink2);font-size:12px;line-height:1.65}
+
+/* 规则块：muted 卡 */
+.rule{background:var(--variant);border-radius:var(--r-md);padding:16px;font-size:12.5px;margin:8px 0;line-height:1.8}
+.rule .k{font:10px/1 var(--mono);color:var(--ink2);letter-spacing:.8px;display:block;margin-bottom:8px}
+.rule code{font:11px/1.7 var(--mono);background:var(--surface);padding:2px 6px;border-radius:6px}
+.danger{color:var(--destructive)}
+
+/* 树：viewer */
+.tree{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;margin:16px}
+.tree .campus-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:0 0 8px}
+.tree .cls-block{background:var(--variant);border-radius:var(--r-md);padding:8px;margin:8px 0 8px 16px}
+.tree .cls-h{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:4px 8px 8px;font-size:12.5px}
+.tree .devs{padding-left:8px}
+.tree .dev{background:var(--surface)}
+.tree .dev + .dev{margin-top:4px}
+
+/* table */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;margin-top:8px;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+th,td{padding:10px 14px;text-align:left;vertical-align:top}
+th{background:var(--variant);font-weight:600;font-size:11px;color:var(--ink)}
+td{color:var(--ink);border-top:4px solid var(--bg)}
+td:first-child{font-weight:600}
+td code{font:11px/1.6 var(--mono);color:var(--ink2)}
+td .ok{color:var(--success);font:11px/1 var(--mono)}
+td .no{color:var(--ink2);font:11px/1 var(--mono)}
+td .wr{color:var(--warning);font:11px/1 var(--mono);font-weight:600}
+
+.note{font-size:11.5px;color:var(--ink2);margin:10px 0 0}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="head">
+  <h1>校区与设备 · QtShadcn 版</h1>
+  <p>结构与线框稿完全一致：顶部动作区、嵌套容器、绑定事务、管理端只读。只换皮——颜色、圆角、间距、按钮规格全部取自 <b>Theme.qml</b> 与 <b>AppCard / AppButton / AppChip</b>，无一自创值。</p>
+  <div class="meta">2026-11-28 &nbsp;|&nbsp; TOKENS: bg #FAFAFA · surface #FFFFFF · variant #F4F4F5 · primary #18181B · radius 8/10/14/20 · spacing 4/8/16/24/32 · shadow 0 4 20 4% &nbsp;|&nbsp; 无边框，靠底色差分区</div>
+</div>
+
+<!-- F1 -->
+<section>
+  <div class="sec-h">01 / WEB ADMIN</div>
+  <h2>Web 管理台<span class="en">writeable · AppCard + AppButton</span></h2>
+  <p class="lead">顶部 64 高动作区，主操作一个（新建校区，primary），次操作 secondary，弱操作 ghost。主体是嵌套容器：校区 AppCard 套班级 muted 块，班级套设备行。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F1</b> web 管理台 / 已选校区 <span class="chip">1440×520</span> <span class="chip">READ + WRITE</span></div>
+    <div class="top">
+      <div class="brand">STELARITH · 管理台</div>
+      <div class="ctx">当前校区 · 咸阳 ▾</div>
+      <div class="acts">
+        <span class="btn primary">+ 新建校区</span>
+        <span class="btn">+ 添加设备</span>
+        <span class="btn ghost">编辑校区</span>
+      </div>
+    </div>
+    <div class="shell">
+      <div class="side">
+        <div class="lbl">CAMPUS</div>
+        <div class="item sel"><div class="n">咸阳校区</div><div class="d">12 班 · 19 台 · 在线 1</div></div>
+        <div class="item"><div class="n">渭南校区</div><div class="d">3 班 · 4 台 · 在线 0</div></div>
+        <div class="item"><div class="n" style="color:var(--ink2)">+ 新建校区</div><div class="d">空态唯一入口</div></div>
+        <div class="pool"><span>未归属</span><span>3 台 →</span></div>
+        <div class="lbl" style="margin-top:24px">ACCOUNT</div>
+        <div class="item"><div class="n">李老师</div><div class="d">校区管理员</div></div>
+      </div>
+      <div class="main">
+        <div class="campus">
+          <div class="campus-h">
+            <div><span class="t">咸阳校区</span><span class="code">CAMPUS_XLZX</span></div>
+            <div class="sum">负责人 李老师 · 19/40 台<br>最近变更 11-27 15:48</div>
+          </div>
+
+          <div class="cls">
+            <div class="cls-h"><b>2028 级 08 班</b><span class="meta">班主任 李老师 · 2 台</span></div>
+            <div class="dev"><span class="dot"></span><span class="uid">class_xlzx_2028_08</span><span class="badge on">ONLINE</span><span class="last">心跳 12s</span><span class="sp"></span><span class="btn sm">编辑</span><span class="btn sm">移交</span></div>
+            <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_08_b</span><span class="badge off">OFFLINE</span><span class="last">最后 11-27 14:02</span><span class="sp"></span><span class="btn sm">编辑</span><span class="btn sm">移交</span></div>
+          </div>
+
+          <div class="cls">
+            <div class="cls-h"><b>2028 级 07 班</b><span class="meta">班主任 王老师 · 3 台</span></div>
+            <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_07</span><span class="badge off">OFFLINE</span><span class="sp"></span><span class="btn sm">编辑</span><span class="btn sm">移交</span></div>
+            <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_07_b</span><span class="badge off">OFFLINE</span><span class="sp"></span><span class="btn sm">编辑</span><span class="btn sm">移交</span></div>
+            <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_07_c</span><span class="badge off">OFFLINE</span><span class="sp"></span><span class="btn sm">编辑</span><span class="btn sm">移交</span></div>
+          </div>
+
+          <div class="cls" style="background:transparent;padding:4px 0">
+            <div class="cls-h" style="padding:4px 8px"><b style="color:var(--ink2)">+ 新建班级</b><span class="meta">班级必须先于设备存在</span></div>
+          </div>
+
+          <div class="empty"><span>未归属 3 台 · u1 / u1b / u1c</span><span class="btn sm">分配进班级 →</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>与线框稿的差异只有皮：</b>边框全部去掉，分区靠 #FFFFFF / #F4F4F5 / #FAFAFA 三层底色；按钮 40/32 高、圆角 10；卡片圆角 14 + 4% 阴影。</p>
+</section>
+
+<!-- F2 -->
+<section>
+  <div class="sec-h">02 / FIRST RUN</div>
+  <h2>首次进入四步<span class="en">empty → campus → class → device</span></h2>
+  <p class="lead">四张卡横排，当前步用 primary 底色编号，其余用背景色；不用箭头、不用插画、不用引导页。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F2</b> 首次进入 / 四步 <span class="chip">1440×360</span></div>
+    <div class="steps">
+      <div class="step now">
+        <div class="n">STEP 1</div>
+        <div class="h">空态</div>
+        <div class="b">一句说明 + 一个按钮<br>「还没有校区」<br>［+ 新建校区］primary</div>
+      </div>
+      <div class="step">
+        <div class="n">STEP 2</div>
+        <div class="h">新建校区</div>
+        <div class="b">名称 / 简称 / 地址 / 负责人，四项，提交即建</div>
+      </div>
+      <div class="step">
+        <div class="n">STEP 3</div>
+        <div class="h">建第一个班级</div>
+        <div class="b">年级 + 班号 + 班主任；班级是设备唯一落点</div>
+      </div>
+      <div class="step">
+        <div class="n">STEP 4</div>
+        <div class="h">添加设备</div>
+        <div class="b">输入 uid（须已在云端注册）→ 选班级 → 绑定</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- F3 -->
+<section>
+  <div class="sec-h">03 / BIND</div>
+  <h2>绑定事务<span class="en">device.bind</span></h2>
+  <p class="lead">界面只收两个输入，判断全在服务端；清单用 muted 卡，代码用 mono。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F3</b> 绑定流程 / 服务端校验 <span class="chip">1440×420</span> <span class="chip w">WRITE</span></div>
+    <div class="steps" style="grid-template-columns:repeat(4,1fr);padding-bottom:8px">
+      <div class="step"><div class="n">1</div><div class="h">选设备</div><div class="b">uid 输入，或从未归属池选择</div></div>
+      <div class="step"><div class="n">2</div><div class="h">选班级</div><div class="b">只列本校区班级；跨校区走调拨</div></div>
+      <div class="step now"><div class="n">3</div><div class="h">服务端校验</div><div class="b">五项，任一失败即拒绝并回原因码</div></div>
+      <div class="step"><div class="n">4</div><div class="h">写入 + 审计</div><div class="b">assignment +1；audit device.bind</div></div>
+    </div>
+    <div style="padding:0 16px 16px">
+      <div class="rule">
+        <span class="k">SERVER-SIDE CHECKS</span>
+        ① 设备存在于 device-ledger（uid 精确匹配）<br>
+        ② 当前归属为空（重复 → <code class="danger">409 ALREADY_BOUND</code>）<br>
+        ③ 班级属本校区 ④ 角色 ≥ 校区管理员<br>⑤ 设备可绑状态（调拨中 → <code class="danger">409 LOCKED</code>）
+      </div>
+      <div class="rule">
+        <span class="k">NOT A CHECK</span>
+        在线状态不阻断绑定。绑定是归属，不是连接；离线可绑，上线自动纳入该班。
+      </div>
+      <div class="rule" style="margin-bottom:0">
+        <span class="k">WRITE EFFECT</span>
+        <code>POST /api/admin/device/bind</code> → 200 <code>{ assignment_id, effective_at }</code><br>
+        事务内同写：assignment(from=null, to, actor, reason) + audit(device.bind)
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- F4 -->
+<section>
+  <div class="sec-h">04 / VIEWER</div>
+  <h2>管理端<span class="en">read-only · one write</span></h2>
+  <p class="lead">树形只读；绑定是唯一写操作，用 primary 按钮（最高权重）并带 WRITE 徽章与二次确认。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F4</b> 管理端 viewer / 只读 <span class="chip">1440×480</span> <span class="chip">READ</span></div>
+    <div class="top">
+      <div class="brand">STELARITH · 管理端 <span class="badge" style="margin-left:8px">READ ONLY</span></div>
+      <div style="display:flex;gap:8px">
+        <div class="ctx">校区 · 咸阳 ▾</div>
+        <div class="ctx">班级 · 全部 ▾</div>
+      </div>
+      <div class="last" style="font:11px/1 var(--mono);color:var(--ink2)">最后同步 15:52:31</div>
+    </div>
+    <div class="tree">
+      <div class="campus-row"><b>咸阳校区</b><span class="badge">CAMPUS</span><span style="font:11px/1 var(--mono);color:var(--ink2)">12 班 · 19 台 · 在线 1</span></div>
+      <div class="cls-block">
+        <div class="cls-h"><b>2028 级 08 班</b><span class="badge">CLASS</span><span style="font:11px/1 var(--mono);color:var(--ink2)">2 台</span></div>
+        <div class="devs">
+          <div class="dev"><span class="dot"></span><span class="uid">class_xlzx_2028_08</span><span class="badge on">ONLINE</span><span class="last">心跳 12s</span><span class="sp"></span><span class="btn sm primary">绑定</span><span class="badge w">WRITE</span></div>
+          <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_08_b</span><span class="badge off">OFFLINE</span><span class="last">11-27 14:02</span><span class="sp"></span><span class="btn sm primary">绑定</span><span class="badge w">WRITE</span></div>
+        </div>
+      </div>
+      <div class="cls-block">
+        <div class="cls-h"><b>2028 级 07 班</b><span class="badge">CLASS</span><span style="font:11px/1 var(--mono);color:var(--ink2)">3 台</span></div>
+        <div class="devs">
+          <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_07</span><span class="badge off">OFFLINE</span><span class="sp"></span></div>
+          <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_07_b</span><span class="badge off">OFFLINE</span><span class="sp"></span></div>
+          <div class="dev"><span class="dot off"></span><span class="uid">class_xlzx_2028_07_c</span><span class="badge off">OFFLINE</span><span class="sp"></span></div>
+        </div>
+      </div>
+      <div class="campus-row" style="margin-top:12px;font-weight:600;color:var(--ink2)">未归属<span class="badge">3 台</span><span style="font:11px/1 var(--mono);color:var(--ink2)">u1 / u1b / u1c</span></div>
+    </div>
+  </div>
+  <p class="note"><b>待裁决不变：</b>若管理端要完全只读，绑定按钮从这里移除，只留 Web 管理台。</p>
+</section>
+
+<!-- F5 matrix -->
+<section>
+  <div class="sec-h">05 / CONTRACT</div>
+  <h2>动作矩阵<span class="en">same as wireframe</span></h2>
+  <table>
+    <tr><th style="width:130px">动作</th><th style="width:110px">Web 管理台</th><th style="width:140px">管理端 viewer</th><th>服务端</th><th style="width:130px">审计 action</th></tr>
+    <tr><td>新建校区</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>POST /api/admin/campus</code></td><td><code>campus.create</code></td></tr>
+    <tr><td>编辑校区</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>PATCH /api/admin/campus/:id</code></td><td><code>campus.update</code></td></tr>
+    <tr><td>新建班级</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>POST /api/admin/class</code></td><td><code>class.create</code></td></tr>
+    <tr><td>添加设备</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>POST /api/admin/device</code></td><td><code>device.provision</code></td></tr>
+    <tr><td>绑定</td><td><span class="ok">WRITE</span></td><td><span class="wr">WRITE *</span></td><td><code>POST /api/admin/device/bind</code></td><td><code>device.bind</code></td></tr>
+    <tr><td>编辑设备信息</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>PATCH /api/admin/device/:id</code></td><td><code>device.update</code></td></tr>
+    <tr><td>查看</td><td><span class="ok">READ</span></td><td><span class="ok">READ</span></td><td><code>GET /api/admin/*</code></td><td>—</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px"><b>* 唯一写例外。</b>绑定按钮在管理端使用 primary（最高视觉权重）+ WRITE 徽章 + 二次确认；其余任何编辑入口不出现。</p>
+</section>
+
+</div>
+</body>
+</html>
+
+
