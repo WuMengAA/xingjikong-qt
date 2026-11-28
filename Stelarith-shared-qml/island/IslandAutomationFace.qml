@@ -17,7 +17,10 @@ import "."
 //   bridgeRef     桥（预留，本面暂不消费）
 Item {
     id: face
-    property var th: null
+    // th 是必传令牌；但本面会被探针/编辑器单独实例化，缺省时给一套深色兜底，
+    // 避免 th 为空导致整段编辑器绑定报 TypeError: spS of null。
+    IslandTheme { id: fallbackTh; light: false }
+    property var th: fallbackTh
     property var automationRef: null
     property var bridgeRef: null
 

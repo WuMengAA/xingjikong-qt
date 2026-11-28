@@ -38,8 +38,13 @@ Item {
     //    QML 的依赖追踪看不进函数内部，不这样写的话声明清单变了本属性不会重算。
     readonly property var pages: {
         if (!registry) return []
-        var _dep = registry.items !== undefined ? registry.items.length : 0
-        _dep = registry.env !== undefined ? registry.env.scope : ""
+        // 显式触达 navItems() 的输入，避免 QML 看不进函数内部而漏依赖。
+        // 不要读 registry.env：env 是每次求值新建的 JS 对象，按对象身份跟踪会形成
+        // UiPageHost.pages 的绑定环；scope/permissions/capabilities 才是稳定输入。
+        var _itemsDep = registry.items
+        var _scopeDep = registry.scope
+        var _permDep = registry.permissions
+        var _capsDep = registry.capabilities
         return registry.navItems()
     }
     readonly property int count: pages.length
