@@ -47,7 +47,8 @@ Item {
         anchors.centerIn: parent
         text: root.text
         color: root._fg
-        font.pixelSize: 12
+        font.family: theme.type.caption.family
+        font.pixelSize: theme.type.caption.pixelSize
         font.weight: Font.Medium
     }
 }

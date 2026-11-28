@@ -22,8 +22,12 @@ Text {
          : variant === ShadcnLabel.Variant.Destructive ? theme.destructive
          : theme.foreground
 
-    font.pixelSize: size === ShadcnLabel.Size.Small ? 12
-                  : size === ShadcnLabel.Size.Large ? 18 : 14
+    readonly property var _tier: size === ShadcnLabel.Size.Small ? theme.type.caption
+                              : size === ShadcnLabel.Size.Large ? theme.type.display
+                              : theme.type.body
+
+    font.family: _tier.family
+    font.pixelSize: _tier.pixelSize
 
     font.bold: size === ShadcnLabel.Size.Large
 }

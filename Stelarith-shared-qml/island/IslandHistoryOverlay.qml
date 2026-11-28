@@ -2,7 +2,8 @@
 // 独立顶层 Window；数据来自 bridge.history，分类筛选走 C++ setHistoryCategoryFilter。
 import QtQuick 2.15
 import QtQuick.Window 2.15
-import "../arclab" as Arc
+import "."
+import "../arc-lite" as Arc
 pragma ComponentBehavior: Bound
 Window {
     id: win

@@ -8,7 +8,8 @@ Text {
     QtShadcnTheme { id: theme }
 
     color: theme.popoverForeground
-    font.pixelSize: 16
-    font.weight: Font.Medium
+    font.family: theme.type.title.family
+    font.pixelSize: theme.type.title.pixelSize
+    font.weight: theme.type.title.weight
     wrapMode: Text.WordWrap
 }

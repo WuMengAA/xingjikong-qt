@@ -8,6 +8,7 @@ Text {
     QtShadcnTheme { id: theme }
 
     color: theme.mutedForeground
-    font.pixelSize: 14
+    font.family: theme.type.body.family
+    font.pixelSize: theme.type.body.pixelSize
     wrapMode: Text.WordWrap
 }

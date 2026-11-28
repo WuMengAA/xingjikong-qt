@@ -62,6 +62,43 @@ QtObject {
     readonly property int spacingLg: ThemeManager.tokens["spacingLg"]
     readonly property int spacingXl: ThemeManager.tokens["spacingXl"]
 
+    // ── 字阶（语义五档，与项目 Theme.type 同构）─────────────────────────────
+    // 本模块是独立编译 QML 包，跨包取不到项目 Theme 单例；两份令牌先同构对齐，
+    // 后续模块边界打通后收敛为一份。档位按用途分：display 大标题，title 卡片/弹窗
+    // 标题，body 正文，caption 辅助/次要，mono 等宽。组件只准引用档位。
+    readonly property QtObject type: QtObject {
+        readonly property QtObject display: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 18
+            readonly property int weight: Font.DemiBold
+            readonly property real lineHeight: 1.2
+        }
+        readonly property QtObject title: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 16
+            readonly property int weight: Font.Medium
+            readonly property real lineHeight: 1.3
+        }
+        readonly property QtObject body: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 14
+            readonly property int weight: Font.Normal
+            readonly property real lineHeight: 1.4
+        }
+        readonly property QtObject caption: QtObject {
+            readonly property string family: ""
+            readonly property int pixelSize: 12
+            readonly property int weight: Font.Normal
+            readonly property real lineHeight: 1.35
+        }
+        readonly property QtObject mono: QtObject {
+            readonly property string family: "Consolas"
+            readonly property int pixelSize: 13
+            readonly property int weight: Font.Normal
+            readonly property real lineHeight: 1.4
+        }
+    }
+
     // ── 动效（motion）────────────────────────────────────────────
     //
     // shadcn 的过渡时长都写死在 tailwind 类里（duration-100 / duration-200 …），

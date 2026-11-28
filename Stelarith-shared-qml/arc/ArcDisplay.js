@@ -1,7 +1,19 @@
 .pragma library
 // 显示适配层（Qt 侧新增，真源码无此文件）：官方令牌基线 Tokens.js 保持逐字不变，
-// 仅针对本机 150% DPI 桌面预览放大字阶、增强浅色文本对比度、指定清晰字体族。
-var TypeScale = 1.25;
+// 仅做字阶缩放、浅色文本对比度增强与清晰字体族指定。
+// 字阶缩放（2026-11-29 改为可配置，默认 1.0 = 设计原档；此前硬编码 1.25）。
+// 宿主 / 探针在加载后调用 setTypeScale(v) 调整；非法值（NaN / ≤0）回落 1.0。
+// 注：QML 库 JS 读不到进程环境变量，环境变量由宿主 C++ 解析后再 setTypeScale 注入。
+var TypeScale = 1.0;
+
+/** 读当前字阶缩放。 */
+function getTypeScale() { return TypeScale; }
+
+/** 配置字阶缩放；入参非法时回落 1.0，不抛错。 */
+function setTypeScale(v) {
+    var n = Number(v);
+    TypeScale = (isFinite(n) && n > 0) ? n : 1.0;
+}
 var FontFamily = "Segoe UI";
 var MonoFamily = "Consolas";
 // 平台等价族：Qt.fontFamilies() 在不同 OS 不同名；Qt 缺失时自带 fallback，故只需一个主族。
