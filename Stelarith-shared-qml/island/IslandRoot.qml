@@ -823,6 +823,7 @@ Item {
     //   实现见 IslandSurface.qml（Canvas 超椭圆；QtQuick.Shapes 在被控端不可用）。
     IslandSurface {
         id: shell
+        objectName: "islandShell"   // 2026-11-28 验收：测试口按名读 radius/superness/壳宽
         anchors.centerIn: parent
         // 2026-11-28：壳宽**永远**跟窗口走，不再"最小化时立刻 width=height"。
         // 旧写法在收起第一帧就把 680 宽的壳改成 26 宽，但 C++ 窗口还要 300ms
@@ -854,7 +855,17 @@ Item {
             return root._expanded ? 18 : height / 2
         }
         // 圆态/收起条统一用指数 2（胶囊/正圆）；只有卡片、方牌才用 squircle 5。
-        superness: (root._miniCapsule || root._bootOrb || root._bootMorph || root._idle) ? 2 : 5
+        // 2026-11-28：胶囊形态本身也必须是 2 —— 通知先长成 200×56 胶囊再切卡片，
+        // 原来这里漏了 capsule，通知第一帧胶囊就从 2 跳到 5（角看起来“又变了”）。
+        superness: (root._miniCapsule || root._bootOrb || root._bootMorph || root._idle
+                    || root._formKind === "capsule") ? 2 : 5
+        // 2026-11-28：形态从胶囊切到卡片时，superness 也不能一帧从 2 跳到 5；
+        // 仅在卡片/横幅这类换角过程补间，胶囊/圆态仍保持逐帧 2。
+        Behavior on superness {
+            enabled: !root._idle && !root._bootOrb && !root._miniCapsule
+                     && root._formKind !== "capsule"
+            NumberAnimation { duration: 240; easing.type: Easing.InOutCubic }
+        }
         // 底色：全屏档按 severity 换底（与 C++ paintBigForm 的 full 分支同口径 ——
         //   urgent 红 / inform 琥珀 / remind 绿，alpha 210/205 也是手绘版的值）。
         //   "双绘 parity" 铁律：改这里必须同步 island.cpp，否则 QML 挂掉退回手绘时
@@ -874,8 +885,10 @@ Item {
         Behavior on radius {
             // 2026-11-28：收缩/展开过程中半径必须**逐帧等于 height/2**，否则
             // 240ms 的半径缓动会落在窗口后面，窄窗口配小圆角就成了"矩形"。
-            // 只有宽度 ≥320 的稳定态才需要六档圆角之间的平滑切换。
-            enabled: !root._bootOrb && !root._miniCapsule && width >= 320
+            // 2026-11-28 二修：idle/胶囊态**彻底不用缓动**（代码采样抓到恢复途中
+            // 半径落后 3.3px）。只有卡片/横幅这类"同高换角"的稳定态才需要补间。
+            enabled: !root._idle && !root._bootOrb && !root._miniCapsule
+                     && root._formKind !== "capsule"
             NumberAnimation {
                 duration: root._expanded ? root.th.durLong : 240
                 easing.type: root._expanded ? Easing.OutBack : Easing.OutCubic
@@ -910,6 +923,7 @@ Item {
     // ⚠️ 槽的取数与 1s 走字在 IslandIdleFace 内部（本文件已顶门禁线，且那本就是它的职责）。
     IslandIdleFace {
         id: idleFace
+        objectName: "islandIdleFace"   // 2026-11-28 验收：测试口按名读文字透明度
         anchors.fill: parent
         th: root.th
         idle: root._idle

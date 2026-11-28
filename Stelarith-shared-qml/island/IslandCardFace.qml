@@ -61,6 +61,7 @@ Item {
         }
 
         Text {
+            objectName: "cardFaceTitle"   // 2026-11-28 验收：测试口核对居中卡片标题
             width: parent.width
             visible: cardFace.title !== ""
             text: cardFace.title
@@ -80,6 +81,7 @@ Item {
         }
 
         Text {
+            objectName: "cardFaceDesc"   // 2026-11-28 验收：测试口核对居中卡片描述
             width: parent.width
             visible: cardFace.desc !== ""
             text: cardFace.desc
