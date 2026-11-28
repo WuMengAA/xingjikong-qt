@@ -11,6 +11,8 @@ Item {
     property var th: null
     property string icon: "bell"
     property bool playing: false
+    property real targetX: -1   // 正片铃铛中心（root 坐标）；-1 = 不接力
+    property real targetY: -1
     signal finished()
 
     visible: playing || wash.opacity > 0.001
@@ -20,6 +22,7 @@ Item {
         wash.opacity = 0
         bell.opacity = 0
         bell.scale = 0.72
+        bell.rotation = 0
         playing = true
         seq.restart()
     }
@@ -37,7 +40,6 @@ Item {
     SvgIcon {
         id: bell
         objectName: "noticeMaskBell"
-        anchors.centerIn: parent
         name: rootMask.icon
         tint: rootMask.th ? (rootMask.th.light ? "#1A1A1A" : "#FAFAFA") : "#FAFAFA"
         px: 40
@@ -48,25 +50,30 @@ Item {
 
     SequentialAnimation {
         id: seq
-        NumberAnimation { target: wash; property: "opacity"; from: 0; to: 1; duration: 80; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 180 }
+        NumberAnimation { target: wash; property: "opacity"; from: 0; to: 1; duration: 60; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 120 }
+        ScriptAction { script: { bell.x = (rootMask.width - bell.width) / 2; bell.y = (rootMask.height - bell.height) / 2 } }
         ParallelAnimation {
-            NumberAnimation { target: bell; property: "opacity"; from: 0; to: 1; duration: 160; easing.type: Easing.OutCubic }
-            NumberAnimation { target: bell; property: "scale"; from: 0.72; to: 1; duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation { target: bell; property: "opacity"; from: 0; to: 1; duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { target: bell; property: "scale"; from: 0.72; to: 1; duration: 160; easing.type: Easing.OutCubic }
         }
         ScriptAction { script: swing.restart() }
-        PauseAnimation { duration: 740 }
-        NumberAnimation { target: bell; property: "opacity"; to: 0; duration: 120; easing.type: Easing.InCubic }
-        NumberAnimation { target: wash; property: "opacity"; to: 0; duration: 220; easing.type: Easing.InCubic }
+        PauseAnimation { duration: 600 }
+        ParallelAnimation {
+            NumberAnimation { target: bell; property: "x"; to: (rootMask.targetX > 0) ? rootMask.targetX - bell.width / 2 : bell.x; duration: 220; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: bell; property: "y"; to: (rootMask.targetY > 0) ? rootMask.targetY - bell.height / 2 : bell.y; duration: 220; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: bell; property: "scale"; to: 0.85; duration: 220; easing.type: Easing.InOutCubic }
+        }
+        NumberAnimation { target: wash; property: "opacity"; to: 0; duration: 180; easing.type: Easing.InCubic }
         ScriptAction { script: { rootMask.playing = false; rootMask.finished() } }
     }
 
     SequentialAnimation {
         id: swing
         loops: 2
-        NumberAnimation { target: bell; property: "rotation"; from: 0; to: -12; duration: 80; easing.type: Easing.InOutSine }
-        NumberAnimation { target: bell; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
-        NumberAnimation { target: bell; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }
-        NumberAnimation { target: bell; property: "rotation"; from: -8; to: 0; duration: 90; easing.type: Easing.InOutSine }
+        NumberAnimation { target: bell; property: "rotation"; from: 0; to: -12; duration: 65; easing.type: Easing.InOutSine }
+        NumberAnimation { target: bell; property: "rotation"; from: -12; to: 10; duration: 80; easing.type: Easing.InOutSine }
+        NumberAnimation { target: bell; property: "rotation"; from: 10; to: -8; duration: 80; easing.type: Easing.InOutSine }
+        NumberAnimation { target: bell; property: "rotation"; from: -8; to: 0; duration: 75; easing.type: Easing.InOutSine }
     }
 }

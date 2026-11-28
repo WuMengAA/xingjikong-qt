@@ -45,6 +45,11 @@ Item {
         return cardFace.th ? cardFace.th.accent : "#D0BCFF"
     }
 
+    // 遮罩铃铛飞到正片铃铛的位置：CardFace 与 root 同尺寸同原点，col 坐标可直接给 root。
+    readonly property real bellCenterX: width / 2
+    readonly property real bellCenterY: (col.height > 20) ? col.y + bellIcon.y + bellIcon.height / 2
+                                                                 : height / 2 - 52
+
     Column {
         id: col
         anchors.centerIn: parent
