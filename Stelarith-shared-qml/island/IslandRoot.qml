@@ -824,8 +824,13 @@ Item {
     IslandSurface {
         id: shell
         anchors.centerIn: parent
-        // 最小化 / 启动首帧：宽度=高度 ⇒ 正圆；正常态铺满。
-        width: (root._miniCapsule || root._bootOrb) ? height : parent.width
+        // 2026-11-28：壳宽**永远**跟窗口走，不再"最小化时立刻 width=height"。
+        // 旧写法在收起第一帧就把 680 宽的壳改成 26 宽，但 C++ 窗口还要 300ms
+        // 才缩到位，壳被窗口边缘裁成"竖矩形"，等窗口缩成方形才突然变圆 ——
+        // 就是用户看到的「先变矩形、再变圆」。宽度交给 C++ geometry 动画统一驱动；
+        // 只有启动首帧 bootOrb 仍需 QML 自身画正圆（窗口那时已经是整条宽）；
+        // 最小态窗口本身就是 56×56，宽度直接跟 parent.width 即为正圆。
+        width: root._bootOrb ? height : parent.width
         height: parent.height
         // 圆角六档（#330 形态多样化 + 2026-10-17 补 Centered/Fullscreen 两档）
         //   2026-10-31 菜单栏 → 12（圆角矩形，不是全圆 pill —— 520 宽 pill 像巨型胶囊）
@@ -835,19 +840,21 @@ Item {
         //   Centered     → 24（最宽 560、高 240/280 的卡片，24 ≈ 12% 短边，iOS 卡片的手感）
         //   Fullscreen   → 28（铺满屏的大面板，再大就"像被啃掉角"）
         //   胶囊收起/展开 → height/2 / 18（原样不动）
-        radius: (root._miniCapsule || root._bootOrb || root._bootMorph) ? height / 2
-                            : (root._idle ? 12
-                            : (root._formKind === "mini"
-                               ? (root._miniOrb ? height / 2 : 28)
-                               : (root._formKind === "banner"
-                                  ? 20
-                                  : (root._formKind === "centered"
-                                     ? 24
-                                     : (root._formKind === "fullscreen"
-                                        ? 28
-                                        : (root._expanded ? 18 : height / 2))))))
-        // 圆态用超椭圆指数 2（正圆）；方牌/胶囊保持 iOS squircle 的 5。
-        superness: (root._miniCapsule || root._bootOrb || root._bootMorph) ? 2 : 5
+        // 2026-11-28：收起条/最小圆的圆角**只有一个口径** —— height/2。
+        // 收缩时高度从 26→56，圆角跟着 13→28；展开时再跟着回去，
+        // 全程都是同一个胶囊曲率，不会再出现"圆角突然换成 12、角变方"的跳变。
+        radius: {
+            // 收起条/最小圆/启动圆：唯一口径 height/2，收缩展开全程同一曲率。
+            if (root._miniCapsule || root._bootOrb || root._bootMorph || root._idle)
+                return height / 2
+            if (root._formKind === "mini")      return root._miniOrb ? height / 2 : 28
+            if (root._formKind === "banner")    return 20
+            if (root._formKind === "centered")  return 24
+            if (root._formKind === "fullscreen")return 28
+            return root._expanded ? 18 : height / 2
+        }
+        // 圆态/收起条统一用指数 2（胶囊/正圆）；只有卡片、方牌才用 squircle 5。
+        superness: (root._miniCapsule || root._bootOrb || root._bootMorph || root._idle) ? 2 : 5
         // 底色：全屏档按 severity 换底（与 C++ paintBigForm 的 full 分支同口径 ——
         //   urgent 红 / inform 琥珀 / remind 绿，alpha 210/205 也是手绘版的值）。
         //   "双绘 parity" 铁律：改这里必须同步 island.cpp，否则 QML 挂掉退回手绘时
@@ -865,18 +872,19 @@ Item {
         // 圆角此前**没有缓动**（线性 380ms）—— 与带曲线的尺寸动画叠在一起时，
         // 圆角和尺寸各走各的，收起的最后一截会看到"角是直的、边还在动"的生硬感。
         Behavior on radius {
-            enabled: !root._bootOrb
+            // 2026-11-28：收缩/展开过程中半径必须**逐帧等于 height/2**，否则
+            // 240ms 的半径缓动会落在窗口后面，窄窗口配小圆角就成了"矩形"。
+            // 只有宽度 ≥320 的稳定态才需要六档圆角之间的平滑切换。
+            enabled: !root._bootOrb && !root._miniCapsule && width >= 320
             NumberAnimation {
                 duration: root._expanded ? root.th.durLong : 240
                 easing.type: root._expanded ? Easing.OutBack : Easing.OutCubic
                 easing.overshoot: root._expanded ? 1.15 : 1.0
             }
         }
-        // 圆 → 胶囊/完整条：只在这一段加宽度缓动；窗口本身不动，外部透明区不占视觉。
-        Behavior on width {
-            enabled: !root._bootOrb
-            NumberAnimation { duration: 420; easing.type: Easing.InOutCubic }
-        }
+        // 2026-11-28：删掉 420ms 的壳宽缓动。窗口宽度本身已由 C++ InOutCubic 300ms
+        // 逐帧驱动；这里再缓一次只会让壳比窗口慢，右/左露出没画到的空窗，看着像矩形。
+        // 宽度直接跟 parent.width，形状完全由"窗口宽高 + radius=height/2"决定。
         // ⚠️ 左右必须内缩到 radius 之外：细条是**直角**，铺满宽度时会在圆角段
         //    切出一条直线（观感是"角上贴了个方片"）。内缩后整条落在直边上。
         Rectangle {
@@ -907,6 +915,7 @@ Item {
         idle: root._idle
         bridgeRef: root.bridgeRef
         shellRadius: shell.radius
+        shellWidth: shell.width
         miniRequested: root.bridgeRef ? root.bridgeRef.minimized === true : false
         // 2026-10-31：菜单栏右铃角标用未读条数
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0

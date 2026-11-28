@@ -20,13 +20,19 @@ Item {
     readonly property var _slotsNow: face.slots.length > 0 ? face.slots : face._auto
     // 最小化胶囊态：几何由 C++ 收到 112×26，本件按自身宽度决定是否退紧凑（不动 island_bridge.h）。
     readonly property bool _mini: face.width < 200 || face.bootOrb || face.bootMorph
-    // 收起/展开不再在 200px 处硬切：内容随宽度淡出，中心点淡入，避免裁切和错位。
-    // miniRequested 在 C++ 一置位就立即淡内容，等窗口缩到 220px 时已经空了，不会看到半截文字。
+    // 文字只在壳宽接近完整条时才出现：460px 起步、200px 走完（完整条 680）。
+    // 这样圆 → 条的过程中先看到壳长到近乎完整，再看到文字淡入，不会出现
+    // "字先蹦出来、壳还没跟上"的裁切/错位。
     property bool miniRequested: false
-    readonly property real _contentOpacity: face.miniRequested ? 0 : Math.max(0, Math.min(1, (face.width - 220) / 160))
+    readonly property real _shapeWidth: face.shellWidth > 0 ? face.shellWidth : face.width
+    readonly property real _contentOpacity: face.miniRequested ? 0 : Math.max(0, Math.min(1, (face._shapeWidth - 460) / 200))
     // 启动首帧正圆；bridgeRef 供 BootAnim 等 C++ show 后的 bridge.sync()。
     property bool bootOrb: false; property bool bootMorph: false
     property var bridgeRef: null; property real shellRadius: 0
+    /** 壳的实际宽度（窗口几何由 C++ 逐帧驱动）。文字淡入必须跟**壳宽**走，
+     *  不能跟 face.width（窗口宽）走 —— 否则窗口已到 300px、壳还被旧 420ms
+     *  缓动拖在 80px，文字先出现却没有壳接着，就是"字跑得比圆快、字被切"。 */
+    property real shellWidth: 0
 
     // 1s 重取：秒针够准，又不至于让整条 Row 每秒重排两次。
     Timer {
