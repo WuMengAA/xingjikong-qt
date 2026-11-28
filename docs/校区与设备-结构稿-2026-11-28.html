@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>校区与设备 · 结构稿 2026-11-28</title>
+<style>
+:root{
+  --bg:#fff; --panel:#fafafa; --line:#c9c9c9; --line-2:#ababab;
+  --ink:#111; --sub:#5f6368; --mark:#d93025; --write:#1a73e8; --read:#8a8a8a;
+  --mono:Consolas,"Cascadia Mono",monospace;
+  --sans:"Microsoft YaHei UI","Microsoft YaHei",-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);padding:48px 32px 80px}
+.page{max-width:1200px;margin:0 auto}
+
+.head{border-bottom:1px solid var(--line-2);padding-bottom:18px;margin-bottom:32px}
+.head h1{font-size:26px;font-weight:600;margin:0 0 8px;letter-spacing:.5px}
+.head p{color:var(--sub);font-size:13px;margin:0}
+.meta{font:11px/1.8 var(--mono);color:var(--sub);margin-top:10px;letter-spacing:.4px}
+
+section{margin:40px 0}
+.sec-h{font:11px/1 var(--mono);color:var(--sub);letter-spacing:1.2px;margin-bottom:10px}
+h2{font-size:19px;font-weight:600;margin:0 0 6px}
+h2 .en{font:11px/1 var(--mono);color:var(--sub);font-weight:400;margin-left:8px}
+.lead{color:var(--sub);font-size:13px;margin:0 0 18px;max-width:820px}
+
+.frame{border:1px solid var(--line-2);border-radius:2px;background:#fff;margin:18px 0 6px}
+.frame-bar{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:var(--panel);padding:7px 12px;font:11px/1 var(--mono);color:var(--sub)}
+.frame-bar b{color:var(--ink);font-weight:600}
+.frame-bar .tag{border:1px solid var(--line-2);padding:2px 6px;border-radius:2px;color:var(--ink);background:#fff}
+.frame-body{padding:0}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 14px;background:#fff}
+.top .brand{font-size:13px;font-weight:600;letter-spacing:.5px}
+.top .ctx{font:11px/1 var(--mono);color:var(--sub);border:1px solid var(--line);padding:5px 8px;border-radius:2px}
+.acts{display:flex;gap:8px}
+.btn{border:1px solid var(--line-2);background:#fff;padding:6px 10px;font:12px/1 var(--sans);border-radius:2px;white-space:nowrap}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.dash{border-style:dashed;color:var(--sub)}
+
+/* shell */
+.shell{display:flex;min-height:520px}
+.side{width:252px;border-right:1px solid var(--line);background:var(--panel);padding:12px}
+.side .lbl{font:10px/1 var(--mono);color:var(--sub);letter-spacing:1px;margin:6px 0 10px}
+.side .item{padding:8px 10px;border:1px solid var(--line);border-radius:2px;margin-bottom:8px;background:#fff}
+.side .item.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.side .item .n{font-size:13px;font-weight:600}
+.side .item .d{font:10px/1.5 var(--mono);color:var(--sub)}
+.side .pool{margin-top:12px;border:1px dashed var(--line-2);padding:8px 10px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
+
+.main{flex:1;padding:16px}
+
+/* campus container */
+.cont{border:1px dashed var(--line-2);border-radius:2px;padding:12px;margin-bottom:14px;background:#fff}
+.cont-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.cont-h .t{font-size:15px;font-weight:600}
+.cont-h .code{font:10px/1 var(--mono);color:var(--sub);margin-left:8px}
+.cont-h .sum{font:10px/1.6 var(--mono);color:var(--sub);text-align:right}
+
+/* class container nested */
+.cls{border:1px solid var(--line);border-radius:2px;margin:10px 0;background:#fff}
+.cls-h{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px}
+.cls-h b{font-weight:600}
+.cls-h .meta{font:10px/1 var(--mono);color:var(--sub)}
+.dev{display:flex;align-items:center;gap:10px;padding:7px 10px;border-top:1px dashed var(--line);font-size:12px}
+.cls .dev:first-of-type{border-top:0}
+.dev .uid{font:11px/1 var(--mono)}
+.dev .st{font:10px/1 var(--mono);color:#188038}
+.dev .st.off{color:var(--sub)}
+.dev .sp{flex:1}
+.mini{border:1px solid var(--line);padding:3px 7px;font:10px/1 var(--sans);border-radius:2px;color:var(--ink);background:#fff}
+.mini.w{border-color:var(--write);color:var(--write)}
+.empty{color:var(--sub);font-size:12px;padding:10px;text-align:center;border:1px dashed var(--line);margin:8px 0}
+
+/* labels */
+.badge{display:inline-block;font:9px/1 var(--mono);letter-spacing:.6px;padding:2px 4px;border-radius:2px;vertical-align:2px}
+.badge.w{background:var(--write);color:#fff}
+.badge.r{background:#fff;color:var(--read);border:1px solid var(--line-2)}
+.badge.m{color:var(--mark);border:1px solid var(--mark)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:2px}
+.step{padding:12px;border-right:1px solid var(--line);font-size:12px}
+.step:last-child{border-right:0}
+.step .n{font:10px/1 var(--mono);color:var(--sub);margin-bottom:6px}
+.step .h{font-weight:600;margin-bottom:6px}
+.step .b{color:var(--sub);font-size:11.5px}
+.step.now{background:#f1f3f4}
+
+.rule{border:1px solid var(--line);background:var(--panel);padding:12px 14px;font-size:12.5px;margin-top:12px}
+.rule .k{font:10px/1 var(--mono);color:var(--sub);letter-spacing:.8px;display:block;margin-bottom:6px}
+.rule code{font:11px/1.7 var(--mono);background:#fff;border:1px solid var(--line);padding:1px 4px;border-radius:2px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600;font-size:11px}
+td .ok{color:#188038;font:11px/1 var(--mono)}
+td .no{color:var(--sub);font:11px/1 var(--mono)}
+td code{font:11px/1.6 var(--mono)}
+
+.note{font-size:11.5px;color:var(--sub);margin:6px 0 0}
+.note b{color:var(--ink)}
+
+/* tree */
+.tree{font:12px/1.9 var(--mono);padding:14px 16px;background:#fff}
+.tree .c{padding-left:0}
+.tree .g{padding-left:20px}
+.tree .l{padding-left:40px}
+.row{display:flex;align-items:center;gap:8px}
+.row .sp{flex:1}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="head">
+  <h1>校区与设备 · 结构稿</h1>
+  <p>只画容器、层级和动作，不做视觉、不做演示数据。目的是先把"谁能改什么、什么算绑定成功"定下来。</p>
+  <div class="meta">2026-11-28 &nbsp;|&nbsp; STATUS: DRAFT / 待裁决 &nbsp;|&nbsp; SCOPE: web 管理台 · 管理端 viewer · 云端契约</div>
+</div>
+
+<!-- ============ 1 web shell ============ -->
+<section>
+  <div class="sec-h">01 / WEB ADMIN</div>
+  <h2>Web 管理台：顶部一个动作区，主体是嵌套容器<span class="en">writeable</span></h2>
+  <p class="lead">新建、添加设备、编辑校区全部放在顶部工具区，不在页面里散落入口。校区是容器，班级是容器，设备是叶子——包含关系用嵌套画，不用缩进列表。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F1</b> web 管理台 / 已选校区 <span class="tag">1440×520</span> <span class="tag">READ + WRITE</span></div>
+    <div class="frame-body">
+      <div class="top">
+        <div class="brand">STELARITH · 管理台</div>
+        <div class="ctx">当前校区：咸阳校区 ▾</div>
+        <div class="acts">
+          <span class="btn dash">+ 新建校区</span>
+          <span class="btn">+ 添加设备</span>
+          <span class="btn">编辑校区</span>
+        </div>
+      </div>
+      <div class="shell">
+        <div class="side">
+          <div class="lbl">CAMPUS</div>
+          <div class="item sel"><div class="n">咸阳校区</div><div class="d">12 班 / 19 台 / 在线 1</div></div>
+          <div class="item"><div class="n">渭南校区</div><div class="d">3 班 / 4 台 / 在线 0</div></div>
+          <div class="item" style="border-style:dashed;color:var(--sub)"><div class="n">+ 新建校区</div><div class="d">空态时这里是唯一入口</div></div>
+          <div class="pool"><span>未归属设备</span><span>3 →</span></div>
+          <div class="lbl" style="margin-top:18px">ACCOUNT</div>
+          <div class="item"><div class="n">李老师</div><div class="d">校区管理员 · 咸阳校区</div></div>
+        </div>
+
+        <div class="main">
+          <div class="cont">
+            <div class="cont-h">
+              <div><span class="t">咸阳校区</span><span class="code">CAMPUS_XLZX</span></div>
+              <div class="sum">负责人 李老师 · 19 台 · 上限 40<br>最近变更 11-27 15:48</div>
+            </div>
+
+            <div class="cls">
+              <div class="cls-h"><b>2028 级 08 班</b><span class="meta">班主任 李老师 · 2 台</span></div>
+              <div class="dev"><span class="uid">class_xlzx_2028_08</span><span class="st">● ONLINE</span><span class="sp"></span><span class="mini">编辑</span><span class="mini w">移交</span></div>
+              <div class="dev"><span class="uid">class_xlzx_2028_08_b</span><span class="st off">○ OFFLINE</span><span class="sp"></span><span class="mini">编辑</span><span class="mini w">移交</span></div>
+            </div>
+
+            <div class="cls">
+              <div class="cls-h"><b>2028 级 07 班</b><span class="meta">班主任 王老师 · 3 台</span></div>
+              <div class="dev"><span class="uid">class_xlzx_2028_07</span><span class="st off">○ OFFLINE</span><span class="sp"></span><span class="mini">编辑</span><span class="mini w">移交</span></div>
+              <div class="dev"><span class="uid">class_xlzx_2028_07_b</span><span class="st off">○ OFFLINE</span><span class="sp"></span><span class="mini">编辑</span><span class="mini w">移交</span></div>
+              <div class="dev"><span class="uid">class_xlzx_2028_07_c</span><span class="st off">○ OFFLINE</span><span class="sp"></span><span class="mini">编辑</span><span class="mini w">移交</span></div>
+            </div>
+
+            <div class="cls" style="border-style:dashed">
+              <div class="cls-h" style="background:#fff"><b style="color:var(--sub)">+ 新建班级</b><span class="meta">班级必须先于设备存在</span></div>
+            </div>
+
+            <div class="empty">未归属 3 台（u1 / u1b / u1c）——点顶部「+ 添加设备」或从这里分配进班级</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>要点：</b>设备行上只有「编辑 / 移交」两个动作，绑定不在这里做——绑定是"设备从无归属进入某个班级"，只能在设备详情或未归属池发起。</p>
+</section>
+
+<!-- ============ 2 空态 -> 新建 ============ -->
+<section>
+  <div class="sec-h">02 / FIRST RUN</div>
+  <h2>注册后的第一条路径：空 → 新建校区 → 添加设备</h2>
+  <p class="lead">管理员注册完成后没有任何校区，页面只有一个动作。不允许出现演示数据、示例班级、"试试看"。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F2</b> 首次进入 / 四步 <span class="tag">1440×360</span></div>
+    <div class="frame-body">
+      <div class="steps">
+        <div class="step now">
+          <div class="n">STEP 1</div>
+          <div class="h">空态</div>
+          <div class="b">主区一句说明 + 一个按钮：<br>「还没有校区」<br>[+ 新建校区]</div>
+        </div>
+        <div class="step">
+          <div class="n">STEP 2</div>
+          <div class="h">新建校区</div>
+          <div class="b">表单 4 项：名称 / 简称（生成 CAMPUS_ 代码）/ 地址 / 负责人<br>提交即建，可后改</div>
+        </div>
+        <div class="step">
+          <div class="n">STEP 3</div>
+          <div class="h">建第一个班级</div>
+          <div class="b">年级 + 班号 + 班主任<br>班级是设备唯一的落点</div>
+        </div>
+        <div class="step">
+          <div class="n">STEP 4</div>
+          <div class="h">添加设备</div>
+          <div class="b">输入 uid（必须已在云端注册）<br>选择班级 → 绑定</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>约束：</b>没有校区就不能添加设备；没有班级就不能绑定设备。顺序在服务端强制，不靠界面引导。</p>
+</section>
+
+<!-- ============ 3 bind flow ============ -->
+<section>
+  <div class="sec-h">03 / BIND</div>
+  <h2>绑定：不是改字段，是一次服务端事务<span class="en">device.bind</span></h2>
+  <p class="lead">绑定的本质是把一台已在云端注册的设备，从"无归属"变为"属于某班"。界面只负责收集两个输入（设备、班级），判断全部在服务端。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F3</b> 绑定流程 / 服务端校验 <span class="tag">1440×420</span> <span class="tag">WRITE</span></div>
+    <div class="frame-body">
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div class="h">选设备</div><div class="b">输入 uid 或从未归属池选择</div></div>
+        <div class="step"><div class="n">2</div><div class="h">选班级</div><div class="b">只列本校区的班级；跨校区需走调拨</div></div>
+        <div class="step now"><div class="n">3</div><div class="h">服务端校验</div><div class="b">五项，任一失败即拒绝并给原因码</div></div>
+        <div class="step"><div class="n">4</div><div class="h">写入 + 审计</div><div class="b">assignment 新增一行；audit device.bind</div></div>
+      </div>
+
+      <div class="rule">
+        <span class="k">SERVER-SIDE CHECKS（缺一不可）</span>
+        ① 设备存在于 device-ledger（uid 精确匹配，大小写敏感）<br>
+        ② 设备当前归属为空（重复绑定 → <code>409 ALREADY_BOUND</code>）<br>
+        ③ 班级存在且 <code>class.campus_id</code> 与操作者校区一致<br>
+        ④ 操作者角色 ≥ 校区管理员（班主任只能读）<br>
+        ⑤ 设备处于可绑定状态（退役中/调拨中 → <code>409 LOCKED</code>）
+      </div>
+
+      <div class="rule">
+        <span class="k">NOT A CHECK</span>
+        在线状态<b>不阻断</b>绑定。绑定是归属关系，不是连接；离线设备可以绑定，上线后自动纳入该班。
+      </div>
+
+      <div class="rule">
+        <span class="k">WRITE EFFECT</span>
+        <code>POST /api/admin/device/bind { uid, class_id }</code> → 200 { assignment_id, effective_at }<br>
+        事务内同时写：assignment(from=null, to=class_id, actor, reason=initial_bind) + audit(device.bind)
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 viewer readonly ============ -->
+<section>
+  <div class="sec-h">04 / VIEWER</div>
+  <h2>管理端：只读 + 一个写例外<span class="en">read-only, one write</span></h2>
+  <p class="lead">查看校区、班级、设备。所有编辑入口不出现；绑定是唯一允许的写操作，按钮必须带二次确认和写入标识。</p>
+
+  <div class="frame">
+    <div class="frame-bar"><b>F4</b> 管理端 viewer / 只读 <span class="tag">1440×480</span> <span class="tag">READ</span></div>
+    <div class="frame-body">
+      <div class="top">
+        <div class="brand">STELARITH · 管理端 <span class="badge r">READ ONLY</span></div>
+        <div class="ctx">校区 咸阳 ▾</div>
+        <div class="ctx">班级 全部 ▾</div>
+        <div class="acts" style="font:10px/1 var(--mono);color:var(--sub)">最后同步 15:52:31</div>
+      </div>
+
+      <div class="tree">
+        <div class="c row"><b>咸阳校区</b><span class="badge r">CAMPUS</span><span style="color:var(--sub)">12 班 / 19 台 / 在线 1</span></div>
+        <div class="g">
+          <div class="row"><b>2028 级 08 班</b><span class="badge r">CLASS</span><span style="color:var(--sub)">2 台</span></div>
+          <div class="l">
+            <div class="row"><span class="uid">class_xlzx_2028_08</span><span class="st">● ONLINE</span><span style="color:var(--sub);font-size:10px">心跳 12s</span><span class="sp"></span><span class="mini w">绑定 <span class="badge w">WRITE</span></span></div>
+            <div class="row"><span class="uid">class_xlzx_2028_08_b</span><span class="st off">○ OFFLINE</span><span style="color:var(--sub);font-size:10px">最后 11-27 14:02</span><span class="sp"></span><span class="mini w">绑定 <span class="badge w">WRITE</span></span></div>
+          </div>
+          <div class="row" style="margin-top:6px"><b>2028 级 07 班</b><span class="badge r">CLASS</span><span style="color:var(--sub)">3 台</span></div>
+          <div class="l">
+            <div class="row"><span class="uid">class_xlzx_2028_07</span><span class="st off">○ OFFLINE</span><span class="sp"></span></div>
+            <div class="row"><span class="uid">class_xlzx_2028_07_b</span><span class="st off">○ OFFLINE</span><span class="sp"></span></div>
+            <div class="row"><span class="uid">class_xlzx_2028_07_c</span><span class="st off">○ OFFLINE</span><span class="sp"></span></div>
+          </div>
+        </div>
+        <div class="g" style="margin-top:8px">
+          <div class="row" style="color:var(--sub)"><b>未归属</b><span class="badge m">3 台</span><span style="font-size:10px">u1 / u1b / u1c</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>矛盾待裁决：</b>你说"管理端只读、不能修改"，又说"可以在管理端绑定设备"。本稿按后者处理：默认全只读，绑定挂 <code>WRITE</code> 标识 + 二次确认。若你要求完全只读，绑定从管理端移除，只在 Web 管理台做。</p>
+</section>
+
+<!-- ============ 5 matrix ============ -->
+<section>
+  <div class="sec-h">05 / CONTRACT</div>
+  <h2>动作矩阵：谁写、写什么、落到哪</h2>
+
+  <table>
+    <tr><th style="width:130px">动作</th><th style="width:110px">Web 管理台</th><th style="width:130px">管理端 viewer</th><th>服务端</th><th style="width:130px">审计 action</th></tr>
+    <tr><td>新建校区</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>POST /api/admin/campus</code></td><td><code>campus.create</code></td></tr>
+    <tr><td>编辑校区</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>PATCH /api/admin/campus/:id</code></td><td><code>campus.update</code></td></tr>
+    <tr><td>新建班级</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>POST /api/admin/class</code></td><td><code>class.create</code></td></tr>
+    <tr><td>添加设备</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>POST /api/admin/device</code>（uid 必须已注册）</td><td><code>device.provision</code></td></tr>
+    <tr><td>绑定</td><td><span class="ok">WRITE</span></td><td><span class="ok">WRITE</span> 唯一例外</td><td><code>POST /api/admin/device/bind</code></td><td><code>device.bind</code></td></tr>
+    <tr><td>编辑设备信息</td><td><span class="ok">WRITE</span></td><td><span class="no">—</span></td><td><code>PATCH /api/admin/device/:id</code></td><td><code>device.update</code></td></tr>
+    <tr><td>查看</td><td><span class="ok">READ</span></td><td><span class="ok">READ</span></td><td><code>GET /api/admin/*</code></td><td>—</td></tr>
+  </table>
+
+  <div class="rule" style="margin-top:16px">
+    <span class="k">层级 = 包含，不是缩进</span>
+    数据：<code>campus 1—n class 1—n device</code>，设备表只存 <code>class_id</code> 快照，历史在 <code>assignment</code>。<br>
+    界面：班级框<b>套在</b>校区框内，设备行<b>在</b>班级框内。列表缩进只是排版，嵌套才表达归属——两者不能混用。
+  </div>
+
+  <div class="rule">
+    <span class="k">OPEN / 需你定</span>
+    ① 管理端绑定是否保留（见 F4 下方）。<br>
+    ② 校区"编辑"范围：只改名称/地址/负责人，还是含容量上限、简称代码。<br>
+    ③ 设备"编辑信息"字段清单：型号、序列号、教室位置、备注，是否含 IP/端口。
+  </div>
+</section>
+
+</div>
+</body>
+</html>
