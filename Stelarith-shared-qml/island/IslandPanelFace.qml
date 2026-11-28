@@ -30,9 +30,19 @@ Item {
                                   || host.face === "timetable"
                                   || host.face === "countdown"
 
+    // 2026-11-28：切面不再硬切 —— 淡入 + 轻微上浮，日期/课表/倒计时都有"翻页"感。
+    ParallelAnimation {
+        id: enter
+        NumberAnimation { target: loader; property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.OutCubic }
+        NumberAnimation { target: loader; property: "scale"; from: 0.98; to: 1; duration: 220; easing.type: Easing.OutCubic }
+    }
+    onFaceChanged: if (host.face !== "") enter.restart()
+
     Loader {
         id: loader
+        objectName: "panelFaceLoader"
         anchors.fill: parent
+        transformOrigin: Item.Center
         // 三选一：用 sourceComponent 而不是 source URL —— 同目录组件不需要额外
         // 解析路径，且组件实例化时才创建（切面即销毁上一面，状态天然干净）。
         sourceComponent: host.face === "date"      ? dateFace

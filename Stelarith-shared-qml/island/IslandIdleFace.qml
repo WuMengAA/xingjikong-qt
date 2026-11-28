@@ -124,36 +124,11 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
 
-        Item {
-            width: 16; height: 16
+        IslandBellButton {
             anchors.verticalCenter: parent.verticalCenter
-
-            SvgIcon {
-                anchors.centerIn: parent
-                name: "bell"
-                tint: face.th ? face.th.sub : "#C8C8C8"
-                px: 16
-            }
-            TapHandler { onTapped: face.historyTapped() }  // m08955：铃铛=历史，不占整条点击
-
-            Rectangle {
-                visible: face.unread > 0
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.topMargin: -6
-                anchors.rightMargin: -6
-                width: Math.max(14, badgeTxt.implicitWidth + 6)
-                height: 14; radius: 7
-                color: "#E24B4A"
-                Text {
-                    id: badgeTxt
-                    anchors.centerIn: parent
-                    text: face.unread > 99 ? "99+" : String(face.unread)
-                    color: "#FFFFFF"
-                    font.pixelSize: 9
-                    font.weight: Font.Medium
-                }
-            }
+            th: face.th
+            unread: face.unread
+            onTapped: face.historyTapped()
         }
 
         // 2026-11-11：箭头朝上（chevron-right -90°）；重复的 monitor 入口已删。

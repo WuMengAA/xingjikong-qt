@@ -18,16 +18,23 @@ Item {
     readonly property string timeText: _t
     property string _t: ""
 
+    SequentialAnimation {
+        id: tickAnim
+        NumberAnimation { target: timeLabel; property: "opacity"; from: 0.4; to: 1; duration: 180; easing.type: Easing.OutCubic }
+    }
+
     implicitWidth: Math.max(timeLabel.implicitWidth, statusLabel.implicitWidth)
     implicitHeight: timeLabel.implicitHeight
                     + (status !== "" ? statusLabel.implicitHeight : 0)
 
     Text {
         id: timeLabel
+        objectName: "clockTimeText"
         anchors.right: parent.right
         anchors.verticalCenter: status === "" ? parent.verticalCenter : undefined
         anchors.top: status === "" ? undefined : parent.top
         text: clock._t
+        onTextChanged: if (timeLabel.text !== "") tickAnim.restart()
         color: clock.theme ? clock.theme.fg : "#FAFAFA"
         font.pixelSize: clock.timePx
         font.weight: clock.bold ? Font.Bold : Font.Medium

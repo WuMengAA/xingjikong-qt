@@ -82,6 +82,7 @@ Item {
         // 铃铛摇摆：与收起态 IslandNoticeIntro 同一节奏（-12 → 10 → -8 → 0）
         SequentialAnimation {
             id: bellSwing
+            loops: 2
             NumberAnimation { target: bellIcon; property: "rotation"; from: 0; to: -12; duration: 80; easing.type: Easing.InOutSine }
             NumberAnimation { target: bellIcon; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
             NumberAnimation { target: bellIcon; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }

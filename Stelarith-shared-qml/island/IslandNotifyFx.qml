@@ -86,9 +86,9 @@ Item {
         ParallelAnimation {
             NumberAnimation { target: beam; property: "y"; from: -4; to: 0; duration: fx.dXShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
             NumberAnimation { target: beam; property: "opacity"; from: 0; to: 0.9; duration: fx.dXShort }
-            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.10; duration: fx.dXShort }
+            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.26; duration: fx.dXShort }
         }
-        PauseAnimation { duration: fx.dInstant }
+        PauseAnimation { duration: 220 }
         ParallelAnimation {
             NumberAnimation { target: beam; property: "opacity"; to: 0; duration: fx.dShort }
             NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dShort }
@@ -101,7 +101,7 @@ Item {
         id: aInform
         SequentialAnimation {
             loops: 2
-            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.24; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
+            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.36; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
             NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
         }
         ScriptAction { script: fx.finish() }
@@ -113,7 +113,7 @@ Item {
         ParallelAnimation {
             SequentialAnimation {
                 loops: 3
-                NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.34; duration: fx.dInstant }
+                NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.46; duration: fx.dInstant }
                 NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dInstant }
             }
             SequentialAnimation {

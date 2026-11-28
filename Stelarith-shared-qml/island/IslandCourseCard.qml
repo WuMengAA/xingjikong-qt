@@ -4,8 +4,7 @@ pragma ComponentBehavior: Bound
 // 第十三批：课程/时段/进度条收进一个 Grid+Repeater+delegate；当前节展开+进度条+剩N分。
 // 官方 basic.html：正在上的课程展开显示进度条+倒计时。包装层只接线（IslandRoot.qml:2874 不动）。
 // §10.9：startMs/endMs/nowMs/progress/剩余/break* 全由 C++ 算好（IslandCourseProgress.h），本文件只 tick 走字+画 0..1 宽度。
-Item {
-    id: card
+Item {    id: card
     property var th: null
     property var info: ({})
     property string mode: "list"        // "list" 纵向 | "strip" 横向简称条
@@ -161,6 +160,7 @@ Item {
                             anchors.bottom: parent.bottom
                             width: parent.width * p; radius: 1.5; color: card.cAcc
                             visible: p > 0
+                            Behavior on width { NumberAnimation { duration: 850; easing.type: Easing.Linear } }
                         }
                     }
                     Text { visible: isActive && !isStrip

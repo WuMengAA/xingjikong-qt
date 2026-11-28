@@ -26,6 +26,7 @@ ParallelAnimation {
     }
 
     SequentialAnimation {
+        loops: 2
         NumberAnimation { target: intro.bell; property: "rotation"; from: 0; to: -12; duration: 80; easing.type: Easing.InOutSine }
         NumberAnimation { target: intro.bell; property: "rotation"; from: -12; to: 10; duration: 100; easing.type: Easing.InOutSine }
         NumberAnimation { target: intro.bell; property: "rotation"; from: 10; to: -8; duration: 100; easing.type: Easing.InOutSine }
