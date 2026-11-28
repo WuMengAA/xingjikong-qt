@@ -174,22 +174,10 @@ Item {
         // 新通知到达 → 播 C++ 算好的动效（2026-11-18 m07266 收敛）。
         // fxKind 由 notifystyle::fxKindOf 单点裁决（含全局管控开关），here 只读照播；
         // kind=none 时动效层直接返回，实现"通知呈现方式可管控"。
-        if (root._noticeTime !== "")
-            root.maybePlayNoticeMask()
         if (bridgeRef && root._noticeTime !== "" && root._formKind !== "centered")
             notifyFx.play(root._fxKind, root._severity)
     }
 
-    // 同分钟连发两条时 _noticeTime 不变，只靠它不会重播；把标题/正文/等级一起做键。
-    property string _maskKey: ""
-    function maybePlayNoticeMask() {
-        if (root._noticeTime === "" || root._title === "") { root._maskKey = ""; return }
-        var k = root._noticeTime + "|" + root._title + "|" + root._desc + "|" + root._severity
-        if (k === root._maskKey) return
-        root._maskKey = k
-        cardFace._revealed = false
-        introMask.play(root._icon)
-    }
     // 媒体占据岛面时标题行被播放条挤用，且"媒体不是通知" ⇒ 不显示通知时间。
     readonly property bool   _showNoticeTime: root._noticeTime !== ""
                                                && !root._mediaPresenting
@@ -1074,8 +1062,13 @@ Item {
         anchors.fill: parent
         th: root.th
         z: 200
+        icon: (root._icon && root._icon.length > 0) ? root._icon : "bell"
+        noticeKey: root._noticeTime !== ""
+                   ? (root._noticeTime + "|" + root._title + "|" + root._desc + "|" + root._severity)
+                   : ""
         targetX: cardFace.bellCenterX
         targetY: cardFace.bellCenterY
+        onStarted: cardFace._revealed = false
         onFinished: cardFace._revealed = true
     }
 
@@ -2882,13 +2875,6 @@ Item {
         showActions: root._showActionsNow && !root._bigForm
         actions: root._actions
         bridgeRef: root.bridgeRef
-    }
-
-    // 同分钟第二条 / 点过历史后，_noticeTime 可能不变；桥的 changed 再把内容键过一遍。
-    Connections {
-        target: root.bridgeRef
-        ignoreUnknownSignals: true
-        function onChanged() { root.maybePlayNoticeMask() }
     }
 
 }

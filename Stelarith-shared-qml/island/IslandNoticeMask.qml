@@ -13,17 +13,44 @@ Item {
     property bool playing: false
     property real targetX: -1   // 正片铃铛中心（root 坐标）；-1 = 不接力
     property real targetY: -1
+    readonly property int _dInstant: th ? th.durInstant : 90
+    readonly property int _dXShort: th ? th.durXShort : 120
+    readonly property int _dShort:  th ? th.durShort : 160
+    readonly property int _dMid:    th ? th.durMid : 200
+    readonly property int _dXLong:  th ? th.durXLong : 600
+    // 接力起飞：x/y 不直接做 NumberAnimation（运行动态改 to 在 Qt 里会判成 already-finished），
+    // 改成动画一个 0→1 进度，bell 的 x/y 绑定插值。
+    property bool _handoff: false
+    property real _flyT: 0
+    property real _startX: 0
+    property real _startY: 0
+    property real _endX: 0
+    property real _endY: 0
+    // 内容键：同分钟第二条 / 点过历史后 noticeTime 不变，靠 title|desc|severity 区分。
+    property string noticeKey: ""
+    property string _playedKey: ""
     signal finished()
+    signal started()
 
     visible: playing || wash.opacity > 0.001
 
+    onNoticeKeyChanged: {
+        if (noticeKey === "") { _playedKey = ""; return }
+        if (noticeKey === _playedKey || playing) return
+        _playedKey = noticeKey
+        Qt.callLater(rootMask.play)   // 等 icon/target 绑定落定再起播
+    }
+
     function play(name) {
-        icon = (name && name.length > 0) ? name : "bell"
+        if (name !== undefined && name !== null && String(name).length > 0) icon = name
         wash.opacity = 0
         bell.opacity = 0
         bell.scale = 0.72
         bell.rotation = 0
+        _handoff = false
+        _flyT = 0
         playing = true
+        started()
         seq.restart()
     }
 
@@ -43,6 +70,10 @@ Item {
         name: rootMask.icon
         tint: rootMask.th ? (rootMask.th.light ? "#1A1A1A" : "#FAFAFA") : "#FAFAFA"
         px: 40
+        x: rootMask._handoff ? (rootMask._startX + (rootMask._endX - rootMask._startX) * rootMask._flyT)
+                             : (rootMask.width - width) / 2
+        y: rootMask._handoff ? (rootMask._startY + (rootMask._endY - rootMask._startY) * rootMask._flyT)
+                             : (rootMask.height - height) / 2
         opacity: 0
         scale: 0.72
         transformOrigin: Item.Center
@@ -50,22 +81,29 @@ Item {
 
     SequentialAnimation {
         id: seq
-        NumberAnimation { target: wash; property: "opacity"; from: 0; to: 1; duration: 60; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 120 }
-        ScriptAction { script: { bell.x = (rootMask.width - bell.width) / 2; bell.y = (rootMask.height - bell.height) / 2 } }
+        NumberAnimation { target: wash; property: "opacity"; from: 0; to: 1; duration: rootMask._dInstant; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: rootMask._dXShort }
         ParallelAnimation {
-            NumberAnimation { target: bell; property: "opacity"; from: 0; to: 1; duration: 140; easing.type: Easing.OutCubic }
-            NumberAnimation { target: bell; property: "scale"; from: 0.72; to: 1; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { target: bell; property: "opacity"; from: 0; to: 1; duration: rootMask._dShort; easing.type: Easing.OutCubic }
+            NumberAnimation { target: bell; property: "scale"; from: 0.72; to: 1; duration: rootMask._dShort; easing.type: Easing.OutCubic }
         }
         ScriptAction { script: swing.restart() }
-        PauseAnimation { duration: 600 }
+        PauseAnimation { duration: rootMask._dXLong }
+        // 起飞前记当前位置与正片铃铛落点；只动画 0→1 进度，bell.x/y 由绑定插值。
+        ScriptAction { script: {
+            rootMask._startX = bell.x
+            rootMask._startY = bell.y
+            rootMask._endX = (rootMask.targetX > 0) ? rootMask.targetX - bell.width / 2 : bell.x
+            rootMask._endY = (rootMask.targetY > 0) ? rootMask.targetY - bell.height / 2 : bell.y
+            rootMask._flyT = 0
+            rootMask._handoff = true
+        } }
         ParallelAnimation {
-            NumberAnimation { target: bell; property: "x"; to: (rootMask.targetX > 0) ? rootMask.targetX - bell.width / 2 : bell.x; duration: 220; easing.type: Easing.InOutCubic }
-            NumberAnimation { target: bell; property: "y"; to: (rootMask.targetY > 0) ? rootMask.targetY - bell.height / 2 : bell.y; duration: 220; easing.type: Easing.InOutCubic }
-            NumberAnimation { target: bell; property: "scale"; to: 0.85; duration: 220; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: rootMask; property: "_flyT"; from: 0; to: 1; duration: rootMask._dMid; easing.type: Easing.InOutCubic }
+            NumberAnimation { target: bell; property: "scale"; from: 1; to: 0.85; duration: rootMask._dMid; easing.type: Easing.InOutCubic }
         }
-        NumberAnimation { target: wash; property: "opacity"; to: 0; duration: 180; easing.type: Easing.InCubic }
-        ScriptAction { script: { rootMask.playing = false; rootMask.finished() } }
+        NumberAnimation { target: wash; property: "opacity"; to: 0; duration: rootMask._dMid; easing.type: Easing.InCubic }
+        ScriptAction { script: { rootMask.playing = false; rootMask._handoff = false; rootMask.finished() } }
     }
 
     SequentialAnimation {
