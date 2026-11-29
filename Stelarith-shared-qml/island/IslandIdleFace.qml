@@ -107,8 +107,12 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             th: face.th
             raw: face.className && face.className.length > 0 ? face.className : (typeof panelSource !== "undefined" && panelSource && panelSource.className ? panelSource.className() : "")
-            onTapped: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettingsTab)
-                          panelSource.openSettingsTab("about")
+            // 2026-11-29（用户点单）：点标签跳「接入与绑定」页，不再跳设置「关于与诊断」。
+            // 旧行为保留为兜底：openBindPage 不存在时（老壳）仍走 openSettingsTab("about")。
+            onTapped: if (typeof panelSource !== "undefined" && panelSource) {
+                          if (panelSource.openBindPage) panelSource.openBindPage()
+                          else if (panelSource.openSettingsTab) panelSource.openSettingsTab("about")
+                      }
         }
     }
 
