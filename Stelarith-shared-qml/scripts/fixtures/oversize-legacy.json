@@ -1,461 +1,478 @@
 {
-  "updated": "2026-11-06",
-  "note": "历史超限台账：白名单内未变胖=允许；再长 1 行=判红；拆完一项就删一项。plan 前缀 P1/P2/P3 是拆分优先级。增量归属写进 plan（哪一批 +多少行、是否已提交），回写不等于批准变胖——P 级计划仍然有效。 | 2026-10-24 注册 ClassMemberPane（班级工作台方案B 成员管理 tab，两段结构，待拆为人员/设备两子件） | 2026-10-28 回写（模块一~三批次）：班级中心控制器/QML 与两侧设置页首次登记；同时把 island.cpp/island.h/PlaybackMiniWindow 的**并行线**增量据实回写（不代其提交）。",
+  "updated": "2026-11-25",
+  "note": "2026-11-25 重建：只保留当前真实超限项与一行动作，不再把提交历史写进 plan。基线用于止涨，不代表批准继续变胖；拆完一项删一项。完整旧史见 ai-docs/archive/oversize-history-2026-11-25.json。",
   "files": {
-    "Stelarith-control-qt/src/main.cpp": {
-      "lines": 8059,
-      "limit": 600,
-      "qInvokable": 0,
-      "topLevel": 170,
-      "plan": "[P1] 四刀已完成 8142→7525：①ffmpeg纯函数层 ②录制/播放控制 ③相机六件套分支 ④媒体会话分支+AgentSettings+时段判定，且 6 个媒体状态已收归 MediaSession（extern 从 11 行降到 3 行存储域的）；第 5 刀候选：媒体库四件套(media_list/media_delete) / 存储域 g_shotDir+g_mediaDir / OTA 域。台账：7525（四刀完成）→ 7559（+10 为 10-22 前存量未回写，+24 为 #459 缩略图上报接线）→ 7620（e48288e 带宽帽/Tight 落地 +61，10-24 凌晨已提交未回写）→ 7647（#479 class-bound 接收分支 +27，2026-10-24 在途未提交） | 2026-10-25 回写 7647→7681：#479 class-bound +27 与 #480 BlackboardCard 接线 +23（均 10-24/25 已提交），+11 属并行线存量 | 2026-10-25 回写 7681→7718：+29 渲染诊断埋点（651311b，Win7 黑底排查：sceneGraphBackend/env/OS/DWM 四行 qInfo），另 +8 属并行线存量未回写 | 2026-10-25 回写 7718→7836：**本批只提交 +66**（设备用途链路：g_deviceRole + 持久化 saveDeviceRole/loadDeviceRole + register 上报 role + 回执权威覆盖 + 缩略图门加用途判定 + 向导 setInitialRole/roleChosen 接线 + agentUiFill 快照）；**另 +52 属并行线 13:13 写入的 Win7 渲染兜底块（未提交、非本批，按纪律不替其提交）** —— 若该块被回退，请把本值回写为 7784 | 2026-10-25 回写 7836→7837：+1 为本批删除 XJK 接入码路径（仅 6 位票走 /api/device/activate，旧 XJK 分支与站点代兑换注释移除） | 2026-10-25 回写 7837→7838（+1，顶层定义仍 204）：+1 属**并行线在途**改动（非本批），此处只据实回写台账使门禁可读，不代其提交代码 | 2026-10-26 回写 7838→7873（+35，顶层定义 204→206）：+35 为上轮密码批次（6cbc800，vnc_access 本地持久化 +36/−1）未回写存量；本轮 P0 kind=island 归一净 0 行。据实回写使门禁可读 | 2026-10-26 回写 7873→8158（+285）：产品笔记 P1 闹钟域（struct AlarmTask + load/save/arm/fire/reschedule + schedule_alarm/list_alarms/cancel_alarm 三指令 + 启动接线）。独立函数块，候选第 5 刀整体拆出。 | 2026-10-26 回写 8158→8419（+261）：产品笔记 P3 软件管理域（SoftPolicy + soft-manage.json 持久化 + 冻结/解冻 NtSuspend/Resume + 去网 netsh 防火墙规则 + 黑名单守护 softGuardTick + 6 条指令 + process_list 白名单过滤/黑名单标记）。独立函数块，候选第 5 刀拆出。 | 2026-10-27 回写（第五刀：闹钟域 187 行拆出到 alarm_domain 模块，TTS 用 init 回调注入） | 2026-10-27 回写（+89）：F 收尾 —— 定时通知三条指令（schedule_notify / list_notifies / cancel_notify）+ 启动注入 NotifyDomain::init 回调。域实现已外置到 src/notify_domain.{h,cpp}（268 行），未占主文件；后续可继续把指令分支整段搬进域内。 | 2026-10-27 回写（+75）：G3 时间同步 —— include + TimesyncDomain init/setOnChanged/start 接线 + s_schedClock 静态指针（偏移变更时重设课表校正量）+ time_sync/time_offset/time_status 三条指令。域实现外置到 src/timesync_domain.{h,cpp}（70/293 行），未占主文件 | 2026-10-27 回写 8399→8442（+43）：G4/G5/G6 组件面板 —— include panel_domain.h + 课表时钟处 PanelDomain::init(clock) 注入 + island_panel / island_panel_close 两条指令（回执带 panel 数据，端到端可断言） | 2026-10-27 回写 8442→8550（+108）：I 批 PPT 放映 —— include ppt_domain.h + 启动处 PptDomain::init(ppt.json) + 五条指令分支（ppt_status / ppt_next / ppt_prev / ppt_goto / ppt_app，共用 fillState 状态快照；口径：没开 PPT 或没在放映一律如实 failed 但 data 带完整状态）。域实现外置到 src/ppt_domain.{h,cpp}（75/592 行），未占主文件 | 2026-10-27 回写（+63）：H 批 —— annotate_* 前缀分支（start/stop/status/pen/highlighter/eraser/tool/color/width/undo/redo/clear/page/board），一条前缀收全部子指令，避免 N 段 if。域实现在 src/annotate_domain.{h,cpp}。 | 2026-10-27 回写 8613→8615（+2）：只在批注分支上方补两行注释（本地热键 ESC/Ctrl+Z/Ctrl+Y/Ctrl+Shift+Z/Ctrl+E 走低层键盘钩子，老师不必等管理端）。无新增顶层定义（仍 206）。 | 2026-10-27 回写 8615→8624（+9）：H2 白板多页 —— annotate_page_add/page_next/page_prev 三条子分支（6 行）+ 分支注释 3 行。域侧通过拆分把 annotate_domain.cpp 压回 359 行（墨迹/页模型移入 src/annotate_canvas.cpp 314 行），未占用主文件。 | 2026-10-27 回写 8624→8634（+10）：批注回执补结构化字段（active/board/tool/strokes/page/pageIndex/pageCount），管理端面板只读字段不解析 status 字符串。 | 2026-10-27 回写 8634→8646（+12）：I3 批注跟 PPT 翻页 —— 启动处注入页码取数函数（AnnotateDomain::init 回调，8 行含注释）+ annotate_follow 子分支（3 行）+ 未知子指令提示补 follow。 | 2026-10-27 回写 8646→8648（+2）：回执再补 color/width 两项（管理端要显示当前笔色笔粗，否则只能本地猜）。 | 2026-10-27 回写 8648→8659（+11）：批注 rc.4 —— 批注开始时注入「自动放映 PPT」（AnnotateDomain::setAutoShowFn，只对已在运行的演示软件生效）；另加 colorHex/penWidth 两个 Q_PROPERTY 给底部工具条。 | 2026-10-27 回写 8659→8669（+10）：C 批 e2b340d（岛设置/黑名单接线：notifyVolume 进 EdgeTTS + 黑名单拦截 + settingsAction 分支 +12/−2，净 +10），已提交 | 2026-10-28 回写 8669→8790（+121）：本批 —— ①Phase3 自动化引擎接线（include + g_automationEngine + kActionNames 追加 5 个 automation_* + executeAction 五个接收分支 + setQmlObjectProperty(automationObj) + actionRequested→executeAction 转发）；②模块三 被控端设置页：openConfigDirRequested 接线（+4）。拆分候选：automation_* 五分支可整段搬进 automation_engine 域（与 alarm/notify/timesync 同款做法） | 2026-10-28 回写 8790→8972（+182）：模块三通用六项接线 —— include settings_domain.h（+1）、SettingsDomain::init 起动处（+9）、agentUiFill 补通用分类展示值（+52，含 TimesyncDomain::status 翻译）、agentUiWire 新增 8 条动作接线（+118：url 保存并重连/立即对时/偏移步进/归零/存储统计/备份/清理日志/重置设置）、switchChanged 两条新开关（+11）、插件加载处加安全模式跳过 loadEnabled（+9）。拆分候选：这 8 条接线可整体搬进 settings_wire.cpp（与 media/ppt 同款下沉） | 2026-10-30 回写 8982→9026（+44）：**非本批**（本批未改 main.cpp，git status 干净）—— 为已提交的别线增量未回写，据实回写使门禁可读，不代其提交。 | 2026-10-30 #5 自习模式迁出（commit 待填）：main 9026→8792（-52）；sendEvent 与 5 个自习全局 g_study*（ThreshDb/StreakNeed/RecordSec/Streak/AlertCount）由匿名 namespace 提升为文件作用域外部链接（供 src/study_mode/ 模块 extern 复用，同 g_uid/agentEnvPath 模式），顶层定义 206→211 为口径变化的记账（非新增上帝类）；g_studyRecTimer 私有化进模块。 | 2026-10-30 #7 灵动岛统一入口迁出（commit 待填）：main 8792→8539（-253）；islandShow/islandShowAt/trayNotify/notifyFromParams 迁入 src/notify/notify_entry；g_tray/g_remoteControl/g_notifGate/g_loopReminder 与 sendActionReceipt 提升文件作用域外部链接供模块 extern 复用，顶层定义 211→207 为口径记账（迁出 4 个 static 计入 -4、新增文件作用域 bool/void 符号计入 +3，净 -1 实测）。 | 2026-10-30 #6a P3 长期记录落盘内核迁出（commit 待填）：main 8539→8459（-80）；dataRoot/appendJsonl/logNoiseSample/logStudyStart/logStudyStop 迁入 src/p3log/，零 main 全局依赖；顶层定义 207→197（5 个定义 + 5 个前向声明全部移出匿名 namespace，无新增文件作用域符号）。 | 2026-10-30 #4a OTA 状态机/健康快照迁出（commit 待填）：main 8459→8310（-149）；otaBaseDir/路径/otaLoadState/otaSaveState/otaRetryDelayMs/otaNoteFailure/otaNoteSuccess/otaPaused/otaReportHealth 迁入 src/ota/ota_state，kAppVersion(g改为extern const char*) + g_channel + 更新信息九全局提升文件作用域外部链接；顶层定义 197→184（14 个 static 函数/前向移出，新增 4 条文件作用域 QString/bool/qint64 计入）。 | 2026-10-30 #6b P3 长期记录查询/展示迁出（commit 待填）：main 8310→8129（-181）；readJsonlDir/openFolder/openNoiseLogDialog/openStudyLogDialog/buildNoiseLogText/buildStudyLogText 迁入 src/p3log/p3_reader（+数据Root fwd 2 行删）；openFolder 与 main 侧 openPlayScheduleDialog/AgentUi 共用；顶层定义 184→176（6 定义 + 2 前向声明移出，无新增文件作用域符号）。 | 2026-10-30 #8 远控会话收口+泄漏看门狗迁出（commit 待填）：main 8129→8059（-70）；stopRemoteControlSession/reapRemoteControlIfStale/saveVncAccessLocally(+vncAccessPath) 迁入 src/remote/remote_control；g_currentFps/g_vncSessionStartMs/g_lastVncDownMs/g_vncMegaDone 由匿名 namespace 提升为文件作用域外部链接（供模块 extern 复用，同 g_uid/agentEnvPath 模式），顶层定义 176→170（4 个 static 函数定义移出，提升 4 个文件作用域全局计入）。"
-    },
-    "Stelarith-control-qt/src/modules/voicehubmodule.cpp": {
-      "lines": 875,
-      "limit": 600,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 拆会话/混音/回执三段 | 2026-11-02 补登记 870→875：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-control-qt/src/schedule/profile.h": {
-      "lines": 388,
-      "limit": 300,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 与 viewer 端同源，拆前先同步两端"
-    },
-    "Stelarith-viewer-qt/src/main.cpp": {
-      "lines": 892,
-      "limit": 600,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆 QML 引擎装配与 context 注入。#460 班级域 +5（classthumb provider 注册，2026-10-23） | 2026-10-28 回写 780→871（+91）：本批 —— ①班级中心控制器接线（B1 数据面三路 + 动作回传 + 指针 + 帧 tick）；②模块二 applyRole lambda（老师/管理员落点）。拆分候选：整段可搬进 ClassCenterBinder（与 viewerbackend 解耦） | 2026-10-28 回写 871→879（+8）：关窗 0xC0000005 修复 —— ClassCenterController 声明前移到 engine 之前（局部对象逆序析构会悬垂，project 2026-10-21 已为 fileDlgs 立过同规则），另加原因注释 8 行。净 +8 全是注释+声明换位，无新逻辑 | 2026-11-02 补登记 879→892：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-viewer-qt/src/schedule/profile.h": {
-      "lines": 388,
-      "limit": 300,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 与 control 端同源，拆前先同步两端"
-    },
-    "Stelarith-viewer-qt/src/schedule/schedule_model.h": {
-      "lines": 445,
-      "limit": 300,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 声明与内联实现分离，实现移入 .cpp"
-    },
-    "Stelarith-viewer-qt/src/updater.cpp": {
-      "lines": 730,
-      "limit": 600,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆下载/校验/安装三段 | 2026-10-30 回写 633→730（+97）：本批 P1-1 性能修复 —— extractZip 改异步（extractZipAsync + std::function 回调），主线程不再 waitForFinished(20min) 冻结 UI；同步版 extractZip 保留兼容。净 +97 全是异步解压骨架（QProcess::finished/errorOccurred 信号驱动 + finish/tryPowershell 收口 lambda），无新业务逻辑。"
-    },
-    "Stelarith-viewer-qt/src/viewerbackend.cpp": {
-      "lines": 2282,
-      "limit": 600,
-      "qInvokable": 0,
-      "topLevel": 94,
-      "plan": "[P1] 按业务拆 DeviceService/ClassService/FileService。#460 班级域 +16：ctor 创建 ClassService+connect、onTextMessage 班级五个 type 转发、error/authed/onDisconnected 三处委托钩子；业务实现已进 src/class/ 与 viewerbackend_class.cpp，此后增长应止步于路由。台账：2718 → 2772（+54）：其中 #477 ClassAdmin 路由接线 +10（include + ctor new）；另 +44 属并行线 VNC 修复批次（2026-10-24 上午：m_pendingVncUid/2s 兜底/握手竞态修/startVnc 幂等/onVncData 诊断/STE_VNC_CAPTURE 取证，他方未提交在飞，本批只提交 ClassAdmin 部分，不代提交） | 2026-10-25 回写 2772→2787：登记值滞后（#460/#477 增量未回写），本批未改此文件 | 2026-10-25 回写 2787→2795（+8，顶层定义 89→90）：registerUrl 属性与注册页说明（提交 61e4495，未认证链路批次） | 2026-10-25 回写 2795→2813（+18，顶层定义仍 90）：设备表按 scope 裁剪 —— m_devices 改 scopedDevices→maskDevices 两级、默认选中改从裁剪后的表取（不拿云端原始 arr）、设备表日志改口径（可见/原始 双数） | 2026-10-26 回写 2813→2822：+9 为 ef44f86 班级名单改走登录票据（10-25 23:50 已提交，非本批批准变胖） | 2026-10-26 回写 2822→2898（+76，顶层定义 90→94）：为上轮密码批次 1b704a9（beginTakeover/requestVncAccessAuth/sendVncAuth/submitVncPassword + vnc-auth 分发 + VNC_AUTH_REQUIRED 门控）未回写。据实回写 | 2026-10-26 回写 2898→2926（+28）：P4 回放 playbackUrl()/mediaAvailable()（起本机回环代理并拼播放地址） | 2026-10-28 回写 2926→2969（+43）：本批 —— ①roleText/accountAvatarText（左侧账号卡文案，取首字/角色映射在 C++）；②homeSection（模块二落点分流）；③themeOptions（主题三档选中态）。均纯增量只读属性 | 2026-11-01 登记 2969→3003（+34）：新版外壳预览闸 previewShell —— 新增 Q_PROPERTY(bool previewShell) + setter + 信号 + QSettings 持久化（ui/previewShell，默认关；设置页「主界面外观 → 新版外观预览」用）。配套 backendRef 转发修复（MainWindow 里裸 backend 恒为 null，一整套逻辑在走空分支）在 QML 侧，不增本仓行数。 | 2026-11-01 转正回写 3003→2990（-+13）：新版外壳转正后 previewShell 预览闸删除（属性/setter/信号/成员/QSettings 持久化全删），台账随之下调 —— §10.5「台账只许变短」。 | 2026-11-02 补登记 2990→2995：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容 | 2026-11-02 屎山整理 #6：99 个成员函数中 34 个（645 行）拆到 vnc/terminal/qmlpatch/proc/diag 五域，主文件 2995→2282；内部链接助手升外部链接集中到 viewerbackend_shared.{h,cpp}"
-    },
-    "Stelarith-viewer-qt/src/viewerbackend.h": {
-      "lines": 1098,
-      "limit": 300,
-      "qInvokable": 62,
-      "topLevel": 16,
-      "plan": "[P1] 随 cpp 按域拆；61 个 Q_INVOKABLE 按组收敛。#460 +13：classService 前向声明/Q_PROPERTY/访问器/onClassDomainMessage 私有分发声明。台账：984 → 1001（+17）：#477 ClassAdmin +8（前向声明/Q_PROPERTY/访问器/成员）；另 +9 属并行线 VNC 批次（m_pendingVncUid/m_vncUid） | 2026-10-25 回写 1001→1005：登记值滞后，本批未改此文件 | 2026-10-25 回写 1005→1010：+5 为本批 roleLocked Q_PROPERTY + 注释（个人中心：服务端锁身份时隐藏『换身份』假按钮，原行为是点了静默失败） | 2026-10-25 回写 1010→1020（+10，顶层定义 15→16）：verified + registerUrl 两个 Q_PROPERTY 与访问器（提交 61e4495） | 2026-10-25 回写 1020→1027（+7，顶层定义仍 16）：classesFiltered Q_PROPERTY + 成员 m_classesFiltered + 访问器 + 说明注释（提交 ef44f86，班级名单走登录票据） | 2026-10-26 回写 1027→1047（+20，Q_INVOKABLE 61→62）：为上轮密码批次 1b704a9（3 信号 + submitVncPassword + 3 私有方法 + 4 成员）未回写。据实回写 | 2026-10-26 回写 1047→1056（+9）：P4 回放 —— 2 个 Q_INVOKABLE 声明 + PlaybackProxy 成员 + include | 2026-10-28 回写 1056→1078（+22）：本批 —— 同上四组 Q_PROPERTY 与 accessor 声明 | 2026-11-01 登记 1078→1100（+22）：新版外壳预览闸 previewShell —— 新增 Q_PROPERTY(bool previewShell) + setter + 信号 + QSettings 持久化（ui/previewShell，默认关；设置页「主界面外观 → 新版外观预览」用）。配套 backendRef 转发修复（MainWindow 里裸 backend 恒为 null，一整套逻辑在走空分支）在 QML 侧，不增本仓行数。 | 2026-11-01 转正回写 1100→1089（-+11）：新版外壳转正后 previewShell 预览闸删除（属性/setter/信号/成员/QSettings 持久化全删），台账随之下调 —— §10.5「台账只许变短」。 | 2026-11-02 补登记 1089→1098：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-control-qt/qml/shell/BroadcastScheduleSheet.qml": {
-      "lines": 795,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 拆排期行组件/时间轴/拖拽三段；按日隔离+拖拽修复（2026-10-23 探针 25 断言全绿后登记）"
-    },
-    "Stelarith-control-qt/qml/shell/pages/AgentSettingsPage.qml": {
-      "lines": 225,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[已拆] 2026-10-28 拆分完成 1016→169：内容按分类搬进 shell/pages/settings/ 九个 Sec*.qml（SecGeneral 87 / SecGeneralService 138 / SecGeneralLocal 165 / SecAppearance 82 / SecNotify 129 / SecAutomation 88 / SecUpdate 132 / SecPlugin 64 / SecAbout 83），分类菜单抽成 SettingsNav 93 行，公共小件 SecInfoRow / SecCardTitle。主文件只剩骨架：根属性 + SettingsNav + Flickable + 九个可见性绑定 + 重置确认 + 滚动条。零行为变化判据：探针 72 PASS / 0 FAIL（拆前后同值）、截图逐像素同布局。残留 plan：[P3] 拆分组卡为子组件 | 2026-10-30 回写 183→220（+37）：本批「全部换新」—— 删 ash 注入与 AshTheme 实例、AshDialog→AppDialog 重写重置确认（标题/正文/双按钮显式摆）、滚动条 Hex→令牌、补 anchors.top 修正，另加说明注释。拆分候选：重置确认弹窗可抽成独立件，本文件可回落到 ~180 行。 | 2026-10-30 回写 220→225（+5）：自查修滚动指示条位置 bug —— `x: scroller.width - 6` 漏了 Flickable 自身的 x 偏移（侧栏宽 200）⇒ 指示条落在内容区中间，截图上是一条「凭空竖线」；改为 `scroller.x + scroller.width - 9` 并补 5 行说明注释。该 bug 非本批引入（970fb05 起就有），是逐屏截图核验抓到的。"
-    },
-    "Stelarith-viewer-qt/qml/components/AccountMenu.qml": {
-      "lines": 308,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆菜单项组件 | 2026-10-25 +2：补齐广播室第三档角色徽标（提交 61e4495，此前未回写）"
-    },
-    "Stelarith-viewer-qt/qml/components/CameraBindDialog.qml": {
-      "lines": 226,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆设备行组件"
-    },
-    "Stelarith-viewer-qt/qml/components/CameraCenter.qml": {
-      "lines": 1382,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P1] 拆设备网格/预览/绑定三段。已收编内联分段按钮为共享件 Md3SegmentedButton（-40 行，1421→1381，#471） | 2026-10-25 回写 1381→1382：登记值滞后，本批未改此文件"
-    },
-    "Stelarith-viewer-qt/qml/components/CameraController.qml": {
-      "lines": 278,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[B] 状态+逻辑控制器（ctrl.* 契约：子组件调 cc.refreshCams/deviceName/t* 等）。拆分需保持调用契约——逻辑函数组外置为辅助对象但状态属性仍在 ctrl，或迁 C++；均非纯移动，需可运行验证。2026-10-30 登记：待运行验证窗口再拆。"
-    },
-    "Stelarith-viewer-qt/qml/components/CommandPalette.qml": {
-      "lines": 201,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆结果行组件"
-    },
-    "Stelarith-viewer-qt/qml/FilePushDialog.qml": {
-      "lines": 274,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆文件行组件 | 2026-10-26 回写 258→274（+16）：产品笔记 P2 视觉换新（Md3 令牌 + fresh 语言 + 标题升级），交互/协议未动"
-    },
-    "Stelarith-viewer-qt/qml/InteractDialog.qml": {
-      "lines": 417,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 拆点歌/祝福/反馈三个 tab 组件"
-    },
-    "Stelarith-viewer-qt/qml/lab/MaterialLab.qml": {
-      "lines": 820,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[B] 材料实验室页（本批最大超限，620 行超线）。需拆 4+ 份（Loader/子组件，按材料分类/操作/详情分段）。高风险 UI 手术，需可运行验证。2026-10-30 登记：待运行验证窗口再拆。"
-    },
-    "Stelarith-viewer-qt/qml/layout/DesktopConsole.qml": {
-      "lines": 272,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆终端输出区 | 2026-10-25 +1：Md3 改 pragma Singleton（真源 ui/theme/ + qmldir），本文件仅加 1 行 import \"../components/theme\""
-    },
-    "Stelarith-viewer-qt/qml/Main.qml": {
-      "lines": 1634,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P1] 外壳保留：旧壳 0-5 页 + 顶条 + 底标签已删（2263→1594，2026-10-24 迁移第三刀）；余 goPage 兼容层与弹窗/面板装配待继续抽 | 2026-10-25 课堂工具第一刀 1594→1626（+32）：params 透参 + 7 个 pick case 表驱动分派 + actionLabel() | 2026-10-25 回写 1626→1637：+6 为 openDiagnostics 收口（修 SettingsPage 裸调 diagDlg 的 ReferenceError＝按钮静默失灵），另 +5 属 7ecfbcc pickActionLabel 改名的漏回写 | 2026-10-26 回写 1637→1634：本批 +1（import shell/ClassSort.js，引导第一步班级 chip 走自然序）；另 -4 属并行线删行未回写，按实测值回写使门禁可读"
-    },
-    "Stelarith-viewer-qt/qml/MaterialLab.qml": {
-      "lines": 820,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 设计实验室按示例卡片拆"
-    },
-    "Stelarith-viewer-qt/qml/mobile/Main.qml": {
-      "lines": 253,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 与桌面 Main 对齐后抽公共壳 | 2026-10-25 +3：Md3 singleton 化 —— +1 import theme、+2 单例引用 readonly property var md3Theme: Md3 与 Binding 注释 | 2026-11-02 补登记 244→253：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-viewer-qt/qml/mobile/MobileShell.qml": {
-      "lines": 266,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆底部导航项 | 2026-10-25 +3：Md3 singleton 化 —— +1 import theme、+2 单例引用与 Binding 注释 | 2026-11-02 补登记 257→266：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-viewer-qt/qml/mobile/SettingsPage.qml": {
-      "lines": 227,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆设置行组件 | 2026-11-02 补登记 201→227：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-viewer-qt/qml/NotifyDialog.qml": {
-      "lines": 453,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆预览/参数两段 | 2026-10-26 回写 447→453（+6）：产品笔记 P2 视觉换新 + P0 形态收敛（去 island 改 banner，服务 NotifyParams.js KINDS）"
-    },
-    "Stelarith-viewer-qt/qml/panels/ControlDialog.qml": {
-      "lines": 338,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆控制项组件 | 2026-11-03 回写 282→338（+56）：倒计时目标下发批次（viewer 提交 b144dac）新增「灵动岛倒计时固定目标」卡片（AppCard + 目标时间/标签输入 + sendAction('set_countdown_target')），已提交未回写。据实回写使门禁可读；拆分计划仍然有效。"
-    },
-    "Stelarith-viewer-qt/qml/schedule/ScheduleEditor.qml": {
-      "lines": 206,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆工具栏"
-    },
-    "Stelarith-viewer-qt/qml/schedule/ScheduleGrid.qml": {
-      "lines": 221,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆单元格组件"
-    },
-    "Stelarith-viewer-qt/qml/schedule/SubjectManager.qml": {
-      "lines": 201,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆科目行"
-    },
-    "Stelarith-viewer-qt/qml/schedule/TimeAxisBlock.qml": {
-      "lines": 212,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆刻度/区块"
-    },
-    "Stelarith-viewer-qt/qml/ScheduleDialog.qml": {
-      "lines": 298,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆参数区"
-    },
-    "Stelarith-viewer-qt/qml/shell/MainWindow.qml": {
-      "lines": 674,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 骨架壳：已抽仪表盘三件（718→458，#473）；旧界面迁移把监控/集控内嵌成 section（458→480→495，2026-10-24）；第三刀加 sectionHook 与栏目驱动拉流；余 [P2] 拆 Sidebar/TopBar/StatusBar + 左栏班级导航 ClassNav | 2026-10-25 回写 496→582：其中 +4 为本批 runBulk label 修复（原二元组会把「全班静音」显示成「远程重启」）；其余 +82 属 #461 班级工作台接线等历史增量未回写，非本批批准变胖 | 2026-10-25 回写 582→596：+14 为个人中心接入（sectionIndex/sectionTitle 各 +2、账户页 Loader +9、头像落点改指个人中心 +2 —— 原来头像跳系统设置，teacher 被门禁挡住＝个人中心进不去） | 2026-10-25 回写 596→613（+17）：集控页管理员门禁 —— navItemsAll 全集 + 按身份过滤的 navItems、canControlPage 判据、navActivated 拦 control、身份变化时从集控页退回仪表盘、班级看板的「去集控页」改走 openSection（不改会绕过门禁） | 2026-10-26 回写 613→617：+4 为 46f5a98 集控页门禁只认服务端下发身份（10-26 00:28 已提交，非本批批准变胖） | 2026-10-28 回写 617→674（+57）：本批 —— ①用户裁决「取代」：删 classDash（ClassDashboard 三栏）并把班级中心提到 navItems 第二位，section 键沿用 classes；②pickClass() 唯一入口（接管 activateClass 的后端双写）；③seedHomeSection() 模块二按身份落点；④侧栏换 Sidebar + 账号卡参数。净增仍 +57（删 13 行、加 70 行）"
-    },
-    "Stelarith-viewer-qt/qml/shell/SideSheet.qml": {
-      "lines": 289,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆抽屉内容槽"
-    },
-    "Stelarith-viewer-qt/qml/SoftwareDialog.qml": {
-      "lines": 664,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆软件行组件 | 2026-10-26 回写 515→664（+149）：产品笔记 P3 —— 行右键菜单（停止/加白/加黑/冻结·解冻/去网·恢复）+ 黑名单标红 + 菜单顶部应用信息（PID/内存/受保护/名单态）+ soft_policy_get/set 联动"
-    },
-    "Stelarith-viewer-qt/qml/TerminalDialog.qml": {
-      "lines": 252,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆输出/输入区"
-    },
-    "Stelarith-shared-qml/island/IslandRoot.qml": {
-      "lines": 2768,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P1] 灵动岛单一真源：拆状态层/动画层/内容层（两端同源，改前先同步） | 2026-11-17（m07102）回写 2752→2768（+16：on_NoticeTimeChanged 触发 notifyFx.play(_severity) + IslandNotifyFx 实例；三档 severity 专属入场动效封装在 IslandNotifyFx.qml 123 行新文件，不碰 root 几何/不接事件） | 2026-11-17 回写 2730→2752（+22 恢复历史浮层：铃铛弹独立 Window + Loader，Arc 重构在 IslandHistoryOverlay.qml 136 行新文件；不依赖已禁用展开态） | 2026-10-25 回写 3095→3104：+9 为 33d22e2 vhRef 四处守卫改真值判断 + undefined 陷阱注释（Win7 三连 TypeError 修复，meta 已提交） | 2026-10-27 回写（+37）：收起/展开动画曲线与回弹系数优化（展开 OutBack overshoot 1.15、收起 OutCubic 240ms、圆角补缓动）。已 3141 行，下一刀拆分候选：历史列表抽 IslandHistoryList.qml | 2026-10-27 回写（+36）：F 收尾第 2 项 —— _channel 点访问绑定 + 收起态 IslandChannelChip（描述行首，描述让位 6px）+ 展开态标签与 exTitle 条件让位（2↔24）。新组件独立文件 island/IslandChannelChip.qml（54 行） | 2026-10-27 回写 3177→3205（+28）：G4/G5/G6 —— _panelFace/_panelInfo/_panelOn 三个绑定 + IslandPanelFace 实例（anchors.fill，仅展开态）+ 活动态让位（!root._panelOn）+ 面板态不画鲸鱼（避免标题气泡压住课表末行） | 2026-10-27 回写 3205→3210（+5）：生产截图实证后的让位修复 —— 历史面板是**根级** Item，expandedCol 里的「活动态让位」管不到它，面板态历史列表叠在面板上；histH 同步归零（不占高） | 2026-10-27 回写 3210→3228（+18）：H 批把「批注」搬上岛（用户裁决：这类能力放被控端且与岛相关）——faceModel 加「笔」面签（+4）+ 面 4 渲染块（+14，只含一个 IslandAnnotateFace，实现在独立文件 148 行）。 | 2026-10-27 回写 3228→3272（+44）：C 批左右滑动切面 —— 根部 DragHandler（只在概览面启用，dragThreshold 20，位移 ≥56px 且以横向为主才翻）+ faceStep(delta) 按 faceModel 顺序翻面（不是 id±1，媒体/历史面会缺席）。 | 2026-10-27 回写 3272→3302（+30）：C 批 5be0897（+19 设面 faceModel+渲染块）+ 7ca6a09（净+11 左右滑切面/内边距），均 meta 已提交"
-    },
-    "Stelarith-shared-qml/island/StateList.qml": {
-      "lines": 214,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆状态行组件"
-    },
-    "Stelarith-shared-qml/island/WhaleMascot.qml": {
-      "lines": 253,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆动画帧与路径数据"
-    },
     "Stelarith-cloud/src/index.js": {
-      "lines": 3562,
+      "lines": 3537,
       "limit": 600,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P1] 按路由域拆 router：devices/instructions/ota/interact。台账：2705（#436 登记）→ 2826（37ec4ae 广播社批次 +121，当时未回写）→ 2860（2026-10-23 #458 班级域接线 +34，委托模式压增量；拆分为独立批次，用户可否决）→ 2873（2026-10-24 #475 班级管理 API 分发 +13：import handleClassAdminApi + isViewerApi 加 /api/class/ 前缀 + POST 分发点） | 2026-10-25 回写 2873→2976：登记值滞后（班级域/发布中心增量），本批未改此文件 | 2026-10-25 回写 2976→2983：+7 为班级数据（学生/课表）接线 —— 一行 import + 建表与启动日志；业务全在新 TU src/class-data.js（307 行，红线 600 内），index.js 只留启动钩子 | 2026-10-25 回写 2983→2989：+6 为设备用途接线（register 解析 role 入 regMeta 3 行 + 回执下发 getDeviceRole 3 行）；业务在 registry.js | 2026-10-26 回写 2989→3014（+25）：上轮密码批次 7dc67ed（vnc 中继门控/vnc-auth/改密 API）未回写，据实回写使门禁可读 | 2026-10-26 回写 3014→3092（+78）：P4 回放传输优化 —— /recordings/* 支持 HTTP Range（206 分段 / 416 越界 / 畸形降级 200 / Accept-Ranges），使播放器可 seek、可边下边播 | 2026-10-27 据实回写（非本批次改动，属并行线在途；为使门禁可读而更新登记值） | 2026-10-31 回写 3112→3407：本批及此前已提交增量 —— ①考勤+名单 HTTP 路由（/api/class/attendance、students/student-add/update/remove，学生/考勤数据层早已写好、路由一直没挂；此后新路由应进独立 TU，index.js 只留入口）②OTA 资产启动自检约 +101；另含并行线在途未提交项，据实回写使门禁可读 | 2026-11-02 补登记 3407→3562：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
+      "priority": "P1",
+      "next": "[P1] 拆路由注册表 + devices/instructions/ota/interact 四个 handler 文件，index 只做启动。"
     },
     "Stelarith-cloud/src/registry.js": {
       "lines": 1315,
       "limit": 600,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P2] 拆注册/心跳/清理三段。台账：1190 → 1236（#475 班级管理 +47/-1）：G3 换班残留修复 +5（addToClassIndex 清旧班索引）/ notifyClassBoundIfOnline（G4 在线下发 class-bound）+21 / dropClassIndex（删班后清运行时 Map 条目，防 listClasses 吐幽灵班）+9 / bind-class 成功后调用点 +4 / import +1 | 2026-10-25 回写 1236→1278：其中 +17 为本批 sendToClassDevices（发布中心 P0 地基）；其余为 #459 缩略图等历史增量未回写 | 2026-10-25 回写 1278→1312：+34 为设备用途模型（DEVICE_ROLES/normalizeDeviceRole 12、markConnected 首次采纳+已有则权威优先 6、listDevices 输出 2、setDeviceMeta 支持改用途 8、getDeviceRole 4、注释 2）；归一规则与端侧 AgentPages.manifestFor 逐字对齐（trim+lower，探针实测过 ' broadcast ' 的空格分裂坑） | 2026-10-26 回写 1312→1401（+89）：上轮密码批次 7dc67ed（vnc-access.json 持久化 scrypt verifier）未回写，据实回写使门禁可读 | 2026-10-27 据实回写（非本批次改动，属并行线在途；为使门禁可读而更新登记值） | 2026-11-02 补登记 1411→1510：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
+      "priority": "P1",
+      "next": "[P2] 拆注册、心跳、清理、班级索引四段。"
     },
-    "Stelarith-viewer-qt/qml/pages/control/ControlPage.qml": {
-      "lines": 915,
+    "Stelarith-control-qt/qml/shell/BroadcastScheduleSheet.qml": {
+      "lines": 686,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P1] 拆设备卡/动作栏/批量操作 | 2026-10-26 回写 913→915：+2 为 import ClassSort.js + 一行注释（设备集控页班级筛选格按 1班<…<12班 显示；原顺序同云端 cls-<hash> 乱序，与 ClassNav/TopBar 共用同一份规则）"
-    },
-    "Stelarith-viewer-qt/qml/pages/settings/SettingsPage.qml": {
-      "lines": 598,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 按设置分组拆子组件"
+      "priority": "P1",
+      "next": "[P1] 拆排期行、时间轴、拖拽三层；先保持当前交互不变再搬。"
     },
     "Stelarith-control-qt/qml/shell/pages/BroadcastClubPage.qml": {
-      "lines": 541,
+      "lines": 488,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P2] 广播社排期页（1af60e0 2026-10-23 提交时漏登记）：按 登录门/排期代理/成员列表 三段拆；先随广播社批次实弹验收后再动，避免动半成品"
+      "priority": "P1",
+      "next": "[P1] 拆登录门、排期代理、成员列表三段。"
     },
     "Stelarith-control-qt/src/agent_ui.h": {
-      "lines": 713,
+      "lines": 721,
       "limit": 300,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] agent UI 声明头（1af60e0 同期 +15 漏登记）：随 agent_ui.cpp 拆分一并收敛 | 2026-10-25 回写 315→324：+9 为设备用途进快照（deviceRole 3 行 / classCode 2 行 / 两个访问器 2 行 / 两个成员 2 行）—— 壳按用途分流、广播台显示站码都要读它 | 2026-10-28 回写 324→564：本批模块三 —— ①设置页分类状态（settingsTab + settingsSections[含 rowBg/fg/weight] + 7 个 tab 布尔 + setSettingsTab + 校验表）；②结果属性（connStateColor/latestColor/otaModeColor/otaAutoColor/pauseBtnText/deviceRoleText/versionText/uidText/classCodeText）；③openConfigDir 槽与信号（托盘右键移植）。拆分计划升为 [P1]：设置页那批「结果属性 + 分类表」可整体抽到 AgentSettingsVm（~180 行），本头只留设备信息与 OTA 快照 | 2026-10-28 回写 564→708（+144）：模块三设置页按蓝图原文补「通用」六项 —— url 配置（serverUrl/serverUrlText/serverUrlPlaceholder）、安全模式（safeModeAuto/safeModeNow/lastExitText/safeModeStateText）、时间配置（timeNow/State/Server/Skew/Offset/LastSync + timeAutoSync）、存储与备份（4 个用量文案 + hint）、高级选项（resetScopeText）、动作结果条（actionResultText/Visible + setActionResultText/setStorageTexts 给 lambda 用）。拆分计划：[P2] 设置页属性可整体搬到 settings_ui.h 子类，避免 agent_ui.h 继续做杂货铺 | 2026-10-30 回写 708→720（+12）：本批 —— 设置页分类行选中态去紫：rowBg/fg 三组 Hex 由 MD3 cSecondaryCont(#E8DEF8/#4A4458 淡紫) 改为中性锌灰(#E4E4E7/#3F3F46)，并加注释说明是共享库调色板的镜像。无新增 Q_PROPERTY / 顶层定义，纯字面量替换 + 注释。 | 2026-10-30 回写 720→725（+5）：本批「全部换新」—— `channelOptionList` 的 variant 词汇由 ash 的 filled/tonal 改为 AppButton 的 solid/secondary（含说明注释）。无新增 Q_PROPERTY / 顶层定义。 | 2026-10-31 回写 725→776（+51）：被控端「组件显示雏形」批次 —— ①自检汇总 selfCheckSummaryText/selfCheckAllOk 两属性 + 访问器；②记录页 noise/study 各两属性（summary + rows）+ 访问器 + 4 个成员；③三个 view 装配入口 applySelfCheckItems / applyNoiseLogView / applyStudyLogView（汇总计数在此算，替掉 agent_panel 里 18 行内联赋值，使该文件 647→645 不增反降）。无新增 Q_INVOKABLE；拆分计划不变（设置页属性仍待搬 settings_ui.h） | 2026-10-31 回写 776→707（-69）：**拆分第一刀** —— 「A-3 第二批：自检/插件市场/记录/播放时段」整簇搬到 src/agent_record_ui.h 的 Q_OBJECT 基类 AgentRecordUi（属性 14 个 + getter 14 + setter 2 + slot 12 + signal 12 + 成员 8 + 3 个 apply 入口齐搬）。搬因：本头已达登记值 776，门禁「比登记长 1 行即 error」，而三件新共用组件要接页面必须先加属性。⚠️ 继承式拆分的硬约束（实测 scripts/_agent_ui_split_probe.py）：基类与派生类各有一个同名 infoChanged，publish() **必须双发**（emit infoChanged() + emit AgentRecordUi::infoChanged()），只发一个会让基类那簇属性在 QML 里静默不刷新 —— 本批正是靠 `_agent_ui_probe.py` 从 86/0 掉到 84/2 抓到的。属性名与语义全部不变，QML 零改动。 ｜ 2026-11-05：707→708（+1 行 pluginUi context property，插件声明式 UI 渲染入口，见 qml/shell/pages/PluginUiPage.qml）。 2026-11-06 回写 708→709：+1 行 feedbackUi 上下文属性（用户 m08463 第 2 项测试反馈；属性模型独立成 FeedbackUi 类以守余量）。 | 2026-11-06 回写 709→711：+2 行 timetableUi 上下文属性 + include（用户 m08463 第 3 项「课表下放各班 + 点击组件选班」；课表中心数据面独立成 TimetableHub 类，属性模型不进 AgentUi，只为这一行注册才加）; 2026-11-06 回写 711->713：+1 行 islandBar include +1 行 islandBar 上下文属性（用户 m07543 B 项收起条独立编辑器；属性模型独立成 IslandBarModel 以守契约键）"
+      "qInvokable": 5,
+      "topLevel": 3,
+      "priority": "P1",
+      "next": "[P1] 设置页属性整体搬 settings_ui.h；本头只留设备/OTA 快照。"
     },
-    "Stelarith-viewer-qt/qml/pages/class/ClassMemberPane.qml": {
-      "lines": 411,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 中栏「成员管理」tab，两段：上半班级人员（账号成员，/api/class/members，角色 owner/teacher/viewer）+ 下半设备去留（移出/换班）。拆分台账：抽 ClassMemberPeoplePane.qml（人员段：members 列表 + 添加/移除账号表单）与 ClassMemberDevicePane.qml（设备段：换班目标下拉 + 移出确认）；本件退化为段间编排器（约 60 行）。#461-#472 班级工作台收口时执行。"
-    },
-    "Stelarith-viewer-qt/qml/pages/class/ClassAdminPane.qml": {
-      "lines": 283,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 右栏「班级管理」面板：新建/改名/删班 + 班级接入码（生成/复制/作废）。拆分台账：抽 ClassBindCodeCard.qml（接入码生成+展示+复制+作废，约 90 行）与 ClassDeleteCard.qml（两段确认删班），本件退化为调度器。#505 接入码收归我方时新增，2026-10-25 登记。 | 2026-11-05 回写 316→283：接入码展示块按原计划抽到 ClassBindCodeCard.qml（158 行）+ 新增 ClassBindQr.qml（92 行，声明式网格画二维码）；本件只做调度。同批加二维码能力（用户 m01202 扫码选设备直接绑）。"
-    },
-    "Stelarith-viewer-qt/qml/AlarmDialog.qml": {
-      "lines": 470,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[QML 拆分计划] 2026-10-26 P1 新建闹钟面板：手写小组件(Seg/Tick/ToggleRow ~70 行) + 表单 + 已设列表。与 ScheduleDialog(298)/NotifyDialog(453) 同列，后续按 QML 面板拆分计划并入。"
-    },
-    "Stelarith-viewer-qt/qml/panels/PlaybackMiniWindow.qml": {
-      "lines": 258,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[QML 拆分计划] 2026-10-26 P4 新建：回放小窗（标题栏拖动+贴角吸附 / 画面 / 控制条：播放暂停·进度拖动·时间·音量静音）。电脑管家式小窗要求一体化可交互，拆成三块反而割裂；候选拆分：控制条抽 PlaybackBar.qml。 | 2026-10-28 回写 240→258（+18）：**非本批**（并行线，据实回写）"
-    },
-    "Stelarith-viewer-qt/qml/pages/control/MonitorPage.qml": {
-      "lines": 262,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[QML 拆分计划] 2026-10-26 P4 超出 200（196→239，+43 录像回放区）。候选拆分：录像列表抽 RecordingStrip.qml。 | 2026-11-02 补登记 239→262：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
-    },
-    "Stelarith-shared-qml/island/IslandSettingsFace.qml": {
-      "lines": 201,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] C 批「设」面组件（2026-10-27）：201 行超 1 行，独立文件 + Loader 按需加载（铁律丙已满足），暂以白名单登记避免误判；后续若再长须拆。"
-    },
-    "Stelarith-viewer-qt/src/class/class_center_controller.cpp": {
-      "lines": 873,
+    "Stelarith-control-qt/src/capture/screen_capture_dxgi.cpp": {
+      "lines": 689,
       "limit": 600,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P1] 班级中心的视图模型（模块一/二/三共用）。2026-10-28 首次登记 873 行：几何（网格/圆饼弧端点/舞台比例）+ 数据面（班级/设备/事件/缩略图）+ 指令映射 + 抽屉与远程态 + 模块二自动进班。拆分方案：①ClassCenterGeometry（几何与配色常量，~200）②ClassCenterData（三路拉取与重建，~350）③ClassCenterActions（requestOp 映射与回执，~200）—— 三者都以 QObject 注入同一 context property 名，QML 零改动"
+      "topLevel": 14,
+      "priority": "P3",
+      "next": "[P3] 拆 DXGI 初始化/抓帧/错误恢复。"
     },
-    "Stelarith-viewer-qt/src/class/class_center_controller.h": {
-      "lines": 440,
+    "Stelarith-control-qt/src/island/island.cpp": {
+      "lines": 2871,
+      "limit": 600,
+      "qInvokable": 0,
+      "topLevel": 75,
+      "priority": "P1",
+      "next": "[P1] 按 状态机/几何/动画/输入 四段拆；先搬不依赖 QWidget 的纯计算。"
+    },
+    "Stelarith-control-qt/src/island/island.h": {
+      "lines": 674,
       "limit": 300,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P1] 同上。2026-10-28 首次登记 440 行：约 90 个 Q_PROPERTY（几何/配色/文案/状态）按上面三段切开即可降到 300 以内"
+      "topLevel": 7,
+      "priority": "P1",
+      "next": "[P2] 随 island.cpp 拆；接口按 状态/几何/输入 分文件。"
     },
-    "Stelarith-viewer-qt/qml/pages/class/ClassCenterPage.qml": {
-      "lines": 456,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 2026-10-28 首次登记 456 行：顶部统计区 / 班级阵列 / 抽屉宿主 / 远程桌面层 / 结果条 / 遮罩六块。拆分：StatHeader.qml + ClassCardGrid.qml + ClassCenterLayers.qml"
+    "Stelarith-control-qt/src/island/island_bridge.h": {
+      "lines": 321,
+      "limit": 300,
+      "qInvokable": 19,
+      "topLevel": 2,
+      "priority": "P3",
+      "next": "[P2] 随 IslandRoot 拆；按 倒计时/媒体/面板 分接口。"
     },
-    "Stelarith-viewer-qt/qml/pages/class/ClassDeviceDrawer.qml": {
-      "lines": 438,
-      "limit": 200,
+    "Stelarith-control-qt/src/main.cpp": {
+      "lines": 4399,
+      "limit": 600,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 2026-10-28 首次登记 438 行：标题行 / 面包屑 / 编辑区 / 设备 chips / 缩略图入口五块。拆分：DrawerHeader + DrawerEditPanel + DrawerDeviceChips"
+      "topLevel": 120,
+      "priority": "P1",
+      "next": "[P1] 只做装配；按连接簇继续下沉到 domains，目标 3000 行内，禁止新增业务分支。"
     },
-    "Stelarith-viewer-qt/qml/pages/class/RemoteOpPanel.qml": {
-      "lines": 244,
-      "limit": 200,
+    "Stelarith-control-qt/src/modules/voicehubmodule.cpp": {
+      "lines": 794,
+      "limit": 600,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 2026-10-28 首次登记 244 行：只超 44 行 —— 把底部两张分类卡（班级编辑/设备设置）抽成 OpFootCard 即可回到线内"
+      "topLevel": 32,
+      "priority": "P3",
+      "next": "[P2] 拆会话、混音、回执三段。"
     },
-    "Stelarith-viewer-qt/qml/pages/settings/SecGeneral.qml": {
-      "lines": 82,
-      "limit": 200,
+    "Stelarith-control-qt/src/notify/NotifyStyle.h": {
+      "lines": 327,
+      "limit": 300,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 2026-10-28 首次登记（新件）"
+      "topLevel": 4,
+      "priority": "P3",
+      "next": "[P2] 按通知档位/尺寸/颜色三段拆，声明移 .cpp。"
+    },
+    "Stelarith-control-qt/src/schedule/AttachedSettingsVmCore.h": {
+      "lines": 423,
+      "limit": 300,
+      "qInvokable": 1,
+      "topLevel": 3,
+      "priority": "P3",
+      "next": "[P2] 声明与内联实现分离，实现移入 .cpp。"
+    },
+    "Stelarith-control-qt/src/schedule/profile.h": {
+      "lines": 388,
+      "limit": 300,
+      "qInvokable": 0,
+      "topLevel": 6,
+      "priority": "P3",
+      "next": "[P3] 与 viewer 同源，拆前先同步两端。"
+    },
+    "Stelarith-control-qt/src/schedule/timetable_hub.cpp": {
+      "lines": 936,
+      "limit": 600,
+      "qInvokable": 0,
+      "topLevel": 42,
+      "priority": "P2",
+      "next": "[P1] 拆数据面/编辑动作/时间轴三段；36 个 Q_INVOKABLE 按域收敛。"
+    },
+    "Stelarith-control-qt/src/schedule/timetable_hub.h": {
+      "lines": 295,
+      "limit": 300,
+      "qInvokable": 36,
+      "topLevel": 2,
+      "priority": "P1",
+      "next": "[P1] 36 个 Q_INVOKABLE 按 数据面/编辑动作/时间轴 三组收敛；头文件只留接口。"
     },
     "Stelarith-shared-qml/island/IslandAutomationFace.qml": {
       "lines": 389,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P2] 2026-10-28 首次登记 389 行：Phase 3 岛「自」面 —— 列表态 + 编辑态两块。拆分：AutomationRuleRow.qml + AutomationEditForm.qml（与本文件同目录）"
+      "priority": "P2",
+      "next": "[P2] 拆规则行与编辑表单两件。"
+    },
+    "Stelarith-shared-qml/island/IslandIdleFace.qml": {
+      "lines": 214,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 抽待机大字与状态点两件。"
     },
     "Stelarith-shared-qml/island/IslandMorph.qml": {
-      "lines": 348,
+      "lines": 344,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P3] 2026-10-28 首次登记 348 行：**非本批**（既有无登记，据实补登使门禁可读）"
+      "priority": "P2",
+      "next": "[P2] 拆形态计算与动画参数；先抽纯函数。"
     },
-    "Stelarith-viewer-qt/qml/shell/Sidebar.qml": {
-      "lines": 245,
+    "Stelarith-shared-qml/island/IslandRoot.qml": {
+      "lines": 2803,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P3] 2026-10-28 首次登记 245 行：本批加品牌 logo 方块 + 账号卡（蓝图左侧导航）。拆分：SidebarBrand.qml + SidebarAccountCard.qml"
+      "priority": "P1",
+      "next": "[P1] 按内容层/动画层/状态层三段拆；先抽各 face 的几何与入场动效，保持两端同源。"
     },
-    "Stelarith-shared-qml/ui/theme/Md3.qml": {
-      "lines": 205,
+    "Stelarith-shared-qml/island/LyricCard.qml": {
+      "lines": 309,
       "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P3] 2026-10-28 首次登记 205 行：本批 +7 行（durJelly/durDrawer/durModal/jellyHover/jellyPress/cOkCont + 注释）。**令牌表是单一真源，不建议按行数拆**；建议本项长期豁免（令牌文件天然长，拆开反而破坏「一个真源」）。如需合规：把旧壳的 fr*/cream/win 等历史令牌段移到 Md3Legacy.qml"
+      "priority": "P2",
+      "next": "[P2] 拆歌词行、进度条、背景三件；视觉与动效不变。"
     },
-    "Stelarith-control-qt/src/island/island.cpp": {
-      "lines": 2847,
-      "limit": 600,
+    "Stelarith-shared-qml/island/StateList.qml": {
+      "lines": 214,
+      "limit": 200,
       "qInvokable": 0,
-      "topLevel": 75,
-      "plan": "[P2] 灵动岛逻辑按状态机/动画/数据三段拆 | 2026-10-25 回写 2446→2453：+7 为 a13b507 vhRef 清空写 null QObject* + 守卫注释（Win7 三连 TypeError 修复，已提交） | 2026-10-27 回写（+8）：通知渠道（m_channel/m_skipHistory 一次性注入 + 归档处 skipHistory 拦截） | 2026-10-27 回写（+11）：F 收尾第 2 项 —— geometryForContent 把渠道标签算进胶囊宽度（12px DemiBold 度量 + 14 padding + 6 间距 + 描述宽），否则描述被标签挤成省略号 | 2026-10-27 回写（+9）：生产截图实证后的宽度修正 —— 标签行改按「48 左内缩 + 标签 + 6 + 描述 + 42 右内缩」算，描述改用 12px 字体度量（与原 48+iconW 估算式并存取大）。旧式在 209px 宽下把「数学 · 08:00」截成「数学 · 0…」 | 2026-10-27 回写 2481→2545（+64）：G4/G5/G6 组件面板 —— showPanel/closePanel（复用 showIsland 链 + 面板标志，修正「常驻面板 5 秒自灭」「20 秒硬回收提前压回」两条兜底定时器语义）、geometryForContent 面板定宽 640（面板与媒体互斥，面板优先）、showIsland/enterIdle 两处清面板 | 2026-10-28 回写 2545→2649（+104）：**非本批**（并行线在途，据实回写使门禁可读，不代其提交） | 2026-10-28 再回写 2649→2650（+1）：**非本批**（并行线继续在改，据实回写） | 2026-11-01 回写 2680→2806（+126）：顶替 ClassIsland 第 3 步 排队与仲裁 —— showIsland 入口排队分支（当前内容优先更高时本条入队，队列上限 4、超限淘汰最差）+ Task.durationMs + currentTitle() 只读 getter + 私有 m_curPriority/m_queueSeq/kMaxQueue + enterIdle 出口 drainQueuedTask（补播）+ 回落扫描跳过 state==4（排队项不归回落管）；顶层定义 67→75 | 2026-11-07 回写 2806→2807（+1）：m20578 ④ 灵动岛每面调参 —— islandTune context property 注入 islandLayout 旁（二者同属岛设置域，布局模型与调参单例给设置页与岛壳共用）。物理最小代价 1 行：C++ 无\"一条语句注入两个属性\"的语法，把 include 并进 island_layout.h 尾部已省掉另一行。台账与 islandLayout(2026-11-03) 同口径。 | 2026-11-11 回写 2807→2820（+13）：紧急批 F5 expandedWidthFor() 已随 674027c 提交，上一批 commit message 漏记（写成 3 项全在 viewer-qt）；本批按 HEAD blob 实测据实回写，不改代码、不批准变胖、不代拆（拆分仍属 §10.8 待点单）。"
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆状态行组件。"
     },
-    "Stelarith-control-qt/src/island/island.h": {
+    "Stelarith-shared-qml/island/WhaleMascot.qml": {
+      "lines": 253,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆动画帧与路径数据。"
+    },
+    "Stelarith-viewer-qt/qml/AlarmDialog.qml": {
+      "lines": 469,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P2] 拆表单、已设列表、时间选择三块。"
+    },
+    "Stelarith-viewer-qt/qml/FilePushDialog.qml": {
+      "lines": 273,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆文件行组件。"
+    },
+    "Stelarith-viewer-qt/qml/InteractDialog.qml": {
+      "lines": 417,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P2] 拆点歌/祝福/反馈三个 tab 组件。"
+    },
+    "Stelarith-viewer-qt/qml/Main.qml": {
+      "lines": 1579,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P1] 外壳只留壳；把弹窗装配、页面跳转兼容层、面板宿主逐块抽成子件。"
+    },
+    "Stelarith-viewer-qt/qml/NotifyDialog.qml": {
+      "lines": 453,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P2] 拆预览、参数、模板三块。"
+    },
+    "Stelarith-viewer-qt/qml/ScheduleDialog.qml": {
+      "lines": 298,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆参数区与预览区。"
+    },
+    "Stelarith-viewer-qt/qml/SoftwareDialog.qml": {
       "lines": 664,
-      "limit": 300,
+      "limit": 200,
       "qInvokable": 0,
       "topLevel": 0,
-      "plan": "[P2] 随 island.cpp 拆，接口按段分文件 | 2026-10-27 回写（+16）：渠道能力声明与 4 个成员（channelHint/skipHistoryHint/channel/skipHistory） | 2026-10-27 回写 579→598（+19）：G4/G5/G6 —— showPanel/closePanel/panelFace()/panelData() 公开接口 + 设计注释（通知=事件 / 面板=看板）+ m_panelFace/m_panelData 成员 | 2026-10-28 回写 598→618（+20）：**非本批**（同上） | 2026-10-28 再回写 618→619（+1）：**非本批**（同上） | 2026-11-01 回写 619→664（+45）：同上批 —— setProviderForNext/setEndTimeForNext 声明、currentTitle()、Task.durationMs、排队三成员"
+      "priority": "P1",
+      "next": "[P1] 拆软件行、右键菜单、策略详情三件。"
     },
-    "Stelarith-control-qt/src/capture/screen_capture_dxgi.cpp": {
-      "lines": 689,
+    "Stelarith-viewer-qt/qml/TerminalDialog.qml": {
+      "lines": 252,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆输出/输入区。"
+    },
+    "Stelarith-viewer-qt/qml/components/AccountMenu.qml": {
+      "lines": 308,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P2",
+      "next": "[P3] 拆菜单项组件。"
+    },
+    "Stelarith-viewer-qt/qml/components/CameraBindDialog.qml": {
+      "lines": 226,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆设备行组件。"
+    },
+    "Stelarith-viewer-qt/qml/components/CameraCenter.qml": {
+      "lines": 218,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆设备网格/预览/绑定三段。"
+    },
+    "Stelarith-viewer-qt/qml/components/CameraController.qml": {
+      "lines": 274,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 逻辑函数组外置为辅助对象，状态属性留 ctrl。"
+    },
+    "Stelarith-viewer-qt/qml/components/CommandPalette.qml": {
+      "lines": 201,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆结果行组件。"
+    },
+    "Stelarith-viewer-qt/qml/layout/DesktopConsole.qml": {
+      "lines": 262,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆终端输出区。"
+    },
+    "Stelarith-viewer-qt/qml/mobile/Main.qml": {
+      "lines": 253,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 与桌面 Main 对齐后抽公共壳。"
+    },
+    "Stelarith-viewer-qt/qml/mobile/MobileShell.qml": {
+      "lines": 266,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆底部导航项。"
+    },
+    "Stelarith-viewer-qt/qml/mobile/SettingsPage.qml": {
+      "lines": 227,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆设置行组件。"
+    },
+    "Stelarith-viewer-qt/qml/pages/class/ClassAdminPane.qml": {
+      "lines": 283,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P2] 接入码卡与删班确认卡已具备，继续抽调度。"
+    },
+    "Stelarith-viewer-qt/qml/pages/class/ClassCenterPage.qml": {
+      "lines": 450,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P2] 拆统计头、班级阵列、抽屉/远控层三块。"
+    },
+    "Stelarith-viewer-qt/qml/pages/class/ClassDeviceDrawer.qml": {
+      "lines": 226,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P2] 拆标题行、编辑区、设备 chips 三块。"
+    },
+    "Stelarith-viewer-qt/qml/pages/class/ClassDeviceTile.qml": {
+      "lines": 210,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 抽状态徽标与操作行。"
+    },
+    "Stelarith-viewer-qt/qml/pages/class/RemoteOpPanel.qml": {
+      "lines": 244,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 底部两张分类卡抽 OpFootCard。"
+    },
+    "Stelarith-viewer-qt/qml/pages/control/ControlPage.qml": {
+      "lines": 834,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P1] 拆设备卡网格、动作栏、批量条三块；页面退化为编排器。"
+    },
+    "Stelarith-viewer-qt/qml/pages/control/MonitorPage.qml": {
+      "lines": 258,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 抽录像列表为 RecordingStrip.qml。"
+    },
+    "Stelarith-viewer-qt/qml/panels/ControlDialog.qml": {
+      "lines": 338,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P2",
+      "next": "[P2] 拆控制项与倒计时目标卡。"
+    },
+    "Stelarith-viewer-qt/qml/panels/PlaybackMiniWindow.qml": {
+      "lines": 256,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 控制条抽 PlaybackBar.qml。"
+    },
+    "Stelarith-viewer-qt/qml/schedule/TimeAxisBlock.qml": {
+      "lines": 212,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆刻度/区块。"
+    },
+    "Stelarith-viewer-qt/qml/shell/MainWindow.qml": {
+      "lines": 453,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P1",
+      "next": "[P2] 抽 Sidebar/TopBar/StatusBar 与栏目表；外壳只做挂载。"
+    },
+    "Stelarith-viewer-qt/qml/shell/SideSheet.qml": {
+      "lines": 258,
+      "limit": 200,
+      "qInvokable": 0,
+      "topLevel": 0,
+      "priority": "P3",
+      "next": "[P3] 拆抽屉内容槽。"
+    },
+    "Stelarith-viewer-qt/src/class/class_center_controller.cpp": {
+      "lines": 873,
       "limit": 600,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P3] 拆 DXGI 初始化/抓帧/错误恢复 | 2026-10-25 回写 690→700：登记值滞后，本批未改此文件（非本批批准变胖） | 2026-11-06 回写 700→689：用户点单 #4 删非 Windows 占位 #else 分支（6 个空壳），本文件净减 11 行、变瘦，三段式判 warn 不判红"
+      "topLevel": 48,
+      "priority": "P3",
+      "next": "[P1] 同上：几何、数据面、动作映射三个 QObject。"
     },
-    "Stelarith-control-qt/src/island/island_bridge.h": {
-      "lines": 318,
+    "Stelarith-viewer-qt/src/class/class_center_controller.h": {
+      "lines": 439,
+      "limit": 300,
+      "qInvokable": 14,
+      "topLevel": 1,
+      "priority": "P3",
+      "next": "[P1] 约 90 个 Q_PROPERTY 按几何/数据/动作三段拆。"
+    },
+    "Stelarith-viewer-qt/src/main.cpp": {
+      "lines": 892,
+      "limit": 600,
+      "qInvokable": 1,
+      "topLevel": 11,
+      "priority": "P3",
+      "next": "[P3] 拆 QML 引擎装配与 context 注入。"
+    },
+    "Stelarith-viewer-qt/src/schedule/profile.h": {
+      "lines": 363,
       "limit": 300,
       "qInvokable": 0,
-      "topLevel": 0,
-      "plan": "[P2] 2026-10-28 首次登记 306 行：**非本批**（既有无登记，仅超 6 行） | 2026-11-02 补登记 306→318：HEAD 已在此行数（非本批批准，为登记滞后补齐）；本批未改该文件内容"
+      "topLevel": 5,
+      "priority": "P3",
+      "next": "[P3] 与 control 同源，拆前先同步两端。"
+    },
+    "Stelarith-viewer-qt/src/updater.cpp": {
+      "lines": 730,
+      "limit": 600,
+      "qInvokable": 0,
+      "topLevel": 20,
+      "priority": "P3",
+      "next": "[P3] 拆下载/校验/安装三段。"
+    },
+    "Stelarith-viewer-qt/src/viewerbackend.cpp": {
+      "lines": 2409,
+      "limit": 600,
+      "qInvokable": 0,
+      "topLevel": 73,
+      "priority": "P1",
+      "next": "[P1] 按 Device/Class/File/VNC 四 Service 拆；这里只留消息路由与装配。"
+    },
+    "Stelarith-viewer-qt/src/viewerbackend.h": {
+      "lines": 1126,
+      "limit": 300,
+      "qInvokable": 70,
+      "topLevel": 17,
+      "priority": "P1",
+      "next": "[P1] 随 cpp 按域拆；70 个 Q_INVOKABLE 按组收敛到 Service 接口。"
     }
   }
 }
