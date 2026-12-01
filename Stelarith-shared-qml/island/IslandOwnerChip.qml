@@ -65,8 +65,11 @@ Item {
 
     // TapHandler 而非 MouseArea：外层整条 idleBarMA 也要接点击，
     // 两个 MouseArea 会互相吞；TapHandler 是「子件先抢」语义（同 IslandMinimizeButton）。
+    // 2026-12-01：加手型光标 —— 用户要求「点未绑定区域进班级/设备信息」，
+    // 没有光标提示的话没人会想到这枚小胶囊能点。
     TapHandler {
         acceptedButtons: Qt.LeftButton
+        cursorShape: Qt.PointingHandCursor
         onTapped: chip.tapped()
     }
 }
