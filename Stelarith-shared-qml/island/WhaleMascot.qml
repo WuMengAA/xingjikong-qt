@@ -111,8 +111,11 @@ Item {
         transformOrigin: Item.Bottom
 
         // 呼吸浮动（y 由动画驱动，不用 anchors）
+        // 2026-12-02（用户点单：CPU 空转）：鲸鱼在收起/面板/卡片态都不可见，
+        // 但无限动画无条件跑 ⇒ 每秒 60 帧请求重绘（实测渲染线程吃 12.7% 单核）。
+        // 绑到自身 visible，看不见就完全停。
         SequentialAnimation on y {
-            running: true
+            running: whale.visible
             loops: Animation.Infinite
             NumberAnimation {
                 from: whale.height / 2 - whale.px / 2 - whale.floatAmplitude
