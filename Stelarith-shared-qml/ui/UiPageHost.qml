@@ -144,8 +144,21 @@ Item {
         }
     }
 
-    onPagesChanged: _buildAll()
-    Component.onCompleted: _buildAll()
+    // 2026-12-02（用户点单：闪烁 + CPU）：navItems() 每次求值都返回新数组，pages 一"变"
+    // 就 _buildAll() → _sync() 全量重建/切 visible ⇒ 页面闪烁 + CPU 空转。
+    // 这里按 id/title 签名去重：清单内容没变就跳过重建，只走 _sync() 保可见性。
+    property string _builtKey: ""
+
+    function _rebuildIfNeeded() {
+        var k = ""
+        for (var i = 0; i < count; i++) k += pages[i].id + "|" + pages[i].title + "|" + pages[i].icon + ";"
+        if (k === _builtKey) { _sync(); return }
+        _builtKey = k
+        _buildAll()
+    }
+
+    onPagesChanged: _rebuildIfNeeded()
+    Component.onCompleted: _rebuildIfNeeded()
 
     onCurrentIndexChanged: {
         if (lazy) _build(currentIndex)
