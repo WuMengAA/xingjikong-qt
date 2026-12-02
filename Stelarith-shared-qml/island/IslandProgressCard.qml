@@ -31,7 +31,7 @@ Item {
         : ("正在接收 " + (mdata.name || "文件"))
     readonly property string subText: {
         if (ota && phase === "installing")
-            return "完成后自动重启"
+            return "正在安装，完成后会自动重启"
         var base = percent + "% · " + mb(bytes) + "/" + mb(total) + " MB"
         if (!ota && (mdata.speedKbps || 0) > 0)
             base += " · " + mdata.speedKbps + " KB/s"
