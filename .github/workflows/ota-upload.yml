@@ -1,0 +1,37 @@
+name: OTA Release Upload
+
+on:
+  push:
+    tags:
+      - 'ota-upload-*'
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download and verify package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 5 --connect-timeout 20 \
+            -o /tmp/agent-setup.exe \
+            https://xingjikong.245959623.xyz/assets/pkg/stelarith-agent-setup-0.6.98-dev.exe
+          echo "9632049daf55eba1caba112eb333c8b58bbfcd8aebdc8816e35787657314ec7b  /tmp/agent-setup.exe" | sha256sum -c -
+          ls -lh /tmp/agent-setup.exe
+
+      - name: Create release and upload asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view v0.6.98-dev >/dev/null 2>&1 || \
+            gh release create v0.6.98-dev --prerelease \
+              --title "v0.6.98-dev" \
+              --notes "OTA 206 empty-range fallback; asset served through gh.245959623.xyz mirror."
+          gh release upload v0.6.98-dev /tmp/agent-setup.exe --clobber
+          gh release view v0.6.98-dev --json assets --jq '.assets[] | {name,size,url}'
