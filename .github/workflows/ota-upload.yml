@@ -29,9 +29,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release view v0.6.98-dev >/dev/null 2>&1 || \
-            gh release create v0.6.98-dev --prerelease \
-              --title "v0.6.98-dev" \
-              --notes "OTA 206 empty-range fallback; asset served through gh.245959623.xyz mirror."
-          gh release upload v0.6.98-dev /tmp/agent-setup.exe --clobber
-          gh release view v0.6.98-dev --json assets --jq '.assets[] | {name,size,url}'
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          AUTH="Authorization: Bearer ${GH_TOKEN}"
+          TAG="v0.6.98-dev"
+          NAME="stelarith-agent-setup-0.6.98-dev.exe"
+          REL_JSON=$(curl -fsSL -H "$AUTH" -H "Accept: application/vnd.github+json" "$API/releases/tags/$TAG" || true)
+          if [ -z "$REL_JSON" ]; then
+            BODY=$(jq -n --arg tag "$TAG" '{tag_name:$tag,target_commitish:"main",name:$tag,body:"0.6.98-dev OTA build (206 empty-range fallback); asset served through gh.245959623.xyz mirror.",draft:false,prerelease:true}')
+            REL_JSON=$(curl -fsSL -X POST -H "$AUTH" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$BODY" "$API/releases")
+          fi
+          UPLOAD=$(echo "$REL_JSON" | jq -r '.upload_url' | sed 's/{.*}//')
+          test -n "$UPLOAD"
+          curl -fsSL -X POST -H "$AUTH" -H "Content-Type: application/octet-stream" --data-binary @/tmp/agent-setup.exe "$UPLOAD?name=$NAME"
+          echo "$REL_JSON" | jq '{tag_name,id,html_url}'
+          curl -fsSL -H "$AUTH" -H "Accept: application/vnd.github+json" "$API/releases/tags/$TAG" | jq '.assets[] | {name,size,url}'
