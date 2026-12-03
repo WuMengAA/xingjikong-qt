@@ -1,0 +1,24 @@
+{
+  "policyVersion": 1,
+  "product": "stelarith",
+  "_doc": "版本增长闸门 · 唯一策略真源。改这里等于改规矩，必须写进 docs/协作/版本日志.md。",
+  "severity": {
+    "unleasedChange": "block",
+    "drift": "block"
+  },
+  "limits": {
+    "maxPatchBumpsPerDay": 2,
+    "minMinutesBetweenBumps": 60,
+    "minorNeedsApproval": true,
+    "forbidMajor": true,
+    "forbidSkip": true,
+    "forbidDowngrade": true
+  },
+  "channels": {
+    "_doc": "2026-12-03 渠道配额：dev 是日常自测轮次（宽松），release 是对生产的承诺（沿用严格配额）。",
+    "dev": { "maxPerDay": 20, "minMinutes": 0 },
+    "release": { "maxPerDay": 2, "minMinutes": 60 }
+  },
+  "leaseMinutes": 30,
+  "noticeWindowMinutes": 45
+}

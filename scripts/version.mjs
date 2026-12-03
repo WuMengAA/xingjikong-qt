@@ -28,7 +28,8 @@ import { parseVersion, isCandidate, isStable } from './version-compare.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION_FILE = path.join(ROOT, 'VERSION');
-const NAMING_RE = /^\d+\.\d+\.\d+(?:-(?:alpha|rc)\.[1-9]\d*)?$/;
+// 2026-12-03 渠道后缀：X.Y.Z-dev（日常自测）/ X.Y.Z-release（生产发行）；仍兼容 alpha.N / rc.N 与裸号。
+const NAMING_RE = /^\d+\.\d+\.\d+(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
 
 /** 版本副本：每条必须恰好匹配 1 次；多一处/少一处都说明结构变了。 */
 const TARGETS = [
@@ -140,20 +141,28 @@ function cmdShow() {
   return drift === 0;
 }
 
-function nextVersion(cur, { stage, release }) {
+function nextVersion(cur, { stage = null, release = false } = {}) {
   const { core, stage: st, n } = parseVersion(cur);
   const [X, Y, Z] = core.split('.').map((x) => parseInt(x, 10));
   if (release) {
+    // 转正：dev → release（2026-12-03 渠道）；alpha/rc → 裸号（历史行为，保留）
+    if (st === 'dev') return `${core}-release`;
     if (!isCandidate(cur)) fail(`${cur} 不是候选版，无需转正`);
     return core;
   }
-  if (stage) {
+  if (stage === 'dev' || stage === 'release') {
+    // dev 永远开新号：同号再出一个 dev 没有意义（版本号必须单调增）
+    if (stage === 'dev') return `${X}.${Y}.${Z + 1}-dev`;
+    if (st === 'dev' || isCandidate(cur)) return `${core}-release`;
+    fail(`只有同一核心的 dev/候选版能晋为 release（当前 ${cur}）`);
+  }
+  if (stage) {                                              // alpha / rc 旧逻辑
     if (stage === st) return `${core}-${stage}.${n + 1}`;
     return `${core}-${stage}.1`;
   }
   if (isCandidate(cur)) return `${core}-${st}.${n + 1}`;
-  if (isStable(cur)) return `${X}.${Y}.${Z + 1}`;
-  fail(`不认识版本形态：${cur}`);
+  // 不带参数 = 「开下一轮开发版」：dev / release / 裸号 都 +1 patch 出新的 dev
+  return `${X}.${Y}.${Z + 1}-dev`;
 }
 
 function main(args = argv) {
@@ -179,7 +188,8 @@ function main(args = argv) {
   if (command === 'bump') {
     const cur = readCanonical();
     const stage = typeof arg('stage', null) === 'string' ? arg('stage') : null;
-    if (stage && !['rc', 'alpha'].includes(stage)) fail('--stage 只能是 rc 或 alpha');
+    if (stage && !['rc', 'alpha', 'dev', 'release'].includes(stage))
+      fail('--stage 只能是 dev / release（渠道）或 rc / alpha（旧阶段）');
     const next = nextVersion(cur, { stage });
     writeAll(next, dryRun);
     log(dryRun ? `\n--dry-run：${cur} → ${next}` : `\n✓ ${cur} → ${next}（VERSION + ${TARGETS.length} 处副本）`);
@@ -195,7 +205,7 @@ function main(args = argv) {
     return;
   }
   log(`未知命令：${command}`);
-  log('可用：show | check | sync | set <版本> | bump [--stage rc|alpha] | release   （都可加 --dry-run）');
+  log('可用：show | check | sync | set <版本> | bump [--stage dev|release|rc|alpha] | release   （都可加 --dry-run）');
   process.exitCode = 1;
 }
 

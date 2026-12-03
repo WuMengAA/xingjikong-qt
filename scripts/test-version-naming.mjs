@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmpVersion, isCandidate, isStable, parseVersion } from './version-compare.mjs';
+import { cmpVersion, isCandidate, isDev, isRelease, isStable, parseVersion } from './version-compare.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctrl = path.join(ROOT, 'Stelarith-control-qt');
@@ -42,6 +42,13 @@ ok(parseVersion('0.6.23-alpha.5').core === '0.6.23'
 	&& parseVersion('0.6.23-alpha.5').n === 5, 'A12 解析出 核心 / 阶段 / 号');
 ok(parseVersion('0.6.23').stage === '' && parseVersion('0.6.23').n === -1,
 	'A13 正式版没有阶段');
+// A14~A18：2026-12-03 渠道后缀（日常 dev / 生产 release）
+ok(isDev('0.6.96-dev'), 'A14 开发版 0.6.96-dev 合规');
+ok(isRelease('0.6.96-release'), 'A15 发行版 0.6.96-release 合规');
+ok(!isDev('0.6.96-dev.1'), 'A16 渠道后缀不带编号（-dev.1 不合规）');
+ok(!isRelease('0.6.96-relesase') && !isRelease('0.6.96-Relesase'), 'A17 渠道名拼错即不合规（只认 release）');
+ok(parseVersion('0.6.96-dev').stage === 'dev' && parseVersion('0.6.96-dev').n === -1,
+	'A18 渠道后缀解析出 stage，且没有编号');
 
 // ── B. 比较语义（semver 子集）────────────────────────────────────────────
 const cases = [
@@ -64,6 +71,13 @@ const cases = [
 	['0.6.23-alpha.2', '0.6.23-alpha.1', 1, 'B16 同核心同阶段比号（反向）'],
 	['0.6.23-alpha.9', '0.6.23', -1, 'B17 内测 < 同核心正式'],
 	['0.6.24-alpha.1', '0.6.23-rc.9', 1, 'B18 核心大就是大（候选/内测都不降权）'],
+	// B19~B24：2026-12-03 渠道后缀的序（dev < alpha < rc < 裸号 < release）
+	['0.6.96-dev', '0.6.96-release', -1, 'B19 同号：dev 早于 release'],
+	['0.6.96-dev', '0.6.97-dev', -1, 'B20 跨号时 patch 优先，渠道只在同号内起作用'],
+	['0.6.96-release', '0.6.97-dev', -1, 'B21 上一版 release < 下一版 dev'],
+	['0.6.96-release', '0.6.96', 1, 'B22 release 高于裸号（防"退回裸号"被当成升级）'],
+	['0.6.96-alpha.1', '0.6.96-dev', 1, 'B23 alpha.N 高于 dev'],
+	['0.6.96-rc.2', '0.6.96-release', -1, 'B24 rc 低于 release'],
 ];
 for (const [a, b, want, name] of cases) {
 	ok(cmpVersion(a, b) === want, `${name}  ← ${a} vs ${b}`);
@@ -71,7 +85,7 @@ for (const [a, b, want, name] of cases) {
 
 // ── C. 真源一致（VERSION 全局真源 / CMakeLists / 源码字面量）───────────────
 const globalVer = read(path.join(ROOT, 'VERSION')).trim();
-ok((isStable(globalVer) || isCandidate(globalVer)), `C0 VERSION 合命名规范（${globalVer}）`);
+ok((isStable(globalVer) || isCandidate(globalVer) || isDev(globalVer) || isRelease(globalVer)), `C0 VERSION 合命名规范（${globalVer}）`);
 const cloudPkg = JSON.parse(read(path.join(cloud, 'package.json')));
 ok(cloudPkg.version === globalVer, `C0b cloud/package.json 跟随 VERSION（${cloudPkg.version}）`);
 const cloudLock = JSON.parse(read(path.join(cloud, 'package-lock.json')));
@@ -96,13 +110,13 @@ for (const [dir, cv, sv, tag] of pairs) {
 	const v1 = cmakeVer(dir, cv), v2 = cppVer(dir, sv);
 	ok(v1 !== null && v1 === v2, `${tag}：CMake 真源(${v1}) == 源码回落值(${v2})`);
 	ok(v1 === globalVer, `${tag}：CMake 真源(${v1}) == VERSION(${globalVer})`);
-	ok(v1 !== null && (isStable(v1) || isCandidate(v1)), `${tag}：真源值合命名规范（${v1}）`);
+	ok(v1 !== null && (isStable(v1) || isCandidate(v1) || isDev(v1) || isRelease(v1)), `${tag}：真源值合命名规范（${v1}）`);
 }
 
 // ── D. 二进制版本字段只吃四段纯数字 ─────────────────────────────────────
 for (const [dir, prefix, rcIn] of [[ctrl, 'AGENT', 'AGENT_VERSION'], [view, 'VIEWER', 'VIEWER_VERSION']]) {
 	const full = cmakeVer(dir, rcIn);
-	ok(full === null || (isStable(full) || isCandidate(full)),
+	ok(full === null || (isStable(full) || isCandidate(full) || isDev(full) || isRelease(full)),
 		`D1 ${path.basename(dir)} 版本串形态合法（${full}）`);
 	// FILEVERSION 必须走核心段推导 —— 以前直接拆整个串，"0.6.23-rc.1" 会拆出 "22-rc"
 	const src = read(path.join(dir, 'CMakeLists.txt'));
@@ -137,12 +151,27 @@ const pub = read(path.join(cloud, 'scripts', 'publish-release.mjs'));
 // 会把 alpha.0 当正式版 ⇒ 云端发了 alpha.0、教室机不升级，且之后再发 0.6.23 也推不下去。
 // 2026-10-07 预演抓到（scripts/version-compare.mjs 的 isCandidate 与两端 CMake 都是收紧版，
 // 只有发布脚本漏了）。这两条断言就是防止它再漏一次。
-ok(pub.includes(String.raw`-(?:alpha|rc)\.[1-9]\d*`),
-	'F1 发布脚本的 --version 正则放开 -alpha.N / -rc.N 且阶段号从 1 起');
+ok(pub.includes(String.raw`-(?:(?:alpha|rc)\.[1-9]\d*|dev|release)`),
+	'F1 发布脚本的 --version 正则放开 -alpha.N / -rc.N（阶段号从 1 起）与 -dev / -release 渠道');
 ok(!/\\d\+\)?\$/.test(pub) && !pub.includes(String.raw`-(?:alpha|rc)\.\d+`),
 	'F1b 发布脚本的阶段号不是 \\d+（否则 alpha.0 会被发进线上清单）');
+ok(pub.includes('只能发 --channel dev') && pub.includes('只能发 --channel beta|stable'),
+	'F1c 发布脚本拦「dev 号漏进 beta/stable」与「release 号发进 dev」');
 ok(pub.includes("cmpVersion } from '../../scripts/version-compare.mjs'"),
 	'F2 发布脚本用共享实现（不再留本地第二份 cmpVersion）');
+
+// ── G. 插件 / 功能模块同规则（2026-12-03 用户点单：各种功能和插件也按 dev/release 走）──
+// 插件清单是云端对外承诺，版本号必须和主程序同一套命名；门槛必须是**发行过**的号，
+// 写成 dev 号等于把没发行过的能力对生产放行。
+const pluginManifest = JSON.parse(read(path.join(cloud, 'src', 'plugins.json')));
+const VNAME = /^\d+\.\d+\.\d+(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
+const badPluginVer = pluginManifest.filter((p) => !VNAME.test(String(p.version || ''))).map((p) => p.id);
+ok(badPluginVer.length === 0, `G1 插件版本合同一套命名（${badPluginVer.join(',') || '全部合规'}）`);
+const devGate = pluginManifest.filter((p) => /-dev$/.test(String(p.minAgentVersion || ''))).map((p) => p.id);
+ok(devGate.length === 0, `G2 插件 minAgentVersion 不得是 dev 号（${devGate.join(',') || '全部合规'}）`);
+const unknownGate = pluginManifest.filter((p) => p.minAgentVersion
+	&& !VNAME.test(String(p.minAgentVersion))).map((p) => p.id);
+ok(unknownGate.length === 0, `G3 插件 minAgentVersion 合命名（${unknownGate.join(',') || '全部合规'}）`);
 
 // ── 输出 ────────────────────────────────────────────────────────────────
 console.log(`\n版本号命名自检：${pass} 通过 / ${fails.length} 失败`);

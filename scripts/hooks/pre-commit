@@ -1,0 +1,18 @@
+#!/bin/sh
+# 根仓 pre-commit · 版本闸门（2026-12-03）
+#
+# 为什么：VERSION 是唯一真源，但以前谁都能直接改。2026-12-03 实测 VERSION=0.6.86，
+# control 已被手改到 0.6.95 —— 9 个 patch 无记录、无人知晓，两个智能体同树并行时这就是事故。
+# 这道钩子把「改号必须先占锁、先通知」从口头约定变成物理拦截。
+#
+# 安装（每个克隆各装一次，钩子不入库）：
+#   cp scripts/hooks/pre-commit .git/hooks/pre-commit
+set -e
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT" || exit 1
+
+[ -f scripts/version-guard.mjs ] || exit 0
+
+echo "[pre-commit] 版本闸门 → $ROOT"
+node scripts/version-guard.mjs check --repo "$ROOT" || exit 1
+exit 0

@@ -133,9 +133,10 @@
 ```bash
 git -C <你的工程> status --short          # 有没有别人未提交的改动
 find <你的工程>/src -newermt '-15 minutes' -type f   # 最近 15 分钟有没有人在写
+node scripts/version-guard.mjs status    # 版本锁在谁手里、今天改过几次号（§13）
 node D:/DeepSeekHarness/workbuddy-deepseek-workbench/bin/wbds.mjs kickoff xingjikong   # 跨线便签：coordination 约定 + 待协商项
 ```
-两条任一有东西 → **先停，问清楚再动**。
+前三条任一有东西 → **先停，问清楚再动**。
 
 > 第三条（2026-11-01 加，双线共用）：`kickoff` 直接列出 `shared/project/xingjikong/coordination`
 > 的**正文**（超长时**头部截断**到约 2000 字，不取尾段；要看增量去直接读该条目）+ `projectNotes` + `counts`。
@@ -561,3 +562,54 @@ JSON 字符串，属 §10.7/§10.9 要消灭的反模式，见 §10.8 步 5）�
 - **新 Web 页从这套 token 起步**，不复用旧深色变量；数据展示优先「大数字统计 + 白卡分组 + 未归属对账栏」的 org 版式。
 - 存量事实：`admin.html` 已完成换肤但结构仍是老式表单堆叠，与 `/org` 的版式还有差距；
   **要大改 admin 版式须单独点单**，不许顺手重排。
+
+---
+
+## 13. 版本控制体系（2026-12-03 立 · 用户点单「两个智能体都能看、严格限制增长、改号前通知」）
+
+> 全文与命令示例：`docs/协作/版本控制体系.md`。本节只放**会立刻用到的硬规则**。
+
+**真源唯一**：仓库根 `VERSION`（一行 `X.Y.Z`，可带 `-alpha.N`/`-rc.N`）。
+其余六处（control 的 `CMakeLists.txt`+`main.cpp`、viewer 的 `CMakeLists.txt`+`main.cpp`、
+cloud 的 `package.json`+`package-lock.json`）**全是生成物**，只由 `node scripts/version.mjs set <版本>` 写，
+**任何人手改一个字都算违规**。
+
+**三条铁律**
+1. **改号先占锁**：`node scripts/version-guard.mjs claim --to <版本> --reason "为什么"`。
+   锁带 30 分钟租约，`.coord/version-lock` 状态同树可见 —— 这就是「通知另一个智能体」的载体，
+   对方跑 `status` 就看见谁在改、改到哪、为什么。
+2. **改号只走闸门**：`... bump --to <版本>`。它做策略校验 → 调 `version.mjs` → 记账 → 放锁。
+   手改版本字面量会被 pre-commit 直接拒收（根仓与 control 仓都已装钩子）。
+3. **开工先看锁**：任何涉及版本/发版的活，第一步跑
+   `node scripts/version-guard.mjs status`（§7 自检清单里也加了这条）。
+
+**增长上限**（`scripts/fixtures/version-policy.json`，改它等于改规矩）
+- 每日 patch 递增 ≤ **2** 次，两次之间 ≥ **60** 分钟
+- **禁止**跳号、**禁止**降级、**禁止** major
+- minor（`0.6.x → 0.7.0`）必须带 `--approved-by <谁批准>`，即用户点头
+
+**渠道 dev / release（2026-12-03 用户点单）**
+
+| 渠道 | 形态 | 用途 | 配额 |
+|---|---|---|---|
+| dev | `0.6.96-dev` | 日常自用/自测/真机 | 每日 ≤20，无间隔 |
+| release | `0.6.96-release` | **生产只认这个** | 每日 ≤2，间隔 ≥60 分钟 |
+
+```bash
+node scripts/version.mjs bump --stage dev    # 开新一轮：0.6.95 → 0.6.96-dev
+node scripts/version.mjs release             # 同号晋升：0.6.96-dev → 0.6.96-release
+```
+
+比较序 `dev < alpha.N < rc.N < 裸号 < release`，跨号时 patch 优先。
+JS（`scripts/version-compare.mjs`）、OTA（`src/ota/ota_update.cpp`）、插件兼容（`src/plugin/plugin_market_filter.h`）
+**三处实现必须同序**，靠 `node scripts/test-version-naming.mjs`（现 71 条断言）锁死。
+
+**发布通道与版本号必须对得上**：`publish-release.mjs` 拒收 dev 号发 beta/stable、拒收 release 号发 dev；
+设备通道 `dev` 可见全部构建，`stable` 只见 stable 档。**插件与功能模块（TTS 扩展等）同规则**，
+`plugins.json` 的 `version` 合命名、`minAgentVersion` 不许写 dev 号。
+
+**现行版本（2026-12-03 已裁决）**：`VERSION = 0.6.95`，六处副本全一致。
+历史欠账：`0.6.87～0.6.94` 这 8 个号空缺（当年 control 被手改到 0.6.95，无记录），
+用户选 B **追认 0.6.95** 为正式版本，已用 `reconcile` 记账（`kind=reconcile`）。
+`drift` 策略已从 `warn` 升为 **`block`** —— 副本与 VERSION 不一致，提交直接被拒。
+`reconcile` 的豁免只此一次，此后一律 `claim` + `bump`。

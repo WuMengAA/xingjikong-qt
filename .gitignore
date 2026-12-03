@@ -1,30 +1,36 @@
-# ????
+# 构建与产物
 build/
-C:\tmp\build-*
-# ??
+build-*/
+build_*/
+dist/
 node_modules/
-# ?????
+
+# 根目录临时/探针产物：源树只放人手改的文件
+/*.obj
+/*.tmp*
+/--*
+/%SystemDrive%/
+
+# 数据库 / 日志 / 运行时
 *.db
 *.db-journal
 *.db-wal
 *.log
 content/
 data/
-# ??
+callback.pid
+Stelarith-idp/logs/
+ai-docs/.runtime/
+
+# 备份与归档（归档内容单独管理，不入库）
 *.bak
 _archive/
 .probe/
-# C++ compareVersion 抽离编译探针（scripts/compare-version-cpp/run-probe.py）的编译产物
-scripts/compare-version-cpp/_build/
-# 云端常驻进程 pid（run-cloud 写的运行态文件，别跟着误提交）
-callback.pid
 
-# Stelarith-idp 常驻运行态（pid / 日志 / 子进程输出，勿入库）
-Stelarith-idp/logs/
-
-# ai-docs 运行时缓存（VC_redist 安装包、探针截图、临时口令脚本，不入库）
-ai-docs/.runtime/
-# 编译产物 / Python 缓存
-*.obj
+# Python 缓存 / C++ 探针编译产物
 *.pyc
 __pycache__/
+scripts/compare-version-cpp/_build/
+
+# 版本闸门运行态（锁/历史/基线，本机可见，不入库）
+.coord/
