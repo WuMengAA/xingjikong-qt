@@ -608,7 +608,7 @@ JS（`scripts/version-compare.mjs`）、OTA（`src/ota/ota_update.cpp`）、插�
 设备通道 `dev` 可见全部构建，`stable` 只见 stable 档。**插件与功能模块（TTS 扩展等）同规则**，
 `plugins.json` 的 `version` 合命名、`minAgentVersion` 不许写 dev 号。
 
-**现行版本（2026-12-03 已裁决）**：`VERSION = 0.6.95`，六处副本全一致。
+**现行版本（2026-12-03 20:05 开版）**：`VERSION = 0.6.96-dev`，六处副本全一致。
 历史欠账：`0.6.87～0.6.94` 这 8 个号空缺（当年 control 被手改到 0.6.95，无记录），
 用户选 B **追认 0.6.95** 为正式版本，已用 `reconcile` 记账（`kind=reconcile`）。
 `drift` 策略已从 `warn` 升为 **`block`** —— 副本与 VERSION 不一致，提交直接被拒。
