@@ -1,60 +1,69 @@
 import QtQuick 2.15
-
-// 灵动岛 · 通知入场动效层（2026-11-17 · m07102「更多类型的通知动效」）
+import "."
+// 灵动岛 · 通知入场动效层（2026-11-17 立 · 2026-12-04 重做第二版）
 //
-// 三档 severity 各有专属入场语言，一眼分轻重：
-//   · remind（绿） —— 顶部光条轻滑入 + 一层极淡绿，约 370ms，不打断讲课
-//   · inform（琥珀）—— 整面呼吸脉冲两次，约 640ms，提醒"请看一眼"
-//   · urgent（红） —— 红色快闪三次 + 光条横向抖动，约 540ms，压住桌面
-//
-// 纯 QML、只画不判断：动效种类由 C++ 算好经 bridge.fxKind 注入，
-// IslandRoot 在 on_NoticeTimeChanged 调 play(kind, sev)，本组件不碰网络/数据。
-// kind=none（全局管控关闭）时不播任何入场动效。
-// 覆盖层 clip 自身、enabled:false 不拦点击、不作用于 root ⇒ 不露窗口边、
-// 不与几何 Behavior 打架；播放完 visible 归 false，常驻零开销。
-// ⚠️ 时长走 IslandTheme dur* 令牌、曲线走 ease* 令牌（对齐 Arc ArcMotion），
-//    回落值等于令牌浅色档，语义与主题一致（island-tasks 门禁第十二节）。
+// 用户口径：不同效果不同动效、长度不断放大、要发光/泛光/描边、幅度递增。
+// 第二版把「整面染色」让位给「一根线长出来 + 边光外扩」，wash 只留 0.02~0.12 的底：
+//   · remind 一根细线向两侧生长 + 一圈边光轻推（弱 ~400ms）
+//   · inform 两道线先后生长（第二道更粗更亮）+ 两波环逐次推远推粗（中 ~600ms）
+//   · urgent 三次快闪 + 三段线依次长出 + 三波冲击环逐次加强（强 ~520ms）
+// 纪律：播哪种语言由 C++ 的 fxKind 单点裁决，本文件只读照播；strength 只由 kind 映射，
+//   位移/粗细/透明度都乘它 ——「越严重越张扬」是同一条曲线上的加法（§9.2、§9.5）。
+// clip:false：泛光要溢出到卡边之外，裁剪会把外圈光切掉。
 Item {
     id: fx
     objectName: "islandNotifyFx"
     property var th: null
     property string severity: ""
-
+    property string kind: "none"
     // 令牌阶梯：从 th 取，viewer/离屏无 th 时回落等值（不是"更好看"的第二套值）
     readonly property int dInstant: fx.th ? fx.th.durInstant : 90
     readonly property int dXShort:  fx.th ? fx.th.durXShort  : 120
     readonly property int dShort:   fx.th ? fx.th.durShort   : 160
     readonly property int dMid:     fx.th ? fx.th.durMid     : 200
     readonly property int dLong:    fx.th ? fx.th.durLong    : 380
-
-    // 统一曲线：走 IslandTheme（对齐 Arc ArcMotion.Easings），过渡平滑不抖
+    readonly property int dXLong:   fx.th ? fx.th.durXLong   : 600
     readonly property var easeStandard: fx.th ? fx.th.easeStandard : [0.22, 1, 0.36, 1, 1, 1]
-    readonly property var easeInOut:    fx.th ? fx.th.easeInOut    : [0.65, 0, 0.35, 1, 1, 1]
-
-    clip: true
+    readonly property var easeEnter:    fx.th ? fx.th.easeEnter    : [0.16, 1, 0.30, 1, 1, 1]
+    clip: false
     visible: false
     enabled: false   // 只画不接事件：动效播放期间岛上的按钮照常可点
-
     readonly property color fxColor: {
         if (fx.severity === "urgent") return fx.th ? fx.th.severityColor("urgent") : "#B3261E"
-        if (fx.severity === "inform") return fx.th ? fx.th.severityColor("inform") : "#C88C0A"
+        // 真实 severity 四档是 notice/remind/warning/urgent；inform 只作预览兼容
+        if (fx.severity === "warning" || fx.severity === "inform") return fx.th ? fx.th.severityColor("warning") : "#C88C0A"
         return fx.th ? fx.th.severityColor("remind") : "#148C3C"
     }
-
-    // 整面染色层
+    // 强度：唯一由档位派生的渲染参数（0.45 / 0.75 / 1.0），见文件头
+    readonly property real strength: fx.kind === "flash" ? 1.0 : (fx.kind === "breathe" ? 0.75 : 0.45)
+    // 极淡底色：只负责"这张卡亮了一下"，主体效果交给线/边光
     Rectangle { id: wash; objectName: "notifyFxWash"; anchors.fill: parent; color: fx.fxColor; opacity: 0 }
-    // 光条用纯坐标定位（不设 anchors）：动画要改 x/y，anchor 与显式坐标会互相覆盖。
+    // 主视觉：一根线在卡内生长（x 跟随 width 居中，width 由动画驱动 = 长度放大）
     Rectangle {
         id: beam
-        width: parent.width
-        height: 4
-        y: -4
-        color: fx.fxColor
+        objectName: "notifyFxBeam"
+        x: (fx.width - width) / 2
+        width: 0
+        height: 3 + fx.strength * 4
+        y: fx.height * 0.5
+        radius: height / 2
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.5; color: fx.fxColor }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
         opacity: 0
     }
-
+    // 泛光 + 描边层（卡内柔光 + 中圈实边 + 外圈粗泛光）
+    IslandNotifyHalo {
+        id: halo
+        anchors.fill: parent
+        th: fx.th; color: fx.fxColor
+        radius: fx.th ? fx.th.rCard : 18
+        strength: fx.strength
+    }
     // C++ 单点裁决动效种类（fxKind）：QML 只读照播，不再拿 severity 自己解释（§10.9）。
-    // kind 为 none/未传时回落按 sev 映射（兼容旧调用与 viewer 预览）。
     function play(kind, sev) {
         const k = (kind === "slide" || kind === "breathe" || kind === "flash")
                   ? kind : (sev === "urgent" ? "flash" : sev === "inform" ? "breathe" : "slide");
@@ -62,6 +71,7 @@ Item {
         aRemind.stop(); aInform.stop(); aUrgent.stop()
         fx.reset()
         fx.severity = sev
+        fx.kind = k
         fx.visible = true
         if (k === "slide") aRemind.start()
         else if (k === "breathe") aInform.start()
@@ -71,56 +81,120 @@ Item {
     function reset() {
         wash.opacity = 0
         beam.opacity = 0
-        beam.y = -4
-        beam.x = 0
+        beam.width = 0
+        beam.height = 3 + fx.strength * 4
+        beam.y = fx.height * 0.18
+        halo.reset()
     }
 
-    function finish() {
-        fx.reset()
-        fx.visible = false
-    }
-
-    // remind：光条滑入淡出 + 极淡绿闪一下
+    function finish() { fx.reset(); fx.visible = false }
+    // ── remind：一根细线从中线向两侧生长 + 一圈边光轻推（弱） ─────────────
     SequentialAnimation {
         id: aRemind
         ParallelAnimation {
-            NumberAnimation { target: beam; property: "y"; from: -4; to: 0; duration: fx.dXShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
-            NumberAnimation { target: beam; property: "opacity"; from: 0; to: 0.9; duration: fx.dXShort }
-            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.26; duration: fx.dXShort }
+            NumberAnimation { target: beam; property: "width"; from: 0; to: fx.width; duration: fx.dLong; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeEnter }
+            NumberAnimation { target: beam; property: "opacity"; from: 0; to: 0.95; duration: fx.dShort }
+            NumberAnimation { target: beam; property: "y"; from: fx.height * 0.18; to: fx.height * 0.26; duration: fx.dLong }
+            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.02; duration: fx.dMid }
+            NumberAnimation { target: halo; property: "ringInset"; from: 0; to: 12; duration: fx.dLong; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
+            NumberAnimation { target: halo; property: "ringWidth"; from: 1; to: 4; duration: fx.dLong }
+            NumberAnimation { target: halo; property: "ringOpacity"; from: 0.75; to: 0; duration: fx.dLong }
+            NumberAnimation { target: halo; property: "glowSpread"; from: 0; to: 7; duration: fx.dLong }
+            NumberAnimation { target: halo; property: "glowOpacity"; from: 0; to: 0.55; duration: fx.dShort }
         }
-        PauseAnimation { duration: 220 }
         ParallelAnimation {
             NumberAnimation { target: beam; property: "opacity"; to: 0; duration: fx.dShort }
-            NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dShort }
+            NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dMid }
+            NumberAnimation { target: halo; property: "glowOpacity"; to: 0; duration: fx.dMid }
+            NumberAnimation { target: halo; property: "glowSpread"; to: 12; duration: fx.dMid }
         }
         ScriptAction { script: fx.finish() }
     }
-
-    // inform：琥珀呼吸两次（loops 在内层，finish 只在外层末尾执行一次）
+    // ── inform：两道线先后生长（第二道更粗更亮）+ 两波圆环逐次推远推粗（中） ──
     SequentialAnimation {
         id: aInform
-        SequentialAnimation {
-            loops: 2
-            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.36; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
-            NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeInOut }
+        ParallelAnimation {   // 波 1：上三分之一处
+            NumberAnimation { target: beam; property: "y"; to: fx.height * 0.18; duration: 1 }
+            NumberAnimation { target: beam; property: "width"; from: 0; to: fx.width; duration: fx.dXShort * 1.6; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeEnter }
+            NumberAnimation { target: beam; property: "opacity"; from: 0; to: 0.8; duration: fx.dXShort }
+            NumberAnimation { target: halo; property: "ringInset"; from: 0; to: 14; duration: fx.dMid * 1.6; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
+            NumberAnimation { target: halo; property: "ringWidth"; from: 1.5; to: 7; duration: fx.dMid * 1.6 }
+            NumberAnimation { target: halo; property: "ringOpacity"; from: 0.7; to: 0; duration: fx.dMid * 1.6 }
+            NumberAnimation { target: halo; property: "glowSpread"; from: 0; to: 8; duration: fx.dMid * 1.6 }
+            NumberAnimation { target: halo; property: "glowOpacity"; from: 0; to: 0.7; duration: fx.dXShort }
+            NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.03; duration: fx.dMid }
+        }
+        ParallelAnimation {   // 波 2：下三分之一处，更粗更亮更长（幅度递增）
+            NumberAnimation { target: beam; property: "y"; to: fx.height * 0.82; duration: fx.dShort }
+            NumberAnimation { target: beam; property: "height"; to: 6 + fx.strength * 4; duration: fx.dShort }
+            NumberAnimation { target: beam; property: "width"; from: 0; to: fx.width; duration: fx.dMid * 1.5; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeEnter }
+            NumberAnimation { target: beam; property: "opacity"; from: 0; to: 1.0; duration: fx.dShort }
+            NumberAnimation { target: halo; property: "ringInset"; from: 0; to: 26; duration: fx.dXLong * 0.75; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
+            NumberAnimation { target: halo; property: "ringWidth"; from: 2.5; to: 13; duration: fx.dXLong * 0.75 }
+            NumberAnimation { target: halo; property: "ringOpacity"; from: 0.85; to: 0; duration: fx.dXLong * 0.75 }
+            NumberAnimation { target: halo; property: "glowSpread"; from: 8; to: 18; duration: fx.dXLong * 0.75 }
+            NumberAnimation { target: halo; property: "glowOpacity"; from: 0.7; to: 0.95; duration: fx.dShort }
+            NumberAnimation { target: wash; property: "opacity"; from: 0.02; to: 0.05; duration: fx.dMid }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: beam; property: "opacity"; to: 0; duration: fx.dShort }
+            NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dMid }
+            NumberAnimation { target: halo; property: "glowOpacity"; to: 0; duration: fx.dMid }
         }
         ScriptAction { script: fx.finish() }
     }
-
-    // urgent：红闪三次 + 光条横向抖动（两路并行，总时长取较长者）
+    // ── urgent：三次快闪 + 三段线依次长出 + 三波冲击环逐次加强（强） ──────
     SequentialAnimation {
         id: aUrgent
         ParallelAnimation {
             SequentialAnimation {
                 loops: 3
-                NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.46; duration: fx.dInstant }
-                NumberAnimation { target: wash; property: "opacity"; to: 0; duration: fx.dInstant }
+                NumberAnimation { target: wash; property: "opacity"; from: 0; to: 0.12; duration: fx.dInstant }
+                NumberAnimation { target: wash; property: "opacity"; to: 0.02; duration: fx.dInstant }
             }
+            // 三段线：位置依次下移、越往后越粗
             SequentialAnimation {
-                loops: 3
-                NumberAnimation { target: beam; property: "x"; from: -5; to: 5; duration: fx.dInstant }
-                NumberAnimation { target: beam; property: "x"; from: 5; to: -5; duration: fx.dInstant }
+                ParallelAnimation {
+                    NumberAnimation { target: beam; property: "y"; to: fx.height * 0.18; duration: 1 }
+                    NumberAnimation { target: beam; property: "width"; from: 0; to: fx.width; duration: fx.dXShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeEnter }
+                    NumberAnimation { target: beam; property: "opacity"; from: 0; to: 0.9; duration: 1 }
+                }
+                ParallelAnimation {
+                    NumberAnimation { target: beam; property: "y"; to: fx.height * 0.50; duration: fx.dInstant }
+                    NumberAnimation { target: beam; property: "width"; from: 0; to: fx.width; duration: fx.dXShort; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeEnter }
+                    NumberAnimation { target: beam; property: "height"; to: 7 + fx.strength * 4; duration: 1 }
+                }
+                ParallelAnimation {
+                    NumberAnimation { target: beam; property: "y"; to: fx.height * 0.82; duration: fx.dInstant }
+                    NumberAnimation { target: beam; property: "width"; from: 0; to: fx.width; duration: fx.dXShort * 1.3; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeEnter }
+                    NumberAnimation { target: beam; property: "height"; to: 9 + fx.strength * 5; duration: 1 }
+                    NumberAnimation { target: beam; property: "opacity"; to: 1.0; duration: 1 }
+                }
             }
+            // 冲击环三波：起点 22/32/44，粗细 4/9/15 —— 逐次加强
+            SequentialAnimation {
+                ParallelAnimation {
+                    NumberAnimation { target: halo; property: "ringInset"; from: 0; to: 12; duration: fx.dMid; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
+                    NumberAnimation { target: halo; property: "ringWidth"; from: 2; to: 4; duration: fx.dMid }
+                    NumberAnimation { target: halo; property: "ringOpacity"; from: 0.8; to: 0; duration: fx.dMid }
+                }
+                ParallelAnimation {
+                    NumberAnimation { target: halo; property: "ringInset"; from: 0; to: 22; duration: fx.dMid; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
+                    NumberAnimation { target: halo; property: "ringWidth"; from: 3; to: 9; duration: fx.dMid }
+                    NumberAnimation { target: halo; property: "ringOpacity"; from: 0.9; to: 0; duration: fx.dMid }
+                }
+                ParallelAnimation {
+                    NumberAnimation { target: halo; property: "ringInset"; from: 0; to: 34; duration: fx.dMid * 1.4; easing.type: Easing.Bezier; easing.bezierCurve: fx.easeStandard }
+                    NumberAnimation { target: halo; property: "ringWidth"; from: 4.5; to: 15; duration: fx.dMid * 1.4 }
+                    NumberAnimation { target: halo; property: "ringOpacity"; from: 1.0; to: 0; duration: fx.dMid * 1.4 }
+                }
+            }
+            NumberAnimation { target: halo; property: "glowOpacity"; from: 0; to: 1.0; duration: fx.dInstant }
+            NumberAnimation { target: halo; property: "glowSpread"; from: 0; to: 22; duration: fx.dLong }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: beam; property: "opacity"; to: 0; duration: fx.dShort }
+            NumberAnimation { target: halo; property: "glowOpacity"; to: 0; duration: fx.dMid }
         }
         ScriptAction { script: fx.finish() }
     }
