@@ -64,17 +64,18 @@ QtObject {
     property color onAccent:       light ? Qt.rgba(255/255, 255/255, 255/255, _cA)  // 压强调色底上的文字
                                         : Qt.rgba( 27/255,  27/255,  27/255, _cA)
 
-    // ── 严重度（island.cpp 556-558，逐字；2026-10-13 urgent 归 MD3 error 色系）──
-    // MD3 唯一模板（用户 2026-10-13 批准）：urgent 对齐 baseline error #B3261E。
-    // inform（琥珀）/ remind（绿）为协议语义档，MD3 baseline 未定义语义状态色，保留原值。
+    // ── 严重度（island.cpp 556-558，逐字）──
+    // urgent = #B3261E（2026-10-13 取自当时的 MD3 error 色值，仅作取色来源沿用；
+    // MD3 体系已于 2026-10-29/31 退役，本文件是岛自有令牌，不是 MD3）。
+    // inform（琥珀）/ remind（绿）为协议语义档，保留原值。
     property color severityUrgent: Qt.rgba(179/255, 38/255, 30/255, 210/255)
     property color severityInform: Qt.rgba(200/255, 140/255, 10/255, 205/255)
     property color severityRemind: Qt.rgba(20/255, 140/255, 60/255, 205/255)
     property color severityNone:   "transparent"
 
     // ── 品牌强调色（进度条 / 下载态等，#198 文件传输进度用）──
-    // 2026-10-13 MD3 唯一模板：accent 由系统蓝 #0A84FF/#2997FF 改 MD3 primary
-    // #6750A4（浅）/ #D0BCFF（深）。island.cpp 无 accent（只 QML 侧用）。
+    // accent = #6750A4（浅）/ #D0BCFF（深）：2026-10-13 由系统蓝改入时的取色来源，
+    // 色值沿用至今；MD3 体系已退役，这里只是岛自己的强调色。island.cpp 无 accent（只 QML 侧用）。
     property color accent:    light ? Qt.rgba(103/255,  80/255, 164/255, _cA)
                                     : Qt.rgba(208/255, 188/255, 255/255, _cA)
 
@@ -83,6 +84,17 @@ QtObject {
         if (s === "inform") return severityInform
         if (s === "remind") return severityRemind
         return severityNone
+    }
+
+    // ── 通知视觉基线（2026-12-05 立）：描边/发光/强度只认这几条，页面里不写魔法数 ──
+    property real notifyEdgeW:   1.5   // 卡片描边基线粗细
+    property real notifyGlowW:   6     // 外发光粗边基线（接真模糊前的下限）
+    property real notifyGlowMax: 22    // 外发光外扩上限
+    // 强度只由档位派生（flash/breathe/slide → 1.0/0.75/0.45），是"越严重越张扬"的唯一曲线
+    function notifyStrength(kind) {
+        if (kind === "flash") return 1.0
+        if (kind === "breathe") return 0.75
+        return 0.45
     }
 
     // ── 字号（项目 UI 规范：12 注 / 13 正 / 14 徽标 / 16 标题）──
@@ -112,7 +124,7 @@ QtObject {
     property int shapeCollapsed: 56
     property int shapeExpanded:  320
 
-    // ── 间距（2026-10-27 · 统一布局规范：对齐 MD3 spacing 阶梯）──────────
+    // ── 间距（2026-10-27 · 统一布局规范：统一 spacing 阶梯）──────────
     // ⚠️ 新增但**不改既有行为**：各 face 之前硬编码的 4/8/12/16/20 现统一引这里，
     //   调用方若不引这些令牌、继续用裸数字，渲染结果与改造前完全一致。
     property real spXS: 4
@@ -139,7 +151,8 @@ QtObject {
     // 改节奏要满岛找数字，且同一语义在不同文件里取不同值（120 出现在进度条、
     // 颜色过渡、宽高过渡三处，语义其实不同）。
     //
-    // 现在按 **MD3 动效阶梯**（见 docs/MD3风格与排版标准-2026-10-18.md §1.6）建令牌：
+    // 现在按**三档动效阶梯**（2026-10-27 统一布局规范；阶梯划分最初参考已退役的
+    //   docs/MD3风格与排版标准-2026-10-18.md §1.6，现以本文件为真源）建令牌：
     //   short 系列＝微交互（状态层/按键反馈/小位移）
     //   mid   系列＝常规过渡（颜色/进度/尺寸）
     //   long  系列＝大元素（几何形变/面板）

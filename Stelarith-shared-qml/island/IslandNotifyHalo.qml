@@ -1,30 +1,35 @@
 import QtQuick 2.15
 
-// 灵动岛 · 通知泛光与描边层（2026-12-04 · 用户点单「发光/泛光/描边，幅度要递增」）
+// 灵动岛 · 通知描边与发光（2026-12-05 基线版）
 //
-// 三件东西叠出"发光的边"，不是一条硬描边：
-//   ① 卡内柔光 —— 极淡的同色填充，让整卡"亮起来"而不是"被刷漆"（wash 已降到 0.02~0.12）
-//   ② 贴边描边 —— 固定在卡边的一条实边，通知一亮就先起这条线（edge）
-//   ③ 外扩泛光 —— ripple 从卡边往外推 + 粗边低透明度模拟光晕（无 blur，逐帧便宜）
-// ringInset/glowSpread 都是**向外**为正：动画让它们从 0 长到 N，就是"一圈圈往外放大"。
-// 只画不判断：播哪种语言由 C++ 的 fxKind 决定；strength 由档位映射，参数随它放大。
+// 只三件东西，不再按档位各堆一层边：
+//   ① 卡内柔光  —— 极淡同色填充，负责"这张卡亮了一下"
+//   ② 描边      —— 贴卡边的一条实边，粗细 ≥ 主题基线 notifyEdgeW
+//   ③ 外发光    —— 粗边 + 低透明度，外扩量受 notifyGlowMax 封顶
+// 所有几何量取 IslandTheme 基线（notifyEdgeW/notifyGlowW/notifyGlowMax），本文件不写魔法数；
+// glow 现在是"粗边近似"不是真模糊 —— 真模糊要接 QtQuick.Effects MultiEffect，
+// 透明窗口 + 每帧重绘的成本得实测后才换（登记在 docs/通知视觉基线-2026-12-05.md）。
 Item {
     id: halo
     objectName: "islandNotifyHalo"
 
     property var th: null
-    property color color: "#B3261E"
-    property real radius: 18
+    property color color: "#B3261E"   // 无主题时的预览回退（只有离屏探针会走到）
+    property real radius: 10
     property real strength: 0.45
 
-    // 由 IslandNotifyFx 的 storyboard 驱动；都是"外扩距离/粗细/透明度"
+    // 由 IslandNotifyFx 的 storyboard 驱动：都是"外扩距离/粗细/透明度"
     property real ringInset: 0
     property real ringWidth: 0
     property real ringOpacity: 0
     property real glowOpacity: 0
     property real glowSpread: 0
 
-    // ① 卡内柔光：低透明度同色填充
+    readonly property real edgeW:   halo.th ? halo.th.notifyEdgeW  : 1.5
+    readonly property real glowW:   halo.th ? halo.th.notifyGlowW  : 6
+    readonly property real glowMax: halo.th ? halo.th.notifyGlowMax : 22
+
+    // ① 卡内柔光
     Rectangle {
         objectName: "notifyHaloGlow"
         anchors.fill: parent
@@ -32,28 +37,28 @@ Item {
         color: halo.color
         opacity: halo.glowOpacity * 0.035
     }
-    // ② 贴边描边：固定卡边，最亮最细（"描边"就是这条）
+    // ③ 外发光：一层粗边，外扩量封顶 glowMax
+    Rectangle {
+        objectName: "notifyHaloOuter"
+        anchors.fill: parent
+        anchors.margins: -(Math.min(halo.glowSpread, halo.glowMax) * 0.55)
+        radius: halo.radius + Math.min(halo.glowSpread, halo.glowMax) * 0.55
+        color: "transparent"
+        border.width: halo.glowW + Math.min(halo.glowSpread, halo.glowMax) * 0.9
+        border.color: halo.color
+        opacity: halo.glowOpacity * 0.42
+    }
+    // ② 描边：贴卡边，粗细不低于基线
     Rectangle {
         objectName: "notifyHaloEdge"
         anchors.fill: parent
         radius: halo.radius
         color: "transparent"
-        border.width: Math.max(1, halo.ringWidth * 0.5)
+        border.width: Math.max(halo.edgeW, halo.ringWidth * 0.5)
         border.color: halo.color
         opacity: halo.ringOpacity
     }
-    // ③ 外扩泛光：粗边 + 很低透明度，随 glowSpread 越推越远越淡
-    Rectangle {
-        objectName: "notifyHaloOuter"
-        anchors.fill: parent
-        anchors.margins: -(halo.glowSpread * 0.55)
-        radius: halo.radius + halo.glowSpread * 0.55
-        color: "transparent"
-        border.width: 6 + halo.glowSpread * 0.9
-        border.color: halo.color
-        opacity: halo.glowOpacity * 0.42
-    }
-    // ③ 扩散环：从卡边往外推，越推越粗越淡（"幅度递增"的那条曲线）
+    // ② 扩散环：从卡边往外推（动画本体，粗细/透明度都由 storyboard 给）
     Rectangle {
         objectName: "notifyHaloRing"
         anchors.fill: parent

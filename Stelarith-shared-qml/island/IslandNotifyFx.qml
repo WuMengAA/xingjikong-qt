@@ -34,12 +34,11 @@ Item {
         if (fx.severity === "warning" || fx.severity === "inform") return fx.th ? fx.th.severityColor("warning") : "#C88C0A"
         return fx.th ? fx.th.severityColor("remind") : "#148C3C"
     }
-    // 强度：唯一由档位派生的渲染参数（0.45 / 0.75 / 1.0），见文件头
-    readonly property real strength: fx.kind === "flash" ? 1.0 : (fx.kind === "breathe" ? 0.75 : 0.45)
+    // 强度：曲线在 IslandTheme.notifyStrength（单一真源）；无主题时才走回退式
+    readonly property real strength: fx.th ? fx.th.notifyStrength(fx.kind) : (fx.kind === "flash" ? 1.0 : (fx.kind === "breathe" ? 0.75 : 0.45))
     // 极淡底色：只负责"这张卡亮了一下"，主体效果交给线/边光
     Rectangle { id: wash; objectName: "notifyFxWash"; anchors.fill: parent; color: fx.fxColor; opacity: 0 }
-    // 主视觉：一根线在卡内生长（x 跟随 width 居中，width 由动画驱动 = 长度放大）
-    Rectangle {
+    Rectangle {   // 主视觉：一根线在长出来（x 跟随 width 居中 = 长度放大）
         id: beam
         objectName: "notifyFxBeam"
         x: (fx.width - width) / 2
@@ -60,7 +59,7 @@ Item {
         id: halo
         anchors.fill: parent
         th: fx.th; color: fx.fxColor
-        radius: fx.th ? fx.th.rCard : 18
+        radius: fx.th ? fx.th.rCard : 10
         strength: fx.strength
     }
     // C++ 单点裁决动效种类（fxKind）：QML 只读照播，不再拿 severity 自己解释（§10.9）。
