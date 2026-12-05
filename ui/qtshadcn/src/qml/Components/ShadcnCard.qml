@@ -60,9 +60,15 @@ Rectangle {
                           root._isDark ? 0.10 : 0.05)
 
     // 阴影：shadow-md（dark 加深，light 浅黑）。
-    // 注意：layer + MultiEffect 是 GPU 特效，offscreen 软件渲染不支持 → 卡片内容空白；
-    // 截图模式（QTSHADCN_SCREENSHOT=1）下关闭 layer，正常 GUI 运行不受影响
-    layer.enabled: !ThemeManager.screenshotMode()
+    // 注意：layer + MultiEffect 是 GPU 特效，软件渲染不支持 → 整张卡渲成空白；
+    // 截图模式（QTSHADCN_SCREENSHOT=1）与软件后端（Win7 兜底 / 首帧守卫回落 software，
+    // 见 control-qt main.cpp 渲染兜底）都必须关掉 layer，否则整页卡片一起隐身。
+    // 2026-12-05 星集控补充：页面卡片多 (课表/设备墙) 时为省离屏渲染，调用方可设 shadow:false
+    // —— 每张卡一个 layer + blur 在几十张卡的页面上是主要卡顿源。
+    property bool shadow: true
+    readonly property bool _gpuEffectsSupported:
+        GraphicsInfo.api !== GraphicsInfo.Software && !ThemeManager.screenshotMode()
+    layer.enabled: shadow && _gpuEffectsSupported
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowBlur: 0.4
