@@ -18,22 +18,6 @@
       "priority": "P1",
       "next": "[P2] 拆注册、心跳、清理、班级索引四段。"
     },
-    "Stelarith-control-qt/qml/shell/BroadcastScheduleSheet.qml": {
-      "lines": 686,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "priority": "P1",
-      "next": "[P1] 拆排期行、时间轴、拖拽三层；先保持当前交互不变再搬。"
-    },
-    "Stelarith-control-qt/qml/shell/pages/BroadcastClubPage.qml": {
-      "lines": 488,
-      "limit": 200,
-      "qInvokable": 0,
-      "topLevel": 0,
-      "priority": "P1",
-      "next": "[P1] 拆登录门、排期代理、成员列表三段。"
-    },
     "Stelarith-control-qt/src/agent_ui.h": {
       "lines": 721,
       "limit": 300,
