@@ -1,0 +1,51 @@
+[agent-qt] 数据目录=D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_gate/xingjikong 日志=D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_gate/xingjikong/agent-qt.log
+[agent-qt] 已把旧的 agent.env 搬进数据目录 → D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_gate/xingjikong/agent.env（原文件保留不动）
+[agent-qt] SMTC 系统媒体识别已启动（800ms 轮询，独立 MTA 线程）
+[boot] env+class-identity     累计    51 ms（本段 21 ms）
+[agent-qt] 已从 agent.env 读入 1 项配置（D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_gate/xingjikong/agent.env）
+[render] sceneGraphBackend= | env QT_QUICK_BACKEND= QT_OPENGL= QSG_RHI_BACKEND=
+[render] OS=Windows 11 Version 26H2 Qt=6.12.0
+[render] DWM composition=ON
+[agent-qt] 更新渠道 = dev（env→channel.txt→stable 解析）
+[timesync] 初始化完成：偏移 +0 分（文件 D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_gate/xingjikong/timesync.json）
+[timesync] 周期同步已启动：每 30 分钟一次，首轮 5 s 后
+[agent-qt] PPT 域就绪：偏好=auto（只连已运行的实例，不主动启动）
+[boot] domains-sched-notify-timesync 累计    91 ms（本段 40 ms）
+[boot] tray-show              累计   107 ms（本段 16 ms）
+[agent-qt] 托盘已就绪
+[agent-qt] 系统主音量当前 31%（Core Audio）
+[agent-qt] 系统主音量已设为 31%（Core Audio）
+[boot] island-idle            累计  2400 ms（本段 2293 ms）
+[island] hide-band: 观察式钩子已装（仅 idle 态；触发带=屏顶..岛底 减岛本体；全程 CallNextHookEx 放行）
+[agent-qt] OTA 周期复查已启动：每 900 秒一次、首次 900 秒后（channel=dev；STE_QT_OTA_CHECK_SEC / STE_QT_OTA_CHECK_FIRST_SEC 可调）
+[agent-qt] ?? 资源补丁检查已启动：首次 900 秒，之后每 900 秒
+[tray] 菜单已精简：11 行，移除 13 条旧入口；单击/双击托盘图标均打开面板
+[agent-qt] 预览流：间隔 1000 ms，配额 400 KB/s，长边 854 px（均可 env 覆盖；抓屏在工作线程）
+[agent-qt] WS 单帧轮询推送已启用（RTC 未连通时兜底；STE_ENABLE_WS_FRAME_PUSH=0 可关）
+[agent-qt] 心跳间隔 10000 ms（等云端 registered 下发 heartbeatMs 后以其为准；本机当前按 30000 ms 无心跳即判离线）
+[agent-qt] TLS 就绪：后端=[cert-only,openssl,schannel] 运行时=OpenSSL 3.5.8 25 Aug 2026
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+[schedule-clock] 今日课程  0  节 （档案无课表或非上课日）
+[agent-qt] 课表时钟已启动，档案:  D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_gate/ClassIsland/data/Profiles/Default.json
+[module-host] 模块已启用：usb
+[module-host] 模块已启用：voicehub
+[agent-qt] 跳过抓帧：云端未连接（累计 1 次）
+[agent-qt] 已连上云端（等待 register 回执）
+[agent-qt] 已发送 register v1（uid=test_n7_20091211）→ {"id":"","payload":{"caps":{"actions":["camera_bind","camera_list","camera_record_start","camera_record_stop","camera_snapshot","camera_test","cancel_schedule","desktop_record_start","desktop_record_stop","file_chunk","file_done","file_push","input","launch_app","list_schedules","list_shortcut_candidates","lock","log_tail","media_delete","media_list","media_session_start","media_session_stop","notify","open_app","ping","process_list","process_stop","reboot","remote_control_start","remote_control_stop","schedule_reboot","schedule_shutdown","screenshot","self_update","set_volume","shutdown","terminal_close","terminal_input","terminal_open","exam_mode","exam_mode_stop","noise_monitor_start","noise_monitor_stop","study_mode_start","study_mode_stop","automation_list","automation_upsert","automation_remove","automation_toggle","automation_run","set_countdown_target","weather_push","earthquake_push","frame_push","command_ledger_status","cmd"],"input":true,"power":true,"screen":true},"channel":"dev","fp":"41d5b52d23f2d94ab13cc44b21653dee","name":"N7-20091211","role":"classroom","token":"perf-local-only","uid":"test_n7_20091211","version":"0.6.98-dev"},"ts":1796500580747,"type":"register","v":1}
+[vnc-cap-dxgi] 物理目标屏 \\.\DISPLAY16 2800x1840@(0,0)（主屏）
+[preview] 抓屏源就绪：2800x1840（gdi）→ 长边 854
+[agent-qt] 帧#1 推送 60573 B 净荷（含帧头 60684 B，累计 0.06 MB，抓+编 328ms gdi）
+[agent-qt] 帧#2 推送 60679 B 净荷（含帧头 60790 B，累计 0.12 MB，抓+编 108ms gdi）
+[oobe] 已打开首次启动引导（qml/oobe/OobeWizard.qml）
+[agent-qt] 帧#3 推送 60789 B 净荷（含帧头 60900 B，累计 0.17 MB，抓+编 123ms gdi）
+[agent-qt] 帧#4 推送 47538 B 净荷（含帧头 47649 B，累计 0.22 MB，抓+编 114ms gdi）
+[agent-qt] 帧#5 推送 47543 B 净荷（含帧头 47654 B，累计 0.26 MB，抓+编 100ms gdi）
+[agent-qt] 帧#6 推送 47591 B 净荷（含帧头 47702 B，累计 0.31 MB，抓+编 144ms gdi）
+[agent-qt] 帧#7 推送 47555 B 净荷（含帧头 47666 B，累计 0.36 MB，抓+编 103ms gdi）
+[agent-qt] 帧#8 推送 47564 B 净荷（含帧头 47675 B，累计 0.40 MB，抓+编 94ms gdi）
+[agent-qt] ?? 收到指令 id=fp-stop-1 action=frame_push（D5 真执行）
+[agent-qt] 画面帧闸门：watchers 停（FrameGate active=否）
+[agent-qt] ?? 回执 id=fp-stop-1 action=frame_push result=done
+[agent-qt] 跳过抓帧：无观看者（FrameGate 未放行 / STE_ENABLE_WS_FRAME_PUSH=0，累计 1 次）
+[timesync] 已向 ntp.aliyun.com(203.107.6.88) 发出 SNTP 请求
+[timesync] NTP 成功：ntp.aliyun.com | 系统钟差 -522 ms | 人工偏移 +0 分 | 总偏移 -522 ms

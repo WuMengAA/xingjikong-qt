@@ -1,0 +1,14 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ec951a9..9feef35 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -688,6 +700,9 @@ add_executable(stelarith-agent-qt
+   # ── DXGI Desktop Duplication 抓屏（2026-10-19）：主后端，init 失败回落 GDI ──
+   src/capture/screen_capture_dxgi.cpp
+   src/capture/screen_capture_dxgi.h
++  # ── 预览抓屏工作线程（2026-12-06）：抓图/缩放/JPEG 移出 GUI 线程 ──
++  src/capture/PreviewFrameSource.cpp
++  src/capture/PreviewFrameSource.h
+   # input_inject 仅 vnc_server 使用，随 STE_REMOTE_BACKEND=vnc 条件编入（见下方条件块）。
+   # ── 系统主音量（2026-10-11 Core Audio/WASAPI，独立编译单元隔离 SDK 头）──
+   src/media/system_volume.cpp

@@ -1,0 +1,15 @@
+[stelarith] STE_ALLOW_MULTI 已设 → 跳过单实例守卫（仅调试）
+[agent-qt] [notify-pack] 未安装组件包，走主程序内置兜底
+[plugin] 本地插件服务启动失败：The bound address is already in use
+file:///C:/Program Files/Stelarith/qml/oobe/OobeWizard.qml:185:34: Type StepSetup unavailable 
+         Component { id: setupComp;   StepSetup   { } } 
+                                      ^
+file:///C:/Program Files/Stelarith/qml/oobe/steps/StepSetup.qml:55:13: Type SetupInfoCard unavailable 
+                 SetupInfoCard { 
+                 ^
+file:///C:/Program Files/Stelarith/qml/oobe/steps/SetupInfoCard.qml:12:1: "../../../components/theme": no such directory 
+     import "../../../components/theme" 
+     ^
+[oobe] QML ERROR: file:///C:/Program Files/Stelarith/qml/oobe/OobeWizard.qml:185:34: Type StepSetup unavailable
+[oobe] QML ERROR: file:///C:/Program Files/Stelarith/qml/oobe/steps/StepSetup.qml:55:13: Type SetupInfoCard unavailable
+[oobe] QML ERROR: file:///C:/Program Files/Stelarith/qml/oobe/steps/SetupInfoCard.qml:12:1: "../../../components/theme": no such directory

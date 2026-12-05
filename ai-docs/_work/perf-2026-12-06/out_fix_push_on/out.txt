@@ -1,0 +1,306 @@
+[agent-qt] 数据目录=D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_fix_push_on/xingjikong 日志=D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_fix_push_on/xingjikong/agent-qt.log
+[agent-qt] 已把旧的 agent.env 搬进数据目录 → D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_fix_push_on/xingjikong/agent.env（原文件保留不动）
+[agent-qt] SMTC 系统媒体识别已启动（800ms 轮询，独立 MTA 线程）
+[boot] env+class-identity     累计    52 ms（本段 20 ms）
+[agent-qt] 已从 agent.env 读入 4 项配置（D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_fix_push_on/xingjikong/agent.env）
+[render] sceneGraphBackend= | env QT_QUICK_BACKEND= QT_OPENGL= QSG_RHI_BACKEND=
+[render] OS=Windows 11 Version 26H2 Qt=6.12.0
+[render] DWM composition=ON
+[agent-qt] 更新渠道 = dev（env→channel.txt→stable 解析）
+[timesync] 初始化完成：偏移 +0 分（文件 D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_fix_push_on/xingjikong/timesync.json）
+[timesync] 周期同步已启动：每 30 分钟一次，首轮 5 s 后
+[agent-qt] PPT 域就绪：偏好=auto（只连已运行的实例，不主动启动）
+[boot] domains-sched-notify-timesync 累计   102 ms（本段 50 ms）
+[boot] tray-show              累计   142 ms（本段 40 ms）
+[agent-qt] 托盘已就绪
+[agent-qt] 系统主音量当前 31%（Core Audio）
+[agent-qt] 系统主音量已设为 31%（Core Audio）
+threaded render loop
+Using sg animation driver
+Animation Driver: using vsync: 16.67 ms
+FLIP_* swapchain supported = true, ALLOW_TEARING supported = true, use legacy (non-FLIP) model = false, max frame latency = 2
+Adapter 0: 'AMD Radeon(TM) Graphics' (vendor 0x1002 device 0x1681 flags 0x0)
+  using this adapter
+Adapter 1: 'AMD Radeon(TM) Graphics' (vendor 0x1002 device 0x1681 flags 0x0)
+Adapter 2: 'AMD Radeon(TM) Graphics' (vendor 0x1002 device 0x1681 flags 0x0)
+Adapter 3: 'Microsoft Basic Render Driver' (vendor 0x1414 device 0x8C flags 0x2)
+rhi texture atlas dimensions: 1024x512
+distancefield: 11 glyphs prepared in 3ms, rendering=1, upload=2
+distancefield: 253 glyphs prepared in 24ms, rendering=21, upload=3
+time in renderer: total=35ms, preprocess=31, updates=0, rendering=4
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[boot] island-idle            累计  2701 ms（本段 2559 ms）
+[island] hide-band: 观察式钩子已装（仅 idle 态；触发带=屏顶..岛底 减岛本体；全程 CallNextHookEx 放行）
+[agent-qt] OTA 周期复查已启动：每 900 秒一次、首次 900 秒后（channel=dev；STE_QT_OTA_CHECK_SEC / STE_QT_OTA_CHECK_FIRST_SEC 可调）
+[agent-qt] ?? 资源补丁检查已启动：首次 900 秒，之后每 900 秒
+[tray] 菜单已精简：11 行，移除 13 条旧入口；单击/双击托盘图标均打开面板
+[agent-qt] 预览流：间隔 2000 ms，配额 50 KB/s，长边 480 px（均可 env 覆盖；抓屏在工作线程）
+[agent-qt] WS 单帧轮询推送已启用（RTC 未连通时兜底；STE_ENABLE_WS_FRAME_PUSH=0 可关）
+[agent-qt] 心跳间隔 10000 ms（等云端 registered 下发 heartbeatMs 后以其为准；本机当前按 30000 ms 无心跳即判离线）
+[agent-qt] TLS 就绪：后端=[cert-only,openssl,schannel] 运行时=OpenSSL 3.5.8 25 Aug 2026
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+[schedule-clock] 今日课程  0  节 （档案无课表或非上课日）
+[agent-qt] 课表时钟已启动，档案:  D:\Stelarith\Stelarith-xingjikong-qt\ai-docs\_work\perf-2026-12-06\iso_fix_push_on/ClassIsland/data/Profiles/Default.json
+[module-host] 模块已启用：usb
+[module-host] 模块已启用：voicehub
+distancefield: 4 glyphs prepared in 4ms, rendering=0, upload=4
+time in renderer: total=7ms, preprocess=7, updates=0, rendering=0
+[agent-qt] 跳过抓帧：云端未连接（累计 1 次）
+Creating Direct Composition device (needed for semi-transparent windows)
+distancefield: 4 glyphs prepared in 0ms, rendering=0, upload=0
+time in renderer: total=2ms, preprocess=2, updates=0, rendering=0
+atlastexture upload enqueued in: -9223184266281ms (27x27)
+atlastexture upload enqueued in: -9223184266279ms (39x39)
+atlastexture upload enqueued in: -9223184266278ms (39x39)
+atlastexture upload enqueued in: -9223184266276ms (39x39)
+atlastexture upload enqueued in: -9223184266275ms (39x39)
+atlastexture upload enqueued in: -9223184266274ms (39x39)
+atlastexture upload enqueued in: -9223184266272ms (18x18)
+atlastexture upload enqueued in: -9223184266271ms (20x20)
+atlastexture upload enqueued in: -9223184266269ms (24x24)
+atlastexture upload enqueued in: -9223184266266ms (27x27)
+atlastexture upload enqueued in: -9223184266264ms (24x24)
+atlastexture upload enqueued in: -9223184266261ms (18x18)
+atlastexture upload enqueued in: -9223184266260ms (18x18)
+atlastexture upload enqueued in: -9223184266258ms (60x60)
+atlastexture upload enqueued in: -9223184266257ms (18x18)
+atlastexture upload enqueued in: -9223184266255ms (18x18)
+atlastexture upload enqueued in: -9223184266254ms (18x18)
+atlastexture upload enqueued in: -9223184266253ms (24x24)
+atlastexture upload enqueued in: -9223184266251ms (20x20)
+atlastexture upload enqueued in: -9223184266249ms (20x20)
+atlastexture upload enqueued in: -9223184266247ms (20x20)
+atlastexture upload enqueued in: -9223184266246ms (12x8)
+atlastexture upload enqueued in: -9223184266244ms (57x57)
+time in renderer: total=39ms, preprocess=0, updates=0, rendering=39
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 已连上云端（等待 register 回执）
+[agent-qt] 已发送 register v1（uid=test_n7_20091211）→ {"id":"","payload":{"caps":{"actions":["camera_bind","camera_list","camera_record_start","camera_record_stop","camera_snapshot","camera_test","cancel_schedule","desktop_record_start","desktop_record_stop","file_chunk","file_done","file_push","input","launch_app","list_schedules","list_shortcut_candidates","lock","log_tail","media_delete","media_list","media_session_start","media_session_stop","notify","open_app","ping","process_list","process_stop","reboot","remote_control_start","remote_control_stop","schedule_reboot","schedule_shutdown","screenshot","self_update","set_volume","shutdown","terminal_close","terminal_input","terminal_open","exam_mode","exam_mode_stop","noise_monitor_start","noise_monitor_stop","study_mode_start","study_mode_stop","automation_list","automation_upsert","automation_remove","automation_toggle","automation_run","set_countdown_target","weather_push","earthquake_push","frame_push","command_ledger_status","cmd"],"input":true,"power":true,"screen":true},"channel":"dev","fp":"41d5b52d23f2d94ab13cc44b21653dee","name":"N7-20091211","role":"classroom","token":"perf-local-only","uid":"test_n7_20091211","version":"0.6.98-dev"},"ts":1796500159818,"type":"register","v":1}
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=5ms, preprocess=0, updates=0, rendering=5
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[vnc-cap-dxgi] 物理目标屏 \\.\DISPLAY16 2800x1840@(0,0)（主屏）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=2ms, preprocess=0, updates=0, rendering=2
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[preview] 抓屏源就绪：2800x1840（gdi）→ 长边 480
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 帧#1 推送 16695 B 净荷（含帧头 16806 B，累计 0.02 MB，抓+编 304ms gdi）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+FLIP_* swapchain supported = true, ALLOW_TEARING supported = true, use legacy (non-FLIP) model = false, max frame latency = 2
+Adapter 0: 'AMD Radeon(TM) Graphics' (vendor 0x1002 device 0x1681 flags 0x0)
+  using this adapter
+Adapter 1: 'AMD Radeon(TM) Graphics' (vendor 0x1002 device 0x1681 flags 0x0)
+Adapter 2: 'AMD Radeon(TM) Graphics' (vendor 0x1002 device 0x1681 flags 0x0)
+Adapter 3: 'Microsoft Basic Render Driver' (vendor 0x1414 device 0x8C flags 0x2)
+rhi texture atlas dimensions: 512x512
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[oobe] 已打开首次启动引导（qml/oobe/OobeWizard.qml）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 帧#2 推送 15939 B 净荷（含帧头 16050 B，累计 0.03 MB，抓+编 94ms gdi）
+[agent-qt] 帧#3 推送 15927 B 净荷（含帧头 16038 B，累计 0.05 MB，抓+编 110ms gdi）
+[agent-qt] 帧#4 推送 16948 B 净荷（含帧头 17059 B，累计 0.06 MB，抓+编 116ms gdi）
+[timesync] 已向 ntp.aliyun.com(203.107.6.88) 发出 SNTP 请求
+[agent-qt] 帧#5 推送 16866 B 净荷（含帧头 16977 B，累计 0.08 MB，抓+编 98ms gdi）
+[agent-qt] 帧#6 推送 16886 B 净荷（含帧头 16997 B，累计 0.09 MB，抓+编 93ms gdi）
+[agent-qt] 帧#7 推送 19010 B 净荷（含帧头 19121 B，累计 0.11 MB，抓+编 118ms gdi）
+[agent-qt] 帧#8 推送 18998 B 净荷（含帧头 19109 B，累计 0.13 MB，抓+编 92ms gdi）
+[agent-qt] 帧#9 推送 16844 B 净荷（含帧头 16955 B，累计 0.15 MB，抓+编 99ms gdi）
+[agent-qt] 帧#10 推送 16851 B 净荷（含帧头 16963 B，累计 0.16 MB，抓+编 104ms gdi）
+[timesync] 已向 cn.ntp.org.cn(111.203.6.13) 发出 SNTP 请求
+[agent-qt] 帧#11 推送 16848 B 净荷（含帧头 16960 B，累计 0.18 MB，抓+编 103ms gdi）
+[agent-qt] 帧#12 推送 16865 B 净荷（含帧头 16977 B，累计 0.20 MB，抓+编 99ms gdi）
+[agent-qt] 帧#13 推送 16850 B 净荷（含帧头 16962 B，累计 0.21 MB，抓+编 103ms gdi）
+[agent-qt] 帧#14 推送 16848 B 净荷（含帧头 16960 B，累计 0.23 MB，抓+编 99ms gdi）
+[agent-qt] 帧#15 推送 16861 B 净荷（含帧头 16973 B，累计 0.24 MB，抓+编 101ms gdi）
+[agent-qt] 帧#16 推送 16846 B 净荷（含帧头 16958 B，累计 0.26 MB，抓+编 102ms gdi）
+[agent-qt] 帧#17 推送 16826 B 净荷（含帧头 16938 B，累计 0.28 MB，抓+编 100ms gdi）
+[agent-qt] 帧#18 推送 16866 B 净荷（含帧头 16978 B，累计 0.29 MB，抓+编 92ms gdi）
+[agent-qt] 帧#19 推送 16855 B 净荷（含帧头 16967 B，累计 0.31 MB，抓+编 114ms gdi）
+[agent-qt] 帧#20 推送 16844 B 净荷（含帧头 16956 B，累计 0.32 MB，抓+编 122ms gdi）
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 帧#21 推送 16848 B 净荷（含帧头 16960 B，累计 0.34 MB，抓+编 99ms gdi）
+[agent-qt] 帧#22 推送 16862 B 净荷（含帧头 16974 B，累计 0.36 MB，抓+编 87ms gdi）
+[agent-qt] 帧#23 推送 16844 B 净荷（含帧头 16956 B，累计 0.37 MB，抓+编 99ms gdi）
+[agent-qt] 帧#24 推送 16842 B 净荷（含帧头 16954 B，累计 0.39 MB，抓+编 98ms gdi）
+[agent-qt] 帧#25 推送 16860 B 净荷（含帧头 16972 B，累计 0.40 MB，抓+编 97ms gdi）
+[agent-qt] 帧#26 推送 16829 B 净荷（含帧头 16941 B，累计 0.42 MB，抓+编 99ms gdi）
+[agent-qt] 帧#27 推送 16865 B 净荷（含帧头 16977 B，累计 0.44 MB，抓+编 97ms gdi）
+[agent-qt] 帧#28 推送 16846 B 净荷（含帧头 16958 B，累计 0.45 MB，抓+编 91ms gdi）

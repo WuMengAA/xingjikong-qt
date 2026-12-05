@@ -1,0 +1,20 @@
+[stelarith] STE_ALLOW_MULTI 已设 → 跳过单实例守卫（仅调试）
+[agent-qt] [notify-pack] 已加载：D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/plugins/island-notify v1.0.0
+[plugin] 本地插件服务启动失败：The bound address is already in use
+[vnc-cap-dxgi] DuplicateOutput 失败 hr=80070057（RDP 会话/无输出常见）
+[vnc-cap] DXGI 抓屏初始化失败，回落 GDI 兜底
+file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/OobeWizard.qml:185:34: Type StepSetup unavailable 
+         Component { id: setupComp;   StepSetup   { } } 
+                                      ^
+file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/StepSetup.qml:55:13: Type SetupInfoCard unavailable 
+                 SetupInfoCard { 
+                 ^
+file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/SetupInfoCard.qml:12:1: "../../../components/theme": no such directory 
+     import "../../../components/theme" 
+     ^
+[oobe] QML ERROR: file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/OobeWizard.qml:185:34: Type StepSetup unavailable
+[oobe] QML ERROR: file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/StepSetup.qml:55:13: Type SetupInfoCard unavailable
+[oobe] QML ERROR: file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/SetupInfoCard.qml:12:1: "../../../components/theme": no such directory
+[timesync] ntp.aliyun.com 超时（3000 ms），换下一台
+[timesync] cn.ntp.org.cn 超时（3000 ms），换下一台
+[timesync] NTP 失败（???? NTP ?????????????UDP 123 ??????????????）→ 回落系统时间；人工偏移 +0 分仍然生效

@@ -1,0 +1,382 @@
+[agent-qt] 数据目录=C:\Users\Administrator\AppData\Local\Temp\ste_perf\iso2/xingjikong 日志=C:\Users\Administrator\AppData\Local\Temp\ste_perf\iso2/xingjikong/agent-qt.log
+[agent-qt] SMTC 系统媒体识别已启动（800ms 轮询，独立 MTA 线程）
+[boot] env+class-identity     累计    31 ms（本段 12 ms）
+[render] sceneGraphBackend= | env QT_QUICK_BACKEND=s QT_OPENGL= QSG_RHI_BACKEND=
+[render] OS=Windows 11 Version 26H2 Qt=6.12.0
+[render] DWM composition=ON
+[agent-qt] 更新渠道 = dev（env→channel.txt→stable 解析）
+[timesync] 初始化完成：偏移 +0 分（文件 C:\Users\Administrator\AppData\Local\Temp\ste_perf\iso2/xingjikong/timesync.json）
+[timesync] 周期同步已启动：每 30 分钟一次，首轮 5 s 后
+[agent-qt] PPT 域就绪：偏好=auto（只连已运行的实例，不主动启动）
+[boot] domains-sched-notify-timesync 累计    51 ms（本段 20 ms）
+[boot] tray-show              累计    61 ms（本段 10 ms）
+[agent-qt] 托盘已就绪
+[agent-qt] 系统主音量当前 7%（Core Audio）
+[agent-qt] 系统主音量已设为 7%（Core Audio）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[boot] island-idle            累计  1594 ms（本段 1533 ms）
+[island] hide-band: 观察式钩子已装（仅 idle 态；触发带=屏顶..岛底 减岛本体；全程 CallNextHookEx 放行）
+[agent-qt] OTA 周期复查已启动：每 900 秒一次、首次 900 秒后（channel=dev；STE_QT_OTA_CHECK_SEC / STE_QT_OTA_CHECK_FIRST_SEC 可调）
+[agent-qt] ?? 资源补丁检查已启动：首次 900 秒，之后每 900 秒
+[tray] 菜单已精简：11 行，移除 13 条旧入口；单击/双击托盘图标均打开面板
+[agent-qt] 预览流：间隔 1000 ms，配额 400 KB/s，长边 854 px（均可 env 覆盖）
+[agent-qt] WS 单帧轮询推送已启用（RTC 未连通时兜底；STE_ENABLE_WS_FRAME_PUSH=0 可关）
+[agent-qt] 心跳间隔 10000 ms（等云端 registered 下发 heartbeatMs 后以其为准；本机当前按 30000 ms 无心跳即判离线）
+[agent-qt] TLS 就绪：后端=[cert-only,openssl,schannel] 运行时=OpenSSL 3.5.8 25 Aug 2026
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+[schedule-clock] 今日课程  0  节 （档案无课表或非上课日）
+[agent-qt] 课表时钟已启动，档案:  C:\Users\Administrator\AppData\Local\Temp\ste_perf\iso2/ClassIsland/data/Profiles/Default.json
+[module-host] 模块已启用：usb
+[module-host] 模块已启用：voicehub
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 云端不在，跳过抓屏（累计跳过 1 次）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=4ms, preprocess=0, updates=0, rendering=4
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+[oobe] 已打开首次启动引导（qml/oobe/OobeWizard.qml）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 518 ms 后重试（退避上限 60000 ms，含 ±20% 抖动）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=2ms, preprocess=0, updates=0, rendering=2
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=1ms, preprocess=0, updates=0, rendering=1
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 813 ms 后重试（退避上限 60000 ms，含 ±20% 抖动）
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+[timesync] 已向 ntp.aliyun.com(203.107.6.88) 发出 SNTP 请求
+[timesync] NTP 成功：ntp.aliyun.com | 系统钟差 -521 ms | 人工偏移 +0 分 | 总偏移 -521 ms
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 2168 ms 后重试（退避上限 60000 ms，含 ±20% 抖动）
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+[agent-qt] 3733 ms 后重试（退避上限 60000 ms，含 ±20% 抖动）
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）
+[agent-qt] 7559 ms 后重试（退避上限 60000 ms，含 ±20% 抖动）
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+time in renderer: total=0ms, preprocess=0, updates=0, rendering=0
+[agent-qt] 云端不在，跳过抓屏（累计跳过 31 次）
+[agent-qt] 连接 ws://127.0.0.1:18999/ws/agent …（鉴权：长期设备票）

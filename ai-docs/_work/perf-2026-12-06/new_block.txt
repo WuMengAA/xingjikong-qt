@@ -1,0 +1,70 @@
+// ── 预览帧：闸门在 GUI 线程判，抓屏/缩放/JPEG 在工作线程做（2026-12-06）───────
+// 原实现把 grabWindow + SmoothTransformation + JPEG 全压在 GUI 线程，实测
+// 2800x1840 每拍占用 80–135 ms ⇒ 界面每秒一顿（ai-docs/卡顿排查-2026-12-06.md）。
+// 管线搬进 src/capture/PreviewFrameSource，这里只剩「该不该抓 / 抓完怎么发」。
+void requestPreviewFrame(PreviewFrameSource *src, const QString &saveDir)
+{
+    if (!src) return;
+    // 云端不在就别抓：抓完也送不出去，纯烧 CPU（2026-10-05）
+    if (!g_ws || g_ws->state() != QAbstractSocket::ConnectedState) {
+        static int offlineSkips = 0;
+        if (++offlineSkips % 30 == 1)
+            qInfo("[agent-qt] 跳过抓帧：云端未连接（累计 %d 次）", offlineSkips);
+        return;
+    }
+    // 远控期间画面走远控通道，这里再抓一遍纯属白烧（2026-10-21 审查 #2）
+    if (g_remoteControl) return;
+    // 无人观看：云端 watchers=0（FrameGate 回写 env）或外部显式关 ⇒ 不抓
+    if (qgetenv("STE_ENABLE_WS_FRAME_PUSH") == "0") {
+        static int gateSkips = 0;
+        if (++gateSkips % 30 == 1)
+            qInfo("[agent-qt] 跳过抓帧：无观看者（FrameGate 未放行 / STE_ENABLE_WS_FRAME_PUSH=0，累计 %d 次）",
+                  gateSkips);
+        return;
+    }
+    src->requestFrame(previewMaxEdge(), 60, saveDir);
+}
+
+// 抓好的 JPEG 回到 GUI 线程再发：QWebSocket 有线程亲和，工作线程绝不碰它。
+void sendPreviewFrame(const QByteArray &jpeg, qint64 costMs, const QString &backend)
+{
+    if (jpeg.isEmpty()) return;
+    if (!g_ws || g_ws->state() != QAbstractSocket::ConnectedState) return;
+    if (g_remoteControl) return;
+    // 背压闸：发送积压超 1MB 说明隧道堵了，再灌帧只会把心跳挤掉
+    if (g_ws->bytesToWrite() > 1024 * 1024) {
+        static int backlogSkips = 0;
+        if (++backlogSkips % 20 == 1)
+            qWarning("[agent-qt] WS 积压 %lld KB 超 1MB，跳过本帧保心跳（累计跳 %d 帧）",
+                     g_ws->bytesToWrite() / 1024, backlogSkips);
+        return;
+    }
+    {   // 带宽令牌桶：1 s 窗口；单帧 grace（本秒第一帧永不因配额被卡）
+        static qint64 winStart = 0;
+        static qint64 winBytes = 0;
+        static qint64 winFrames = 0;
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (now - winStart >= 1000) {
+            winStart = now;
+            winBytes = 0;
+            winFrames = 0;
+        }
+        const qint64 quota = previewQuotaBytes();
+        if (quota > 0 && winFrames > 0 && winBytes + jpeg.size() > quota) {
+            static int quotaSkips = 0;
+            if (++quotaSkips % 50 == 1)
+                qWarning("[agent-qt] 本秒帧流量已到 %lld KB 配额，跳帧保心跳（累计跳 %d）",
+                         quota / 1024, quotaSkips);
+            return;
+        }
+        winBytes += jpeg.size();
+        winFrames++;
+    }
+    const QByteArray frame = makeFrameBytes(g_uid, g_frameSeq + 1, jpeg);
+    const qint64 sent = g_ws->sendBinaryMessage(frame);
+    g_frameSeq++;
+    g_frameBytes += jpeg.size();
+    qInfo("[agent-qt] 帧#%d 推送 %lld B 净荷（含帧头 %lld B，累计 %.2f MB，抓+编 %lldms %s）",
+          g_frameSeq, (qint64)jpeg.size(), sent, g_frameBytes / 1048576.0,
+          costMs, qPrintable(backend));
+}

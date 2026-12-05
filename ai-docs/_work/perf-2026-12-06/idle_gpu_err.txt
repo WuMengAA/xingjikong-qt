@@ -1,0 +1,31 @@
+[stelarith] STE_ALLOW_MULTI 已设 → 跳过单实例守卫（仅调试）
+[agent-qt] [notify-pack] 已加载：D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/plugins/island-notify v1.0.0
+[agent-qt] ? channel.txt 写不出（C:/Users/Administrator/AppData/Local/Temp/ste_perf/iso1/xingjikong/channel.txt：????????）—— 渠道不会持久化，重启/升级后可能回落 stable
+[plugin] 本地插件服务启动失败：The bound address is already in use
+file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/OobeWizard.qml:185:34: Type StepSetup unavailable 
+         Component { id: setupComp;   StepSetup   { } } 
+                                      ^
+file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/StepSetup.qml:55:13: Type SetupInfoCard unavailable 
+                 SetupInfoCard { 
+                 ^
+file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/SetupInfoCard.qml:12:1: "../../../components/theme": no such directory 
+     import "../../../components/theme" 
+     ^
+[oobe] QML ERROR: file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/OobeWizard.qml:185:34: Type StepSetup unavailable
+[oobe] QML ERROR: file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/StepSetup.qml:55:13: Type SetupInfoCard unavailable
+[oobe] QML ERROR: file:///D:/Stelarith/Stelarith-xingjikong-qt/Stelarith-control-qt/build/qml/oobe/steps/SetupInfoCard.qml:12:1: "../../../components/theme": no such directory
+[agent-qt] FAIL: 云端断开（0 帧已发，closeCode=1000）
+[agent-qt]   └ 本次 register 未通过云端校验 —— 先查令牌（STE_QT_WS_TOKEN）与云端 CLOUD_WS_TOKEN 是否一致，再看云端 events.log
+[agent-qt] FAIL: 连接出错 —— Connection refused
+[agent-qt] FAIL: 云端断开（0 帧已发，closeCode=1000）
+[agent-qt]   └ 本次 register 未通过云端校验 —— 先查令牌（STE_QT_WS_TOKEN）与云端 CLOUD_WS_TOKEN 是否一致，再看云端 events.log
+[agent-qt] FAIL: 连接出错 —— Connection refused
+[agent-qt] FAIL: 云端断开（0 帧已发，closeCode=1000）
+[agent-qt]   └ 本次 register 未通过云端校验 —— 先查令牌（STE_QT_WS_TOKEN）与云端 CLOUD_WS_TOKEN 是否一致，再看云端 events.log
+[agent-qt] FAIL: 连接出错 —— Connection refused
+[agent-qt] FAIL: 云端断开（0 帧已发，closeCode=1000）
+[agent-qt]   └ 本次 register 未通过云端校验 —— 先查令牌（STE_QT_WS_TOKEN）与云端 CLOUD_WS_TOKEN 是否一致，再看云端 events.log
+[agent-qt] FAIL: 连接出错 —— Connection refused
+[agent-qt] FAIL: 云端断开（0 帧已发，closeCode=1000）
+[agent-qt]   └ 本次 register 未通过云端校验 —— 先查令牌（STE_QT_WS_TOKEN）与云端 CLOUD_WS_TOKEN 是否一致，再看云端 events.log
+[agent-qt] FAIL: 连接出错 —— Connection refused
