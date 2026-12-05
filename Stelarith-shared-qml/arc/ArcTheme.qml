@@ -7,6 +7,8 @@ import "ArcPresets.js" as Pr
 import "ArcMotion.js" as Mo
 import "ArcOklch.js" as Ok
 import "ArcDisplay.js" as Dp
+import "ArcOverride.js" as Ov
+import "ThemeBridge.js" as Br
 
 QtObject {
     id: th
@@ -43,40 +45,17 @@ QtObject {
         return Dp.readable(dark, key, out);       // 浅色文本对比度适配
     }
 
-    // 颜色快捷方式（同一个函数名，专供颜色键）
-    // 页面可开启 bindToTheme 并传入 Theme（单例），
-    // 常用颜色键直接映射到项目唯一令牌真源；未映射的键仍走 Arc 原表，不发生"整页突变"。
+    // 颜色快捷方式。页面可开启 bindToTheme 并传入 Theme（单例），
+    // 常用颜色键直接映射到项目 Theme 令牌；未映射的键仍走 Arc 原表，不发生"整页突变"。
     property bool bindToTheme: false
     property var  themeFallback: null
 
     function c(key) {
         if (bindToTheme && themeFallback) {
-            var m = _themeColor(key);
+            var m = Br.map(themeFallback.color, key);
             if (m) return m;
         }
         return design(key);
-    }
-
-    function _themeColor(key) {
-        var C = themeFallback.color;
-        switch (key) {
-        case "Background":    return C.background;
-        case "Surface":       return C.surface;
-        case "SurfaceVariant":return C.surfaceVariant;
-        case "Foreground":    return C.textPrimary;
-        case "TextPrimary":   return C.textPrimary;
-        case "TextSecondary": return C.textSecondary;
-        case "TextTertiary":  return C.textSecondary;
-        case "Border":        return C.line;
-        case "Divider":       return C.line;
-        case "Danger":        return C.destructive;
-        case "Error":         return C.destructive;
-        case "Success":       return C.success;
-        case "Warning":       return C.warning;
-        case "Accent":        return C.primary;
-        case "Primary":       return C.primary;
-        default:              return "";
-        }
     }
 
     // 强调色字段：accent / strong / subtle / foreground / controlOn / thumbOn / glyph / fill
@@ -149,41 +128,9 @@ QtObject {
     }
 
     // ── 主题预设覆盖（源：ArcThemePreset / ArcCornerPresets / ArcPixelPresets）──
-    // 应用顺序：stylePreset 先、cornerPreset 后（后者覆盖前者，真源码「后加的 preset 赢」）。
+    // 实际比对与类型还原在 ArcOverride.js；这里只选边。
     function _override(flatKey, base) {
-        var side = dark ? "dark" : "light";
-        // 后加的 preset 赢：Pixel 自带 Square，之后显式加的 corner style 要能改回圆角。
-        var sets = [Pr.ArcPresets[stylePreset], Pr.ArcPresets[cornerPreset]];
-        var txt;
-        for (var i = 0; i < sets.length; i++) {
-            var s = sets[i];
-            if (s && s[side] && s[side][flatKey] !== undefined) txt = s[side][flatKey];
-        }
-        if (txt === undefined) return base;
-        return _coerce(txt, base);
-    }
-    // 基线里值恒为字符串；按基值形态还原成 QML 需要的类型（ArcTokenValueParser 的等价物）
-    function _coerce(txt, base) {
-        if (Array.isArray(base)) {
-            var p = String(txt).split(",");
-            var a = [];
-            for (var i = 0; i < p.length; i++) a.push(parseFloat(p[i]) || 0);
-            if (a.length === 1) return [a[0], a[0], a[0], a[0]];
-            while (a.length < 4) a.push(a[a.length - 1]);
-            return a;
-        }
-        if (typeof base === "number") {
-            if (txt === "Normal") return 400;   // Pixel: WeightMedium = Normal
-            var n = parseFloat(txt);
-            return isNaN(n) ? base : n;
-        }
-        var s = String(txt);
-        // ArcTokenValueParser.TryParseColor 兼容 #RRGGBB / #AARRGGBB；统一补成 8 位，
-        // 否则 fade() 会把 6 位当成 "AARRGGBB" 砍掉两位通道。
-        if (s.charAt(0) === "#" && s.length === 7) return "#FF" + s.substring(1);
-        if (s.charAt(0) === "#" && s.length === 4)
-            return "#FF" + s.charAt(1)+s.charAt(1)+s.charAt(2)+s.charAt(2)+s.charAt(3)+s.charAt(3);
-        return txt;   // 字符串令牌
+        return Ov.applyPreset(Pr.ArcPresets, stylePreset, cornerPreset, dark ? "dark" : "light", flatKey, base);
     }
 
     // ── 动效引擎（源：Core/Motion/Springs.cs · ArcMotionLevel.cs · ApplyMotion）──
