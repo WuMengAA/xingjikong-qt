@@ -1,9 +1,11 @@
-// arc:Card —— CardTheme.axaml 真值：CornerRadius RadiusPanel(26)、1px Border、ContentPadding 20、
-// 标题 TypeBase Medium 行高 23.4、描述上距 8、内容与标题间距 8、页脚上距 20。
-// 高度用 height 绑定 Column（不用 childrenRect：多层 childrenRect 互推会触发 polish 死循环）。
-import QtQuick 2.15
+// arc:Card —— 卡面 = ShadcnCard(Default 24 内边距)，口径对齐 examples/showcase/pages/CardPage.qml，
+// 标题/描述直接用 ShadcnCardTitle(16 medium) / ShadcnCardDescription(14 muted) ——
+// 与设置页、插件页同一套字阶与内边距，不再自造 18 bold。
+// 公开 API（th / title / description / 默认 content / footer / showFooter）不变。
+import QtQuick
+import QtShadcn
 
-Rectangle {
+Item {
     id: root
 
     property var th: null
@@ -13,49 +15,43 @@ Rectangle {
     property alias footer: _footer.data
     property bool showFooter: false
 
-    // ── th 判空兜底（2026-11-23）────────────────────────────────────
-    // 原实现直接 th.pad(...)，th 为 null 时整组属性抛 "Cannot call method of null"，
-    // 组件渲染成空壳且刷一屏 TypeError。谁会把 th 传成 null？忘了传的页面、
-    // 或页面在 th 就绪前先建了子组件（实测：清掉过期 qmlc 后课表页一次刷 14 条）。
-    // 兜底取与令牌浅色档接近的中性值，看得见但不假装是对的配色。
-    readonly property real _pad: th ? th.pad(th.n("card","ContentPadding")) : 20
-
+    // 与 ShadcnCard.Default 的 padding(24) 对齐；高度按 Column implicitHeight 递推
+    // （不用 childrenRect：多层互推会触发 polish 死循环）。
+    readonly property real _pad: 24
     implicitHeight: _col.implicitHeight + 2 * _pad
-    radius: th ? th.t4(th.design("RadiusPanel"), 0) : 16
-    color: th ? th.c("Surface") : "#FFFFFF"
-    border.width: th ? th.design("EdgeThickness") : 1
-    border.color: th ? th.c("Border") : "#E0E0E4"
+    implicitWidth: 320
+
+    // 卡面底板：唯一真源 ShadcnCard；shadow:false —— 几十张卡的页面省掉每卡一个离屏层
+    ShadcnCard {
+        anchors.fill: parent
+        shadow: false
+    }
 
     Column {
         id: _col
         x: root._pad
         y: root._pad
         width: root.width - 2 * root._pad
-        spacing: 8
+        spacing: 0
 
-        Text { renderType: Text.NativeRendering; font.family: "Segoe UI"; 
+        ShadcnCardTitle {
             visible: root.title !== ""
             width: parent.width
             text: root.title
-            color: root.th ? root.th.c("Foreground") : "#1A1A1E"
-            font.pixelSize: root.th ? root.th.design("TypeBase") : 16
-            font.weight: root.th ? root.th.design("WeightMedium") : Font.Medium
-            lineHeight: root.th ? root.th.n("card","TitleLineHeight") / root.th.design("TypeBase") : 1.4
-            lineHeightMode: Text.FixedHeight
         }
-        Text { renderType: Text.NativeRendering; font.family: "Segoe UI"; 
+        ShadcnCardDescription {
             visible: root.description !== ""
             width: parent.width
             text: root.description
-            color: root.th ? root.th.c("TextSecondary") : "#5A5A62"
-            font.pixelSize: root.th ? root.th.design("TypeSM") : 13
-            wrapMode: Text.WordWrap
+            topPadding: 6
         }
 
+        // 与 shadcn 卡一致：Header → Content 的间距 = 内边距档（24）
         Column {
             id: _body
             width: parent.width
-            spacing: root.th ? root.th.n("card","FooterGap") : 8
+            spacing: 4
+            topPadding: 20
         }
 
         Column {
@@ -63,7 +59,7 @@ Rectangle {
             visible: root.showFooter
             width: parent.width
             spacing: 8
-            topPadding: root.th ? root.th.t4(root.th.n("card","FooterMargin"), 1) : 12
+            topPadding: 20
         }
     }
 }

@@ -44,7 +44,40 @@ QtObject {
     }
 
     // 颜色快捷方式（同一个函数名，专供颜色键）
-    function c(key) { return design(key); }
+    // 页面可开启 bindToTheme 并传入 Theme（单例），
+    // 常用颜色键直接映射到项目唯一令牌真源；未映射的键仍走 Arc 原表，不发生"整页突变"。
+    property bool bindToTheme: false
+    property var  themeFallback: null
+
+    function c(key) {
+        if (bindToTheme && themeFallback) {
+            var m = _themeColor(key);
+            if (m) return m;
+        }
+        return design(key);
+    }
+
+    function _themeColor(key) {
+        var C = themeFallback.color;
+        switch (key) {
+        case "Background":    return C.background;
+        case "Surface":       return C.surface;
+        case "SurfaceVariant":return C.surfaceVariant;
+        case "Foreground":    return C.textPrimary;
+        case "TextPrimary":   return C.textPrimary;
+        case "TextSecondary": return C.textSecondary;
+        case "TextTertiary":  return C.textSecondary;
+        case "Border":        return C.line;
+        case "Divider":       return C.line;
+        case "Danger":        return C.destructive;
+        case "Error":         return C.destructive;
+        case "Success":       return C.success;
+        case "Warning":       return C.warning;
+        case "Accent":        return C.primary;
+        case "Primary":       return C.primary;
+        default:              return "";
+        }
+    }
 
     // 强调色字段：accent / strong / subtle / foreground / controlOn / thumbOn / glyph / fill
     function a(key) {

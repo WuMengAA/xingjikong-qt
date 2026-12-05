@@ -3,6 +3,12 @@
 > 生效：**2026-10-05** ｜ 适用：**所有在本目录工作的 AI 会话**（WorkBuddy / DeepSeek Harness / 未来任何 agent）
 > 读取时机：**开工前先读本文件**；收工前回写第 6 节「当前指针」。
 
+> **项目是什么（初心，别忘）**：星集控 = 面向学校管理者的一体化集控开源平台（全栈 MIT）。
+> 教室一体机上的被控端默默执行（锁屏/关机/截图/通知/远控/课表），老师电脑上的管理端看得见、点得到，手机端只做精简应急，网页只做 API 出口与 OTA 兜底。
+> 数据模型按「多学校 × 多班级」预留；课表按班级，作息全校共用；角色默认班主任 / 学校管理员 / 电教委员 / 老师。
+> CIMS 是已废弃的旧项目、原版无集控功能，**不是对标目标**。
+> 全部历史文档已归档为 `ai-docs\archive\docs-all-2026-12-05.zip`（193 个文件），需要查旧设计从压缩包里翻，不要再往 `ai-docs\docs` 里堆新流水。
+
 ---
 
 ## 0. 一句话
@@ -53,7 +59,7 @@
 > ① **工作区唯一** = `D:\Stelarith\Stelarith-xingjikong-qt`，双方都在此仓库工作；
 > ② **环境要求对双方一致**：受管 Python（生产动作）、禁 cmd/PowerShell 落地、门禁九件、提交路径限定（永不 `-A`）、加减归档全账、QML 纯净封杀令；
 > ③ **记忆/skill 已接入 DSH**：16 个星集控 skill 复制至 `C:\Users\Administrator\.dsh\skills\`（catalog 已生效），DSH 核心记忆已接管用户/环境/项目三节；WorkBuddy 源 `C:\Users\Administrator\.workbuddy\` **保留只读，未移动未删除**；
-> ④ **记忆真源仍为** 项目 `.workbuddy\memory\MEMORY.md` + 每日 daily log（双方共用，防双轨漂移）；
+> ④ **记忆唯一出处仍为** 项目 `.workbuddy\memory\MEMORY.md` + 每日 daily log（双方共用，防双轨漂移）；
 > ⑤ **并行防撞车**：任何一方开工前按 §7 自检（`git status --short` + 近 15 分钟 mtime），发现对方在动 → 停手登记，不覆盖、不"改完再合并"。
 > 依据：用户原话「有可能还会使用 work Buddy 所以统一在 deepseek 工作区和环境要求下并行工作」。
 
@@ -69,17 +75,17 @@
 3. **不删非本次自建的文件**；批量删前先备份 + 逐条列出清单 + 等人确认。
 4. **本机在跑的服务不重启不 kill**：云端(8788) / 站点(8090) / 在线被控端(`C:\Program Files\Stelarith\`)。
    要验证就**另起隔离实例**（假 uid，指本地）或用隔离端口/DB，验完只杀自己那个。
-5. **每批次收工**：`git commit`（写清改了什么/为什么/验证了什么/**没验证什么**）+ 回写「当前指针」。
+5. **每批次收工**：`git commit`（写清改了什么/为什么/验证了什么/**没验证什么**）+ 更新状态记录。
 
 ---
 
 ## 3. 交接机制
 
 - **git 是唯一交接面**。commit message 必须含：改动清单、行为差异、验证证据（命令+数字）、**未验证项**。
-- **指挥台（项目唯一真源）**：`Stelarith-xingjikong-qt\docs\星集控-指挥台-唯一真源-2026-10-02.md`（2026-10-11 从 `D:\Stelarith\cl\` 迁入，旧路径已删）
-  —— 既有铁律：**开工先读、收工回写「当前指针」、上一节没回写下一节不许开工**。
+- **状态记录**：历史文档已整体打包为 `ai-docs\archive\docs-all-2026-12-05.zip`（含旧的逐次流水与设计稿），只作留档、不再日常引用。
+  当前状态以 `git log -5 --format='%h %ad %s'` + `.workbuddy\memory\MEMORY.md` 及每日 daily log 为准：开工先看近期提交，收工写进 commit message。
 - **根仓库结构**：`D:\Stelarith\Stelarith-xingjikong-qt` 是 git 仓库，三个子工程是 **gitlink**。
-  **各线只提交自己那个子仓**，别去动根仓库里别人的指针。
+  **各线只提交自己那个子仓**，别去动根仓库里别人的 gitlink。
 
 ---
 
@@ -89,12 +95,12 @@
 |---|---|---|
 | **Cloudflare 隧道 ingress**（决定谁上公网） | 隧道 `9d95ef14-…`，zone `245959623.xyz` | **改前先报**。⚠️ 顺序敏感：**新路由必须排在通配规则之前**，否则被静默吞掉。脚本：`Stelarith-xingjikong-qt\scripts\add-cloud-ingress.ps1`（幂等，支持 `-WhatIfOnly` / `-DropHostname`） |
 | **命名规范** | 已定 | 被控端 `class_<校简称>_<届>_<班号>`（例 `class_xlzx_2028_08`）；管理端 `admin_xlzx_2028_08`；每台唯一、全小写 |
-| 云端令牌 | Qt 线持有 | 改一处**必须成对**改客户端（见 `docs\配置与凭据清单.md`） |
+| 云端令牌 | Qt 线持有 | 改一处**必须成对**改客户端（见 `ai-docs\配置与凭据清单.md`） |
 | `D:\Stelarith\_deploy\` | 旧线包已清 | 新产物只认 `Stelarith-control-qt\dist\stelarith-agent-setup.exe` |
 
-### 4.1 设备命名（真源不在此处）
+### 4.1 设备命名（唯一出处不在此处）
 
-**设备 uid / 显示名的唯一真源**：`ai-docs/docs/命名与版本约定.md` §九（2026-11-27 立）。
+**设备 uid / 显示名的唯一出处**：`ai-docs\命名与版本约定.md` §九（2026-11-27 立）。
 本节只留三条硬约束，细则一律以 §九 为准，不在此复制：
 
 1. **uid 唯一、全小写**，结构 `<role>_<school>[_<campus>]_<cohort>[_<class>][_<seat>]`，`role ∈ {class, admin, test}`。
@@ -113,18 +119,12 @@
 
 ---
 
-## 6. 当前指针放哪（**本文件不存指针**）
+## 6. 当前状态放哪（**本文件不存状态**）
 
-⚠️ 项目《指挥台》有明文铁律：**「往别处写＝造第二套真源」**。
-所以**指针只有一处**：`Stelarith-xingjikong-qt\docs\星集控-指挥台-唯一真源-2026-10-02.md` 的「当前指针」表。
-本文件**只放分工与规则**，不复制状态 —— 要看"此刻在办什么"去指挥台看。
+状态不写在本文件，避免出现第二套记录。
+"此刻在办什么"看 `git log -5 --format='%h %ad %s'` 与 `.workbuddy\memory\MEMORY.md` 及每日 daily log。
 
-**Qt 线最近一次回写内容（供指挥台收录）**：
-> 2026-10-05 · Qt 线（WorkBuddy）：云端已上公网 `control.245959623.xyz`；
-> OTA / 三端版本统一 0.5.0 / 旧位置成果合并 / 存量清理 / 上线地基（脚本+手册）全部完成。
-> **下一步**：换生产令牌 → 装管理端 → 逐台装教室机。详见 `docs\星集控-上线进展报告-2026-10-05.md`。
-
-（本条**已同步写入指挥台**才算数；只写在这里不算回写。）
+历史流水统一在 `ai-docs\archive\docs-all-2026-12-05.zip` 里，需要时解压查，不要再往 `ai-docs\docs` 写逐次流水。
 
 ---
 
@@ -141,7 +141,7 @@ node D:/DeepSeekHarness/workbuddy-deepseek-workbench/bin/wbds.mjs kickoff xingji
 > 第三条（2026-11-01 加，双线共用）：`kickoff` 直接列出 `shared/project/xingjikong/coordination`
 > 的**正文**（超长时**头部截断**到约 2000 字，不取尾段；要看增量去直接读该条目）+ `projectNotes` + `counts`。
 > ⚠️ 它是**便签墙不是闸** —— 不查不会拦你，但会撞车；撞车成本远高于一条命令。
-> 边界：工作台只放跨线便签与待协商项，**状态真源仍是指挥台 + `.workbuddy/memory/`**，不得往那里复制状态表。
+> 边界：工作台只放跨线便签与待协商项，**状态以 `git log` + `.workbuddy/memory/` 为准**，不得往那里复制状态表。
 > WorkBuddy 侧无 `wbds_*` 工具（那是 DSH 插件工具），只能用这条 CLI。
 
 ### 7.1 判断「某能力是否已实现」—— 必须 grep blob，不许读提交信息（2026-10-06 加）
@@ -189,9 +189,9 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 - standalone 独有 **`0733bf2` 单实例守卫 Global\+Local\+QLockFile 三道**（新增 `src/singleinstance.{h,cpp}`）。mono 仓**至今没有这两个文件**，仍停在 `Local\` 版 —— 跨会话（Session 0 计划任务 vs Session 1 手启）双开失效的老 bug。
 - standalone `6f5d99c` 是**真正生效**的全屏通知实现（`setAutoFillBackground` + `QPalette::Window` + `m_confirmBtn` + `paintEvent` 圆角）。
 - mono `d5202ea` 提交信息写「紧急通知三档配色 + 不自动关闭」，但 blob 内 `QPalette::Window=0 / m_confirmBtn=0 / paintEvent=0` —— 仍是失效的 `setStyleSheet` 背景写法。**提交信息虚报内容**，与 §7 自检规则同源风险。
-- 两仓**各自实现了一遍** OTA + 版本号单一真源（mono `87006a1`+`0a2680b`，standalone `fc632ee`）—— 语义重复，merge 后需人工定哪份为准。
+- 两仓**各自实现了一遍** OTA + 版本号（mono `87006a1`+`0a2680b`，standalone `fc632ee`）—— 语义重复，merge 后需人工定哪份为准。
 
-**根因**：mono 仓 `7b81b0a` 提交信息称「并入旧位置成果」，但**实际未并全**（`singleinstance.*` 从未进入 mono 仓）。指挥台 10-05 指针也据此写成"已并入"。
+**根因**：mono 仓 `7b81b0a` 提交信息称「并入旧位置成果」，但**实际未并全**（`singleinstance.*` 从未进入 mono 仓）。当时的 10-05 状态记录也据此写成"已并入"。
 
 **当前裁决（2026-10-06 00:55 闭环）**：
 
@@ -208,7 +208,7 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 **双向合并结果**：standalone 侧 WorkBuddy 同日 `474cdd5` 做了反向合并（mono→standalone，
 只改 4 文件：`.gitignore` / MSI / wixpdb / `gen-wxs.mjs`）。两边现已字节一致：
 `main.cpp` / `singleinstance.{h,cpp}` / `CMakeLists.txt` / `installer.nsi` blob 哈希相同，
-`dist/` 三个二进制 SHA1 相同。**双仓分叉已消除，standalone 为唯一真源**
+`dist/` 三个二进制 SHA1 相同。**双仓分叉已消除，standalone 为唯一实现**
 （WorkBuddy 在三个 mono 子仓各放了一个 `DEPRECATED-勿再修改-2026-10-06.md`）。
 
 **验证证据（本轮实跑，非推演）**：
@@ -280,8 +280,8 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 > **优先级高于任何页面临时发挥**；与上文铁律冲突时，UI 相关以本节为准。
 >
 > 落地背景：外部规范（Theme.qml 单例 / AppButton / AppCard / AppDialog / AppTopBar /
-> MainWindow 骨架）在本项目**逐一映射到既有单一真源**，不新建第二套——
-> 两份真源必然漂移，那正是"全局统一"要消灭的东西。
+> MainWindow 骨架）在本项目**逐一映射到既有唯一实现**，不新建第二套——
+> 两份实现必然漂移，那正是"全局统一"要消灭的东西。
 
 ### 9.1 全局页面骨架（只有三种，不许发明第四种）
 
@@ -294,11 +294,11 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 **新页面 = 在 `qml/pages/` 新增一个文件 + 在 MainWindow 里挂载（StackLayout/Loader）。**
 禁止：自绘侧栏/顶栏/状态条、新建第二个应用外壳、在页面里另起一套布局。
 
-### 9.2 设计令牌（单一真源 `Stelarith-shared-qml/ui/theme/Theme.qml`）
+### 9.2 设计令牌（唯一令牌出处 `Stelarith-shared-qml/ui/theme/Theme.qml`）
 
-> 2026-11-25 勘误：旧版本节写「单一真源 `ui/Md3.qml`、旧 Theme.qml 已退役并入 Md3.qml」——
+> 2026-11-25 勘误：旧版本节写「唯一令牌文件 `ui/Md3.qml`、旧 Theme.qml 已退役并入 Md3.qml」——
 > **事实正好相反**。Md3 体系已整体退役（2026-10-29 两端全量 QtShadcn；2026-10-31 meta `c0b884c`
-> 删除 `ui/md3/` 13 件），`Theme.qml` 是现役唯一令牌真源。UI 库本体是仓库内 `ui/qtshadcn`
+> 删除 `ui/md3/` 13 件），`Theme.qml` 是现役唯一令牌出处。UI 库本体是仓库内 `ui/qtshadcn`
 > （shadcn/ui 体系，`import QtShadcn`），`ui/App*.qml` 是其上的项目包装层。**本项目不是 MD3。**
 
 - 颜色 / 形状 / 间距 / 字阶 / 动效**全部从 Theme 取**（`Theme.color.*` / `Theme.radius.*` /
@@ -313,7 +313,7 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 
 ### 9.3 全局组件库（只能用这些；严禁原生控件）
 
-| 规范名 | 本项目组件（真源） | 规格 |
+| 规范名 | 本项目组件（出处） | 规格 |
 |---|---|---|
 | AppButton | `ui/AppButton.qml`（包装层）或 QtShadcn `ShadcnButton` | 高 md=40 / sm=32；变体 primary/solid/secondary/destructive/ghost；被控端主操作用 solid（去紫） |
 | AppCard | `ui/AppCard.qml` 或 `ShadcnCard`（CardHeader/CardContent/CardFooter 组合） | 圆角 `Theme.radius.lg`、无边框、靠底色差分区 |
@@ -322,6 +322,14 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 | Chip | `ui/AppChip.qml` 或 `ShadcnBadge` | 筛选 chip 一律用它 |
 | Snackbar | `ui/AppSnackbar.qml` 或 `ShadcnAlert` | — |
 
+- **禁止手绘控件（2026-12-04 用户点单「qtshadcn 永远的神，永远不要手绘」）**：
+  滑块 / 开关 / 进度 / 标签 / 按钮 / 卡片一律用 QtShadcn 组件（`ShadcnSlider`、`ShadcnSwitch`、
+  `ShadcnProgress`、`ShadcnLabel`、`ShadcnButton`、`ShadcnCard`），**不许用 `Rectangle` 拼控件本体**。
+  组件不够用（要加粗手柄、要竖排等）→ 改 `ui/qtshadcn` 里的组件加属性，不另起一套。
+  `Rectangle` 只允许做纯装饰底板/分割线，且优先 `ShadcnCard` / `ShadcnSeparator`。
+- **改 QtShadcn 组件必须重编插件**：`qmldir` 里 `prefer :/QtShadcn/`，运行时优先用编进
+  `QtShadcnplugin.dll` 的 qrc 副本，改磁盘上的 qml 对已装客户端**无效**。改完执行
+  `cmake --build Stelarith-control-qt/build --target QtShadcnplugin QtShadcn` 再分发。
 - **严禁直接使用** QtQuick.Controls 的 `Button` / `TextField` / `Switch` 默认样式；
   一律用上表组件（App* 或 Shadcn*）。既有特许：TopBar 班级下拉用原生 `Menu`（项目没有自带下拉框，
   2026-10-21 决议；新场景可用 `ShadcnDropdownMenu`/`ShadcnSelect`），新增场景先问再扩。
@@ -363,10 +371,10 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 > **与 §9 的分工**：**§9 管"界面长什么样"，§10 管"代码怎么组织"**。
 > 两者冲突时——**样式问题听 §9，结构问题听 §10**。
 >
-> **落地前提（先看这段，别重建轮子）**：外部规范里要求新建的东西，本项目**大半已有唯一真源**：
+> **落地前提（先看这段，别重建轮子）**：外部规范里要求新建的东西，本项目**大半已有唯一实现**：
 > QML 模块化引用（`import "components"` 等，见 10.3）**已全面落地**；
-> 组件库（AppButton/AppCard/AppDialog）**已映射到 `ui/App*.qml` + QtShadcn（`ui/qtshadcn`）单一真源**（见 §9.3）。
-> **在 §10 框架下新增能力 = 扩充既有真源，不是另起一套。两份真源必然漂移。**
+> 组件库（AppButton/AppCard/AppDialog）**已映射到 `ui/App*.qml` + QtShadcn（`ui/qtshadcn`）唯一出处**（见 §9.3）。
+> **在 §10 框架下新增能力 = 扩充既有实现，不是另起一套。两份实现必然漂移。**
 
 ### 10.1 命名表（照抄，不许自由发挥）
 
@@ -397,7 +405,7 @@ ls -t <另一仓>/src | head -3       # 或看 mtime
 全库最深引用仅 **2 跳**（`../../components`），**没有任何 `../../../` 灾难**。
 
 - ✅ 继续用目录导入。禁写三级以上相对路径；见到有人写 `../../../` 直接打回。
-- 组件真源只有 **shared-qml 构建期拷入的 `qml/components/`** 一处，**禁止新建第二个组件目录**。
+- 组件出处只有 **shared-qml 构建期拷入的 `qml/components/`** 一处，**禁止新建第二个组件目录**。
 
 ### 10.4 C++ 前向声明（改头文件不再引发全量重编译）
 
@@ -513,7 +521,7 @@ JSON 字符串，属 §10.7/§10.9 要消灭的反模式，见 §10.8 步 5）�
 
 > 完整版：`ai-docs/工程治理与协作风格-2026-11-25.md`。本条只放会立刻用到的硬规则。
 
-1. **单一真源**：一个主题只留一份现行文档/组件；复制件必须由构建生成，不进源树。
+1. **单一出处**：一个主题只留一份现行文档/组件；复制件必须由构建生成，不进源树。
 2. **根目录只允许** `.gitignore`、`AGENTS.md`、`PROJECT_MAP.md` 与明确密钥文件；
    `.obj` / `.tmp*` / `_probe` / `%SystemDrive%` 一律不进根。
 3. **台账只许变短**：`oversize-legacy.json` 每条只留一行动作；提交日记进
@@ -545,7 +553,7 @@ JSON 字符串，属 §10.7/§10.9 要消灭的反模式，见 §10.8 步 5）�
 - 要"随时、随处、不装软件、手机也能开" → Web（`/admin`、`/org`）。
 - 要"多路画面、低延迟、大屏墙" → Qt viewer。
 - 要"跑在教室机、跟着设备走" → 被控端，且**永远不是给人操作的管理界面**。
-- 同一功能只允许落在上表某一处；两处都做 = 造第二套真源，直接打回。
+- 同一功能只允许落在上表某一处；两处都做 = 造第二套实现，直接打回。
 
 现状（2026-11-27）：`/org` 已上线（校区卡片 + 班级挂载/移动/摘除 + 未归属对账栏 + 新建校区），
 复用管理台同一把 `admin_token`；手机与电脑都能用，无需安装。
@@ -569,7 +577,7 @@ JSON 字符串，属 §10.7/§10.9 要消灭的反模式，见 §10.8 步 5）�
 
 > 全文与命令示例：`docs/协作/版本控制体系.md`。本节只放**会立刻用到的硬规则**。
 
-**真源唯一**：仓库根 `VERSION`（一行 `X.Y.Z`，可带 `-alpha.N`/`-rc.N`）。
+**版本号唯一出处**：仓库根 `VERSION`（一行 `X.Y.Z`，可带 `-alpha.N`/`-rc.N`）。
 其余六处（control 的 `CMakeLists.txt`+`main.cpp`、viewer 的 `CMakeLists.txt`+`main.cpp`、
 cloud 的 `package.json`+`package-lock.json`）**全是生成物**，只由 `node scripts/version.mjs set <版本>` 写，
 **任何人手改一个字都算违规**。
@@ -608,7 +616,7 @@ JS（`scripts/version-compare.mjs`）、OTA（`src/ota/ota_update.cpp`）、插�
 设备通道 `dev` 可见全部构建，`stable` 只见 stable 档。**插件与功能模块（TTS 扩展等）同规则**，
 `plugins.json` 的 `version` 合命名、`minAgentVersion` 不许写 dev 号。
 
-**现行版本（2026-12-03 20:05 开版）**：`VERSION = 0.6.96-dev`，六处副本全一致。
+**现行版本**以仓库根 `VERSION` 为准（本文件不记具体号，避免过期），六处副本由 `version.mjs` 同步。
 历史欠账：`0.6.87～0.6.94` 这 8 个号空缺（当年 control 被手改到 0.6.95，无记录），
 用户选 B **追认 0.6.95** 为正式版本，已用 `reconcile` 记账（`kind=reconcile`）。
 `drift` 策略已从 `warn` 升为 **`block`** —— 副本与 VERSION 不一致，提交直接被拒。
