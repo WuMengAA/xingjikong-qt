@@ -154,7 +154,11 @@ Item {
         for (var i = 0; i < count; i++) k += pages[i].id + "|" + pages[i].title + "|" + pages[i].icon + ";"
         if (k === _builtKey) { _sync(); return }
         _builtKey = k
-        _buildAll()
+        // 2026-12-06（用户实测「开设置面板卡到鼠标都动不了」）：lazy 原先只在
+        // onCurrentIndexChanged 里判 —— 首次 _buildAll() 照旧把**全部**页同步建出来
+        // （createComponent PreferSynchronous + createObject），lazy:true 等于没生效。
+        // 现在 lazy 档首建也只建当前页，其余页等切过去再建（建过的仍保留实例）。
+        if (lazy) { _build(currentIndex); _sync() } else { _buildAll() }
     }
 
     onPagesChanged: _rebuildIfNeeded()
