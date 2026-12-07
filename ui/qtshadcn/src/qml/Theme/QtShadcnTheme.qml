@@ -68,25 +68,25 @@ QtObject {
     // 标题，body 正文，caption 辅助/次要，mono 等宽。组件只准引用档位。
     readonly property QtObject type: QtObject {
         readonly property QtObject display: QtObject {
-            readonly property string family: ""
+            readonly property string family: "Microsoft YaHei UI"
             readonly property int pixelSize: 18
             readonly property int weight: Font.DemiBold
             readonly property real lineHeight: 1.2
         }
         readonly property QtObject title: QtObject {
-            readonly property string family: ""
+            readonly property string family: "Microsoft YaHei UI"
             readonly property int pixelSize: 16
             readonly property int weight: Font.Medium
             readonly property real lineHeight: 1.3
         }
         readonly property QtObject body: QtObject {
-            readonly property string family: ""
+            readonly property string family: "Microsoft YaHei UI"
             readonly property int pixelSize: 14
             readonly property int weight: Font.Normal
             readonly property real lineHeight: 1.4
         }
         readonly property QtObject caption: QtObject {
-            readonly property string family: ""
+            readonly property string family: "Microsoft YaHei UI"
             readonly property int pixelSize: 12
             readonly property int weight: Font.Normal
             readonly property real lineHeight: 1.35
