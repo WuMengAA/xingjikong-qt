@@ -161,7 +161,7 @@ async function online() {
     } catch (e) { rows.push({ target: `local:${ch}`, ok: false, error: oneLine(e.message) }); }
   }
   try {
-    const r = await fetch('https://control.245959623.xyz/api/public/ota?product=agent&channel=beta', { signal: AbortSignal.timeout(10000) });
+    const r = await fetch('https://server.245959623.xyz/api/public/ota?product=agent&channel=beta', { signal: AbortSignal.timeout(10000) });
     const j = await r.json();
     rows.push({ target: 'public:beta', ok: r.ok, version: j?.latest?.version || null, http: r.status });
   } catch (e) { rows.push({ target: 'public:beta', ok: false, error: oneLine(e.message) }); }

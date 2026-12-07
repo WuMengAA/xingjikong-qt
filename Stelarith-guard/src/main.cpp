@@ -346,7 +346,7 @@ int wmain(int argc, wchar_t **argv)
     }
 
     std::wstring ini = g_dir + L"\\guard.ini";
-    std::wstring base = iniValue(ini, L"base", L"https://control.245959623.xyz");
+    std::wstring base = iniValue(ini, L"base", L"https://server.245959623.xyz");
     std::wstring product = iniValue(ini, L"product", L"agent");
     std::wstring channel = iniValue(ini, L"channel", L"stable");
     std::wstring token = iniValue(ini, L"token", L"");

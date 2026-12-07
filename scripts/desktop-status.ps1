@@ -40,7 +40,7 @@ Import-Module ThreadJob -ErrorAction SilentlyContinue
 
 $NodeIp = "147.139.166.233"
 $ApiBase = "https://server.245959623.xyz"
-$CtrlBase = "https://control.245959623.xyz"
+$CtrlBase = "https://server.245959623.xyz"
 $SshExe = "C:\Windows\System32\OpenSSH\ssh.exe"
 $SshUser = "root"
 $SshKey = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
@@ -257,7 +257,7 @@ $xaml = @'
           <Ellipse x:Name="DotCtrl" Width="7" Height="7" Fill="#5d728d" HorizontalAlignment="Left" VerticalAlignment="Center"/>
           <StackPanel Margin="18,0,0,0">
             <TextBlock Text="控制台域名" Foreground="#dde7f3" FontSize="13"/>
-            <TextBlock x:Name="SubCtrl" Text="control.245959623.xyz" Foreground="#62768f" FontSize="10" Margin="0,2,0,0"/>
+            <TextBlock x:Name="SubCtrl" Text="server.245959623.xyz" Foreground="#62768f" FontSize="10" Margin="0,2,0,0"/>
           </StackPanel>
           <TextBlock x:Name="ValCtrl" Text="—" Foreground="#8ea3bd" FontSize="12" FontFamily="Consolas" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>

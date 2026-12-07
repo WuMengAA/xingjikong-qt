@@ -3,7 +3,7 @@
 # 用法：pwsh -File scripts\check-device-naming.ps1 [-Server https://...] [-Token xxx] [-Schools xlzx,abc]
 
 param(
-    [string]$Server = 'https://control.245959623.xyz',
+    [string]$Server = 'https://server.245959623.xyz',
     [string]$Token,
     [string[]]$Schools = @('xlzx')
 )
