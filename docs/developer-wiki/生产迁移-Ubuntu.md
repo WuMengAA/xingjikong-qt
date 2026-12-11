@@ -47,16 +47,33 @@ systemctl status stel-tunnel-ubuntu  # cloudflared --config ~/.cloudflared/confi
 - Ubuntu 直发指令 `web_policy_get` → `state:sent`，回执正常
 - 台账 `webPolicy` 摘要随真机状态更新
 - `/api/ota/latest` → `0.7.5-release`，url 指向 xingjikong，sha256 正确
-- 云端 devices 台账 11 台（147 原数据）
+- 公网 `xingjikong` 下载 OTA 包：全量 9.6 MB / 17.7s / 543 KB/s
+- 云端 devices 台账 11 台（147 原数据），在线 1 台（本机 test 身份 `class_xlzx_2028_07`）
+
+## portal 反代 assets 的坑（已修）
+
+`proxyCloudAsset` 原来用 `fetch` + `Readable.fromWeb(...).pipe(res)`，实测 60s 0 字节；
+换 `http.request` + `pipe` 也挂。**真正的根因不在流式写法，而在启动方式**：
+
+`start.sh` 用 `set -a; . .env; set +a` 注入环境变量，再 `node src/server.mjs`。
+如果手工 `nohup node src/server.mjs` 起进程，`.env` 根本没加载，`CLOUD_API_BASE` 回落成
+默认 `https://server.245959623.xyz`——公网请求被 CF 拦，反代自然卡死。
+
+**改法**：`proxyCloudAsset` 改为全量 `arrayBuffer()` 缓冲（包最大 ~90MB，并发极低，可接受）；
+**重启只走 `bash start.sh`，不要手工 `nohup node`**。
+
+修复后实测（公网 `xingjikong`）：
+- `Range bytes=0-1048575` → 206，1 MB，275 KB/s
+- 全量 9,634,799 B → 200，17.7s，543 KB/s
 
 ## 遗留
 
-1. **CF Managed Challenge 挡 HTTP API 与 OTA 下载**
-   `control` / `server` / `xingjikong` 的 `/api/*`、`/assets/*` 从公网访问返回 CF 挑战页（403），
-   但 **WebSocket 不受影响**（设备 WS 正常连）。这是 zone 级 WAF/Bot 策略，迁移前就存在。
-   需在 CF 后台放开：
-   - Security → Bots → 关闭 Bot Fight Mode，或
-   - Security → WAF → 为 `/api/*`、`/assets/*` 加 Skip 规则（或把 Security Level 降为 Medium）
+1. **`control` 域名被 CF Managed Challenge 挡**（403 + 挑战页）
+   `/api/*`、`/assets/*` 从公网访问拿不到响应，但 **WebSocket 不受影响**。
+   影响面：Qt viewer（已声明不受支持）与任何还写死 `control` 的旧客户端。
+   `xingjikong` 实测正常（`/app/` 200、`/api/portal/*` 401 正常鉴权、`/assets/*` 206），
+   所以 OTA 已全部改走 `xingjikong`，不再依赖 `control`。
+   要彻底放开需 CF 后台：Security → Bots 关 Bot Fight Mode，或给 `/api/*`、`/assets/*` 加 Skip 规则。
 
 2. **assets 历史包未搬**（见上）。若要让老设备回滚到旧版，需另取。
 
