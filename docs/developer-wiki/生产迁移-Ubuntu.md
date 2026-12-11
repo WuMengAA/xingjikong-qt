@@ -28,8 +28,8 @@ DNS 切换用的是 `cloudflared tunnel route dns --overwrite-dns 55749455... <h
 - 整个 `src/`
 - `.env`（1089 B，21 键）。其中 `CLOUD_EVENTS_FILE` 的 `/home/admin/...` 已改为 `/home/wumengaa/...`
 
-**未同步**：`assets/` 只搬了 `stelarith-agent-hotfix-0.7.5-release.exe`（9,634,799 B，sha256 `6574245f...`）。
-原因：147 出网被限 ~14 KB/s，1.7G 要 30 小时；当前 OTA 只发 0.7.5，其余旧包按需再取。
+- **未同步**：`assets/` 只放了 `stelarith-agent-hotfix-0.7.5-release.exe`（9,634,799 B，sha256 `6574245f...`）作本地兜底。
+  正式分发走 GitHub（见「遗留」第 1 条），Ubuntu 不再承担历史包仓库。
 
 ## 两个服务
 
@@ -66,16 +66,29 @@ systemctl status stel-tunnel-ubuntu  # cloudflared --config ~/.cloudflared/confi
 - `Range bytes=0-1048575` → 206，1 MB，275 KB/s
 - 全量 9,634,799 B → 200，17.7s，543 KB/s
 
+## 发版流程（GitHub Release）
+
+Release `v0.7.5-release` 已建，asset `stelarith-agent-hotfix-0.7.5-release.exe`（9,634,799 B，sha256 `6574245f...`）。
+
+**下载**走用户自建镜像，`ota-builds.json` 的 `url` 已指过去：
+
+```
+https://gh.245959623.xyz/WuMengAA/xingjikong-qt/releases/download/v0.7.5-release/stelarith-agent-hotfix-0.7.5-release.exe
+```
+
+实测 9.6 MB 全量 3.9 秒（2.44 MB/s）；`ghfast.top` 前缀 2.4 秒（3.99 MB/s）可作备选。
+
+**上传别用 `git push`**：本地上行只有 12 KB/s，9.6 MB 传十几分钟还会断。
+用 GitHub API：建 release `POST /repos/WuMengAA/xingjikong-qt/releases`，
+传包 `POST https://uploads.github.com/repos/.../releases/<id>/assets?name=<file>`，
+同一条网 7.2 秒传完（1.34 MB/s）。token 取自 Windows 凭据管理器
+`GitHub - https://api.github.com/WuMengAA`。
+
 ## 遗留
 
-1. **`control` 域名被 CF Managed Challenge 挡**（403 + 挑战页）
-   `/api/*`、`/assets/*` 从公网访问拿不到响应，但 **WebSocket 不受影响**。
-   影响面：Qt viewer（已声明不受支持）与任何还写死 `control` 的旧客户端。
-   `xingjikong` 实测正常（`/app/` 200、`/api/portal/*` 401 正常鉴权、`/assets/*` 206），
-   所以 OTA 已全部改走 `xingjikong`，不再依赖 `control`。
-   要彻底放开需 CF 后台：Security → Bots 关 Bot Fight Mode，或给 `/api/*`、`/assets/*` 加 Skip 规则。
+1. **历史包**：GitHub 上目前只有 0.7.5。0.7.4 及更早按需补传（同样的 API 流程，每个 7 秒）。
 
-2. **assets 历史包未搬**（见上）。若要让老设备回滚到旧版，需另取。
+2. **147 处置**：cloud 已停，机器 12-22 到期。到期前可直接关机，n7 隧道一并删除。
 
 3. **147 处置**：cloud 已停，机器 12-22 到期。n7 隧道（9d95ef14）里仍有 `control/server → localhost:8788`
    的 ingress 规则，但 DNS 已不指向它，无流量。建议到期前把 n7 隧道也删掉，避免以后误接。
