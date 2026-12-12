@@ -769,8 +769,12 @@ Item {
             }
             // 普通通知（无按钮/非面板/非紧急）点一下=收掉，toast 惯例。
             // 原来点空白只 setExpanded(false)，卡片照挂，用户感知就是「点了没反应」。
+            // 2026-12-12 修「加载时点岛面直接消失」：progress（OTA/加载进度）与 alert（拦截）
+            // 不是"看一眼就过"的 toast —— 点一下就收掉，用户永远看不到进度和原因。
             if (!!root.bridgeRef && !root._idle && !root._panelOn && !root.facePanelOn
-                    && root.bridgeRef.severity !== "urgent") {
+                    && root.bridgeRef.severity !== "urgent"
+                    && root.bridgeRef.morphMode !== "progress"
+                    && root.bridgeRef.morphMode !== "alert") {
                 root.bridgeRef.dismissNotice()
                 return
             }
