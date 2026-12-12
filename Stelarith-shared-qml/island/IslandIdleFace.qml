@@ -61,7 +61,7 @@ Item {
         objectName: "idleBarMA"
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: face.tapped()
+        onClicked: Qt.callLater(face.tapped)
     }
 
     // 最小态 = 一个圆：只留中心小点，不再画会被裁的时钟。
@@ -197,8 +197,8 @@ Item {
                     scalePercent: modelData.scale !== undefined ? modelData.scale : 100
                     maxWidth: slotArea._widthFor(modelData.needPx); progress: modelData.progress !== undefined ? modelData.progress : -1; blocks: modelData.blocks || []; remain: modelData.remain || ""
                     anchors.verticalCenter: parent.verticalCenter
-                    onPicked: (id) => face.slotPicked(id)
-                    onLongPressed: (id) => face.slotLongPressed(id)
+                    onPicked: (id) => Qt.callLater(face.slotPicked, id)
+                    onLongPressed: (id) => Qt.callLater(face.slotLongPressed, id)
                 }
             }
         }

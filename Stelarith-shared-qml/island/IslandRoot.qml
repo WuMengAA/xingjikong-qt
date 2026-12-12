@@ -2873,7 +2873,7 @@ Item {
                 // ── 看板形态（"board"）：与其他两形态三选一；取数/渲染全在 IslandBoardView.qml。
                 IslandBoardView { anchors.fill: parent; visible: root.faceBoard; th: root.th }                // ── 面内容 Component（按 id 取）──
                 Component { id: compToday; IslandTodayPage { th: root.th; dash: root.bridgeRef ? root.bridgeRef.todayDash : ({}) } }
-                Component { id: compMedia; IslandMediaFace { th: root.th; useLocal: root.faceUseLocal; title: root.faceTitle; artist: root.faceArtist; dur: root.faceDur; pos: root.facePos; timeText: root.faceTimeText(); next: root.faceNext; lyricCtl: (typeof lyricCtl !== "undefined") ? lyricCtl : null } }
+                Component { id: compMedia; IslandMediaFace { th: root.th; useLocal: root.faceUseLocal; title: root.faceTitle; artist: root.faceArtist; dur: root.faceDur; pos: root.facePos; timeText: root.faceTimeText(); next: root.faceNext } }
                 Component { id: compAnnotate; IslandAnnotateFace { th: root.th; bridge: root.bridgeRef } }
                 Component { id: compSettings; IslandSettingsFace { th: root.th; bridge: root.bridgeRef } }
                 Component { id: compAutomation; IslandAutomationFace { th: root.th; automationRef: root.automationRef; bridgeRef: root.bridgeRef } }
