@@ -38,6 +38,16 @@ Item {
         return sub !== "" ? Math.max(24, Math.floor(slot._avail * 0.6)) : Math.max(24, slot._avail)
     }
     implicitWidth: {
+        // 课表方块模式：宽度必须由方块序列决定。旧版永远走 contentRow（方块模式下隐藏、
+        // 隐式宽只有左右 padding≈20），宿主 Row 不给宽 → 整槽塌成 20px、后面的节次全被裁掉。
+        // 2026-12-13 用户报「灵动岛上面的课程都显示不全」的根因就在这里。
+        if (slot.blocks.length > 0) {
+            if (slot.maxWidth > 0) return slot.maxWidth
+            const n = slot.blocks.length
+            const blocksW = n * 24 * slot.k + (n - 1) * 3 + 16 * slot.k
+            const extra = (slot.remain !== "" || slot.sub !== "") ? 40 * slot.k : 0
+            return blocksW + extra
+        }
         const raw = wide ? Math.min(360, contentRow.implicitWidth + 20 * k)
                          : contentRow.implicitWidth + 20 * k
         return (maxWidth > 0 && raw > maxWidth) ? maxWidth : raw
@@ -115,6 +125,16 @@ Item {
 
     // ── 任务123「课表完整版」：ClassTopLand 式今天全部课方块序列 ──
     // 每节一个方块（科目首字）；当前节高亮+贴底进度，已上灰、未上浅。状态/首字/进度全由 C++ 算好。
+    // 2026-12-13 用户报「灵动岛上面的课程都显示不全」：旧版方块固定 24×k，8 节 + 剩余时间
+    // 会超出槽宽被 clip 掉。改为按槽可用宽均分（下限 11px），8 节在任何宽度下都完整可见。
+    readonly property real _blockW: {
+        const n = slot.blocks.length
+        if (n <= 0) return 24 * slot.k
+        if (slot.maxWidth <= 0) return 24 * slot.k
+        const fixed = 16 * slot.k + ((slot.remain !== "" || slot.sub !== "") ? 40 * slot.k : 0)
+        const room = slot.maxWidth - fixed - (n - 1) * 3
+        return Math.max(11 * slot.k, Math.min(24 * slot.k, room / n))
+    }
     Row {
         visible: slot.blocks.length > 0
         anchors.left: parent.left; anchors.leftMargin: 8 * slot.k
@@ -125,7 +145,7 @@ Item {
             delegate: Rectangle {
                 required property var modelData
                 readonly property bool now: modelData.state === "now"
-                width: 24 * slot.k; height: 20 * slot.k; radius: 4
+                width: slot._blockW; height: 20 * slot.k; radius: 4
                 color: now ? (slot.th ? slot.th.accent : "#4A90D9")
                      : (modelData.state === "past" ? (slot.th ? Qt.alpha(slot.th.sub, 0.25) : "#3A3A3A")
                      : (slot.th ? Qt.alpha(slot.th.sub, 0.5) : "#5A5A5A"))
@@ -133,7 +153,7 @@ Item {
                     anchors.centerIn: parent; text: modelData.ch
                     z: 2                       // 压在当前节贴底进度条之上，首字不被白条盖住
                     color: now ? "#FFFFFF" : (slot.th ? slot.th.fg : "#FAFAFA")
-                    font.pixelSize: 11 * slot.k
+                    font.pixelSize: Math.min(11 * slot.k, slot._blockW * 0.62)
                     font.weight: now ? Font.Medium : Font.Normal
                 }
                 Rectangle {

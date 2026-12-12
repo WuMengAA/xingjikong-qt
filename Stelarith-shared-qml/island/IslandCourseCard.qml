@@ -98,7 +98,12 @@ Item {    id: card
                     readonly property string rowState: modelData.state || ""
                     readonly property bool isActive: rowState === "now"
                     readonly property double p: card.pOf(modelData)
-                    width: isStrip ? (chipLabel.implicitWidth + 20) : grid.width
+                    // strip 形态按可用宽均分：旧版 chip 用文字宽，长科目名会把 8 节挤出面板
+                    // （2026-12-13 用户报「课程显示不全」）。下限 34 保首字可读。
+                    readonly property real stripW: Math.max(34,
+                        Math.floor((flick.width - (card.lessons.length - 1) * 6)
+                                   / Math.max(1, card.lessons.length)))
+                    width: isStrip ? stripW : grid.width
                     height: isStrip ? 30 : (isActive ? 44 : 28)
                     radius: isStrip ? 8 : 6
                     color: isActive
