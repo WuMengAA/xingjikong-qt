@@ -177,8 +177,11 @@ Item {
         }
         function _widthFor(need) {
             if (_n <= 0) return width
+            // 2026-12-13：下限 56 → 78（icon + 两个汉字的最小可读宽）。
+            // 56 时「自习」只剩「自…」、日期槽也提前截断，用户报「岛上的字显示不全」。
+            const kMin = 78
             const want = _rawAvail * Math.max(24, Number(need) || 100) / _needSum
-            return Math.max(56, Math.min(want, Math.max(56, _rawAvail)))
+            return Math.max(kMin, Math.min(want, Math.max(kMin, _rawAvail)))
         }
 
         Row {

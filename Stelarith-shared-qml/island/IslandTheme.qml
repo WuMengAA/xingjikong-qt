@@ -24,7 +24,8 @@ QtObject {
     //   单一真源，17 个 fg / 20 个 sub / 14 个 accent 消费方自动跟随。
     //   ⚠️ 严重度/全屏通知 severity* 三色刻意不跟随：那是要压住桌面的安全类强提醒。
     readonly property real _sA: (typeof islandLayout !== "undefined" && islandLayout)
-                                ? islandLayout.surfaceAlpha / 100 : 1.0
+                                ? Math.max(0.55, islandLayout.surfaceAlpha / 100) : 1.0
+                                // ↑ 0.55 = 底色可读底线（C++ reload/set 同步夹 55）；旧 30% 会糊进桌面
     readonly property real _cA: (typeof islandLayout !== "undefined" && islandLayout)
                                 ? islandLayout.contentAlpha / 100 : 1.0
 

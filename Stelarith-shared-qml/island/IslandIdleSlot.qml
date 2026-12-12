@@ -35,7 +35,8 @@ Item {
     readonly property real _avail: maxWidth > 0 ? Math.max(0, maxWidth - slot._fixedUsed) : -1
     readonly property real _textCap: {
         if (slot._avail < 0) return -1
-        return sub !== "" ? Math.max(24, Math.floor(slot._avail * 0.6)) : Math.max(24, slot._avail)
+        // 2026-12-13：有 sub 时主文字占比 0.6 → 0.72。「周日 12/13」在 0.6 档只剩「周日 1…」。
+        return sub !== "" ? Math.max(24, Math.floor(slot._avail * 0.8)) : Math.max(24, slot._avail)
     }
     implicitWidth: {
         // 课表方块模式：宽度必须由方块序列决定。旧版永远走 contentRow（方块模式下隐藏、
