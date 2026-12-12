@@ -175,6 +175,9 @@ function buildAgent({ dryRun }) {
 	const box = path.join(AGENT, 'build');
 	const exe = path.join(box, 'stelarith-agent-qt.exe');
 	const iss = path.join(AGENT, 'make-hotfix.iss');
+	// QML 是磁盘加载：打包前把源 qml 覆盖进 build\qml，否则 .iss 打进去的是旧页面
+	// 注意只覆盖不删：build\qml\island 来自 shared-qml，AGENT\qml 里没有
+	fs.cpSync(path.join(AGENT, 'qml'), path.join(box, 'qml'), { recursive: true, force: true });
 	if (!fs.existsSync(exe)) fail(`找不到 ${path.relative(ROOT, exe)}（先构建被控端）`);
 	if (!fs.existsSync(iss)) fail(`找不到 ${path.relative(ROOT, iss)}`);
 	// OpenSSL 运行库必须已在 build/（.iss 直接读 build\，缺了热修完照样起不来）
