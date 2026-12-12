@@ -7,18 +7,33 @@ import "."
 Item {
     id: bell
     objectName: "idleBell"
-    width: 16
-    height: 16
+    width: 18
+    height: 18
     property var th: null
     property int unread: 0
+    property bool hovered: false
     signal tapped()
+
+    // 2026-12-13（用户点单「通知图标没有融入到这一个体系当中」）：
+    // 铃铛以前是裸图标，右侧工具钮却带圆底 + hover —— 同一条里两种交互语言。
+    // 现在补上与 IslandMinimizeButton 同款圆底（0.10 常态 / 0.20 hover），
+    // 图标 tint 同为 th.sub 半透，视觉上归一。
+    Rectangle {
+        anchors.centerIn: parent
+        width: 18
+        height: 18
+        radius: 9
+        color: bell.th ? bell.th.fg : "#FAFAFA"
+        opacity: bell.hovered ? 0.34 : 0.22
+        Behavior on opacity { NumberAnimation { duration: bell.th ? bell.th.durShort : 160 } }
+    }
 
     SvgIcon {
         id: icon
         anchors.centerIn: parent
         name: "bell"
-        tint: bell.th ? bell.th.sub : "#C8C8C8"
-        px: 16
+        tint: bell.th ? Qt.alpha(bell.th.fg, 0.82) : "#C8C8C8"
+        px: 14
         rotation: 0
         transformOrigin: Item.Center
     }
@@ -39,7 +54,10 @@ Item {
         width: Math.max(14, badgeTxt.implicitWidth + 6)
         height: 14
         radius: 7
+        // 2026-12-13（用户点单「角标没有透明度显示渲染」）：实心红压过整条岛的
+        // 半透明质感。降到 0.86 并把字压到 0.92 —— 仍是全条最醒目的点，但不刺眼。
         color: "#E24B4A"
+        opacity: 0.86
         transformOrigin: Item.Center
 
         Text {
@@ -47,6 +65,7 @@ Item {
             anchors.centerIn: parent
             text: bell.unread > 99 ? "99+" : String(bell.unread)
             color: "#FFFFFF"
+            opacity: 0.92
             font.pixelSize: 9
             font.weight: Font.Medium
         }
@@ -74,5 +93,14 @@ Item {
             swing.restart()
             bell.tapped()
         }
+    }
+
+    // hover 只做视觉反馈，不吃点击（与 IslandMinimizeButton 同口径）
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        hoverEnabled: true
+        onEntered: bell.hovered = true
+        onExited: bell.hovered = false
     }
 }

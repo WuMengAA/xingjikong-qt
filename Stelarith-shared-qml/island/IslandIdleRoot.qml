@@ -49,17 +49,19 @@ Item {
         // 铃铛历史/批注面只存在于完整根：升级后直接开面，别让第一次点击“看起来没反应”。
         onHistoryTapped: if (root.bridgeRef && root.bridgeRef.ensureFullUi) root.bridgeRef.ensureFullUi("history")
         onAnnotatePicked: if (root.bridgeRef && root.bridgeRef.ensureFullUi) root.bridgeRef.ensureFullUi("annotate")
+        onToolsPicked: if (root.bridgeRef && root.bridgeRef.ensureFullUi) root.bridgeRef.ensureFullUi("tools")
         onSlotPicked: (id) => {
-            var ps = typeof panelSource !== "undefined" && panelSource
-            var opened = false
-            if (ps && id === 7 && ps.openTimetableHub) opened = ps.openTimetableHub()
-            if (ps && (id === 10 || id === 8 || id === 9) && ps.openHome) opened = ps.openHome()
-            if (opened) return
-            if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(false)
+            // 2026-12-13（用户点单「岛面上的组件不需要点击操作，点开的是不相符的界面」）：
+            // 槽**不再**触发任何页面跳转 —— 它只是读数。要改某个槽的内容走长按（openEditor）。
+            // 旧实现点日期/时钟槽会 openHome() 弹出主界面、点课表槽会 goto 课表页，全不符语义。
         }
         onSlotLongPressed: (id) => {
             if (typeof panelSource !== "undefined" && panelSource && panelSource.openEditor)
                 panelSource.openEditor(id)
         }
     }
+
+    // 2026-12-13：轻量根也要挂收起把手 —— 它以前只长在完整根里，常驻空闲时
+    // 「岛下方没有下拉按钮」比功能缺失更明显（用户点单卷帘收纳时须由它承担恢复入口）。
+    IslandMinimizeHandle {}
 }

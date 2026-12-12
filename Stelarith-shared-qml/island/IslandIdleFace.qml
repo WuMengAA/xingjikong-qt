@@ -47,6 +47,7 @@ Item {
     signal slotPicked(int id)
     signal slotLongPressed(int id)
     signal annotatePicked()
+    signal toolsPicked()     // 2026-12-13：工具面（sliders 按钮），音量/通知等小工具
 
     // 启动圆要先于 bridge 的 idle 同步上屏：此时父件按 idle 会隐藏，必须让 bootOrb 把脸抬起来。
     visible: face.idle || face.bootOrb
@@ -116,36 +117,44 @@ Item {
         }
     }
 
-    // ── 右：铃铛 + 未读角标 + 收起最小化 ────────────────────
-    Row {
-        id: rightRow
+    // ── 右：铃铛 + 工具(sliders) + 设置 ────────────────────
+    // 2026-12-13：右行连 Row 带 anchors 链全拆，改成**显式 x 绑定**。
+    // 两轮实机验证证明：只要依赖 Row 的隐式宽或 anchors.left 链，三颗按钮在轻量根里
+    // 就塌成 0 宽（岛右侧永远空白）；直接按 face.width 算 x 最笨也最稳。
+    // 规格：按钮 18×18、间距 10、右内边距 14 ⇒ 占位 88px，slotArea 右界 = W-98。
+    readonly property real _btnW: 18
+    readonly property real _btnGap: 10
+    readonly property real _btnPad: 14
+    // 2026-12-13 诊断已收口（尺寸结论：face 936、slotW 636、bell.x 848 均正常）。
+    IslandMinimizeButton {
+        id: btnSettings
+        th: face.th; iconName: "settings"
+        z: 10  // 槽区 Row 溢出时也不许压住右侧三颗按钮（2026-12-13 实机：日期槽曾盖住它们）
+        x: face.width - face._btnPad - face._btnW
+        y: (face.height - height) / 2
         visible: face._contentOpacity > 0.01
-        enabled: face._contentOpacity > 0.5
         opacity: face._contentOpacity
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-        anchors.right: parent.right
-        anchors.rightMargin: 14
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 12
-
-        IslandBellButton {
-            anchors.verticalCenter: parent.verticalCenter
-            th: face.th
-            unread: face.unread
-            onTapped: face.historyTapped()
-        }
-
-        // 2026-11-11：箭头朝上（chevron-right -90°）；重复的 monitor 入口已删。
-        // 2026-11-12：补「笔」快捷入口（批注面），与 ⋯ 弹层同一真源。
-        IslandMinimizeButton {
-            th: face.th
-            iconName: "chevron-right"
-            iconRotation: -90
-            anchors.verticalCenter: parent.verticalCenter
-            onClicked: if (typeof islandCapsule !== "undefined" && islandCapsule) islandCapsule.minimize()
-        }
-        IslandMinimizeButton { th: face.th; iconName: "pencil"; anchors.verticalCenter: parent.verticalCenter; onClicked: face.annotatePicked() }
-        IslandMinimizeButton { th: face.th; iconName: "settings"; anchors.verticalCenter: parent.verticalCenter; onClicked: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings) panelSource.openSettings() }
+        onClicked: if (typeof panelSource !== "undefined" && panelSource && panelSource.openSettings) panelSource.openSettings()
+    }
+    IslandMinimizeButton {
+        id: btnTools
+        th: face.th; iconName: "sliders"
+        z: 10
+        x: face.width - face._btnPad - face._btnW * 2 - face._btnGap
+        y: (face.height - height) / 2
+        visible: face._contentOpacity > 0.01
+        opacity: face._contentOpacity
+        onClicked: face.toolsPicked()
+    }
+    IslandBellButton {
+        id: btnBell
+        th: face.th; unread: face.unread
+        z: 10
+        x: face.width - face._btnPad - face._btnW * 3 - face._btnGap * 2
+        y: (face.height - height) / 2
+        visible: face._contentOpacity > 0.01
+        opacity: face._contentOpacity
+        onTapped: face.historyTapped()
     }
 
     // ── 中：组件槽（2026-11-07 去掉横滑）────────────────────────
@@ -157,12 +166,15 @@ Item {
         enabled: face._contentOpacity > 0.5
         opacity: face._contentOpacity
         Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-        anchors.left: leftRow.right
-        anchors.right: rightRow.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 14
-        anchors.rightMargin: 12
+        // 2026-12-13 二次修正：leftRow.width 在轻量根首帧可能还是 0（Row 的 implicitWidth
+        // 依赖子项布局，求值有先后），曾把槽区起点算到 28、右界顶到 W-98 —— 日期槽就压在
+        // 铃铛/工具/设置三颗按钮上，实机看是「右侧永远空白」。这里给左区一个下限常量 176
+        // （星标 16 + 8 + 「星集控」39 + 8 + 身份 chip 105），真实宽度更大时取真实值。
+        readonly property real _leftW: Math.max(leftRow.width, 176)
+        x: 14 + _leftW + 14
+        width: Math.max(0, face.width - (14 + _leftW + 14) - 96)
+        y: 0
+        height: parent.height
         clip: true
         readonly property int _n: face._slotsNow.length
         // 2026-11-17「组件支持宽度调整」：不再按槽数均分，改为按 C++ 下发的
@@ -177,29 +189,50 @@ Item {
         }
         function _widthFor(need) {
             if (_n <= 0) return width
-            // 2026-12-13：下限 56 → 78（icon + 两个汉字的最小可读宽）。
-            // 56 时「自习」只剩「自…」、日期槽也提前截断，用户报「岛上的字显示不全」。
-            const kMin = 78
-            const want = _rawAvail * Math.max(24, Number(need) || 100) / _needSum
-            return Math.max(kMin, Math.min(want, Math.max(kMin, _rawAvail)))
+            // 2026-12-13 收口：不再按 needPx 加权 —— 实机证明 C++ 的度量口径与 QML 真实排版
+            // 之间始终有几像素到几十像素的差，加权后第 3、4 槽被推到槽区外，被 clip 吃掉
+            // （用户报「课程显示不全」的最终形态）。改为**等分**：n 槽均摊可用宽，
+            // 每槽自带 elide；159px 已够「周日·15周 12/13」和「距离上课 14:51」。
+            const eq = Math.floor((width - Math.max(0, _n - 1) * 6) / Math.max(1, _n))
+            return Math.max(20, eq)
+        }
+        // 绝对不许越界：单槽宽再被「剩余空间」夹一次，x 由前序槽宽累加。
+        function _xOf(i) {
+            let p = 0
+            for (let j = 0; j < i; ++j) p += _wOf(j) + 6
+            return p
+        }
+        function _wOf(i) {
+            if (i >= _n) return 0
+            const base = _widthFor(0)
+            const room = width - _xOf(i) - 2
+            return Math.max(20, Math.min(base, Math.max(20, room)))
         }
 
-        Row {
+        // 2026-12-13 三次修正：Row 隐式布局在轻量根里表现不稳（槽总宽会超出分配宽、
+        // 溢出到右侧按钮区并压在它们上面）。改成**手动定位**：每个槽 width 显式取
+        // _widthFor 的结果，x 由前序槽宽累加，槽区一个像素都不许越界。
+        Item {
             id: slotRow
+            width: slotArea.width
+            height: slotArea.height
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
 
             Repeater {
                 model: face._slotsNow
                 delegate: IslandIdleSlot {
                     required property var modelData
+                    required property int index
                     th: face.th; faceId: modelData.id !== undefined ? modelData.id : -1
                     icon: modelData.icon || ""; text: modelData.text || ""; sub: modelData.sub || ""
                     accent: modelData.accent === true; wide: modelData.wide === true
                     isClock: modelData.isClock === true
                     scalePercent: modelData.scale !== undefined ? modelData.scale : 100
-                    maxWidth: slotArea._widthFor(modelData.needPx); progress: modelData.progress !== undefined ? modelData.progress : -1; blocks: modelData.blocks || []; remain: modelData.remain || ""
-                    anchors.verticalCenter: parent.verticalCenter
+                    maxWidth: slotArea._wOf(index)
+                    width: slotArea._wOf(index)
+                    x: slotArea._xOf(index)
+                    y: (slotArea.height - height) / 2
+                    progress: modelData.progress !== undefined ? modelData.progress : -1; blocks: modelData.blocks || []; remain: modelData.remain || ""
                     onPicked: (id) => Qt.callLater(face.slotPicked, id)
                     onLongPressed: (id) => Qt.callLater(face.slotLongPressed, id)
                 }

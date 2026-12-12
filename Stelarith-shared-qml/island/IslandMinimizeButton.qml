@@ -29,8 +29,11 @@ Item {
      *  是既有合规做法（不引第三方图标、不新增资源）。 */
     property int iconRotation: 0
 
-    implicitWidth: 18
-    implicitHeight: 18
+    // 2026-12-13 根因：Item 的 width 默认是 0，`implicitWidth` 只是建议值 ——
+    // 放进 Row 时被 Row 采纳，改成绝对定位（anchors.right）后没人再设 width，
+    // 三个按钮全塌成 0 宽 ⇒ 实机「岛右侧的铃铛/工具/设置」从来没渲染出来。
+    width: 18
+    height: 18
     signal clicked()
 
     Rectangle {
@@ -39,15 +42,15 @@ Item {
         height: 18
         radius: 9
         color: btn.th ? btn.th.fg : "#FAFAFA"
-        opacity: btn.hovered ? 0.20 : 0.10
+        opacity: btn.hovered ? 0.34 : 0.22
         Behavior on opacity { NumberAnimation { duration: btn.th ? btn.th.durShort : 160 } }
     }
 
     SvgIcon {
         anchors.centerIn: parent
         name: btn.iconName
-        tint: btn.th ? btn.th.sub : "#C8C8C8"
-        px: 12
+        tint: btn.th ? Qt.alpha(btn.th.fg, 0.82) : "#C8C8C8"
+        px: 14
         rotation: btn.iconRotation
         Behavior on rotation { NumberAnimation { duration: btn.th ? btn.th.durShort : 160 } }
     }
