@@ -83,16 +83,12 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
-        Rectangle {
-            width: 16; height: 16; radius: 4
-            color: face.th ? face.th.fg : "#FAFAFA"
-            Text {
-                anchors.centerIn: parent
-                text: "星"
-                color: face.th ? face.th.bg : "#1E1E1E"
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-            }
+        Image {
+            width: 16; height: 16
+            source: "brand/xjk-32.png"
+            sourceSize: Qt.size(32, 32)
+            fillMode: Image.PreserveAspectFit
+            smooth: true
         }
         Text {
             height: 16; verticalAlignment: Text.AlignVCenter
