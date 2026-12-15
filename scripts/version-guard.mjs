@@ -92,16 +92,26 @@ function repoOf(dir) { return git(dir, ['rev-parse', '--show-toplevel']); }
 function classify(from, to) {
   if (from === to) fail(`目标版本 ${to} 与当前相同，不需要 bump`);
   const f = parseVersion(from), t = parseVersion(to);
-  const [fx, fy, fz] = f.core.split('.').map(Number);
-  const [tx, ty, tz] = t.core.split('.').map(Number);
-  if (tx !== fx) return { kind: 'major' };
+  // 2026-12-15：四段都要参与判定。原实现只取前三段，导致 0.7.9.1-release → 0.7.9.2-dev
+  // 被误判成"降级"（前三段相同，直接掉进阶段比较），实际是合法的补丁位提升。
+  const fc = f.core.split('.').map(Number), tc = t.core.split('.').map(Number);
+  while (fc.length < 4) fc.push(0);
+  while (tc.length < 4) tc.push(0);
+  const [fx, fy, fz, fw] = fc;
+  const [tx, ty, tz, tw] = tc;
+  if (tx !== fx) return { kind: tx > fx ? 'major' : 'downgrade' };
   if (ty !== fy) {
-    const okMinor = ty === fy + 1 && tz === 0 && !t.stage;
+    if (ty < fy) return { kind: 'downgrade' };
+    const okMinor = ty === fy + 1 && tz === 0 && tw === 0 && !t.stage;
     return { kind: 'minor', skip: !okMinor };
   }
   if (tz !== fz) {
     if (tz < fz) return { kind: 'downgrade' };
-    return { kind: 'patch', skip: tz !== fz + 1 };
+    return { kind: 'patch', skip: tz !== fz + 1 || tw !== 0 };
+  }
+  if (tw !== fw) {                       // 第四段（补丁位）
+    if (tw < fw) return { kind: 'downgrade' };
+    return { kind: 'patch', skip: tw !== fw + 1 };
   }
   // 同 core：渠道内切换 / 候选版推进 / 转正（2026-12-03 渠道）
   if (f.stage === 'dev' && t.stage === 'release') return { kind: 'promote' };      // dev → release：定期晋升
@@ -160,12 +170,27 @@ function cmdStatus() {
   process.exitCode = 0;
 }
 
+/**
+ * 每一段只允许 0–9（2026-12-15 用户口径「版本可以随意更迭但不能超了 9 以上位数」）。
+ * 为什么在这里拦而不只靠 version.mjs：claim 不调 version.mjs，
+ * 实测 claim --to 0.7.10-dev 能拿到锁，到 bump 才失败 —— 那时锁已经占了。
+ * 历史号（0.6.96 / 0.7.9.1）只读不写，不受本规则回溯。
+ */
+function assertSingleDigit(v, label) {
+  const core = String(v).split('-')[0].split('.');
+  if (core.length < 3 || core.length > 4) fail(`${label} 必须是 3 或 4 段：${v}`);
+  for (const seg of core) {
+    if (!/^[0-9]$/.test(seg)) fail(`${label} 每一段只允许 0–9（不准出现 10、1x）：${v}`);
+  }
+}
+
 function cmdClaim() {
   const me = agentName();
   const to = arg('to');
   const reason = arg('reason');
   if (typeof to !== 'string') fail('用法：claim --to 0.6.87 --reason "为什么" [--agent 名字] [--approved-by 用户]');
   if (typeof reason !== 'string') fail('claim 必须写 --reason：另一个智能体就是靠这句话知道你在干什么');
+  assertSingleDigit(to, '目标版本');
   const foreign = requireNoForeignLease(me);
   if (foreign) fail(`版本锁在 ${foreign.agent} 手里（→ ${foreign.target}，至 ${humanTs(new Date(foreign.expiresAt))}）。\n  要么等它放锁，要么在 docs/协作/版本日志.md 里协商，不许抢。`);
   const cur = readCanonical();
@@ -224,6 +249,7 @@ function cmdBump() {
   const to = arg('to');
   const dry = has('dry-run');
   if (typeof to !== 'string') fail('用法：bump --to 0.6.87 [--dry-run]');
+  assertSingleDigit(to, '目标版本');
   const l = leasesNow();
   if (!l || l.expired) fail('没有有效版本锁。先 claim：node scripts/version-guard.mjs claim --to <版本> --reason "..."');
   if (l.agent !== me) fail(`锁在 ${l.agent} 手里，你不是持有者，不能改号。`);

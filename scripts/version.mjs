@@ -29,7 +29,9 @@ import { parseVersion, isCandidate, isStable } from './version-compare.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION_FILE = path.join(ROOT, 'VERSION');
 // 2026-12-03 渠道后缀：X.Y.Z-dev（日常自测）/ X.Y.Z-release（生产发行）；仍兼容 alpha.N / rc.N 与裸号。
-const NAMING_RE = /^\d+\.\d+\.\d+(?:\.\d+)?(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
+// 2026-12-15 用户口径「版本可以随意更迭但不能超了 9 以上位数」：每一段只允许 0–9，
+// 到 9 再 +1 就往前进位（0.7.9.9 → 0.8.0.0），不会出现 0.7.10 这种两位段。
+const NAMING_RE = /^\d(?:\.\d){2,3}(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
 
 /** 版本副本：每条必须恰好匹配 1 次；多一处/少一处都说明结构变了。 */
 const TARGETS = [
@@ -141,6 +143,16 @@ function cmdShow() {
   return drift === 0;
 }
 
+/** 每段只能 0–9：段位 +1 遇 9 往前进位，进到第一段就要求改大版（不许超 9。 */
+function carryAdd(core, addAt) {
+  const parts = core.split('.').map((x) => parseInt(x, 10));
+  while (parts.length < 4) parts.push(0);
+  for (let i = addAt; i >= 0; i--) {
+    if (parts[i] < 9) { parts[i] += 1; for (let j = i + 1; j < parts.length; j++) parts[j] = 0; return parts; }
+  }
+  fail(`版本已顶到 ${core}，每段不允许超 9 —— 需要交由人定大版`);
+}
+
 function nextVersion(cur, { stage = null, release = false } = {}) {
   const { core, stage: st, n } = parseVersion(cur);
   const [X, Y, Z] = core.split('.').map((x) => parseInt(x, 10));
@@ -152,7 +164,7 @@ function nextVersion(cur, { stage = null, release = false } = {}) {
   }
   if (stage === 'dev' || stage === 'release') {
     // dev 永远开新号：同号再出一个 dev 没有意义（版本号必须单调增）
-    if (stage === 'dev') return `${X}.${Y}.${Z + 1}-dev`;
+    if (stage === 'dev') return `${carryAdd(core, 3).join('.')}-dev`;
     if (st === 'dev' || isCandidate(cur)) return `${core}-release`;
     fail(`只有同一核心的 dev/候选版能晋为 release（当前 ${cur}）`);
   }
@@ -162,7 +174,7 @@ function nextVersion(cur, { stage = null, release = false } = {}) {
   }
   if (isCandidate(cur)) return `${core}-${st}.${n + 1}`;
   // 不带参数 = 「开下一轮开发版」：dev / release / 裸号 都 +1 patch 出新的 dev
-  return `${X}.${Y}.${Z + 1}-dev`;
+  return `${carryAdd(core, 3).join('.')}-dev`;
 }
 
 function main(args = argv) {

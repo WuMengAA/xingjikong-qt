@@ -79,6 +79,8 @@ const cases = [
 	['0.6.96-release', '0.6.96', 1, 'B22 release 高于裸号（防"退回裸号"被当成升级）'],
 	['0.6.96-alpha.1', '0.6.96-dev', 1, 'B23 alpha.N 高于 dev'],
 	['0.6.96-rc.2', '0.6.96-release', -1, 'B24 rc 低于 release'],
+	['0.7.9.2-dev', '0.7.9.1-release', 1, 'B25 四段补丁位优先（.2-dev > .1-release，防 guard 误判降级）'],
+	['0.7.9.1-release', '0.7.9.2-dev', -1, 'B26 反向'],
 ];
 for (const [a, b, want, name] of cases) {
 	ok(cmpVersion(a, b) === want, `${name}  ← ${a} vs ${b}`);
