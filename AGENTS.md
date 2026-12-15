@@ -577,7 +577,7 @@ JSON 字符串，属 §10.7/§10.9 要消灭的反模式，见 §10.8 步 5）�
 
 > 全文与命令示例：`docs/协作/版本控制体系.md`。本节只放**会立刻用到的硬规则**。
 
-**版本号唯一出处**：仓库根 `VERSION`（一行 `X.Y.Z`，可带 `-alpha.N`/`-rc.N`）。
+**版本号唯一出处**：仓库根 `VERSION`（一行 `X.Y.Z.W` **四段**：大版.中版.小版.补丁，可带 `-dev`/`-rc.N`/`-release`；三段号仍可读，不许写新三段号）。
 其余六处（control 的 `CMakeLists.txt`+`main.cpp`、viewer 的 `CMakeLists.txt`+`main.cpp`、
 cloud 的 `package.json`+`package-lock.json`）**全是生成物**，只由 `node scripts/version.mjs set <版本>` 写，
 **任何人手改一个字都算违规**。
