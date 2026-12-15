@@ -305,6 +305,44 @@ function cmdReconcile() {
   process.exitCode = 0;
 }
 
+/**
+ * correct：回收一个**利用规则缺口写出去的非法号**（段位两位数）。
+ *
+ * 为什么不能用 bump/reconcile：两者都硬拒降级，而这里
+ * 0.7.10-dev → 0.7.9.2-dev 在字面上就是降级。但 0.7.10-dev 本身是违规号
+ * （用户 2026-12-15：每段只准 0–9），非法号不该被当作「旧版本」护着。
+ * 写法上严限：只有起点校验失败（确实是非法号）才走得通，平时一律拒。
+ */
+function cmdCorrect() {
+  const me = agentName();
+  const to = arg('to');
+  const reason = arg('reason');
+  const by = arg('approved-by');
+  if (typeof to !== 'string') fail('用法：correct --to 0.7.9.2-dev --reason "为什么" --approved-by <谁批准>');
+  if (typeof reason !== 'string') fail('correct 必须写 --reason');
+  assertSingleDigit(to, '目标版本');
+  const foreign = requireNoForeignLease(me);
+  if (foreign) fail(`版本锁在 ${foreign.agent} 手里（→ ${foreign.target}），先让人放锁。`);
+
+  const hist = readHistory();
+  const from = hist.length ? hist[hist.length - 1].to : readCanonical();
+  const illegal = String(from).split('-')[0].split('.').some((x) => !/^[0-9]$/.test(x));
+  if (!illegal) fail(`拒绝：${from} 合法，correct 只用于回收非法号；正常改号走 claim + bump。`);
+
+  if (readCanonical() !== to) {
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'version.mjs'), 'set', to],
+      { cwd: ROOT, stdio: 'inherit' });
+  }
+  appendLine(HISTORY, JSON.stringify({ ts: nowIso(), from, to, kind: 'correct', agent: me, reason, approvedBy: by || '' }));
+  appendHumanLog('回收非法版本号（correct）', [
+    `${from} → ${to}：回收一个不合命名规则的号，不视为降级`,
+    `操作者：${me}；用户批准：${by || '未填'}`,
+    `理由：${reason}`,
+  ]);
+  info(`\n✓ 已回收：${from} → ${to}（kind=correct）。此后一律走 claim + bump。`);
+  process.exitCode = 0;
+}
+
 function cmdRelease() {
   const l = leasesNow();
   if (!l) { info('本来就没占锁。'); process.exitCode = 0; return; }
@@ -381,6 +419,7 @@ switch (cmd) {
   case 'notify': cmdNotify(); break;
   case 'bump': cmdBump(); break;
   case 'reconcile': cmdReconcile(); break;
+  case 'correct': cmdCorrect(); break;
   case 'install': cmdInstall(); break;
   case 'check': cmdCheck(); break;
   default:
