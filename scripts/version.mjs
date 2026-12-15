@@ -33,7 +33,9 @@ const VERSION_FILE = path.join(ROOT, 'VERSION');
 // 到 9 再 +1 就往前进位（0.7.9.9 → 0.8.0.0），不会出现 0.7.10 这种两位段。
 // 2026-12-15：版本号回到 SemVer 三段 MAJOR.MINOR.PATCH（可带 -rc.N / -dev / -release）。
 // 四段 0.7.9.3 既不是 SemVer 也不是国内惯例，用户已点名作废；每段仍只允许 0–9 单数字。
-const NAMING_RE = /^\d(?:\.\d){2}(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
+// 四段体系（用户 2026-12-14 手写笔记）：大版.中版.小版.补丁；每段只许 0–9。
+// 三段形式保留合法（历史号与三段客户端仍要能比、能装），但新号一律四位。
+const NAMING_RE = /^\d(?:\.\d){2,3}(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
 
 /** 版本副本：每条必须恰好匹配 1 次；多一处/少一处都说明结构变了。 */
 const TARGETS = [
@@ -152,11 +154,11 @@ function cmdShow() {
   return drift === 0;
 }
 
-/** 每段只能 0–9：段位 +1 遇 9 往前进位，进到第一段就要求改大版（不许超 9。 */
-function carryAdd(core, addAt) {
+/** 每段只能 0–9：在**最后一段**+1，遇 9 往前进位，一直进到第一段就要求人定大版。
+ *  四段号（0.7.9.3）加一得 0.7.9.4，绝不补成三段把补丁位抹掉。 */
+function carryAdd(core) {
   const parts = core.split('.').map((x) => parseInt(x, 10));
-  while (parts.length < 3) parts.push(0);   // 三段：多余段位不再包容
-  for (let i = addAt; i >= 0; i--) {
+  for (let i = parts.length - 1; i >= 0; i--) {
     if (parts[i] < 9) { parts[i] += 1; for (let j = i + 1; j < parts.length; j++) parts[j] = 0; return parts; }
   }
   fail(`版本已顶到 ${core}，每段不允许超 9 —— 需要交由人定大版`);
@@ -173,7 +175,7 @@ function nextVersion(cur, { stage = null, release = false } = {}) {
   }
   if (stage === 'dev' || stage === 'release') {
     // dev 永远开新号：同号再出一个 dev 没有意义（版本号必须单调增）
-    if (stage === 'dev') return `${carryAdd(core, 2).join('.')}-dev`;
+    if (stage === 'dev') return `${carryAdd(core).join('.')}-dev`;
     if (st === 'dev' || isCandidate(cur)) return `${core}-release`;
     fail(`只有同一核心的 dev/候选版能晋为 release（当前 ${cur}）`);
   }
@@ -183,7 +185,7 @@ function nextVersion(cur, { stage = null, release = false } = {}) {
   }
   if (isCandidate(cur)) return `${core}-${st}.${n + 1}`;
   // 不带参数 = 「开下一轮开发版」：dev / release / 裸号 都 +1 patch 出新的 dev
-  return `${carryAdd(core, 2).join('.')}-dev`;
+  return `${carryAdd(core).join('.')}-dev`;
 }
 
 function main(args = argv) {

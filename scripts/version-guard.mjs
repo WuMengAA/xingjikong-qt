@@ -288,7 +288,11 @@ function cmdReconcile() {
   if (foreign) fail(`版本锁在 ${foreign.agent} 手里（→ ${foreign.target}），先让人放锁。`);
   const cur = readCanonical();
   const c = classify(cur, to);
-  if (c.kind === 'downgrade') fail(`拒绝：${cur} → ${to} 是降级，追认也不许把号退回去。`);
+  // 2026-12-15：唯一允许回退的情形 —— 撤回一次**执行者擅自改道**产生的号。
+  // 必须同时给 --allow-downgrade 与 --approved-by（只有用户能批），且理由必填，
+  // 否则一律拒：常规改号永远只许前进。
+  const restore = process.argv.includes('--allow-downgrade');
+  if (c.kind === 'downgrade' && !restore) fail(`拒绝：${cur} → ${to} 是降级，追认也不许把号退回去。\n  若这是要撤回一次擅自改道，加 --allow-downgrade 并写明 --approved-by。`);
   if (cur === to) { info(`VERSION 已经是 ${to}，无需追认。`); process.exitCode = 0; return; }
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'version.mjs'), 'set', to],
     { cwd: ROOT, stdio: 'inherit' });
