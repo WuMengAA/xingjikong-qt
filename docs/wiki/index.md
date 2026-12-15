@@ -1,7 +1,10 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/15 23:01:38），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/15 23:04:22），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
+
+> **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
+> 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
 - 当前版本：**0.7.9.3-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
@@ -12,7 +15,7 @@
 |---|---|---|---|---|---|
 | `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `0eaeea7` | 1 | 479055 | .qml 1121 · .cpp 622 · .h 332 · .js 43 |
 | `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `fcdf47a` | 107 | 114718 | .qml 650 · .cpp 81 · .h 42 · .js 18 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `ddbf016` | 41 | 40741 | .mjs 128 · .js 78 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `ddbf016` | 44 | 40758 | .mjs 128 · .js 78 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31661 | .qml 217 · .mjs 19 · .js 17 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
@@ -187,8 +190,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### (根仓)
 
+- `241c6fb` 12-15 chore: 并入远端 main 的 README 与 CI 工作流（同路径内容以本地为准），让 main 与本地历史连通
+- `7c63f51` 12-15 chore(release,ops): 0.7.9.3 正文补手机包与安全修复；新增每日运营自检
 - `1c0b3ac` 12-15 docs(release): 0.7.9.3 重出包补上发版后的四项安全修复（来源守卫/token 权限/启动补触发/128bit 分享码）
 - `b7269fe` 12-15 fix(docs): wiki 部件表非独立仓的未提交数显示破折号，别渲染成 null
 - `af3ad2c` 12-15 feat(docs): 生成式项目 wiki（人看 HTML / AI 读 Markdown 同一份事实）
-- `687ffc7` 12-15 docs(agents): §13 版本号改为四段 X.Y.Z.W（与用户手写规则、闸门实现对齐）
-- `6988a5a` 12-15 fix(version): 恢复四段版本体系（大版.中版.小版.补丁），正式版 0.7.9.3

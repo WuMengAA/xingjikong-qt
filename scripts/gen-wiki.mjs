@@ -144,6 +144,8 @@ function toMd(d) {
   L.push(`# 星集控 · 项目 Wiki`, '');
   L.push(`> 本文件由 \`node scripts/gen-wiki.mjs\` 生成（${d.generatedAt}），**不要手改**；`);
   L.push(`> 改代码/改 \`docs/wiki/facts.json\` 后重跑。面向人类与 AI 同一份事实。`, '');
+  L.push('> **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，',
+    '> 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。', '');
   L.push(`- 当前版本：**${d.version}**（四段 \`大版.中版.小版.补丁\`，真源 \`VERSION\`）`);
   L.push(`- 工程铁律：\`AGENTS.md\`；模块职责：见下表；命令：见「构建与门禁」`, '');
 
