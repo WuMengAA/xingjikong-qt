@@ -49,11 +49,22 @@
 
 > 后果：需要"一直开着才有意义"的东西（cron、自检、OTA 分发、站点）一律落本机，不得要求 Ubuntu 在线。
 
+**"官网"到底指哪个（2026-12-16 用户纠正「什么8090啊，vue」）——别再搞错：**
+
+| 说法 | 真实工程 | 入口 | 边界 |
+|---|---|---|---|
+| **星集控网页端（用户口中的"官网"）** | `D:\Stelarith\Stelarith-portal\web`（**Vue 3 + Vite**，`base=/app/`，hash 路由） | `#/home`、`#/campus`、`#/docs`… | 文档、门户、手机视图都在这里。改完 `npm run build` 输出到 `../public/app`（`Stelarith-portal/public/app`） |
+| 站点线 | `D:\Stelarith\Stelarith-website\stelarith`（SvelteKit，8090） | 本机 `127.0.0.1:8090` | 博客/文档站，**不是**用户说的官网；给它写的内容不会出现在 Vue 门户里 |
+
+- 给"官网"加内容 = 改 Vue 门户；给 SvelteKit 站点加内容 = 另一件事，两者内容不互通。
+- Vue 端没有 router 依赖，路由靠 `App.vue` 的 `parseHash()`；新页面 = 在 `web/src/views/` 加 `<Name>.vue` + `App.vue` 里挂一条 `v-else-if`，需要公开访问就加进 `parseHash` 的免登录白名单。
+- 文档页现状（2026-12-16）：`web/public/docs/*.md` + `index.json`（7 篇，源自 `Stelarith-website/stelarith/content/docs`），渲染器 `web/src/lib/markdown.js`（零依赖），页面 `web/src/views/Docs.vue`，路由 `#/docs?doc=<slug>`。
+
 **公网 `www.245959623.xyz` 与 VPS 147.139.166.233 不属本项目**（2026-12-16 用户原话「www 永远和你没关系」「VPS 快到期了」）。
-官网口径 = **本机 `127.0.0.1:8090`**；内容、构建、重启、验证全在本机做，不要再往那台 VPS 部署、也不要再拿公网页面当验收标准。
+内容、构建、验证全在本机做，不要再往那台 VPS 部署、也不要再拿公网页面当验收标准。
 由此带来的两点硬事实：
 - Website 仓的 `origin` 是 `gh.245959623.xyz`（自建 Gitea，随 VPS 过期一起消失），**不算备份**；代码真源是本地 + GitHub `WuMengAA/Website`。
-- 任何"公网可访问性"都不再作为完成判据；判据只有本机 8090 的 HTTP 200 与内容命中。
+- 任何"公网可访问性"都不再作为完成判据；判据只有本机构建通过 + 本机服务 HTTP 200 + 内容命中。
 
 ---
 
