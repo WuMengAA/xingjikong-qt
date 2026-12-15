@@ -134,7 +134,9 @@ Item {
         if (slot.maxWidth <= 0) return 24 * slot.k
         const fixed = 16 * slot.k + ((slot.remain !== "" || slot.sub !== "") ? 40 * slot.k : 0)
         const room = slot.maxWidth - fixed - (n - 1) * 3
-        return Math.max(11 * slot.k, Math.min(24 * slot.k, room / n))
+        // 2026-12-15：下限 11 → 6。带空节占位后一节一格，13 格在 149px 的槽里按 11 放不下，
+        // 右半天被裁（实机「早英语数·化数体政化自」后面没了）。字号已按 blockW 自适应，压到 6 仍可读。
+        return Math.max(6 * slot.k, Math.min(24 * slot.k, room / n))
     }
     Row {
         visible: slot.blocks.length > 0
@@ -147,11 +149,14 @@ Item {
                 required property var modelData
                 readonly property bool now: modelData.state === "now"
                 width: slot._blockW; height: 20 * slot.k; radius: 4
-                color: now ? (slot.th ? slot.th.accent : "#4A90D9")
+                color: !now && modelData.state === "empty" ? "transparent"
+                     : now ? (slot.th ? slot.th.accent : "#4A90D9")
                      : (modelData.state === "past" ? (slot.th ? Qt.alpha(slot.th.sub, 0.25) : "#3A3A3A")
                      : (slot.th ? Qt.alpha(slot.th.sub, 0.5) : "#5A5A5A"))
                 Text {
+                    // 2026-12-15：停用的节留一个「·」占位，让第 N 个方块永远等于第 N 节。
                     anchors.centerIn: parent; text: modelData.ch
+                    opacity: modelData.state === "empty" ? 0.35 : 1
                     z: 2                       // 压在当前节贴底进度条之上，首字不被白条盖住
                     color: now ? "#FFFFFF" : (slot.th ? slot.th.fg : "#FAFAFA")
                     font.pixelSize: Math.min(11 * slot.k, slot._blockW * 0.62)
