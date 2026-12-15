@@ -58,7 +58,20 @@
 
 - 给"官网"加内容 = 改 Vue 门户；给 SvelteKit 站点加内容 = 另一件事，两者内容不互通。
 - Vue 端没有 router 依赖，路由靠 `App.vue` 的 `parseHash()`；新页面 = 在 `web/src/views/` 加 `<Name>.vue` + `App.vue` 里挂一条 `v-else-if`，需要公开访问就加进 `parseHash` 的免登录白名单。
-- 文档页现状（2026-12-16）：`web/public/docs/*.md` + `index.json`（7 篇，源自 `Stelarith-website/stelarith/content/docs`），渲染器 `web/src/lib/markdown.js`（零依赖），页面 `web/src/views/Docs.vue`，路由 `#/docs?doc=<slug>`。
+- 文档页现状（2026-12-16）：`web/public/docs/*.md` + `index.json`（7 篇，源自 `Stelarith-website/stelarith/content/docs`），渲染器 `web/src/lib/markdown.js`（零依赖），页面 `web/src/views/Docs.vue`，路由 `#/docs?doc=<slug>`。文档**不要手改门店副本**：跑 `node scripts/sync-docs.mjs`（`--check` 只比对，不一致 exit 1），源仍是站点线 `content/docs/08~14`。
+
+**门户常驻（2026-12-16 落地，`127.0.0.1:8101`）**——门户不是"构建完就完"，它是本机常驻服务：
+
+| 件 | 值 |
+|---|---|
+| 计划任务 | `StelarithPortal`（SYSTEM / HIGHEST，**开机 + 每 5 分钟**双触发器，`-Force` 覆盖注册） |
+| 启动器 | `Stelarith-portal\run-portal.cmd`：端口守卫（已监听就退出，绝不动健康实例）+ 崩溃 10s 重启 |
+| 日志 | `portal-launcher.log`（触发/重启）、`portal.out.log`（服务 stdout） |
+| 安装脚本 | `Stelarith-portal\scripts\install-portal-task.ps1`（提权跑：注册 → 清非托管实例 → 起任务 → 验 200 + 15s pid 稳定） |
+| 验收 | `/app/` 200（SPA 入口 + assets）、`/app/docs/index.json` 200 且七篇逐个 200 |
+
+- **`.cmd` 必须纯 ASCII + CRLF**：cmd 按 OEM 码页解码，UTF-8 中文注释 + LF 实测整段解析失败、一个日志都没写出来，任务注册成功但 8101 一直空着。
+- 门户仓 `D:\Stelarith\Stelarith-portal` 目前**无 remote**（旧 Gitea 随 VPS 消失；`GitHub-270315` 那把细粒度 PAT 无权建仓，`POST /user/repos` 返回 403）。备份缺口，待用户建好仓库再 `git remote add`。
 
 **公网 `www.245959623.xyz` 与 VPS 147.139.166.233 不属本项目**（2026-12-16 用户原话「www 永远和你没关系」「VPS 快到期了」）。
 内容、构建、验证全在本机做，不要再往那台 VPS 部署、也不要再拿公网页面当验收标准。
