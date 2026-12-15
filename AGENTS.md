@@ -93,6 +93,10 @@
    `stelarith-launcher.log` 里刷 `node exited RC=1`。出现这种抖动不要继续拉新实例，改用
    `scripts/site-reset-once.ps1`（提权跑：全清 launcher+node → 只起一个 → 验 /docs 列表 → 观察 20s pid 稳定）。
    脚本报错不等于站点坏了，先 `curl` 一下 8090 再判断。
+   **开机自启已补齐（2026-12-15）**：计划任务 `StelarithServer`（SYSTEM / HIGHEST，开机 + 每 5 分钟双触发器，
+   动作 `cmd /c run-prod.bat`），安装脚本 `Stelarith-website/stelarith/scripts/install-site-task.ps1`。
+   查它：`Get-ScheduledTask -TaskName StelarithServer`、`Get-ScheduledTaskInfo -TaskName StelarithServer`。
+   ⚠️ 不能再先 `Unregister` 再 `Register`（删除异步，会把紧接着的注册吞掉，任务凭空消失），只用 `-Force` 覆盖。
    云端(8788) 与在线被控端（`C:\Program Files\Stelarith\`）仍按老口径：
    要验证就**另起隔离实例**（假 uid，指本地）或用隔离端口/DB，验完只杀自己那个。
 5. **每批次收工**：`git commit`（写清改了什么/为什么/验证了什么/**没验证什么**）+ 更新状态记录。
