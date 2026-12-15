@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readCanonical, readAll, TARGETS } from './version.mjs';
+import { readCanonical, readCanonicalLenient, readAll, TARGETS } from './version.mjs';
 import { parseVersion, isCandidate, isStable } from './version-compare.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -325,11 +325,14 @@ function cmdCorrect() {
   if (foreign) fail(`版本锁在 ${foreign.agent} 手里（→ ${foreign.target}），先让人放锁。`);
 
   const hist = readHistory();
-  const from = hist.length ? hist[hist.length - 1].to : readCanonical();
-  const illegal = String(from).split('-')[0].split('.').some((x) => !/^[0-9]$/.test(x));
+  const from = hist.length ? hist[hist.length - 1].to : readCanonicalLenient();
+  // 2026-12-15：合法 = 三段（0.8.0-dev）+ 每段单数字。四段 0.7.9.3 属于"不合版本号规范"，
+  // 必须能被 correct 回收；旧写法只查单数字，于是四段号被判"合法"，correct 反而拒绝。
+  const coreSegs = String(from).split('-')[0].split('.');
+  const illegal = coreSegs.length !== 3 || coreSegs.some((x) => !/^[0-9]$/.test(x));
   if (!illegal) fail(`拒绝：${from} 合法，correct 只用于回收非法号；正常改号走 claim + bump。`);
 
-  if (readCanonical() !== to) {
+  if (readCanonicalLenient() !== to) {
     execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'version.mjs'), 'set', to],
       { cwd: ROOT, stdio: 'inherit' });
   }

@@ -29,8 +29,15 @@ ok(isStable('0.6.23'), 'A1 正式版 0.6.23 合规');
 ok(isCandidate('0.6.23-rc.1'), 'A2 候选版 0.6.23-rc.1 合规');
 ok(!isCandidate('0.6.23-rc.0'), 'A3 rc 号从 1 起（0.6.23-rc.0 不合规）');
 ok(!isCandidate('0.6.23-rc'), 'A4 缺 rc 号不合规（0.6.23-rc）');
-ok(isStable('0.7.9.0') && cmpVersion('0.7.9.1', '0.7.9') > 0 && cmpVersion('0.7.9.0', '0.7.10') < 0,
-	'A5 四段核心 X.Y.Z.W 合规且按段优先（2026-12-15 用户点单四段版本号）');
+// 2026-12-15（用户点名）：四段 X.Y.Z.W 不是版本号规范。写入闸门只收三段；
+// 但历史号（0.7.9.1-release）已存在，比较层必须照常能解析，否则升级链路会断。
+const GATE_RE = /^\d(?:\.\d){2}(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
+ok(GATE_RE.test('0.8.0-dev') && GATE_RE.test('0.8.0') && GATE_RE.test('0.8.1-rc.2'),
+	'A5a 闸门只收三段 SemVer（0.8.0-dev 合规）');
+ok(!GATE_RE.test('0.7.9.3-dev') && !GATE_RE.test('0.7.9.0'),
+	'A5b 四段 X.Y.Z.W 被写入闸门拒绝（不是版本号规范）');
+ok(cmpVersion('0.7.9.1', '0.7.9') > 0 && cmpVersion('0.7.9.0', '0.7.10') < 0,
+	'A5c 比较层保持宽松：历史四段号仍可比大小');
 ok(!isCandidate('0.6.23-Beta.1'), 'A6 渠道标记不进版本号（Beta 后缀不合规）');
 ok(isStable('0.6.22') && isCandidate('0.6.22-rc.9'), 'A7 多位 rc 号可用');
 // A8~A13：alpha 是 dsh 同款的另一套路阶段后缀（0.1.2-alpha.5 / 0.2.1-alpha.1 都真实存在）
