@@ -311,26 +311,20 @@ Item {
     property int faceUserPick: -1
     readonly property bool mediaFaceOn: root._bcLive || root._mediaActive || root.mediaIsContent
         || (root.vhRef && root.vhRef.active)
-    // 面清单由 C++ `IslandLayoutModel` 出（开关/排序/缩放）；未注入时回落内置序（与 builtinRows() 逐项一致，A 断言盯）。「媒」「自」是条件面。
+    // 面清单由 C++ `IslandLayoutModel` 出（开关/排序/缩放）；未注入时回落内置序（与 builtinRows() 逐项一致，A 断言盯）。
+    // 2026-12-15 用户裁决：岛上只留实际在用的四面（课表/时钟/日期/倒计时）+ 概览底座。
+    // 媒体/批注/音量/自动化 不再是岛面，因此这里**不再有条件面判断**（mediaFaceOn /
+    // automationFaceOn 只服务于别处的播放与规则逻辑，不再决定面上不下脸）。
     readonly property var faceModel: {
         if (typeof islandLayout !== "undefined" && islandLayout && islandLayout.count > 0) {
             const out = []
             const all = islandLayout.faceList()
-            for (let i = 0; i < all.length; ++i) {
-                const e = all[i]
-                if (e.id === 1 && !root.mediaFaceOn) continue
-                if (e.id === 6 && !root.automationFaceOn) continue
-                out.push(e)
-            }
+            for (let i = 0; i < all.length; ++i) out.push(all[i])
             if (out.length > 0) return out
         }
-        // 回落序与 C++ IslandLayoutModel 同源：概览恒占首位（不在可配置行里、关不掉），
-        // 其余 7/10/8/9/1/4/5/6。原先漏了 时钟10/日期8/倒计时9，label 还停在废弃单字。
+        // 回落序与 C++ IslandLayoutModel 同源：概览恒占首位（不在可配置行里、关不掉）。
         const fs = [{ id: 0, label: "概览" }, { id: 7, label: "今日课表" },
                     { id: 10, label: "时钟" }, { id: 8, label: "日期周次" }, { id: 9, label: "倒计时" }]
-        if (root.mediaFaceOn) fs.push({ id: 1, label: "媒体" })
-        fs.push({ id: 4, label: "批注" }, { id: 5, label: "音量设置" })   // 「态」(2)「史」(3) 已移除，编号不复用
-        if (root.automationFaceOn) fs.push({ id: 6, label: "自动化" })
         return fs
     }
     // 2026-11-03（m14970 ①·用户裁决「岛多面同屏平铺」）：显示方向**全局**开关。
@@ -342,7 +336,7 @@ Item {
     // 老两种是用户明确裁决要的形态，加新形态不等于能替用户删旧的。默认仍是 carousel。
     readonly property bool faceBoard: (typeof islandLayout !== "undefined" && islandLayout)
         ? islandLayout.direction === "board" : false
-    readonly property var faceComponents: ({7: compToday, 1: compMedia, 4: compAnnotate, 5: compSettings, 6: compAutomation, 8: compDate, 9: compCountdown})  // 轮播/平铺共用
+    readonly property var faceComponents: ({7: compToday, 8: compDate, 9: compCountdown})  // 轮播/平铺共用；1媒/4笔/5音量/6自动化 已随面退役（2026-12-15）
 
     // ── 收起条组件槽（2026-11-04 · m16706/m16757）：时钟/日期/课表/倒计时显示在**收起态**，
     // 点槽展开对应面、长按进编辑。取数/走字/长按全在 IslandIdleFace 内部（本文件已顶门禁线）。
@@ -960,7 +954,13 @@ Item {
             if (root.bridgeRef && root.bridgeRef.requestExpand) root.bridgeRef.requestExpand(false)
         }
         onHistoryTapped: root._toggleHistory()
-        onAnnotatePicked: { /* m09368 只留横条：批注走自身面，不弹展开 */ root.face = 4; root.faceUserPick = 4 }
+        // 2026-12-15 批注面(4) 退役后重接语义：点收起条的批注位 = **直接起/收画笔**，
+        // 不再 face=4（面已从 faceComponents 摘掉，切过去 Loader 取不到 Component，
+        // 表现就是"点了没反应"——正是用户反对的那种死点）。
+        // 工具/颜色/翻页这些细项收进工具箱的截图批注入口，条上只留最常用的开关。
+        onAnnotatePicked: {
+            if (root.bridgeRef && root.bridgeRef.annotateAction) root.bridgeRef.annotateAction("toggle")
+        }
         // 点组件槽→真实界面(m09253)：老 openFace 弹关不掉"今天第N节…"假胶囊；钩子是老 exe 自带 Q_INVOKABLE，纯 QML 绕过即可不重编。
         onSlotPicked: (id) => {
             var ps = typeof panelSource !== "undefined" && panelSource
@@ -2874,10 +2874,6 @@ Item {
                 // ── 看板形态（"board"）：与其他两形态三选一；取数/渲染全在 IslandBoardView.qml。
                 IslandBoardView { anchors.fill: parent; visible: root.faceBoard; th: root.th }                // ── 面内容 Component（按 id 取）──
                 Component { id: compToday; IslandTodayPage { th: root.th; dash: root.bridgeRef ? root.bridgeRef.todayDash : ({}) } }
-                Component { id: compMedia; IslandMediaFace { th: root.th; useLocal: root.faceUseLocal; title: root.faceTitle; artist: root.faceArtist; dur: root.faceDur; pos: root.facePos; timeText: root.faceTimeText(); next: root.faceNext } }
-                Component { id: compAnnotate; IslandAnnotateFace { th: root.th; bridge: root.bridgeRef } }
-                Component { id: compSettings; IslandSettingsFace { th: root.th; bridge: root.bridgeRef } }
-                Component { id: compAutomation; IslandAutomationFace { th: root.th; automationRef: root.automationRef; bridgeRef: root.bridgeRef } }
                 // 2026-11-03 日期/倒计时接成常驻组件；panelSource 仅被控端注入，管理端共用本文件 ⇒ typeof 守卫。
                 Component { id: compDate; IslandDateFace { th: root.th; info: (typeof panelSource !== "undefined") ? panelSource.dateInfo() : ({}) } }
                 Component { id: compCountdown; IslandCountdownFace { th: root.th; info: (typeof panelSource !== "undefined") ? panelSource.countdownInfo() : ({}) } }
