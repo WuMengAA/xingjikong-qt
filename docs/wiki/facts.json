@@ -1,8 +1,7 @@
 {
   "_说明": "人手维护的最小事实集：代码里问不出来的常识。改完跑 node scripts/gen-wiki.mjs 重新生成 wiki。",
   "commands": [
-    "pwsh -NoProfile -File scripts/build-control.ps1        # 被控端构建（结尾必须出现 BUILD OK）",
-    "pwsh -NoProfile -File scripts/build-control.ps1        # 会顺带把 shared-qml 同步进 build/qml 并跑 parity 校验",
+    "pwsh -NoProfile -File scripts/build-control.ps1        # 被控端构建：顺带同步 shared-qml 进 build/qml 并跑 parity，结尾必须 BUILD OK",
     "python Stelarith-viewer-qt/scripts/_build_viewer.py    # 管理端构建",
     "python -X utf8 scripts/publish-release.py --dry-run    # 发版预演；去掉 --dry-run 才真传",
     "node scripts/version.mjs check                         # 六处版本副本一致性",
