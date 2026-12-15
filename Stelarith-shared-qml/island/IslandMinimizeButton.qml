@@ -32,15 +32,16 @@ Item {
     // 2026-12-13 根因：Item 的 width 默认是 0，`implicitWidth` 只是建议值 ——
     // 放进 Row 时被 Row 采纳，改成绝对定位（anchors.right）后没人再设 width，
     // 三个按钮全塌成 0 宽 ⇒ 实机「岛右侧的铃铛/工具/设置」从来没渲染出来。
-    width: 18
-    height: 18
+    property real size: 18
+    width: size
+    height: size
     signal clicked()
 
     Rectangle {
         anchors.centerIn: parent
-        width: 18
-        height: 18
-        radius: 9
+        width: btn.size
+        height: btn.size
+        radius: btn.size / 2
         color: btn.th ? btn.th.fg : "#FAFAFA"
         opacity: btn.hovered ? 0.34 : 0.22
         Behavior on opacity { NumberAnimation { duration: btn.th ? btn.th.durShort : 160 } }
@@ -50,7 +51,7 @@ Item {
         anchors.centerIn: parent
         name: btn.iconName
         tint: btn.th ? Qt.alpha(btn.th.fg, 0.82) : "#C8C8C8"
-        px: 14
+        px: Math.round(btn.size * 0.78)
         rotation: btn.iconRotation
         Behavior on rotation { NumberAnimation { duration: btn.th ? btn.th.durShort : 160 } }
     }
@@ -69,3 +70,5 @@ Item {
         onExited: btn.hovered = false
     }
 }
+
+

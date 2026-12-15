@@ -7,8 +7,9 @@ import "."
 Item {
     id: bell
     objectName: "idleBell"
-    width: 18
-    height: 18
+    property real size: 18
+    width: size
+    height: size
     property var th: null
     property int unread: 0
     property bool hovered: false
@@ -20,9 +21,9 @@ Item {
     // 图标 tint 同为 th.sub 半透，视觉上归一。
     Rectangle {
         anchors.centerIn: parent
-        width: 18
-        height: 18
-        radius: 9
+        width: bell.size
+        height: bell.size
+        radius: bell.size / 2
         color: bell.th ? bell.th.fg : "#FAFAFA"
         opacity: bell.hovered ? 0.34 : 0.22
         Behavior on opacity { NumberAnimation { duration: bell.th ? bell.th.durShort : 160 } }
@@ -33,7 +34,7 @@ Item {
         anchors.centerIn: parent
         name: "bell"
         tint: bell.th ? Qt.alpha(bell.th.fg, 0.82) : "#C8C8C8"
-        px: 14
+        px: Math.round(bell.size * 0.78)
         rotation: 0
         transformOrigin: Item.Center
     }
@@ -104,3 +105,5 @@ Item {
         onExited: bell.hovered = false
     }
 }
+
+

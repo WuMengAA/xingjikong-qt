@@ -7,6 +7,8 @@ import "."
 Item {
     id: slot
     clip: true
+    // 组件级透明度（30..100 → 0.3..1.0）。visible 仍是独立开关，不混为一谈。
+    opacity: slot._pOpacity
 
     // ── 接口 ──────────────────────────────────────────────
     property var th: null
@@ -22,10 +24,27 @@ Item {
     property real progress: -1
     property var blocks: []       // 任务123：今天全部课 [{ch,state,progress}]
     property string remain: ""    // 任务123：当前节倒计时 mm:ss
+    // 2026-12-13 组件属性层（对标 ClassIsland ComponentSettings）：C++ 侧
+    // IslandBarModel 下发 {opacity,fixedW,fontTier,fg,bg,radius,margin*}。
+    // 未配置 ⇒ 空对象 ⇒ 全走主题令牌，老机器零回归。fixedW 已在 C++ 侧进 needPx，
+    // QML 侧吃 maxWidth 即可；这里消费剩下五项。
+    property var slotProps: ({})
     signal picked(int id)
     signal longPressed(int id)
 
     readonly property real k: scalePercent ? Math.max(0.6, Math.min(1.6, scalePercent / 100.0)) : 1.0
+    readonly property real _pOpacity: slotProps.opacity !== undefined
+        ? Math.max(0.3, Math.min(1.0, slotProps.opacity / 100.0)) : 1.0
+    readonly property real _pRadius: slotProps.radius > 0 ? slotProps.radius : 8
+    readonly property real _pFont: {
+        const t = slotProps.fontTier || "body"
+        const base = t === "secondary" ? 11 : t === "emphasized" ? 15 : t === "large" ? 17
+                   : (th ? th.fsBody : 13)
+        return base * slot.k
+    }
+    readonly property color _pFg: (slotProps.fg && slotProps.fg !== "")
+        ? slotProps.fg
+        : (slot.accent ? (th ? th.accent : "#D0BCFF") : (th ? th.fg : "#FAFAFA"))
     readonly property real _fixedUsed: {
         let u = 20 * k
         if (icon !== "") u += 13 * k + 6
@@ -57,7 +76,7 @@ Item {
 
     // 药丸底：靠 surfaceVariant 色差 + 圆角，不用 border（§9.4）
     Rectangle {
-        anchors.fill: parent; radius: 8
+        anchors.fill: parent; radius: slot._pRadius
         color: th && th.surfaceVariant ? th.surfaceVariant : "#2A2A2A"
         opacity: slot.accent ? 0.30 : 0.55
         Rectangle {
@@ -102,8 +121,8 @@ Item {
             visible: !slot.isClock
             anchors.verticalCenter: parent.verticalCenter
             text: slot.text
-            color: slot.accent ? (th ? th.accent : "#D0BCFF") : (th ? th.fg : "#FAFAFA")
-            font.pixelSize: (th ? th.fsBody : 13) * slot.k
+            color: slot._pFg
+            font.pixelSize: slot._pFont
             font.weight: slot.accent ? Font.Medium : Font.Normal
             width: slot._textCap > 0 ? Math.min(implicitWidth, slot._textCap) : implicitWidth
             elide: Text.ElideRight; maximumLineCount: 1
@@ -112,7 +131,7 @@ Item {
             visible: slot.isClock
             anchors.verticalCenter: parent.verticalCenter
             theme: slot.th
-            timePx: (slot.th ? slot.th.fsBody : 13) * slot.k
+            timePx: slot._pFont
         }
         Text {
             visible: slot.sub !== ""
