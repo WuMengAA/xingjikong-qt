@@ -1,6 +1,6 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/15 22:35:35），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/15 22:36:45），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 - 当前版本：**0.7.9.3-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
@@ -188,8 +188,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### (根仓)
 
+- `af3ad2c` 12-15 feat(docs): 生成式项目 wiki（人看 HTML / AI 读 Markdown 同一份事实）
 - `687ffc7` 12-15 docs(agents): §13 版本号改为四段 X.Y.Z.W（与用户手写规则、闸门实现对齐）
 - `6988a5a` 12-15 fix(version): 恢复四段版本体系（大版.中版.小版.补丁），正式版 0.7.9.3
 - `20f7037` 12-15 chore(gitlink): 同步 0.8.0-release 版本副本（control 0a84cdc）
 - `84ab883` 12-15 release: 0.8.0-release 发版（GitHub Release + 累计更新日志）
-- `29a7b16` 12-15 chore: 删四个已退役岛面 QML + 文案门禁全绿

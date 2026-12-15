@@ -211,7 +211,7 @@ function toHtml(d) {
   const body = [
     sec('parts', '部件', table(
       ['目录', '是什么', 'HEAD', '未提交', '源码行数'],
-      d.parts.map((p) => [`<code>${esc(p.dir)}</code>`, esc(p.desc), `<code>${esc(p.head)}</code>`, String(p.dirty), String(p.total)]),
+      d.parts.map((p) => [`<code>${esc(p.dir)}</code>`, esc(p.desc), `<code>${esc(p.head)}</code>`, p.dirty === null ? '—' : String(p.dirty), String(p.total)]),
     )),
     d.facts.points?.length ? sec('points', '关键路径与地址', table(
       ['项', '值', '说明'], d.facts.points.map((x) => [esc(x.name), `<code>${esc(x.value)}</code>`, esc(x.note || '')]))) : '',
