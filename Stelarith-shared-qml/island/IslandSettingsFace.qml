@@ -36,6 +36,18 @@ Item {
     property int sysVol:    (face.bridge && face.bridge.systemVolume !== undefined) ? face.bridge.systemVolume : -1
     property int notifyVol: (face.bridge && face.bridge.notifyVolume !== undefined) ? face.bridge.notifyVolume : 75
 
+    // 2026-12-15：通知音量行接上 island_tune（面 5 → showNotifyVol）。
+    // 此前是死控件：拨完这一行照样画在岛上。管理端无 islandTune ⇒ typeof 守卫，缺省显示。
+    property int tuneTick: 0
+    Connections {
+        target: (typeof islandTune !== "undefined") ? islandTune : null
+        enabled: target !== null
+        function onTunedChanged() { face.tuneTick++ }
+    }
+    readonly property bool showNotifyVol: { face.tuneTick
+        return (typeof islandTune === "undefined")
+               || islandTune.valueOf(5, "showNotifyVol") !== "off" }
+
     function act(cmd) {
         if (face.bridge && face.bridge.settingsAction) face.bridge.settingsAction(cmd)
     }
@@ -82,7 +94,9 @@ Item {
         }
 
         // ── 通知音量 ───────────────────────────────────────────
+        // 整行受 island_tune 面 5 → showNotifyVol 控制（Column 跳过不可见项，不留空行）
         Item {
+            visible: face.showNotifyVol
             width: parent.width
             height: 28
             Text {

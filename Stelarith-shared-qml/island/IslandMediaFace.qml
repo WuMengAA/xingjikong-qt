@@ -17,6 +17,21 @@ Item {
     property string timeText: ""
     property string next: ""
 
+    // 2026-12-15：进度条开关接上 island_tune（面 1 → showProgress）。
+    // ⚠️ 此前这个开关是只写不读的死控件：拨完岛上纹丝不动，所以这里必须真的控住可见性。
+    // islandTune 是被控端注册的 context property；管理端没有 ⇒ typeof 守卫，缺省按显示。
+    // tuneTick：面板改配置后 islandTune 发 tunedChanged，自增它才会让下面绑定重算
+    // （Q_INVOKABLE 取值不会自己感知变化，这正是「设置了没反应」的成因）。
+    property int tuneTick: 0
+    Connections {
+        target: (typeof islandTune !== "undefined") ? islandTune : null
+        enabled: target !== null
+        function onTunedChanged() { f.tuneTick++ }
+    }
+    readonly property bool showProgress: { f.tuneTick
+        return (typeof islandTune === "undefined")
+               || islandTune.valueOf(1, "showProgress") !== "off" }
+
     SvgIcon {
         id: icon
         name: "music"
@@ -61,6 +76,7 @@ Item {
     }
     Rectangle {
         id: bar
+        visible: f.showProgress
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: timeT.top
@@ -78,6 +94,8 @@ Item {
     }
     Text {
         id: timeT
+        // 时间读数与进度条是一对（选项文案：关闭后只显示曲名与歌手）⇒ 一起关
+        visible: f.showProgress
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: nextT.visible ? nextT.top : parent.bottom

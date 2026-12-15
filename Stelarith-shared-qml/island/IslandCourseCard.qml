@@ -23,6 +23,38 @@ Item {    id: card
     readonly property color cSub: card.th ? card.th.sub : "#6E6E6E"
     readonly property color cAcc: card.th ? card.th.accent : "#6750A4"
     readonly property color cSurface: card.th ? card.th.surfaceVariant : "#2A2A2A"
+
+    // 2026-12-15：剩余时间两档接上 island_tune（面 7）。此前 showRemain / remainFrom
+    // 是只写不读的死控件 —— 拨完岛上照旧，这正是用户说的「组件选项和岛没有联动」。
+    //   showRemain：off ⇒ 当前节不再显示「剩 N 分」
+    //   remainFrom：>0 ⇒ 只有离下课不足这些分钟才显示（全程/提前5/10/15）
+    // 管理端没有 islandTune 这个 context property ⇒ typeof 守卫，缺省按「显示、全程」。
+    property int tuneTick: 0
+    Connections {
+        target: (typeof islandTune !== "undefined") ? islandTune : null
+        enabled: target !== null
+        function onTunedChanged() { card.tuneTick++ }
+    }
+    readonly property bool showRemain: { card.tuneTick
+        return (typeof islandTune === "undefined")
+               || islandTune.valueOf(7, "showRemain") !== "off" }
+    readonly property int remainFrom: { card.tuneTick
+        if (typeof islandTune === "undefined") return 0
+        const n = parseInt(islandTune.valueOf(7, "remainFrom"), 10)
+        return isNaN(n) ? 0 : n }
+
+    // 剩余分钟（与 remainOf 同一套算法，别写两份 —— 两份必然漂移）
+    function remainMinOf(ls) {
+        const e = Number(ls && ls.endMs ? ls.endMs : 0)
+        if (e <= 0) return -1
+        return Math.ceil((e - card.liveNowMs) / 60000)
+    }
+    function showRemainFor(ls) {
+        if (!card.showRemain) return false
+        const m = card.remainMinOf(ls)
+        if (card.remainFrom <= 0) return true          // 全程显示
+        return m >= 0 && m <= card.remainFrom          // 只在触发窗口内显示
+    }
     // 秒级滴答：C++ 给 epoch，续走用墙钟差；info 换掉重置 wallAtOpen 防双重计时。
     property int tick: 0; Timer { interval: 1000; repeat: true; running: true; onTriggered: card.tick++ }
     property double wallAtOpen: Date.now()
@@ -168,7 +200,7 @@ Item {    id: card
                             Behavior on width { NumberAnimation { duration: 850; easing.type: Easing.Linear } }
                         }
                     }
-                    Text { visible: isActive && !isStrip
+                    Text { visible: isActive && !isStrip && card.showRemainFor(modelData)
                         anchors.left: periodT.left; anchors.bottom: parent.bottom
                         anchors.bottomMargin: 8; text: card.remainOf(modelData)
                         color: card.cAcc; font.pixelSize: 11 }
