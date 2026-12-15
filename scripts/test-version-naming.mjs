@@ -29,7 +29,8 @@ ok(isStable('0.6.23'), 'A1 正式版 0.6.23 合规');
 ok(isCandidate('0.6.23-rc.1'), 'A2 候选版 0.6.23-rc.1 合规');
 ok(!isCandidate('0.6.23-rc.0'), 'A3 rc 号从 1 起（0.6.23-rc.0 不合规）');
 ok(!isCandidate('0.6.23-rc'), 'A4 缺 rc 号不合规（0.6.23-rc）');
-ok(!isStable('0.6.23.1'), 'A5 第四段不是后缀（0.6.23.1 不合规）');
+ok(isStable('0.7.9.0') && cmpVersion('0.7.9.1', '0.7.9') > 0 && cmpVersion('0.7.9.0', '0.7.10') < 0,
+	'A5 四段核心 X.Y.Z.W 合规且按段优先（2026-12-15 用户点单四段版本号）');
 ok(!isCandidate('0.6.23-Beta.1'), 'A6 渠道标记不进版本号（Beta 后缀不合规）');
 ok(isStable('0.6.22') && isCandidate('0.6.22-rc.9'), 'A7 多位 rc 号可用');
 // A8~A13：alpha 是 dsh 同款的另一套路阶段后缀（0.1.2-alpha.5 / 0.2.1-alpha.1 都真实存在）
@@ -164,7 +165,7 @@ ok(pub.includes("cmpVersion } from '../../scripts/version-compare.mjs'"),
 // 插件清单是云端对外承诺，版本号必须和主程序同一套命名；门槛必须是**发行过**的号，
 // 写成 dev 号等于把没发行过的能力对生产放行。
 const pluginManifest = JSON.parse(read(path.join(cloud, 'src', 'plugins.json')));
-const VNAME = /^\d+\.\d+\.\d+(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
+const VNAME = /^\d+\.\d+\.\d+(?:\.\d+)?(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
 const badPluginVer = pluginManifest.filter((p) => !VNAME.test(String(p.version || ''))).map((p) => p.id);
 ok(badPluginVer.length === 0, `G1 插件版本合同一套命名（${badPluginVer.join(',') || '全部合规'}）`);
 const devGate = pluginManifest.filter((p) => /-dev$/.test(String(p.minAgentVersion || ''))).map((p) => p.id);

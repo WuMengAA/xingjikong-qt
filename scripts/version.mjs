@@ -29,7 +29,7 @@ import { parseVersion, isCandidate, isStable } from './version-compare.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION_FILE = path.join(ROOT, 'VERSION');
 // 2026-12-03 渠道后缀：X.Y.Z-dev（日常自测）/ X.Y.Z-release（生产发行）；仍兼容 alpha.N / rc.N 与裸号。
-const NAMING_RE = /^\d+\.\d+\.\d+(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
+const NAMING_RE = /^\d+\.\d+\.\d+(?:\.\d+)?(?:-(?:(?:alpha|rc)\.[1-9]\d*|dev|release))?$/;
 
 /** 版本副本：每条必须恰好匹配 1 次；多一处/少一处都说明结构变了。 */
 const TARGETS = [

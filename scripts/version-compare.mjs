@@ -69,7 +69,7 @@ function seg(core, i) {
 /** 比两个版本号：a>b → 1，a<b → -1，相等 → 0。 */
 export function cmpVersion(a, b) {
 	const pa = parseVersion(a), pb = parseVersion(b);
-	for (let i = 0; i < 3; i++) {
+	for (let i = 0; i < 4; i++) {   // 四段核心 X.Y.Z.W：缺段补 0，三段与四段可互比
 		const d = seg(pa.core, i) - seg(pb.core, i);
 		if (d) return d > 0 ? 1 : -1;
 	}
@@ -85,22 +85,22 @@ export function cmpVersion(a, b) {
  * 用来给 CI / 自检挡住 "0.6.23-rc"、"0.6.23-rc.0"、"0.6.23-alpha"、"0.6.23-Beta.1"。
  */
 export function isCandidate(v) {
-	return /^\d+\.\d+\.\d+-(alpha|rc)\.[1-9]\d*$/.test(String(v).trim());
+	return /^\d+\.\d+\.\d+(?:\.\d+)?-(alpha|rc)\.[1-9]\d*$/.test(String(v).trim());
 }
 
 /** 开发渠道（日常自用/自测）。 */
 export function isDev(v) {
-	return /^\d+\.\d+\.\d+-dev$/.test(String(v).trim());
+	return /^\d+\.\d+\.\d+(?:\.\d+)?-dev$/.test(String(v).trim());
 }
 
 /** 发行渠道（生产只认这个）。 */
 export function isRelease(v) {
-	return /^\d+\.\d+\.\d+-release$/.test(String(v).trim());
+	return /^\d+\.\d+\.\d+(?:\.\d+)?-release$/.test(String(v).trim());
 }
 
 /** 老式"裸号"（0.6.95 那代），新体系不再新增，只用于识别历史遗留。 */
 export function isStable(v) {
-	return /^\d+\.\d+\.\d+$/.test(String(v).trim());
+	return /^\d+\.\d+\.\d+(?:\.\d+)?$/.test(String(v).trim());
 }
 
 /** 核心三段是否一致（用来判「同号晋升」）。 */
