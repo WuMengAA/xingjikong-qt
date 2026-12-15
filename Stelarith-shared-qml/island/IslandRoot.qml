@@ -324,12 +324,13 @@ Item {
             }
             if (out.length > 0) return out
         }
-        const fs = [{ id: 0, label: "概" }]
-        fs.push({ id: 7, label: "今" })            // 今天看板（今日课表全量）
-        if (root.mediaFaceOn) fs.push({ id: 1, label: "媒" })
-        fs.push({ id: 4, label: "笔" });            // 2026-11-01 用户裁决移除「态」(id 3)；历史面随本批删净退役
-        fs.push({ id: 5, label: "设" })            // 音量双滑块 + 通知黑名单（老师当场要调）
-        if (root.automationFaceOn) fs.push({ id: 6, label: "自" })
+        // 回落序与 C++ IslandLayoutModel 同源：概览恒占首位（不在可配置行里、关不掉），
+        // 其余 7/10/8/9/1/4/5/6。原先漏了 时钟10/日期8/倒计时9，label 还停在废弃单字。
+        const fs = [{ id: 0, label: "概览" }, { id: 7, label: "今日课表" },
+                    { id: 10, label: "时钟" }, { id: 8, label: "日期周次" }, { id: 9, label: "倒计时" }]
+        if (root.mediaFaceOn) fs.push({ id: 1, label: "媒体" })
+        fs.push({ id: 4, label: "批注" }, { id: 5, label: "音量设置" })   // 「态」(2)「史」(3) 已移除，编号不复用
+        if (root.automationFaceOn) fs.push({ id: 6, label: "自动化" })
         return fs
     }
     // 2026-11-03（m14970 ①·用户裁决「岛多面同屏平铺」）：显示方向**全局**开关。
