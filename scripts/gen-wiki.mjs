@@ -267,9 +267,12 @@ ${body}
 const md = toMd(DATA);
 const html = toHtml(DATA);
 if (CHECK) {
-  const oldMd = read(path.join(OUT, 'index.md'));
-  const oldHtml = read(path.join(OUT, 'index.html'));
-  if (oldMd !== md || oldHtml !== html) {
+  // generatedAt 每秒都在变，直接比字符串等于永远判过期（2026-12-16 修）。
+  // 比对前把时间戳抹平，只看真正来自代码/文档的内容。
+  const strip = (s) => s.replace(/\d{4}\/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}:\d{2}/g, '<time>');
+  const oldMd = strip(read(path.join(OUT, 'index.md')));
+  const oldHtml = strip(read(path.join(OUT, 'index.html')));
+  if (oldMd !== strip(md) || oldHtml !== strip(html)) {
     console.error('✗ wiki 过期：跑 node scripts/gen-wiki.mjs 重新生成');
     process.exit(1);
   }
