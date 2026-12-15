@@ -134,9 +134,9 @@ Item {
         if (slot.maxWidth <= 0) return 24 * slot.k
         const fixed = 16 * slot.k + ((slot.remain !== "" || slot.sub !== "") ? 40 * slot.k : 0)
         const room = slot.maxWidth - fixed - (n - 1) * 3
-        // 2026-12-15：下限 11 → 6。带空节占位后一节一格，13 格在 149px 的槽里按 11 放不下，
-        // 右半天被裁（实机「早英语数·化数体政化自」后面没了）。字号已按 blockW 自适应，压到 6 仍可读。
-        return Math.max(6 * slot.k, Math.min(24 * slot.k, room / n))
+        // 下限 11：方块模式目前不在用（课表走文字连排），但别再把格子压到 6px ——
+        // 6px 时字只剩 3~4px，实机「啥也看不见」。
+        return Math.max(11 * slot.k, Math.min(24 * slot.k, room / n))
     }
     Row {
         visible: slot.blocks.length > 0

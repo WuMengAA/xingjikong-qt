@@ -200,9 +200,32 @@ Item {
         }
         function _wOf(i) {
             if (i >= _n) return 0
+            // 2026-12-15：课表槽（id 7）先按内容拿宽，余量再等分给其它槽。
+            // 纯等分时 13 节只分到 ~182px，末尾「地语·」被 elide 吃掉（用户报「显示不全」）；
+            // 它是唯一「内容宽度可预期且必须完整」的槽，先给它不算破规矩。
+            // 上限 62% 槽区宽：再宽就把时钟/倒计时压到只剩图标。
+            if (_ttIdx >= 0 && _ttWant > 0) {
+                const rest = Math.max(0, width - _ttWant - Math.max(0, _n - 1) * 6)
+                const otherW = (_n - 1) > 0 ? rest / (_n - 1) : 0
+                const want = (i === _ttIdx) ? _ttWant : otherW
+                const room = width - _xOf(i) - 2
+                return Math.max(20, Math.min(want, Math.max(20, room)))
+            }
             const base = _widthFor(0)
             const room = width - _xOf(i) - 2
             return Math.max(20, Math.min(base, Math.max(20, room)))
+        }
+        readonly property int _ttIdx: {
+            for (let i = 0; i < face._slotsNow.length; ++i)
+                if (Number(face._slotsNow[i].id) === 7) return i
+            return -1
+        }
+        readonly property real _ttWant: {
+            if (_ttIdx < 0) return 0
+            const s = String(face._slotsNow[_ttIdx].text || "")
+            if (s.length === 0) return 0
+            // 15px/字（13px 中文字实际 advance）+ 34（左右内边距与图标），封顶槽区 62%
+            return Math.min(width * 0.62, s.length * 15 + 34)
         }
 
         // 2026-12-13 三次修正：Row 隐式布局在轻量根里表现不稳（槽总宽会超出分配宽、
