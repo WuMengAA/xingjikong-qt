@@ -34,3 +34,11 @@ scripts/compare-version-cpp/_build/
 
 # 版本闸门运行态（锁/历史/基线，本机可见，不入库）
 .coord/
+
+# 本机密钥与凭据（2026-12-15 审查第 1 批：此前只靠"没人 add"兜着，一次 git add . 就泄）
+.voicehub-apikey.txt
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx

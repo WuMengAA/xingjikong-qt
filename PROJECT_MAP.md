@@ -1,6 +1,9 @@
 # PROJECT_MAP.md
 
-> 状态：**CURRENT** ｜ 最后核对：2026-11-25 ｜ 维护：改顶层结构/入口时同步本文件
+> 状态：**CURRENT** ｜ 最后核对：2026-12-15 ｜ 维护：改顶层结构/入口时同步本文件
+> **人类与 AI 的统一入口：[docs/wiki/index.md](docs/wiki/index.md)（浏览器看 docs/wiki/index.html）**。
+> 那是 
+ode scripts/gen-wiki.mjs 从代码采集的实时事实（版本/模块/门禁/债/提交），本文件只留它采集不到的判断口径。
 > 旧版 300 行扫描稿（2026-11-08，含大量「待确认」）已移到
 > `ai-docs/archive/PROJECT_MAP-2026-11-08-stale.md`；不要拿旧行号当现状。
 
@@ -21,18 +24,20 @@
 ## 2. 入口与构建
 
 - Qt：**Qt 6.12 + CMake + Ninja**；无 `.pro`、无手写 `.ui`。
-- 被控端：`python Stelarith-control-qt/scripts/_build_agent.py`（注入 MSVC 环境，直接 cmake 会 C1083）。
+- 被控端：`pwsh -NoProfile -File scripts/build-control.ps1`（结尾必须 `BUILD OK`；顺带同步 shared-qml 进 build/qml 并跑 parity）。
+  裸 cmake 会 C1083（缺 MSVC 环境），别绕过这个脚本。
 - 管理端：`python Stelarith-viewer-qt/scripts/_build_viewer.py`。
 - 被控端 C++ 入口：`Stelarith-control-qt/src/main.cpp`（只做装配；2026-12-10 实测 456 行）。
 - 管理端 C++ 入口：`Stelarith-viewer-qt/src/main.cpp`（只做装配；2026-12-10 实测 897 行）。
-- 被控端 QML 壳：`AgentShell`（`src/agent_ui.h`）→ `qml/shell/AgentShell.qml`。
+- 被控端界面：**Qt Widgets 面板（ElaWidgetTools-Plus）**。`qml/shell` 已于 2026-12-15 整体删除，不再有 QML 应用壳；
+  QML 只剩灵动岛（`Stelarith-shared-qml/island/`）、OOBE 向导、截图标注。
 - 管理端 QML 壳：`qml/Main.qml` → `qml/shell/MainWindow.qml`。
 
 ## 3. 现行单一真源
 
 | 主题 | 真源 | 说明 |
 |---|---|---|
-| 产品版本号 | `VERSION` | 2026-11-26 起全局单轨；`scripts/version.mjs sync` 写 control/viewer/cloud 副本 |
+| 产品版本号 | `VERSION` | **四段 `大版.中版.小版.补丁`**（2026-12-14 用户手写规则）；六处副本由 `scripts/version.mjs` 写 |
 | UI 组件库 | `ui/qtshadcn/` | 97 个 `Shadcn*` 组件；`import QtShadcn` |
 | UI 令牌 | `Stelarith-shared-qml/ui/theme/Theme.qml` | 颜色/圆角/间距/字阶/动效；`pragma Singleton` |
 | UI 包装层 | `Stelarith-shared-qml/ui/App*.qml` | 项目自有 16 件包装层，不是第二套组件库 |

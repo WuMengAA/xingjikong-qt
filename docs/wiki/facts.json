@@ -1,0 +1,29 @@
+{
+  "_说明": "人手维护的最小事实集：代码里问不出来的常识。改完跑 node scripts/gen-wiki.mjs 重新生成 wiki。",
+  "commands": [
+    "pwsh -NoProfile -File scripts/build-control.ps1        # 被控端构建（结尾必须出现 BUILD OK）",
+    "pwsh -NoProfile -File scripts/build-control.ps1        # 会顺带把 shared-qml 同步进 build/qml 并跑 parity 校验",
+    "python Stelarith-viewer-qt/scripts/_build_viewer.py    # 管理端构建",
+    "python -X utf8 scripts/publish-release.py --dry-run    # 发版预演；去掉 --dry-run 才真传",
+    "node scripts/version.mjs check                         # 六处版本副本一致性",
+    "node scripts/version-guard.mjs status                  # 版本锁 / 今日改号记录",
+    "node scripts/test-version-naming.mjs                   # 版本命名与比较回归",
+    "node scripts/gen-wiki.mjs                              # 重新生成本 wiki"
+  ],
+  "points": [
+    { "name": "版本真源", "value": "VERSION", "note": "四段 大版.中版.小版.补丁 + -dev/-rc.N/-release" },
+    { "name": "被控端入口", "value": "Stelarith-control-qt/src/main.cpp", "note": "只做装配，行数只降不升" },
+    { "name": "面板（唯一实现）", "value": "Qt Widgets + ElaWidgetTools-Plus", "note": "qml/shell 已删，不许恢复" },
+    { "name": "灵动岛真源", "value": "Stelarith-shared-qml/island/", "note": "两端同源，构建期拷入" },
+    { "name": "UI 令牌", "value": "Stelarith-shared-qml/ui/theme/Theme.qml", "note": "唯一令牌文件" },
+    { "name": "本地 API", "value": "http://127.0.0.1:8080/v1/tools/call", "note": "头 X-Local-Api-Token；token 在 %LOCALAPPDATA%\\xingjikong\\localapi.token" },
+    { "name": "云端域名", "value": "https://control.245959623.xyz", "note": "管理台 /admin、组织 /org" },
+    { "name": "GitHub 仓库", "value": "WuMengAA/xingjikong-qt", "note": "唯一分发通道；代理 gh.245959623.xyz" },
+    { "name": "安装包", "value": "Stelarith-control-qt/dist/stelarith-agent-setup-<VER>.exe", "note": "Inno installer.iss，升级靠 [InstallDelete] 清 {app}\\qml" }
+  ],
+  "ports": [
+    { "port": "8788", "use": "云端 WS 中转 / 设备注册 / 指令" },
+    { "port": "8090", "use": "官网与站点" },
+    { "port": "8080", "use": "被控端本地 API（只绑回环）" }
+  ]
+}
