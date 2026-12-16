@@ -289,7 +289,7 @@ Item {
         const parts = [];
         if (root.vhRef.nextTitle) parts.push("接下来：" + root.vhRef.nextTitle);
         if (root.vhRef.listeners > 0) parts.push(root.vhRef.listeners + " 人在听");
-        return parts.join(" · ");
+        return parts.join(" / ");
     }
 
     // ── 多界面（#330，2026-10-17 · 用户点单「灵动岛多界面」1+3）──────────
@@ -653,8 +653,8 @@ Item {
             const b = root.broadcastObj
             const t = root.fmtMediaTime(root._mediaElapsedMs)
                   + (root._mediaTotalMs > 0 ? " / " + root.fmtMediaTime(root._mediaTotalMs) : "")
-            if (b.paused) return "已暂停 · " + t
-            if (!b.playing) return "间期 · " + t
+            if (b.paused) return "已暂停 / " + t
+            if (!b.playing) return "间期 / " + t
             return t
         }
         if (root._mediaStarting) return "即将播放"
@@ -1447,9 +1447,9 @@ Item {
                     anchors.top: ftTrack.bottom
                     anchors.topMargin: 5
                     text: (root._ftTotal > 0
-                           ? Math.round(root._ftPct * 100) + "% · "
+                           ? Math.round(root._ftPct * 100) + "% / "
                              + root.fxHumanBytes(root._ftBytes) + " / " + root.fxHumanBytes(root._ftTotal)
-                           : root.fxHumanBytes(root._ftBytes) + " · 大小未知")
+                           : root.fxHumanBytes(root._ftBytes) + " / 大小未知")
                     color: root.th.sub
                     font.pixelSize: 11
                     elide: Text.ElideRight

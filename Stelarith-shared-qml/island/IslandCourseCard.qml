@@ -206,7 +206,7 @@ Item {    id: card
                         color: card.cAcc; font.pixelSize: 11 }
                     TapHandler {
                         onTapped: if (isStrip) {
-                            const text = (modelData.period || "") + " · " + (modelData.subject || "")
+                            const text = (modelData.period || "") + " / " + (modelData.subject || "")
                                 + (modelData.end ? "（到 " + modelData.end + "）" : "");
                             card.fullHint = (card.fullHint === text) ? "" : text;
                             if (card.fullHint !== "") hintTimer.restart(); else hintTimer.stop();

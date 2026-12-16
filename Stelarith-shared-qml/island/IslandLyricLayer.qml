@@ -29,7 +29,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        text: lyr.headerTitle + (lyr.headerArtist !== "" ? "  ·  " + lyr.headerArtist : "")
+        text: lyr.headerTitle + (lyr.headerArtist !== "" ? "  /  " + lyr.headerArtist : "")
         color: lyr.th ? lyr.th.sub : "#6E6E6E"
         font.pixelSize: 10
         elide: Text.ElideRight
@@ -60,7 +60,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: row.transText !== "" ? row.lyricText + "  ·  " + row.transText : row.lyricText
+                text: row.transText !== "" ? row.lyricText + "  /  " + row.transText : row.lyricText
                 color: row.active
                        ? (lyr.th ? lyr.th.accent : "#6750A4")
                        : (lyr.th ? lyr.th.sub : "#6E6E6E")

@@ -169,7 +169,7 @@ Item {
             anchors.rightMargin: th.spXL
             anchors.topMargin: 3
             text: (card.info.title || "未命名曲目")
-                  + (card.info.artist ? "  ·  " + card.info.artist : "")
+                  + (card.info.artist ? "  /  " + card.info.artist : "")
             color: th.fg
             font.pixelSize: th.fsTitle
             font.weight: Font.Bold

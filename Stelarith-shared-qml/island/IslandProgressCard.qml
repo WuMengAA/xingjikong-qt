@@ -32,9 +32,9 @@ Item {
     readonly property string subText: {
         if (ota && phase === "installing")
             return "正在安装，完成后会自动重启"
-        var base = percent + "% · " + mb(bytes) + "/" + mb(total) + " MB"
+        var base = percent + "% / " + mb(bytes) + "/" + mb(total) + " MB"
         if (!ota && (mdata.speedKbps || 0) > 0)
-            base += " · " + mdata.speedKbps + " KB/s"
+            base += " / " + mdata.speedKbps + " KB/s"
         return base
     }
 
