@@ -68,14 +68,27 @@ def main():
     if dry:
         return
 
+    notes_path = os.path.join(ROOT, "docs", "releases", ver + ".md")
+    notes_body = ""
+    if os.path.exists(notes_path):
+        with open(notes_path, "r", encoding="utf-8") as f:
+            notes_body = f.read()
+    else:
+        print("⚠ 缺 docs/releases/%s.md 发版文案，Release 正文只能先放占位（小版本也必须写）" % ver)
+    release_body = notes_body or ("自动发布：由 scripts/publish-release.py 从 VERSION=%s 生成。" % ver)
+
     st, body = req(API + "/releases/tags/" + tag)
     if st == 200:
         rel = body
+        if notes_body:
+            st2, _ = req(API + "/releases/%s" % rel["id"], "PATCH",
+                         {"body": release_body, "name": "星集控 " + ver, "prerelease": pre})
+            print("已同步发版文案到 Release 正文" if st2 == 200 else ("正文更新失败 %s" % st2))
     else:
         st, body = req(API + "/releases", "POST", {
             "tag_name": tag, "name": ("星集控 %s" % ver),
             "prerelease": pre, "draft": False,
-            "body": "自动发布：由 scripts/publish-release.py 从 VERSION=%s 生成。" % ver,
+            "body": release_body,
         })
         if st not in (200, 201):
             raise SystemExit("建 Release 失败 %s %s" % (st, body))
