@@ -29,8 +29,12 @@ Item {
         if (typeof panelSource !== "undefined" && panelSource && panelSource.miniSlotIds)
             face.miniIds = panelSource.miniSlotIds()
     }
-    Component.onCompleted: refreshMiniIds()
-    onMiniRequestedChanged: { if (miniRequested) refreshMiniIds() }
+    function refreshSlots() {
+        if (typeof panelSource !== "undefined" && panelSource && panelSource.barSlots)
+            face._auto = panelSource.barSlots()
+    }
+    Component.onCompleted: { refreshMiniIds(); refreshSlots() }
+    onMiniRequestedChanged: { if (miniRequested) { refreshMiniIds(); refreshSlots() } }
 
     readonly property var _slotsNow: {
         if (!face.miniRequested) return _allSlots
@@ -59,8 +63,14 @@ Item {
     // 2026-12-13 用户点单（三次纠偏）：收起态不是「清空」，是**功能选择性隐藏**——
     // 图标（铃铛/工具/设置）必须留着，否则「图标不显示我怎么看」；槽只留时钟，
     // 左侧 logo + 班级隐去。整条仍与常态同宽（几何由 C++ 保持同宽、只收高度）。
+    // 2026-12-16（用户「灵动岛宽度为什么不能自动调整」的**真根因**）：旧判据是绝对像素
+    // `(shellWidth - 460)/200` ⇒ 壳一旦窄于 460，身份/组件槽/右侧图标整片被抹成中心一个点。
+    // C++ 里那个「680 死下限」不是设计需求，而是给这条阈值打的补丁：谁按内容算出窄条，
+    // QML 就把内容藏光，屏幕上只剩一根空壳。改成**相对判据**（壳宽 ÷ 窗口宽），
+    // 与绝对宽度无关 ⇒ 展开动画观感原样保留，窄条也能真正显示内容。
+    readonly property real _fill: face.width > 0 ? face.shellWidth / face.width : 1
     readonly property real _contentOpacity: face.miniRequested ? 1
-                                                              : Math.max(0, Math.min(1, (face._shapeWidth - 460) / 200))
+                                                              : Math.max(0, Math.min(1, (face._fill - 0.72) / 0.24))
     // 启动首帧正圆；bridgeRef 供 BootAnim 等 C++ show 后的 bridge.sync()。
     property bool bootOrb: false; property bool bootMorph: false
     property var bridgeRef: null; property real shellRadius: 0
@@ -70,8 +80,10 @@ Item {
     property real shellWidth: 0
 
     // 1s 重取：秒针够准，又不至于让整条 Row 每秒重排两次。
-    // 2026-12-13 用户点单「不显示的内容别继续算」：收起态（精简条只有时钟）停掉这条
-    // 取数 —— barSlots() 会重建四槽 QVariantList，收起态一个槽都不画，再算就是纯浪费。
+    // 2026-12-16 修：最小化胶囊态（miniRequested）下也必须取数 —— 此前 running 带
+    // !miniRequested，迷你态 _auto 恒空，_slotsNow 过滤后成空数组 ⇒ 胶囊显示
+    // 「组件已全部关闭 · 长按岛可重新开启」而不是应显示的时钟槽。
+    // 收起态只播时钟，不必每秒重建：迷你态改成进入时取一次（onMiniRequestedChanged）。
     Timer {
         interval: 1000; repeat: true; running: face.idle && !face.miniRequested; triggeredOnStart: true
         onTriggered: if (typeof panelSource !== "undefined" && panelSource && panelSource.barSlots)
@@ -216,64 +228,58 @@ Item {
         height: parent.height
         clip: true
         readonly property int _n: face._slotsNow.length
-        // 2026-11-17「组件支持宽度调整」：不再按槽数均分，改为按 C++ 下发的
-        // needPx（内容像素预算，已含宽度调参档）加权分配。宽组件拿得多、窄组件拿得少，
-        // 「周二…」这类截断就是先前均分把日期槽挤窄造成的。总和守恒，不下溢、不越界。
-        readonly property real _rawAvail: width - Math.max(0, _n - 1) * 6
-        readonly property real _needSum: {
-            let s = 0
-            for (let i = 0; i < face._slotsNow.length; ++i)
-                s += Math.max(24, Number(face._slotsNow[i].needPx) || 100)
-            return s > 0 ? s : 1
+        readonly property int _gap: 6
+        // ── 槽宽：按 C++ 下发的 needPx 归一化加权（2026-12-16 收口）────────────
+        // needPx = slotNeedPx()，已含「组件缩放 scale」+「宽度档 narrow/auto/wide」
+        // +「fixedW 钉死」，与整条窗口宽同源（barIdleWidthFor 用的就是它）。
+        // 2026-12-13 曾退回纯等分，因为那时把 needPx 当**绝对宽度**用，度量差几十像素
+        // 就把第 3、4 槽推出槽区被 clip。这里不犯同一个错：**先扣每槽保底 24px，
+        // 剩余空间按权重比例分，最后一槽吸收取整余量** ⇒ Σ宽 恒等于可用宽，
+        // 数学上不可能越界；而「内容多的槽更宽、调大缩放真的变宽」才成立。
+        readonly property real _avail: Math.max(_n * 20, width - Math.max(0, _n - 1) * _gap)
+        readonly property var _w: {
+            if (_n <= 0) return []
+            const needs = []
+            let sum = 0
+            for (let i = 0; i < face._slotsNow.length; ++i) {
+                const v = Math.max(24, Number(face._slotsNow[i].needPx) || 100)
+                needs.push(v)
+                sum += v
+            }
+            if (sum <= 0) sum = 1
+            const out = []
+            if (sum <= _avail) {
+                // 装得下：显示多少给多少，剩余空间均摊（留呼吸，不再压窄任何一槽）。
+                const extra = Math.floor((_avail - sum) / _n)
+                for (let i = 0; i < _n; ++i) out.push(needs[i] + extra)
+                out[_n - 1] += _avail - sum - extra * _n
+            } else {
+                // 装不下：先给每槽 24px 保底，剩余按权重比例分，末槽吸收取整余量。
+                const base = Math.min(24, Math.floor(_avail / _n))
+                const rest = Math.max(0, _avail - base * _n)
+                let used = 0
+                for (let i = 0; i < _n; ++i) {
+                    const w = (i === _n - 1) ? (_avail - used)
+                                             : Math.max(20, base + Math.floor(rest * needs[i] / sum))
+                    out.push(w)
+                    used += w
+                }
+            }
+            return out
         }
-        function _widthFor(need) {
-            if (_n <= 0) return width
-            // 2026-12-13 收口：不再按 needPx 加权 —— 实机证明 C++ 的度量口径与 QML 真实排版
-            // 之间始终有几像素到几十像素的差，加权后第 3、4 槽被推到槽区外，被 clip 吃掉
-            // （用户报「课程显示不全」的最终形态）。改为**等分**：n 槽均摊可用宽，
-            // 每槽自带 elide；159px 已够「周日·15周 12/13」和「距离上课 14:51」。
-            const eq = Math.floor((width - Math.max(0, _n - 1) * 6) / Math.max(1, _n))
-            return Math.max(20, eq)
-        }
-        // 绝对不许越界：单槽宽再被「剩余空间」夹一次，x 由前序槽宽累加。
         function _xOf(i) {
             let p = 0
-            for (let j = 0; j < i; ++j) p += _wOf(j) + 6
+            for (let j = 0; j < i; ++j) p += _wOf(j) + _gap
             return p
         }
         function _wOf(i) {
-            if (i >= _n) return 0
-            // 2026-12-15：课表槽（id 7）先按内容拿宽，余量再等分给其它槽。
-            // 纯等分时 13 节只分到 ~182px，末尾「地语·」被 elide 吃掉（用户报「显示不全」）；
-            // 它是唯一「内容宽度可预期且必须完整」的槽，先给它不算破规矩。
-            // 上限 62% 槽区宽：再宽就把时钟/倒计时压到只剩图标。
-            if (_ttIdx >= 0 && _ttWant > 0) {
-                const rest = Math.max(0, width - _ttWant - Math.max(0, _n - 1) * 6)
-                const otherW = (_n - 1) > 0 ? rest / (_n - 1) : 0
-                const want = (i === _ttIdx) ? _ttWant : otherW
-                const room = width - _xOf(i) - 2
-                return Math.max(20, Math.min(want, Math.max(20, room)))
-            }
-            const base = _widthFor(0)
-            const room = width - _xOf(i) - 2
-            return Math.max(20, Math.min(base, Math.max(20, room)))
-        }
-        readonly property int _ttIdx: {
-            for (let i = 0; i < face._slotsNow.length; ++i)
-                if (Number(face._slotsNow[i].id) === 7) return i
-            return -1
-        }
-        readonly property real _ttWant: {
-            if (_ttIdx < 0) return 0
-            const s = String(face._slotsNow[_ttIdx].text || "")
-            if (s.length === 0) return 0
-            // 15px/字（13px 中文字实际 advance）+ 34（左右内边距与图标），封顶槽区 62%
-            return Math.min(width * 0.62, s.length * 15 + 34)
+            if (i < 0 || i >= _n) return 0
+            return Math.max(20, _w[i])
         }
 
         // 2026-12-13 三次修正：Row 隐式布局在轻量根里表现不稳（槽总宽会超出分配宽、
         // 溢出到右侧按钮区并压在它们上面）。改成**手动定位**：每个槽 width 显式取
-        // _widthFor 的结果，x 由前序槽宽累加，槽区一个像素都不许越界。
+        // _wOf 的结果，x 由前序槽宽累加，槽区一个像素都不许越界。
         Item {
             id: slotRow
             width: slotArea.width
