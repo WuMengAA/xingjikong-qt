@@ -319,8 +319,17 @@ Item {
         if (typeof islandLayout !== "undefined" && islandLayout && islandLayout.count > 0) {
             const out = []
             const all = islandLayout.faceList()
-            for (let i = 0; i < all.length; ++i) out.push(all[i])
-            if (out.length > 0) return out
+            if (all.length > 0) {
+                for (let i = 0; i < all.length; ++i) {
+                    // 2026-12-16：组件运行时可用性（如「时钟不在上课时隐藏」）由 C++ 判。
+                    if (all[i].id !== 0 && typeof panelSource !== "undefined" && panelSource
+                        && panelSource.componentVisibleNow && !panelSource.componentVisibleNow(all[i].id))
+                        continue
+                    out.push(all[i])
+                }
+                // 只留概览也是合法结果（所有组件关闭/条件隐藏），绝不回落到内置全清单。
+                return out.length > 0 ? out : [{ id: 0, label: "概览" }]
+            }
         }
         // 回落序与 C++ IslandLayoutModel 同源：概览恒占首位（不在可配置行里、关不掉）。
         const fs = [{ id: 0, label: "概览" }, { id: 7, label: "今日课表" },
@@ -336,7 +345,7 @@ Item {
     // 老两种是用户明确裁决要的形态，加新形态不等于能替用户删旧的。默认仍是 carousel。
     readonly property bool faceBoard: (typeof islandLayout !== "undefined" && islandLayout)
         ? islandLayout.direction === "board" : false
-    readonly property var faceComponents: ({7: compToday, 8: compDate, 9: compCountdown})  // 轮播/平铺共用；1媒/4笔/5音量/6自动化 已随面退役（2026-12-15）
+    readonly property var faceComponents: ({7: compToday, 8: compDate, 9: compCountdown, 10: compClock})  // 轮播/平铺共用；1媒/4笔/5音量/6自动化 已随面退役（2026-12-15）；10 钟 2026-12-16 补
 
     // ── 收起条组件槽（2026-11-04 · m16706/m16757）：时钟/日期/课表/倒计时显示在**收起态**，
     // 点槽展开对应面、长按进编辑。取数/走字/长按全在 IslandIdleFace 内部（本文件已顶门禁线）。
@@ -2791,6 +2800,7 @@ Item {
                                     anchors.fill: parent
                                     faceId: modelData.id
                                     scalePercent: modelData.scale  // 设置页 −/+ 缩放（非改字号）
+                                    faceProps: modelData.props || ({})
                                     components: root.faceComponents
                                 }
                             }
@@ -2877,6 +2887,7 @@ Item {
                 // 2026-11-03 日期/倒计时接成常驻组件；panelSource 仅被控端注入，管理端共用本文件 ⇒ typeof 守卫。
                 Component { id: compDate; IslandDateFace { th: root.th; info: (typeof panelSource !== "undefined") ? panelSource.dateInfo() : ({}) } }
                 Component { id: compCountdown; IslandCountdownFace { th: root.th; info: (typeof panelSource !== "undefined") ? panelSource.countdownInfo() : ({}) } }
+                Component { id: compClock; IslandClockFace { th: root.th; info: (typeof panelSource !== "undefined") ? panelSource.clockInfo() : ({}) } }
             }
         }
     }

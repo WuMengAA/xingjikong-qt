@@ -37,6 +37,8 @@ Item {
         ? Math.max(0.3, Math.min(1.0, slotProps.opacity / 100.0)) : 1.0
     readonly property real _pRadius: slotProps.radius > 0 ? slotProps.radius : 8
     readonly property real _pFont: {
+        // 2026-12-16：字体像素（组件显示设置 → 字体大小）优先；未设按档位/主题。
+        if (slotProps.fontPx > 0) return Math.max(8, Math.min(32, slotProps.fontPx)) * slot.k
         const t = slotProps.fontTier || "body"
         const base = t === "secondary" ? 11 : t === "emphasized" ? 15 : t === "large" ? 17
                    : (th ? th.fsBody : 13)

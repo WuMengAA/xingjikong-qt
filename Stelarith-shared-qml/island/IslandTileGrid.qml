@@ -81,6 +81,7 @@ Item {
                     IslandFaceLoader {
                         anchors.fill: parent
                         faceId: tileCell.modelData.id
+                        faceProps: tileCell.modelData.props || ({})
                         components: tileRoot.components
                     }
                 }
