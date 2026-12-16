@@ -45,6 +45,8 @@ Item {
     readonly property color _pFg: (slotProps.fg && slotProps.fg !== "")
         ? slotProps.fg
         : (slot.accent ? (th ? th.accent : "#D0BCFF") : (th ? th.fg : "#FAFAFA"))
+    readonly property bool _pHidden: slotProps.visible === false
+    readonly property string _pPlaceholder: slotProps.placeholder ? String(slotProps.placeholder) : "已隐藏"
     readonly property real _fixedUsed: {
         let u = 20 * k
         if (icon !== "") u += 13 * k + 6
@@ -58,9 +60,8 @@ Item {
         return sub !== "" ? Math.max(24, Math.floor(slot._avail * 0.8)) : Math.max(24, slot._avail)
     }
     implicitWidth: {
-        // 课表方块模式：宽度必须由方块序列决定。旧版永远走 contentRow（方块模式下隐藏、
-        // 隐式宽只有左右 padding≈20），宿主 Row 不给宽 → 整槽塌成 20px、后面的节次全被裁掉。
-        // 2026-12-13 用户报「灵动岛上面的课程都显示不全」的根因就在这里。
+        if (slot._pHidden) return placeholderText.implicitWidth + 16 * slot.k
+        // 课表方块模式：宽度必须由方块序列决定（旧版恒走 contentRow 会塌成 20px，见 12-13 根因记录）。
         if (slot.blocks.length > 0) {
             if (slot.maxWidth > 0) return slot.maxWidth
             const n = slot.blocks.length
@@ -87,9 +88,10 @@ Item {
         }
     }
 
+    Text { id: placeholderText; visible: slot._pHidden; anchors.centerIn: parent; text: slot._pPlaceholder; color: th ? th.sub : "#C8C8C8"; font.pixelSize: (th ? th.fsNote : 12) * slot.k; maximumLineCount: 1 }
     // 课程进度条（纯文字模式）：贴底，不撑高
     Rectangle {
-        visible: slot.progress >= 0 && slot.blocks.length === 0
+        visible: !slot._pHidden && slot.progress >= 0 && slot.blocks.length === 0
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.leftMargin: 8 * slot.k; anchors.rightMargin: 8 * slot.k; anchors.bottomMargin: 2 * slot.k
         height: 2 * slot.k; radius: height / 2
@@ -105,7 +107,7 @@ Item {
     // ── 纯文字模式（时钟/日期/倒计时，或无 blocks 的课表）────────
     Row {
         id: contentRow
-        visible: slot.blocks.length === 0
+        visible: !slot._pHidden && slot.blocks.length === 0
         anchors.centerIn: parent
         spacing: 6
         clip: true
@@ -143,10 +145,7 @@ Item {
         }
     }
 
-    // ── 任务123「课表完整版」：ClassTopLand 式今天全部课方块序列 ──
-    // 每节一个方块（科目首字）；当前节高亮+贴底进度，已上灰、未上浅。状态/首字/进度全由 C++ 算好。
-    // 2026-12-13 用户报「灵动岛上面的课程都显示不全」：旧版方块固定 24×k，8 节 + 剩余时间
-    // 会超出槽宽被 clip 掉。改为按槽可用宽均分（下限 11px），8 节在任何宽度下都完整可见。
+    // ── 任务123「课表完整版」：每节一个方块；状态/首字/进度全由 C++ 算好，宽按槽可用宽均分（下限 11px）。
     readonly property real _blockW: {
         const n = slot.blocks.length
         if (n <= 0) return 24 * slot.k
@@ -158,7 +157,7 @@ Item {
         return Math.max(11 * slot.k, Math.min(24 * slot.k, room / n))
     }
     Row {
-        visible: slot.blocks.length > 0
+        visible: !slot._pHidden && slot.blocks.length > 0
         anchors.left: parent.left; anchors.leftMargin: 8 * slot.k
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
@@ -191,7 +190,7 @@ Item {
         }
     }
     Text {
-        visible: slot.blocks.length > 0 && (slot.remain !== "" || slot.sub !== "")
+        visible: !slot._pHidden && slot.blocks.length > 0 && (slot.remain !== "" || slot.sub !== "")
         anchors.right: parent.right; anchors.rightMargin: 8 * slot.k
         anchors.verticalCenter: parent.verticalCenter
         text: slot.remain !== "" ? slot.remain : slot.sub
