@@ -56,6 +56,8 @@ Item {
     readonly property var childNodes: (node && node.children) ? node.children.slice() : []
 
     readonly property int gap: 8   // 与岛内既有 8/16 口径一致；用 4 会显得碎
+    /** 通用组件模板 · 方向（2026-12-16）：h 横排 / v 竖排。缺省 h（老配置零变化）。 */
+    readonly property string direction: (node && node.props && node.props.direction) ? node.props.direction : "h"
 
     // ⚠️ 2026-11-07 修：原先对 carousel / scroll 直接写死 `implicitWidth = 0`，
     // 而那两个文件本身也没声明任何尺寸 ⇒ 容器恒为 0 宽，**一像素都不画**
@@ -87,8 +89,13 @@ Item {
             font.bold: true
         }
 
-        Row {
+        Grid {
+            id: rowLayout
             spacing: view.gap
+            flow: Grid.LeftToRight
+            // h ⇒ 一行排开（列数 = 子项数）；v ⇒ 单列竖排
+            columns: view.direction === "v" ? 1 : Math.max(1, view.childNodes.length)
+            visible: view.kind === "stack" || view.kind === "group"
             Repeater {
                 model: view.childNodes
                 delegate: IslandComponentHost {

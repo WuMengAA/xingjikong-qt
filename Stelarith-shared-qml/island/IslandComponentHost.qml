@@ -60,8 +60,12 @@ Item {
     // ⚠️ measuredW <= 1 = 这个组件当前没量到内容（探针没注入 bridge/dashboard，
     // 或面本身就是空态）。这时**回落 0**，让上层 nodeBox 走 60px 兜底 —— 若把 1
     // 发布上去，nodeBox 会跟着缩成 1px，内容被裁光（2026-11-09 实测全黑帧）。
-    implicitWidth: sizeSync.measuredW > 1 ? sizeSync.measuredW : 0
-    implicitHeight: sizeSync.measuredH > 1 ? sizeSync.measuredH : 0
+    implicitWidth: host.shown ? (sizeSync.measuredW > 1 ? sizeSync.measuredW : 0)
+                              : (placeholder.visible ? placeholder.implicitWidth : 0)
+    implicitHeight: host.shown ? (sizeSync.measuredH > 1 ? sizeSync.measuredH : 0)
+                               : (placeholder.visible ? placeholder.implicitHeight : 0)
+    // 通用组件模板（2026-12-16）：透明度 0..100 → 0..1（C++ 已夹紧，这里只换算）。
+    opacity: host.opacityF
     // Host 的尺寸**直接**取 item 的隐式尺寸（不经 implicit→width 那条绑定链：
     // Loader 用 anchors.fill 填满 Host，Host 又反向等 Loader.item 的尺寸，
     // 两段绑定互相等 ⇒ 解成 0×0）。
@@ -110,6 +114,17 @@ Item {
         // 与岛组件缩放同口径：80..140 百分比，越界夹紧
         return Math.max(0.8, Math.min(1.4, s / 100.0))
     }
+    // 通用组件模板显示设置（2026-12-16）：启用/隐藏 → shown；透明度 → opacityF；
+    // 未启用/隐藏时显示「空占位」（placeholder 文案，缺省「已隐藏」）。
+    readonly property bool shown: props.enabled !== false && props.visible !== false
+    readonly property real opacityF: {
+        var o = props.opacity
+        if (o === undefined || o === null) return 1.0
+        return Math.max(0.0, Math.min(1.0, o / 100.0))
+    }
+    readonly property string placeholderText:
+        (props.placeholder !== undefined && props.placeholder !== null && String(props.placeholder) !== "")
+            ? String(props.placeholder) : "已隐藏"
 
     /** 在注册表里找类型条目；找不到返回 null（**不回落成别的组件**）。 */
     function regEntry(typeId) {
@@ -131,8 +146,19 @@ Item {
         return undefined
     }
 
+    // 通用组件模板 · 空占位（未启用/隐藏时替代组件本体，不加载 QML）。
+    Text {
+        id: placeholder
+        visible: !host.shown
+        anchors.centerIn: parent
+        text: host.placeholderText
+        font.pixelSize: 12
+        color: (host.th && host.th.textMuted) ? host.th.textMuted : "#8a8a8a"
+    }
+
     Loader {
         id: contentLoader
+        visible: host.shown
         // 填满 Host（Host 的尺寸已由上面的 Timer 按 childrenRect 定好，
         // 这条 fill 不会再形成闭环：Host 不再等 Loader 的 item）。
         anchors.fill: parent
@@ -140,6 +166,7 @@ Item {
         transformOrigin: Item.Center
         source: {
             if (!host.node) return ""
+            if (!host.shown) return ""
             if (host.node.kind === "container") return "IslandContainerView.qml"
             if (host.node.kind !== "component") return ""
             var e = host.regEntry(host.node.typeId)
