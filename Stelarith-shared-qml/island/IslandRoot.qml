@@ -331,10 +331,22 @@ Item {
                 return out.length > 0 ? out : [{ id: 0, label: "概览" }]
             }
         }
-        // 回落序与 C++ IslandLayoutModel 同源：概览恒占首位（不在可配置行里、关不掉）。
-        const fs = [{ id: 0, label: "概览" }, { id: 7, label: "今日课表" },
-                    { id: 10, label: "时钟" }, { id: 8, label: "日期周次" }, { id: 9, label: "倒计时" }]
-        return fs
+        // 回落序：概览恒占首位（不在可配置行里、关不掉）；组件名取自 C++ 注册表目录，
+        // 未注入 islandBoard 时才退回内置文案。
+        const legacy = [{ id: 0, label: "概览" }, { id: 7, label: "今日课表" },
+                        { id: 10, label: "时钟" }, { id: 8, label: "日期周次" }, { id: 9, label: "倒计时" }]
+        if (typeof islandBoard === "undefined" || !islandBoard || !islandBoard.catalog
+                || islandBoard.catalog.length === 0)
+            return legacy
+        const fs = [{ id: 0, label: "概览" }]
+        for (let k = 1; k < legacy.length; ++k) {
+            for (let i = 0; i < islandBoard.catalog.length; ++i) {
+                const c = islandBoard.catalog[i]
+                if (c && c.legacyFaceId === legacy[k].id)
+                    fs.push({ id: legacy[k].id, label: c.displayName || legacy[k].label })
+            }
+        }
+        return fs.length > 1 ? fs : legacy
     }
     // 2026-11-03（m14970 ①·用户裁决「岛多面同屏平铺」）：显示方向**全局**开关。
     // 「carousel」= 现状整面单页轮播；「tiled」= 所有启用面缩小同屏平铺。二选一。
@@ -345,7 +357,24 @@ Item {
     // 老两种是用户明确裁决要的形态，加新形态不等于能替用户删旧的。默认仍是 carousel。
     readonly property bool faceBoard: (typeof islandLayout !== "undefined" && islandLayout)
         ? islandLayout.direction === "board" : false
-    readonly property var faceComponents: ({7: compToday, 8: compDate, 9: compCountdown, 10: compClock})  // 轮播/平铺共用；1媒/4笔/5音量/6自动化 已随面退役（2026-12-15）；10 钟 2026-12-16 补
+    // 2026-12-16 模块化地基：面清单由 C++ 注册表目录（islandBoard.catalog）派生，
+    // QML 只留「qmlSource → 面组件」的渲染映射；管理端未注入 islandBoard 时才用内置回落。
+    readonly property var faceComponents: {
+        const fallback = ({7: compToday, 8: compDate, 9: compCountdown, 10: compClock})
+        if (typeof islandBoard === "undefined" || !islandBoard || !islandBoard.catalog
+                || islandBoard.catalog.length === 0)
+            return fallback
+        const bySrc = ({ "IslandTodayPage.qml": compToday, "IslandDateFace.qml": compDate,
+                         "IslandCountdownFace.qml": compCountdown, "IslandClock.qml": compClock })
+        const out = ({})
+        for (let i = 0; i < islandBoard.catalog.length; ++i) {
+            const c = islandBoard.catalog[i]
+            const comp = c ? bySrc[c.qmlSource] : undefined
+            if (comp && typeof c.legacyFaceId === "number" && c.legacyFaceId >= 0)
+                out[c.legacyFaceId] = comp
+        }
+        return Object.keys(out).length > 0 ? out : fallback
+    }
 
     // ── 收起条组件槽（2026-11-04 · m16706/m16757）：时钟/日期/课表/倒计时显示在**收起态**，
     // 点槽展开对应面、长按进编辑。取数/走字/长按全在 IslandIdleFace 内部（本文件已顶门禁线）。
