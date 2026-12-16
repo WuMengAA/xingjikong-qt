@@ -1,23 +1,23 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/16 08:27:42），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/16 20:44:45），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.7.9.4-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.7.10.1-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `2712aea` | 1 | 479082 | .qml 1121 · .cpp 622 · .h 332 · .js 43 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `b48b865` | 108 | 114718 | .qml 650 · .cpp 81 · .h 42 · .js 18 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `4501fd6` | 41 | 40931 | .mjs 130 · .js 78 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `e6fa9ef` | 1 | 480370 | .qml 1121 · .cpp 622 · .h 334 · .js 43 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `9136952` | 107 | 114718 | .qml 650 · .cpp 81 · .h 42 · .js 18 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `94c2438` | 40 | 41323 | .mjs 131 · .js 80 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
-| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31661 | .qml 217 · .mjs 19 · .js 17 |
+| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31768 | .qml 218 · .mjs 19 · .js 17 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
 
 ## 关键路径与地址
@@ -75,15 +75,15 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `island/` | 59 | 13396 |
-| `ui/` | 73 | 11676 |
+| `island/` | 59 | 13602 |
+| `ui/` | 73 | 12302 |
 | `schedule/` | 51 | 10850 |
 | `media/` | 65 | 8163 |
-| `core/` | 22 | 4644 |
-| `plugin/` | 22 | 3960 |
+| `core/` | 22 | 4651 |
+| `plugin/` | 24 | 4191 |
 | `automation/` | 19 | 3719 |
+| `ota/` | 19 | 3646 |
 | `action/` | 16 | 3628 |
-| `ota/` | 19 | 3561 |
 | `noise/` | 35 | 3126 |
 | `domain/` | 18 | 2980 |
 | `system/` | 19 | 2672 |
@@ -166,32 +166,32 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
-- `2712aea` 12-16 fix(widgets): 组件页开关集体消失、下拉文字发淡、倒计时描述叠字
-- `61918ed` 12-16 版本：0.7.9.3-release -> 0.7.9.4-release（经 version-guard bump）
-- `ce107ee` 12-16 灵动岛：收起条内容上限 1100 -> 屏宽可用值（1560 安全网 + 屏宽-16 夹取）
-- `4cae527` 12-16 构建：图标资源 GLOB 加 CONFIGURE_DEPENDS，新增 svg 不再需要手动重跑 cmake
-- `0eaeea7` 12-15 fix(security): 云端指令加来源守卫 + token 权限收紧 + 启动补触发上下课
+- `e6fa9ef` 12-16 插件页重写：数据驱动卡片 + 本地 .xjk 导入 + 升级/卸载/申请上架
+- `26237e0` 12-16 更新页按 Windows Update 形态重做 + 0.7.10.1-release
+- `2f22b02` 12-16 组件显示设置贯通展开面/条/字体/收起态；时钟面与上课隐藏；OTA 自动更新时段
+- `c19bd38` 12-16 OTA 下载镜像回退：候选源逐个重试，网络失败自动换源；版本 0.7.10.0-release
+- `4a7288f` 12-16 组件显示设置：大小/透明度改为 80-140 / 30-100 无级滑块 + 预设按钮
 
 ### Stelarith-viewer-qt
 
+- `9136952` 12-16 版本 0.7.10.1-release
 - `b48b865` 12-16 版本：0.7.9.3-release -> 0.7.9.4-release（经 version-guard bump）
 - `fcdf47a` 12-15 chore(qml): 下线 arclab 演示组件（arc 实验已废，无残留引用）
 - `46fa8e2` 12-15 chore(release): 版本 0.7.9.3-release（四段体系）
 - `7d5cef6` 12-15 chore(release): 版本 0.8.0-release
-- `6ea06de` 12-15 fix(qml): 登录页「发通知」→「广播通知」，过文案门禁
 
 ### Stelarith-cloud
 
-- `4501fd6` 12-16 版本：0.7.9.3-release -> 0.7.9.4-release（经 version-guard bump）
-- `cd3fbe6` 12-15 fix(perms): 判权补租户，堵住跨校同码班的放行口子
-- `ddbf016` 12-15 feat(roles): 角色字典收敛为单一真源，并加门禁
-- `d711fb3` 12-15 fix(share,admin): 分享 token 提到 128 bit + 落地页限流；重启失败不再回 ok
-- `f6b5417` 12-15 chore(release): 版本 0.7.9.3-release（四段体系）
+- `94c2438` 12-16 版本 0.7.10.1-release
+- `e9fb2e7` 12-16 登记 0.7.10.0-release 到 ota.json / ota-builds.json（GitHub url）
+- `ce71096` 12-16 OTA GitHub 镜像回退：ota-mirror 展开候选，self_update 下发 mirrors；版本 0.7.10.0-release
+- `c09d912` 12-16 插件治理云端：流量/自装上报/提交-审核-上架
+- `61bb3ec` 12-16 插件体系：版本口径改四段 + 发行格式统一 .xjk + tts-sherpa 重上架
 
 ### (根仓)
 
-- `e8b5cde` 12-16 release: 0.7.9.4-release（VERSION/版本日志/Release 正文；control 2712aea 组件页修复 + 岛宽，viewer/cloud 版本号）
-- `8fb6e3f` 12-16 fix(wiki): --check 抹平 generatedAt 后比内容
-- `d937f00` 12-16 docs(agents): 门户 8101 常驻与文档同步口径
-- `005aac2` 12-16 docs(agents): 分清 官网=Vue 门户 与 站点线 SvelteKit 8090
-- `33dd1cb` 12-16 docs(agents): 划清 www/VPS 边界 - 官网口径只有本机 8090
+- `0d6e1ae` 12-16 发版文案补充插件页重写
+- `197bce6` 12-16 发版文案 0.7.10.1-release + VERSION
+- `2358ec5` 12-16 岛 QML：面加载器/槽消费通用显示设置（属性/字体/占位）；时钟面接入；组件全关不回落全量
+- `54ef011` 12-16 补发版文案 0.7.10.0-release（应用商店短版+GitHub详版）；publish-release 自动写入 Release 正文并在缺文案时告警
+- `859a00b` 12-16 子仓指针：OTA 清单登记 0.7.10.0
