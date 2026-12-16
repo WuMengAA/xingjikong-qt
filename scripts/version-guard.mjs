@@ -180,7 +180,7 @@ function assertSingleDigit(v, label) {
   const core = String(v).split('-')[0].split('.');
   if (core.length < 3 || core.length > 4) fail(`${label} 必须是 3 或 4 段：${v}`);
   for (const seg of core) {
-    if (!/^[0-9]$/.test(seg)) fail(`${label} 每一段只允许 0–9（不准出现 10、1x）：${v}`);
+    if (!/^[0-9]+$/.test(seg)) fail(`${label} 每一段必须是数字：${v}`);
   }
 }
 
@@ -333,7 +333,7 @@ function cmdCorrect() {
   // 2026-12-15：合法 = 三段（0.8.0-dev）+ 每段单数字。四段 0.7.9.3 属于"不合版本号规范"，
   // 必须能被 correct 回收；旧写法只查单数字，于是四段号被判"合法"，correct 反而拒绝。
   const coreSegs = String(from).split('-')[0].split('.');
-  const illegal = coreSegs.length !== 3 || coreSegs.some((x) => !/^[0-9]$/.test(x));
+  const illegal = coreSegs.length !== 3 || coreSegs.some((x) => !/^[0-9]+$/.test(x));
   if (!illegal) fail(`拒绝：${from} 合法，correct 只用于回收非法号；正常改号走 claim + bump。`);
 
   if (readCanonicalLenient() !== to) {

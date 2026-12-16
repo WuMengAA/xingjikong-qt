@@ -33,9 +33,10 @@ def pat():
     # entries 存的是密文 base64，必须用 master.key 解一道（2026-12-15 修正：
     # 早先直接把密文当 PAT 发请求，得到 401）
     entries = mod.read_vault(mod.load_master_key())
-    blob = entries.get("github-pat") or entries.get("github_pat")
+    # 2026-12-15：旧键 github-pat 已失效（401），新 PAT 由用户经本地密钥库页写入 GitHub-270315
+    blob = entries.get("GitHub-270315") or entries.get("github-pat") or entries.get("github_pat")
     if not blob:
-        raise SystemExit("vault 里没有 github-pat")
+        raise SystemExit("vault 里没有 GitHub PAT（GitHub-270315 / github-pat）")
     return mod.decrypt_value(mod.load_master_key(), blob).decode("utf-8").strip()
 
 
@@ -94,7 +95,45 @@ def main():
     if st not in (200, 201):
         raise SystemExit("上传失败 %s %s" % (st, str(body)[:300]))
     print("上传成功：" + body["browser_download_url"])
-    print("代理地址：" + PROXY + tag + "/" + fname)
+    gh_url = body["browser_download_url"]
+    # GitHub 镜像候选（云端 ota-mirror.js 下发时会自动展开；这里只打印自验用）
+    for pfx in ("https://gh-proxy.com/", "https://ghproxy.net/"):
+        print("镜像地址：" + pfx + gh_url)
+
+    # 登记 OTA 清单：云端只认清单 url，不登记 = 设备永远看不到这版。
+    import hashlib, json, datetime
+    h = hashlib.sha256()
+    with open(exe, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    sha = h.hexdigest()
+    size = os.path.getsize(exe)
+    now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    cloud = os.path.join(ROOT, "Stelarith-cloud")
+    oj = os.path.join(cloud, "ota.json")
+    if os.path.exists(oj):
+        with open(oj, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+        doc.setdefault("products", {})["agent"] = {
+            "version": ver, "url": gh_url, "sha256": sha, "size": size,
+            "notes": "v" + ver, "mandatory": False,
+        }
+        with open(oj, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=2)
+        print("已登记 ota.json → agent " + ver)
+    bj = os.path.join(cloud, "ota-builds.json")
+    if os.path.exists(bj):
+        with open(bj, "r", encoding="utf-8") as f:
+            bdoc = json.load(f)
+        key = "agent:%s:%s" % (ver, sha[:16])
+        bdoc.setdefault("builds", {})[key] = {
+            "product": "agent", "version": ver, "url": gh_url, "sha256": sha, "size": size,
+            "notes": "v" + ver, "mandatory": False, "publishedAt": now_iso,
+        }
+        with open(bj, "w", encoding="utf-8") as f:
+            json.dump(bdoc, f, ensure_ascii=False, indent=2)
+        print("已登记 ota-builds.json → " + key)
+        print("⚠ 若云端用 CLOUD_DATA_DIR 副本清单，需把这两份 json 同步过去并重启云端才生效")
 
 
 if __name__ == "__main__":
