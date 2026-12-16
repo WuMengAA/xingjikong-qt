@@ -357,25 +357,21 @@ Item {
     // 老两种是用户明确裁决要的形态，加新形态不等于能替用户删旧的。默认仍是 carousel。
     readonly property bool faceBoard: (typeof islandLayout !== "undefined" && islandLayout)
         ? islandLayout.direction === "board" : false
-    // 2026-12-16 模块化地基：面清单由 C++ 注册表目录（islandBoard.catalog）派生，
-    // QML 只留「qmlSource → 面组件」的渲染映射；管理端未注入 islandBoard 时才用内置回落。
+    // 2026-12-16 多实例：面组件按 typeId 取（同一类型可多个实例，各自有唯一 id）。
+    // 目录由 C++ 注册表下发；管理端未注入 islandBoard 时回落内置四项。
     readonly property var faceComponents: {
-        const fallback = ({7: compToday, 8: compDate, 9: compCountdown, 10: compClock})
-        if (typeof islandBoard === "undefined" || !islandBoard || !islandBoard.catalog
-                || islandBoard.catalog.length === 0)
-            return fallback
-        const bySrc = ({ "IslandTodayPage.qml": compToday, "IslandDateFace.qml": compDate,
-                         "IslandCountdownFace.qml": compCountdown, "IslandClock.qml": compClock })
+        const byType = ({ today: compToday, date: compDate, countdown: compCountdown, clock: compClock })
         const out = ({})
-        for (let i = 0; i < islandBoard.catalog.length; ++i) {
-            const c = islandBoard.catalog[i]
-            const comp = c ? bySrc[c.qmlSource] : undefined
-            if (comp && typeof c.legacyFaceId === "number" && c.legacyFaceId >= 0)
-                out[c.legacyFaceId] = comp
+        if (typeof islandBoard !== "undefined" && islandBoard && islandBoard.catalog
+                && islandBoard.catalog.length > 0) {
+            for (let i = 0; i < islandBoard.catalog.length; ++i) {
+                const c = islandBoard.catalog[i]
+                if (c && byType[c.typeId]) out[c.typeId] = byType[c.typeId]
+            }
         }
-        return Object.keys(out).length > 0 ? out : fallback
+        for (const k in byType) if (!out[k]) out[k] = byType[k]
+        return out
     }
-
     // ── 收起条组件槽（2026-11-04 · m16706/m16757）：时钟/日期/课表/倒计时显示在**收起态**，
     // 点槽展开对应面、长按进编辑。取数/走字/长按全在 IslandIdleFace 内部（本文件已顶门禁线）。
     // C 批（2026-10-27）：按 faceModel 顺序翻一面（滑动/键盘/遥控都走它）——⚠️ 必须按 model 顺序，
@@ -2828,6 +2824,7 @@ Item {
                                 IslandFaceLoader {
                                     anchors.fill: parent
                                     faceId: modelData.id
+                                    typeId: modelData.typeId || ""
                                     scalePercent: modelData.scale  // 设置页 −/+ 缩放（非改字号）
                                     faceProps: modelData.props || ({})
                                     components: root.faceComponents

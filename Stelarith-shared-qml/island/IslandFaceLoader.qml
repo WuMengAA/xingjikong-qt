@@ -9,6 +9,7 @@ Loader {
     id: faceLoader
 
     property int faceId: -1
+    property string typeId: ""
     property var components: ({})
     property int scalePercent: 100
     property var faceProps: ({})
@@ -26,7 +27,7 @@ Loader {
     opacity: pOpacity
     scale: scalePercent ? scalePercent / 100.0 : 1.0
     transformOrigin: Item.Center
-    sourceComponent: hidden ? placeholderComp : (components[faceId] ?? null)
+    sourceComponent: hidden ? placeholderComp : ((typeId !== "" ? components[typeId] : undefined) ?? components[faceId] ?? null)
 
     Component {
         id: placeholderComp
