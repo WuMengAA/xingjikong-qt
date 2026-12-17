@@ -49,8 +49,8 @@ function gitDirty(repo) {
 function versions() {
   const global = readCanonical();
   const byFile = Object.fromEntries(readAll().map((r) => [r.file, r.value]));
-  const stable = readJson(path.join(CLOUD, 'ota.json'))?.products?.agent?.version || '?';
-  const beta = readJson(path.join(CLOUD, 'ota-beta.json'))?.products?.agent?.version || '?';
+  const release = readJson(path.join(CLOUD, 'ota.json'))?.products?.agent?.version || '?';
+  const dev = readJson(path.join(CLOUD, 'ota-dev.json'))?.products?.agent?.version || '?';
   return {
     global,
     controlCmake: byFile['Stelarith-control-qt/CMakeLists.txt'] || '?',
@@ -58,8 +58,8 @@ function versions() {
     viewerCmake: byFile['Stelarith-viewer-qt/CMakeLists.txt'] || '?',
     viewerMain: byFile['Stelarith-viewer-qt/src/main.cpp'] || '?',
     cloudPackage: byFile['Stelarith-cloud/package.json'] || '?',
-    cloudStable: stable,
-    cloudBeta: beta,
+    cloudRelease: release,
+    cloudDev: dev,
   };
 }
 
@@ -67,7 +67,7 @@ async function channelStatus() {
   process.env.CLOUD_OTA_MANIFEST_FILE = path.join(CLOUD, 'ota.json');
   const ota = await import(pathToFileURL(path.join(CLOUD, 'src/ota.js')).href);
   const out = {};
-  for (const ch of ['alpha', 'beta', 'stable']) {
+  for (const ch of ['release', 'dev']) {
     const e = ota.latestFor('agent', ch);
     out[ch] = e ? { version: e.version, channel: e.channel, url: e.url, publishedAt: e.publishedAt } : null;
   }
@@ -150,7 +150,7 @@ function envToken() {
 async function online() {
   const token = envToken();
   const rows = [];
-  for (const ch of ['beta', 'stable']) {
+  for (const ch of ['release', 'dev']) {
     try {
       const r = await fetch(`http://127.0.0.1:8788/api/ota/latest?product=agent&channel=${ch}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -161,10 +161,10 @@ async function online() {
     } catch (e) { rows.push({ target: `local:${ch}`, ok: false, error: oneLine(e.message) }); }
   }
   try {
-    const r = await fetch('https://server.245959623.xyz/api/public/ota?product=agent&channel=beta', { signal: AbortSignal.timeout(10000) });
+    const r = await fetch('https://control.245959623.xyz/api/public/ota?product=agent&channel=release', { signal: AbortSignal.timeout(10000) });
     const j = await r.json();
-    rows.push({ target: 'public:beta', ok: r.ok, version: j?.latest?.version || null, http: r.status });
-  } catch (e) { rows.push({ target: 'public:beta', ok: false, error: oneLine(e.message) }); }
+    rows.push({ target: 'public:release', ok: r.ok, version: j?.latest?.version || null, http: r.status });
+  } catch (e) { rows.push({ target: 'public:release', ok: false, error: oneLine(e.message) }); }
   return rows;
 }
 
@@ -187,9 +187,9 @@ async function main() {
     console.log(`  全局 VERSION ${out.versions.global}  （control/viewer/cloud 同号）`);
     console.log(`  control  CMake ${out.versions.controlCmake} / main ${out.versions.controlMain}`);
     console.log(`  viewer   CMake ${out.versions.viewerCmake} / main ${out.versions.viewerMain}`);
-    console.log(`  cloud    package ${out.versions.cloudPackage} / OTA stable ${out.versions.cloudStable} / beta ${out.versions.cloudBeta}`);
+    console.log(`  cloud    package ${out.versions.cloudPackage} / OTA release ${out.versions.cloudRelease} / dev ${out.versions.cloudDev}`);
     console.log(`\n渠道生效`);
-    for (const ch of ['alpha', 'beta', 'stable']) {
+    for (const ch of ['release', 'dev']) {
       const e = out.channels.effective[ch];
       console.log(`  ${ch.padEnd(6)} ${e ? `${e.version}  ${e.channel}` : 'null'}`);
     }

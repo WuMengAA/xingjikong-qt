@@ -161,12 +161,13 @@ const pub = read(path.join(cloud, 'scripts', 'publish-release.mjs'));
 // 会把 alpha.0 当正式版 ⇒ 云端发了 alpha.0、教室机不升级，且之后再发 0.6.23 也推不下去。
 // 2026-10-07 预演抓到（scripts/version-compare.mjs 的 isCandidate 与两端 CMake 都是收紧版，
 // 只有发布脚本漏了）。这两条断言就是防止它再漏一次。
-ok(pub.includes(String.raw`-(?:(?:alpha|rc)\.[1-9]\d*|dev|release)`),
-	'F1 发布脚本的 --version 正则放开 -alpha.N / -rc.N（阶段号从 1 起）与 -dev / -release 渠道');
-ok(!/\\d\+\)?\$/.test(pub) && !pub.includes(String.raw`-(?:alpha|rc)\.\d+`),
-	'F1b 发布脚本的阶段号不是 \\d+（否则 alpha.0 会被发进线上清单）');
-ok(pub.includes('只能发 --channel dev') && pub.includes('只能发 --channel beta|stable'),
-	'F1c 发布脚本拦「dev 号漏进 beta/stable」与「release 号发进 dev」');
+ok(pub.includes(String.raw`^\d+(?:\.\d+){2,3}-(?:dev|release)$`),
+	'F1 发布脚本版本正则只接受 -dev / -release（旧 beta/alpha/rc 停用）');
+ok(!pub.includes(String.raw`alpha|rc`),
+	'F1b 发布脚本不再接受 alpha / rc 后缀');
+ok(pub.includes('渠道只支持 release 与 dev') && pub.includes('只能发 --channel dev')
+	&& pub.includes('只能发 --channel release'),
+	'F1c 发布脚本拦「旧渠道名」与「dev/release 版本发错渠道」');
 ok(pub.includes("cmpVersion } from '../../scripts/version-compare.mjs'"),
 	'F2 发布脚本用共享实现（不再留本地第二份 cmpVersion）');
 

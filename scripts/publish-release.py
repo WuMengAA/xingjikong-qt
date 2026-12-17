@@ -63,8 +63,23 @@ def main():
     if not os.path.exists(exe):
         raise SystemExit("没有安装包：" + exe)
     fname = os.path.basename(exe)
-    pre = any(ver.endswith(s) or ("-%s." % s) in ver for s in ("-dev", "-alpha", "-rc"))
-    print("版本 %s / tag %s / prerelease=%s / 文件 %.1f MB" % (ver, tag, pre, os.path.getsize(exe) / 1048576))
+    channel = "release"
+    if "--channel" in sys.argv:
+        idx = sys.argv.index("--channel")
+        channel = sys.argv[idx + 1].strip().lower() if idx + 1 < len(sys.argv) else ""
+    if channel not in ("release", "dev"):
+        raise SystemExit("渠道只支持 release 与 dev（beta/alpha/stable 已停用）")
+    if ver.endswith("-dev"):
+        want = "dev"
+    elif ver.endswith("-release"):
+        want = "release"
+    else:
+        raise SystemExit("版本号必须带 -dev 或 -release 后缀：" + ver)
+    if channel != want:
+        raise SystemExit("版本后缀与渠道不符：%s 只能发 --channel %s" % (ver, want))
+    pre = (channel == "dev")
+    print("版本 %s / tag %s / 渠道=%s / prerelease=%s / 文件 %.1f MB"
+          % (ver, tag, channel, pre, os.path.getsize(exe) / 1048576))
     if dry:
         return
 
@@ -123,7 +138,10 @@ def main():
     size = os.path.getsize(exe)
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     cloud = os.path.join(ROOT, "Stelarith-cloud")
-    oj = os.path.join(cloud, "ota.json")
+    oj = os.path.join(cloud, "ota.json" if channel == "release" else "ota-dev.json")
+    if channel == "dev" and not os.path.exists(oj):
+        with open(oj, "w", encoding="utf-8") as f:
+            json.dump({"products": {}}, f, ensure_ascii=False, indent=2)
     if os.path.exists(oj):
         with open(oj, "r", encoding="utf-8") as f:
             doc = json.load(f)
@@ -133,7 +151,7 @@ def main():
         }
         with open(oj, "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=2)
-        print("已登记 ota.json → agent " + ver)
+        print("已登记 %s → agent %s" % (os.path.basename(oj), ver))
     bj = os.path.join(cloud, "ota-builds.json")
     if os.path.exists(bj):
         with open(bj, "r", encoding="utf-8") as f:
@@ -143,7 +161,7 @@ def main():
             "product": "agent", "version": ver, "url": gh_url, "sha256": sha, "size": size,
             "notes": "v" + ver, "mandatory": False, "publishedAt": now_iso,
             # 发布构建必须显式写 manualTiers，否则云端 pickBuildFor 认为不对任何渠道可见
-            "manualTiers": ["release"],
+            "manualTiers": [channel],
         }
         with open(bj, "w", encoding="utf-8") as f:
             json.dump(bdoc, f, ensure_ascii=False, indent=2)
