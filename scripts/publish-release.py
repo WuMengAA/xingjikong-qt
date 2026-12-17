@@ -27,6 +27,22 @@ UBUNTU_KEY = os.environ.get("STE_OTA_SYNC_KEY", r"C:\Users\Administrator\.ssh\id
 PUBLIC_OTA = "https://xingjikong.245959623.xyz/api/public/ota"
 
 
+def release_notes_plain(md):
+    """发版 Markdown → 云端 notes 纯文本（更新简介）：保留小标题与条目，去掉 Markdown 标记。"""
+    lines = []
+    for raw in md.splitlines():
+        s = raw.strip()
+        if not s or s.startswith("# "):
+            continue
+        if s.startswith("### ") or s.startswith("## "):
+            s = "【" + s.lstrip("#").strip() + "】"
+        elif s.startswith("- "):
+            s = "• " + s[2:].strip()
+        s = s.replace("**", "").replace("`", "")
+        lines.append(s)
+    return "\n".join(lines).strip()[:2400]
+
+
 def sync_public_cloud(cloud, channel, ver):
     """把本地 OTA 清单同步到公网 Ubuntu 云端并验证接口；不传 = 设备永远停在旧版。"""
     if os.environ.get("STE_OTA_SYNC", "1") == "0":
@@ -45,6 +61,20 @@ def sync_public_cloud(cloud, channel, ver):
                     UBUNTU_HOST, backup_cmd], check=True)
     subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY]
                    + local_files + [UBUNTU_HOST + ":" + UBUNTU_DIR + "/"], check=True)
+    # 增量补丁登记表与 .stp 文件也必须到公网，否则设备查 /api/ota/patch 永远为空。
+    pdir = os.path.join(cloud, "data", "ota-patches")
+    preg = os.path.join(cloud, "data", "ota-patches.json")
+    if os.path.exists(preg):
+        subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY,
+                        UBUNTU_HOST, "mkdir -p %s/data/ota-patches && ([ -f %s/data/ota-patches.json ] && cp %s/data/ota-patches.json %s/data/ota-patches.json.bak-%s || true)"
+                        % (UBUNTU_DIR, UBUNTU_DIR, UBUNTU_DIR, UBUNTU_DIR, stamp)], check=True)
+        patch_files = [preg] + sorted(os.path.join(pdir, n) for n in os.listdir(pdir)
+                                       if n.endswith(".stp")) if os.path.isdir(pdir) else [preg]
+        for pf in patch_files:
+            target_dir = UBUNTU_DIR + ("/data/ota-patches/" if pf.endswith(".stp") else "/data/")
+            subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY,
+                            pf, UBUNTU_HOST + ":" + target_dir], check=True)
+        print("已同步公网云端补丁登记表与 %d 个补丁文件" % max(0, len(patch_files) - 1))
     probe = "%s?product=agent&channel=%s&t=%d" % (PUBLIC_OTA, channel, int(time.time()))
     with urllib.request.urlopen(probe, timeout=20) as r:
         doc = json.loads(r.read().decode("utf-8"))
@@ -125,6 +155,7 @@ def main():
     else:
         print("⚠ 缺 docs/releases/%s.md 发版文案，Release 正文只能先放占位（小版本也必须写）" % ver)
     release_body = notes_body or ("自动发布：由 scripts/publish-release.py 从 VERSION=%s 生成。" % ver)
+    notes_text = release_notes_plain(notes_body) if notes_body else ("v" + ver)
 
     st, body = req(API + "/releases/tags/" + tag)
     if st == 200:
@@ -181,7 +212,7 @@ def main():
             doc = json.load(f)
         doc.setdefault("products", {})["agent"] = {
             "version": ver, "url": gh_url, "sha256": sha, "size": size,
-            "notes": "v" + ver, "mandatory": False,
+            "notes": notes_text, "mandatory": False,
         }
         with open(oj, "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=2)
@@ -191,9 +222,11 @@ def main():
         with open(bj, "r", encoding="utf-8") as f:
             bdoc = json.load(f)
         key = "agent:%s:%s" % (ver, sha[:16])
-        bdoc.setdefault("builds", {})[key] = {
+        old_entry = bdoc.setdefault("builds", {}).get(key) or {}
+        bdoc["builds"][key] = {
             "product": "agent", "version": ver, "url": gh_url, "sha256": sha, "size": size,
-            "notes": "v" + ver, "mandatory": False, "publishedAt": now_iso,
+            "notes": notes_text, "mandatory": False,
+            "publishedAt": old_entry.get("publishedAt") or now_iso,
             # 发布构建必须显式写 manualTiers，否则云端 pickBuildFor 认为不对任何渠道可见
             "manualTiers": [channel],
         }
