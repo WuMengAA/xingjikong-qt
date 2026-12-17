@@ -5,11 +5,14 @@
     python -X utf8 scripts/publish-release.py                # 用 VERSION、上传 dist 里同版本 exe
     python -X utf8 scripts/publish-release.py --dry-run
 """
+import datetime
 import importlib.util
 import json
 import mimetypes
 import os
+import subprocess
 import sys
+import time
 import urllib.request
 import urllib.error
 
@@ -18,6 +21,37 @@ OWNER_REPO = "WuMengAA/xingjikong-qt"
 API = "https://api.github.com/repos/" + OWNER_REPO
 VAULT_SCRIPT = os.path.join(ROOT, "Stelarith-cloud", "scripts", "vault.py")
 PROXY = "https://gh.245959623.xyz/" + OWNER_REPO + "/releases/download/"
+UBUNTU_HOST = os.environ.get("STE_OTA_SYNC_HOST", "wumengaa@192.168.1.200")
+UBUNTU_DIR = os.environ.get("STE_OTA_SYNC_DIR", "/home/wumengaa/stelarith-cloud-ubuntu")
+UBUNTU_KEY = os.environ.get("STE_OTA_SYNC_KEY", r"C:\Users\Administrator\.ssh\id_ed25519_ubuntu")
+PUBLIC_OTA = "https://xingjikong.245959623.xyz/api/public/ota"
+
+
+def sync_public_cloud(cloud, channel, ver):
+    """把本地 OTA 清单同步到公网 Ubuntu 云端并验证接口；不传 = 设备永远停在旧版。"""
+    if os.environ.get("STE_OTA_SYNC", "1") == "0":
+        print("STE_OTA_SYNC=0：跳过公网云端清单同步")
+        return
+    if not os.path.exists(UBUNTU_KEY):
+        raise SystemExit("公网云端清单未同步：找不到 SSH 私钥 " + UBUNTU_KEY)
+    names = ["ota.json" if channel == "release" else "ota-dev.json", "ota-builds.json"]
+    local_files = [os.path.join(cloud, n) for n in names if os.path.exists(os.path.join(cloud, n))]
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_cmd = (
+        "cd %s && for f in %s; do [ -f \"$f\" ] && cp \"$f\" \"$f.bak-%s\"; done"
+        % (UBUNTU_DIR, " ".join(names), stamp)
+    )
+    subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY,
+                    UBUNTU_HOST, backup_cmd], check=True)
+    subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY]
+                   + local_files + [UBUNTU_HOST + ":" + UBUNTU_DIR + "/"], check=True)
+    probe = "%s?product=agent&channel=%s&t=%d" % (PUBLIC_OTA, channel, int(time.time()))
+    with urllib.request.urlopen(probe, timeout=20) as r:
+        doc = json.loads(r.read().decode("utf-8"))
+    got = (doc.get("latest") or {}).get("version")
+    if got != ver:
+        raise SystemExit("公网 OTA 未生效：期望 %s，接口返回 %s（%s）" % (ver, got, probe))
+    print("已同步公网云端 OTA 清单并验证：%s → agent %s" % (PUBLIC_OTA, ver))
 
 
 def version():
@@ -166,7 +200,8 @@ def main():
         with open(bj, "w", encoding="utf-8") as f:
             json.dump(bdoc, f, ensure_ascii=False, indent=2)
         print("已登记 ota-builds.json → " + key)
-        print("⚠ 若云端用 CLOUD_DATA_DIR 副本清单，需把这两份 json 同步过去并重启云端才生效")
+    # 线上设备连的是公网 Ubuntu 云端，不是本机 8788：清单必须一起同步并验接口。
+    sync_public_cloud(cloud, channel, ver)
 
 
 if __name__ == "__main__":
