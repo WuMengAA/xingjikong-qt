@@ -33,7 +33,7 @@ Item {
     property string desc: ""
     readonly property bool hasDesc: miniFace.desc !== ""
     readonly property bool orb: !miniFace.hasDesc
-    readonly property real bellCenterX: mIcon.x + mIcon.width / 2
+    readonly property real bellCenterX: miniFace.width / 2
     readonly property real bellCenterY: mIcon.y + mIcon.height / 2
 
     IslandRevealTimeline {
@@ -41,15 +41,34 @@ Item {
         duration: miniFace.th ? miniFace.th.durLong : 380
         distance: 5
     }
-    function _replay() { if (miniFace.visible) intro.play() }
-    function resetIntro() { intro.reset() }
+    property string _motionKey: ""
+    function _playMotion() {
+        if (!miniFace.visible) return
+        var k = miniFace.icon + "|" + miniFace.title + "|" + miniFace.desc
+        if (k === miniFace._motionKey) return
+        miniFace._motionKey = k
+        mIcon.play(miniFace.icon)
+    }
+    function _replay() {
+        if (!miniFace.visible) return
+        intro.play()
+        miniFace._playMotion()
+    }
+    function resetIntro() {
+        intro.reset()
+        miniFace._motionKey = ""
+        mIcon.stop()
+    }
     Component.onCompleted: _replay()
-    onVisibleChanged: if (visible) _replay()
+    onVisibleChanged: {
+        if (visible) _replay()
+        else { miniFace._motionKey = ""; mIcon.stop() }
+    }
     onTitleChanged: _replay()
     onDescChanged: _replay()
     onIconChanged: _replay()
 
-    SvgIcon {
+    MotionIconSlot {
         id: mIcon
         objectName: "miniIcon"
         name: miniFace.icon

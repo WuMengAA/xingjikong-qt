@@ -1,9 +1,8 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 收起态通知卡（2026-11-27）：severity 分色/图标/标签 + 渠道 + 时间。
-// 数据全部来自 bridge 强类型字段；本文件只做展示映射，不解析 JSON、不联网。
-// 尺寸按 56px 设计：34px 图标座 + 标题/描述两行 + 右上类型标签。
+// 灵动岛 · 收起态通知卡（2026-11-27）：severity 分色/图标/标签 + 渠道 + 时间（56px 设计）。
+// bridge 强类型字段驱动；只做展示映射，不解析 JSON、不联网。
 Item {
     id: card
 
@@ -39,22 +38,21 @@ Item {
         introTitleOffset = 0
         introDetailOpacity = 1
         introScale = 1
+        badgeMotion.stop()
         if (badge) badge.rotation = 0
+        badgeMotion.play(card.iconName)
         intro.restart()
     }
-
+    function replayIcon() { badgeMotion.play(card.iconName) }   // 只播图标，不重播入场
     function maybePlayIntro() {
         if (!visible) return
-        var k = timeText + "|" + titleText + "|" + severity + "|"
-                + (bridgeRef ? bridgeRef.channel : "")
+        var k = timeText + "|" + titleText + "|" + severity + "|" + (bridgeRef ? bridgeRef.channel : "")
         if (k === _introKey) return
         _introKey = k
         playIntro()
     }
-
     Component.onCompleted: maybePlayIntro()
-    onVisibleChanged: if (visible) maybePlayIntro()
-
+    onVisibleChanged: if (visible) maybePlayIntro(); else badgeMotion.stop()
     readonly property string severity: (bridgeRef && bridgeRef.severity)
         ? bridgeRef.severity : (mdata.severity || "")
     readonly property string titleText: (bridgeRef && bridgeRef.title)
@@ -70,8 +68,7 @@ Item {
         "":       { label: "通知", icon: "bell" }
     })
     readonly property var style: styles[card.severity] || styles[""]
-    // 渠道（"课程提醒"/"考试"）就是通知类型：有渠道优先显示渠道，没有才退回
-    // severity 档位名。severity 仍由图标、底色、强调线表达，不丢信息。
+    // 渠道优先于 severity 档位名；severity 仍由图标、底色、强调线表达。
     readonly property string typeText: (bridgeRef && bridgeRef.channel)
         ? bridgeRef.channel : style.label
     readonly property string timeText: (bridgeRef && bridgeRef.noticeTime)
@@ -97,11 +94,12 @@ Item {
         x: card.introX
         anchors.verticalCenter: parent.verticalCenter
 
-        SvgIcon {
+        MotionIconSlot {
+            id: badgeMotion
+            anchors.centerIn: parent
             name: card.iconName
             tint: card.accent
-            px: 19
-            anchors.centerIn: parent
+            px: 22
         }
     }
 

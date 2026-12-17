@@ -1121,6 +1121,7 @@ Item {
                  : -1
         onStarted: {
             cardFace._revealed = false
+            csIcon.stop()
             if (root._noticeBellFace && root._noticeBellFace.resetIntro)
                 root._noticeBellFace.resetIntro()
         }
@@ -1130,7 +1131,10 @@ Item {
                 cardFace.playIntro()
             } else if (root._noticeBellFace && root._noticeBellFace._replay) {
                 root._noticeBellFace._replay()
+            } else if (!root._expanded && !root._morphOn) {
+                csIcon.play(root._icon || "bell")
             }
+            if (root._morphOn) morphLayer.replayNoticeIcon()
         }
     }
 
@@ -1172,7 +1176,7 @@ Item {
             visible: !root._expanded && !root._morphOn
             anchors.fill: parent
 
-            SvgIcon {
+            MotionIconSlot {
                 id: csIcon
                 name: bridgeRef ? bridgeRef.icon : ""
                 tint: root.th.fg

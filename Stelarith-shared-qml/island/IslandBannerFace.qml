@@ -41,24 +41,43 @@ Item {
     readonly property int gap: 12
     readonly property int iconBlock: bIcon.visible ? (bIcon.width + bannerFace.gap) : 0
     // 遮罩铃铛的接力落点（本面坐标 = root 坐标）
-    readonly property real bellCenterX: bIcon.x + bIcon.width / 2
-    readonly property real bellCenterY: bIcon.y + bIcon.height / 2
+    readonly property real bellCenterX: bannerFace.padL + 13
+    readonly property real bellCenterY: bannerFace.height / 2
 
     IslandRevealTimeline {
         id: intro
         duration: bannerFace.th ? bannerFace.th.durLong : 380
         distance: 6
     }
-    function _replay() { if (bannerFace.visible) intro.play() }
-    function resetIntro() { intro.reset() }
+    property string _motionKey: ""
+    function _playMotion() {
+        if (!bannerFace.visible) return
+        var k = bannerFace.icon + "|" + bannerFace.title + "|" + bannerFace.time
+        if (k === bannerFace._motionKey) return
+        bannerFace._motionKey = k
+        bIcon.play(bannerFace.icon)
+    }
+    function _replay() {
+        if (!bannerFace.visible) return
+        intro.play()
+        bannerFace._playMotion()
+    }
+    function resetIntro() {
+        intro.reset()
+        bannerFace._motionKey = ""
+        bIcon.stop()
+    }
     Component.onCompleted: _replay()
-    onVisibleChanged: if (visible) _replay()
+    onVisibleChanged: {
+        if (visible) _replay()
+        else { bannerFace._motionKey = ""; bIcon.stop() }
+    }
     onTitleChanged: _replay()
     onDescChanged: _replay()
     onIconChanged: _replay()
     onTimeChanged: _replay()
 
-    SvgIcon {
+    MotionIconSlot {
         id: bIcon
         objectName: "bannerIcon"
         name: bannerFace.icon

@@ -1,16 +1,8 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 全屏公告面（Fullscreen，2026-10-17）
-//
-// 与 IslandCardFace 同因：QML 里此前没有 fullscreen 版式，铺满屏的窗口套的是
-// 胶囊排版（`height/2` 圆角 + 320 宽的内容列），在大屏上就是"一片黑，字挤在顶部"。
-//
-// 版式取舍（公告板语义，不是普通弹窗）：
-//   · 字号放大到 Display 档（标题 36 / 描述 18）—— 教室最后一排要看得清；
-//   · 内容垂直居中、整块最宽 900 —— 不让一句短话横跨 1800px 的屏；
-//   · 底色由 C++ 按 severity 给（urgent 红 / inform 琥珀 / remind 绿），本面只画字，
-//     不自己算配色 —— 配色是"双绘 parity"的一部分，改一处必须改两处。
+// 灵动岛 · 全屏公告面（Fullscreen，2026-10-17）：Display 字号居中、底色由 C++ 按 severity 给；
+// 配色是双绘 parity 的一部分（见 island.cpp::paintBigForm），改一处必须改两处。
 Item {
     id: fullFace
     objectName: "islandFullFace"
@@ -40,20 +32,28 @@ Item {
         intro.play()
         fullFace.maybePlayBell()
     }
-    function resetIntro() { intro.reset() }
+    function resetIntro() {
+        intro.reset()
+        fullFace._bellKey = ""
+        bellIcon.stop()
+        bellSwing.stop()
+    }
 
     function maybePlayBell() {
-        if (!visible) return
-        if (fullFace.icon.indexOf("bell") !== 0) return
-        var k = fullFace.title + "|" + fullFace.severity + "|" + fullFace.time
+        if (!fullFace.visible) return
+        var k = fullFace.icon + "|" + fullFace.title + "|" + fullFace.severity + "|" + fullFace.time
         if (k === fullFace._bellKey) return
         fullFace._bellKey = k
         bellIcon.rotation = 0
-        bellSwing.restart()
+        if (!bellIcon.play(fullFace.icon)) bellSwing.restart()
+        else bellSwing.stop()
     }
 
     Component.onCompleted: _replay()
-    onVisibleChanged: if (visible) _replay()
+    onVisibleChanged: {
+        if (visible) _replay()
+        else { fullFace._bellKey = ""; bellIcon.stop(); bellSwing.stop() }
+    }
     onTitleChanged: _replay()
     onDescChanged: _replay()
     onIconChanged: _replay()
@@ -77,7 +77,7 @@ Item {
         width: Math.min(parent.width * 0.72, 900)
         spacing: 0
 
-        SvgIcon {
+        MotionIconSlot {
             id: bellIcon
             objectName: "fullFaceBell"
             name: fullFace.icon

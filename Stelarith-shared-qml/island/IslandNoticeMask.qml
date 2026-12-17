@@ -50,8 +50,13 @@ Item {
         _handoff = false
         _flyT = 0
         playing = true
+        swing.stop()
+        bellIconSlot.stop()
         started()
         seq.restart()
+    }
+    function _beginIcon() {
+        if (!bellIconSlot.play(icon)) swing.restart()
     }
 
     IslandSurface {
@@ -64,12 +69,11 @@ Item {
         opacity: 0
     }
 
-    SvgIcon {
+    Item {
         id: bell
         objectName: "noticeMaskBell"
-        name: rootMask.icon
-        tint: rootMask.th ? (rootMask.th.light ? "#1A1A1A" : "#FAFAFA") : "#FAFAFA"
-        px: 40
+        width: 40
+        height: 40
         x: rootMask._handoff ? (rootMask._startX + (rootMask._endX - rootMask._startX) * rootMask._flyT)
                              : (rootMask.width - width) / 2
         y: rootMask._handoff ? (rootMask._startY + (rootMask._endY - rootMask._startY) * rootMask._flyT)
@@ -77,6 +81,14 @@ Item {
         opacity: 0
         scale: 0.72
         transformOrigin: Item.Center
+
+        MotionIconSlot {
+            id: bellIconSlot
+            anchors.centerIn: parent
+            name: rootMask.icon
+            tint: rootMask.th ? (rootMask.th.light ? "#1A1A1A" : "#FAFAFA") : "#FAFAFA"
+            px: 40
+        }
     }
 
     SequentialAnimation {
@@ -87,7 +99,7 @@ Item {
             NumberAnimation { target: bell; property: "opacity"; from: 0; to: 1; duration: rootMask._dShort; easing.type: Easing.OutCubic }
             NumberAnimation { target: bell; property: "scale"; from: 0.72; to: 1; duration: rootMask._dShort; easing.type: Easing.OutCubic }
         }
-        ScriptAction { script: swing.restart() }
+        ScriptAction { script: rootMask._beginIcon() }
         PauseAnimation { duration: rootMask._dXLong }
         // 起飞前记当前位置与正片铃铛落点；只动画 0→1 进度，bell.x/y 由绑定插值。
         ScriptAction { script: {
@@ -103,7 +115,13 @@ Item {
             NumberAnimation { target: bell; property: "scale"; from: 1; to: 0.85; duration: rootMask._dMid; easing.type: Easing.InOutCubic }
         }
         NumberAnimation { target: wash; property: "opacity"; to: 0; duration: rootMask._dMid; easing.type: Easing.InCubic }
-        ScriptAction { script: { rootMask.playing = false; rootMask._handoff = false; rootMask.finished() } }
+        ScriptAction { script: {
+            bellIconSlot.stop()
+            swing.stop()
+            rootMask.playing = false
+            rootMask._handoff = false
+            rootMask.finished()
+        } }
     }
 
     SequentialAnimation {

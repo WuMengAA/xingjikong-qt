@@ -44,6 +44,9 @@ Item {
         if (m === "notice")     return "bell"
         return "bell"
     }
+    function replayNoticeIcon() {
+        if (noticeCard && noticeCard.visible) noticeCard.replayIcon()
+    }
     function formatMMSS(sec) {
         sec = Math.max(0, Math.floor(sec))
         var h = Math.floor(sec / 3600)
@@ -153,6 +156,7 @@ Item {
     //     按 severity 分色/分图标/分类型标签；展开态由主内容区接管。
     // ════════════════════════════════════════════════════════════
     IslandNoticeCard {
+        id: noticeCard
         visible: morph.mode === "notice" && !morph.expanded && !morph.overlaysOn
         anchors.fill: parent
         bridgeRef: morph.bridgeRef

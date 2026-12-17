@@ -44,7 +44,25 @@ Item {
         distance: 10
     }
 
-    function playIntro() { intro.play() }
+    property string _motionKey: ""
+
+    function _playMotion() {
+        if (!cardFace.visible) return
+        var k = cardFace.icon + "|" + cardFace.title + "|" + cardFace.desc + "|" + cardFace.time
+        if (k === cardFace._motionKey) return
+        cardFace._motionKey = k
+        bellIcon.play(cardFace.icon)
+    }
+    function playIntro() {
+        intro.play()
+        cardFace._playMotion()
+    }
+    function resetIntro() {
+        intro.reset()
+        cardFace._motionKey = ""
+        bellIcon.stop()
+    }
+    onVisibleChanged: if (!visible) { cardFace._motionKey = ""; bellIcon.stop() }
 
     readonly property color tintColor: {
         if (cardFace.severity === "urgent") return cardFace.th ? cardFace.th.severityUrgent : "#B3261E"
@@ -66,7 +84,7 @@ Item {
         spacing: 0
         opacity: cardFace._revealed ? 1 : 0
 
-        SvgIcon {
+        MotionIconSlot {
             id: bellIcon
             objectName: "cardFaceBell"   // 2026-11-28 验收：测试口读铃铛旋转角
             name: cardFace.icon
@@ -79,8 +97,6 @@ Item {
             opacity: intro.iconP
             scale: 0.76 + 0.24 * intro.iconP
         }
-
-        // 铃铛由遮罩层单独摇；这里只保留正片里的静态图标
         Item {
             width: 1
             height: cardFace.icon !== "" ? 16 : 0
