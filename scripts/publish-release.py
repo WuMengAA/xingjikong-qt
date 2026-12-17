@@ -142,6 +142,8 @@ def main():
         bdoc.setdefault("builds", {})[key] = {
             "product": "agent", "version": ver, "url": gh_url, "sha256": sha, "size": size,
             "notes": "v" + ver, "mandatory": False, "publishedAt": now_iso,
+            # 发布构建必须显式写 manualTiers，否则云端 pickBuildFor 认为不对任何渠道可见
+            "manualTiers": ["beta", "stable"],
         }
         with open(bj, "w", encoding="utf-8") as f:
             json.dump(bdoc, f, ensure_ascii=False, indent=2)
