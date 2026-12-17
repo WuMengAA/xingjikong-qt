@@ -31,10 +31,21 @@ Item {
 
     SvgIcon {
         id: icon
+        visible: !motion.playing
         anchors.centerIn: parent
         name: "bell"
         tint: bell.th ? Qt.alpha(bell.th.fg, 0.82) : "#C8C8C8"
         px: Math.round(bell.size * 0.78)
+        rotation: 0
+        transformOrigin: Item.Center
+    }
+
+    // 通知专属：未读/点击时播手 K 铃铛动效（2.2s，播完释放图集）
+    MotionIcon {
+        id: motion
+        anchors.centerIn: parent
+        name: "bell"
+        px: Math.round(bell.size * 0.92)
         rotation: 0
         transformOrigin: Item.Center
     }
@@ -87,10 +98,11 @@ Item {
         NumberAnimation { target: badge; property: "scale"; from: 1.18; to: 1; duration: 120; easing.type: Easing.InOutSine }
     }
 
-    onUnreadChanged: if (unread > 0) { badgeTimer.restart(); badgePulse.restart(); swing.restart() }
+    onUnreadChanged: if (unread > 0) { badgeTimer.restart(); badgePulse.restart(); motion.play("bell"); swing.restart() }
 
     TapHandler {
         onTapped: {
+            motion.play("bell")
             swing.restart()
             bell.tapped()
         }
