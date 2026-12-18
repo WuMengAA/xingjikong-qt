@@ -74,6 +74,10 @@ def sync_public_cloud(cloud, channel, ver):
             target_dir = UBUNTU_DIR + ("/data/ota-patches/" if pf.endswith(".stp") else "/data/")
             subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY,
                             pf, UBUNTU_HOST + ":" + target_dir], check=True)
+        # 公网 routes/ota.js 的更新历史默认读 ubuntu/patches.json；补丁登记表同步一份过去，
+        # 否则 /api/ota/history 永远只有整包版本、没有补丁版本与简介。
+        subprocess.run(["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-i", UBUNTU_KEY,
+                        preg, UBUNTU_HOST + ":" + UBUNTU_DIR + "/patches.json"], check=True)
         print("已同步公网云端补丁登记表与 %d 个补丁文件" % max(0, len(patch_files) - 1))
     probe = "%s?product=agent&channel=%s&t=%d" % (PUBLIC_OTA, channel, int(time.time()))
     with urllib.request.urlopen(probe, timeout=20) as r:
