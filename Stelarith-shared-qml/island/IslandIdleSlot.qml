@@ -1,15 +1,10 @@
 import QtQuick 2.15
 import "."
-
-// 灵动岛 · 收起条单个组件槽。数据全由宿主算好传进来，本件只画 + 收点击（§10.9）。
-// 课表槽（id 7）两种画法：blocks 非空 → ClassTopLand 式今天全部课方块序列；否则纯文字。
-// 单击 → picked(id) 指路到对应界面；长按 → longPressed(id) 进编辑。
+// 状态栏 · 收起条单个组件槽：只画 + 收点击（§10.9）；课表槽有 blocks 时画方块序列，否则纯文字。
 Item {
     id: slot
     clip: true
-    // 组件级透明度（30..100 → 0.3..1.0）。visible 仍是独立开关，不混为一谈。
     opacity: slot._pOpacity
-
     // ── 接口 ──────────────────────────────────────────────
     property var th: null
     property int faceId: -1
@@ -24,20 +19,15 @@ Item {
     property real progress: -1
     property var blocks: []       // 任务123：今天全部课 [{ch,state,progress}]
     property string remain: ""    // 任务123：当前节倒计时 mm:ss
-    // 2026-12-13 组件属性层（对标 ClassIsland ComponentSettings）：C++ 侧
-    // IslandBarModel 下发 {opacity,fixedW,fontTier,fg,bg,radius,margin*}。
-    // 未配置 ⇒ 空对象 ⇒ 全走主题令牌，老机器零回归。fixedW 已在 C++ 侧进 needPx，
-    // QML 侧吃 maxWidth 即可；这里消费剩下五项。
+    // 组件属性层：C++ IslandBarModel 下发；未配置走主题令牌（fixedW 已进 needPx）。
     property var slotProps: ({})
     signal picked(int id)
     signal longPressed(int id)
-
     readonly property real k: scalePercent ? Math.max(0.6, Math.min(1.6, scalePercent / 100.0)) : 1.0
     readonly property real _pOpacity: slotProps.opacity !== undefined
         ? Math.max(0.3, Math.min(1.0, slotProps.opacity / 100.0)) : 1.0
     readonly property real _pRadius: slotProps.radius > 0 ? slotProps.radius : 8
     readonly property real _pFont: {
-        // 2026-12-16：字体像素（组件显示设置 → 字体大小）优先；未设按档位/主题。
         if (slotProps.fontPx > 0) return Math.max(6, Math.min(200, slotProps.fontPx)) * slot.k
         const t = slotProps.fontTier || "body"
         const base = t === "secondary" ? 11 : t === "emphasized" ? 15 : t === "large" ? 17
@@ -76,7 +66,6 @@ Item {
         return (maxWidth > 0 && raw > maxWidth) ? maxWidth : raw
     }
     implicitHeight: 26 * k
-
     // 药丸底：靠 surfaceVariant 色差 + 圆角，不用 border（§9.4）
     Rectangle {
         anchors.fill: parent; radius: slot._pRadius
@@ -89,7 +78,6 @@ Item {
             Behavior on opacity { NumberAnimation { duration: th ? th.durShort : 160 } }
         }
     }
-
     Text { id: placeholderText; visible: slot._pHidden; anchors.centerIn: parent; text: slot._pPlaceholder; color: th ? th.sub : "#C8C8C8"; font.pixelSize: (th ? th.fsNote : 12) * slot.k; maximumLineCount: 1 }
     // 课程进度条（纯文字模式）：贴底，不撑高
     Rectangle {
@@ -105,7 +93,6 @@ Item {
             color: th ? th.accent : "#D0BCFF"
         }
     }
-
     // ── 纯文字模式（时钟/日期/倒计时，或无 blocks 的课表）────────
     Row {
         id: contentRow
@@ -146,7 +133,6 @@ Item {
             elide: Text.ElideRight; maximumLineCount: 1
         }
     }
-
     // ── 任务123「课表完整版」：每节一个方块；状态/首字/进度全由 C++ 算好，宽按槽可用宽均分（下限 11px）。
     readonly property real _blockW: {
         const n = slot.blocks.length
@@ -154,8 +140,7 @@ Item {
         if (slot.maxWidth <= 0) return 24 * slot.k
         const fixed = 16 * slot.k + ((slot.remain !== "" || slot.sub !== "") ? 40 * slot.k : 0)
         const room = slot.maxWidth - fixed - (n - 1) * 3
-        // 下限 11：方块模式目前不在用（课表走文字连排），但别再把格子压到 6px ——
-        // 6px 时字只剩 3~4px，实机「啥也看不见」。
+        // 下限 11px：压到 6px 时实机字只剩 3~4px。
         return Math.max(11 * slot.k, Math.min(24 * slot.k, room / n))
     }
     Row {
@@ -200,7 +185,6 @@ Item {
         font.pixelSize: (th ? th.fsNote : 12) * slot.k
         font.weight: Font.Medium
     }
-
     TapHandler {
         acceptedButtons: Qt.LeftButton
         longPressThreshold: 0.8

@@ -1,6 +1,5 @@
 import QtQuick
-
-// 灵动岛 · 组件渲染宿主（2026-11-07 · ClassIsland「容器树」的 QML 侧）
+// 状态栏 · 组件渲染宿主（2026-11-07 · ClassIsland「容器树」的 QML 侧）
 //
 // ── 它干什么 ────────────────────────────────────────────────────
 //   递归渲染一个节点的子树：
@@ -21,10 +20,8 @@ import QtQuick
 //   改由 C++ 注册表声明 `hostProps` + `propBinding`，Host 只管照单注入。
 //   ⚠️ 属性名写错 = QML 给不存在的属性赋值 = **静默失败、组件空白且不报错**。
 //   注册表侧的逐字核对由 `_island_board_probe` B2 组锁住。
-
 Item {
     id: host
-
     // ── 入参 ───────────────────────────────────────────────────
     /** 待渲染节点（JSON：{kind, typeId|containerKind, props, children}）。 */
     property var node: null
@@ -36,7 +33,6 @@ Item {
     property var th: null
     /** 组件库（C++ `board.catalog`）：typeId → qmlSource / hostProps / propBinding。 */
     property var registry: []
-
     // ── 宿主侧动态数据（由 IslandRoot 注入；管理端没有的项为 null）──
     property var bridge: null         // islandBridge：系统音量/通知黑名单/批注
     property var dashboard: null      // 今日课表数据
@@ -44,7 +40,6 @@ Item {
     property var dateInfo: null       // panelSource.dateInfo()
     property var countdownInfo: null  // panelSource.countdownInfo()
     property var automationRef: null  // 自动化引擎
-
     // ⚠️ 不要把 contentLoader 写成 `anchors.centerIn: parent`：
     // 那会形成「Host 的尺寸 ← Loader 的 item 尺寸 ← Loader 要在 Host 里居中定位」
     // 的循环依赖，Qt 解成 0×0 —— 对象树里组件齐全、文字齐全，**一像素都不画**，
@@ -105,7 +100,6 @@ Item {
             host.height = sizeSync.measuredH
         }
     }
-
     /** 节点参数（scale/对齐/字体…）。缺省 100%。 */
     readonly property var props: (node && node.props) ? node.props : ({})
     readonly property real scaleF: {
@@ -125,7 +119,6 @@ Item {
     readonly property string placeholderText:
         (props.placeholder !== undefined && props.placeholder !== null && String(props.placeholder) !== "")
             ? String(props.placeholder) : "已隐藏"
-
     /** 在注册表里找类型条目；找不到返回 null（**不回落成别的组件**）。 */
     function regEntry(typeId) {
         for (var i = 0; i < registry.length; ++i)
@@ -145,7 +138,6 @@ Item {
         if (srcName === "automationRef") return host.automationRef
         return undefined
     }
-
     // 通用组件模板 · 空占位（未启用/隐藏时替代组件本体，不加载 QML）。
     Text {
         id: placeholder
@@ -155,7 +147,6 @@ Item {
         font.pixelSize: 12
         color: (host.th && host.th.textMuted) ? host.th.textMuted : "#8a8a8a"
     }
-
     Loader {
         id: contentLoader
         visible: host.shown
@@ -174,7 +165,6 @@ Item {
             // 这里空着只是防御 C++ 与 QML 之间的一次竞态。
             return e ? (e.qmlSource || "") : ""
         }
-
         onLoaded: {
             var it = contentLoader.item
             if (!it) return
@@ -185,10 +175,8 @@ Item {
             sizeSync.it = it
             var e = host.node && host.node.kind === "component" ? host.regEntry(host.node.typeId) : null
             if (!e) return
-
             // th 是所有组件共通的第一入参
             if (it.th !== undefined) it.th = host.th
-
             // 按注册表声明的契约逐项注入。
             // ⚠️ 用 `it[name] !== undefined` 判存在：给不存在的属性赋值在 QML 里
             // 会静默失败（不抛错、不告警），表现为组件空白——最贵的调试形态。

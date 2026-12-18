@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-// 灵动岛主题令牌（被控端岛专用）
+// 状态栏主题令牌（被控端岛专用）
 //
 // ⚠️ 本组件**不是 singleton**：本岛需要「深/浅两套」在运行期切换（跟随系统主题），
 //    单例只能持有一份值。IslandRoot 里 new 两个实例（thLight / thDark）按需选。
@@ -16,7 +16,7 @@ QtObject {
     // ── 深浅模式 ─────────────────────────────────────────────
     property bool light: false
 
-    // ── 两档不透明度（2026-11-04 ⑦「降低灵动岛透明度和图标文字透明度」）──
+    // ── 两档不透明度（2026-11-04 ⑦「降低状态栏透明度和图标文字透明度」）──
     //   真值在 C++ IslandLayoutModel（QSettings island/surfaceAlpha|contentAlpha），
     //   经 context property islandLayout 注入岛引擎与设置页引擎；管理端同源
     //   IslandRoot 没有该实例 ⇒ typeof 守卫回落 1.0，改造前逐字观感（零回归）。

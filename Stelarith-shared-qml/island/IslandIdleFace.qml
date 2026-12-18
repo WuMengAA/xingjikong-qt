@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 顶部菜单栏面部：左身份｜中组件槽（拆到 IslandIdleSlots）｜右铃铛/工具/设置。
+// 状态栏 · 顶部菜单栏面部：左身份｜中组件槽（拆到 IslandIdleSlots）｜右铃铛/工具/设置。
 Item {
     id: face
 
@@ -72,7 +72,7 @@ Item {
     }
 
     signal tapped()
-    signal historyTapped()   // m08955：铃铛专属历史入口；整条 tapped() 留给打开灵动岛
+    signal historyTapped()   // m08955：铃铛专属历史入口；整条 tapped() 留给打开状态栏
     signal slotPicked(int id)
     signal slotLongPressed(int id)
     signal annotatePicked()

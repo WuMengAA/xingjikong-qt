@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-// 灵动岛 · 面内元素入场时间线（2026-11-28）
+// 状态栏 · 面内元素入场时间线（2026-11-28）
 //
 // 各形态（banner / mini / centered / fullscreen）共用一条进度：
 //   icon → title → desc → extra（按钮/时间）依次错峰，避免整块一起蹦出来。

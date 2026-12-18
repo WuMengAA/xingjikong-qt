@@ -2,9 +2,9 @@ import QtQuick 2.15
 
 // 鲸鱼娘（2026-10-11 · dsh-whale-widget 移植版）
 //
-// 从 dsh-whale-widget 移植到被控端灵动岛右下角。
+// 从 dsh-whale-widget 移植到被控端状态栏右下角。
 // 与上一版的区别（上一版只在展开态左上角）：
-//   · 位置 → 灵动岛**右下角**，所有形态（空闲/收起/展开/居中/全屏）都在
+//   · 位置 → 状态栏**右下角**，所有形态（空闲/收起/展开/居中/全屏）都在
 //   · 点击 → rua 动画 + 按压音效（ya1.wav）+ 气泡 "rua～"
 //   · 长按 → 松开音效（ya2.wav）+ 随机台词气泡
 //   · 通知来时 → 气泡冒出通知标题（"标题复读机"），气泡指向鲸鱼
@@ -195,56 +195,13 @@ Item {
     }
 
     // ── 台词气泡（通知标题复读机 / rua 台词）──────────────────
-    // 气泡指向鲸鱼（从鲸鱼头顶冒出）。
-    // ⚠️ 宽度上限不能取 parent.width * 0.8 —— parent 是 WhaleMascot 自己，
-    //    parent.width = px = 28~44px，气泡比鲸鱼还窄。
-    //    气泡要承载通知标题，宽度由内容决定，加一个绝对上限 280px 防溢出岛外。
-    Rectangle {
-        id: bubbleBox
+    WhaleBubble {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.top
         anchors.bottomMargin: 2
-        visible: whale.bubbleVisible
-        width: Math.min(bubbleLabel.implicitWidth + 16, 280)
-        height: bubbleLabel.implicitHeight + 8
-        radius: height / 2
-        color: whale.light ? "#FFFFFF" : "#2A2A2A"
-        border.width: 1
-        border.color: whale.light ? "#E0E0E0" : "#3C3C3C"
-        opacity: whale.bubbleVisible ? 1 : 0
-
-        // 2026-10-18：气泡过渡全部走令牌（原硬编码 180/120/120）
-        Behavior on opacity {
-            NumberAnimation { duration: whale.theme ? whale.theme.durShort : 180; easing.type: Easing.OutQuad }
-        }
-        Behavior on height { NumberAnimation { duration: whale.theme ? whale.theme.durXShort : 120 } }
-        Behavior on width  { NumberAnimation { duration: whale.theme ? whale.theme.durXShort : 120 } }
-
-        // 气泡小尾巴（指向鲸鱼）
-        Canvas {
-            anchors.top: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 8; height: 5
-            onPaint: {
-                var c = getContext("2d")
-                c.reset(); c.beginPath()
-                c.moveTo(0, 0); c.lineTo(width, 0); c.lineTo(width / 2, height)
-                c.closePath()
-                c.fillStyle = whale.light ? "#FFFFFF" : "#2A2A2A"
-                c.fill()
-            }
-        }
-
-        Text {
-            id: bubbleLabel
-            anchors.centerIn: parent
-            text: whale.bubble
-            color: whale.light ? "#161616" : "#FAFAFA"
-            font.pixelSize: whale.theme ? whale.theme.fsNote : 12
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-            elide: Text.ElideRight
-            maximumLineCount: 2
-        }
+        theme: whale.theme
+        light: whale.light
+        text: whale.bubble
     }
 
     Timer {

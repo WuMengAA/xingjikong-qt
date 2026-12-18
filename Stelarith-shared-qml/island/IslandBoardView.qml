@@ -1,6 +1,6 @@
 import QtQuick
 
-// 灵动岛 · 看板形态（2026-11-07 · ClassIsland 非 UI 高仿第三形态 "board"）
+// 状态栏 · 看板形态（2026-11-07 · ClassIsland 非 UI 高仿第三形态 "board"）
 //
 // ── 它解决什么 ──────────────────────────────────────────────
 // 原有展开态只有两种形态（`islandLayout.direction`）：

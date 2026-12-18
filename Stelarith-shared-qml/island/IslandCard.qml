@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 卡片容器（统一布局规范 · 基元二）
+// 状态栏 · 卡片容器（统一布局规范 · 基元二）
 //
 // 替代各 face 手搓的「Rectangle + radius + border」独立容器：统一用 IslandSurface
 // （G2 曲率连续圆角，规避 Rectangle.radius 的折角）打底，再给一层标准内边距的内容区。

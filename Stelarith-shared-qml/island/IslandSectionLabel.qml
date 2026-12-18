@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 分组标签（统一布局规范 · 基元四）
+// 状态栏 · 分组标签（统一布局规范 · 基元四）
 //
 // ClassIsland 式「按天分组」的段头：沉在底色之上的小字（今天 / 昨天 / M月d日）。
 // 取代各 ListView.section.delegate 各自手搓的 18px 标签，统一走 th.sectionH + 配色。

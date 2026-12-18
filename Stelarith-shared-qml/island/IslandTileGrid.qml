@@ -1,4 +1,4 @@
-// IslandTileGrid.qml —— 灵动岛「平铺」模式（2026-11-03 · m14970 ① · 用户裁决）
+// IslandTileGrid.qml —— 状态栏「平铺」模式（2026-11-03 · m14970 ① · 用户裁决）
 // 多面同屏网格排布，无翻页概念；与轮播（IslandRoot fpFlick）二选一，整岛切换。
 // 面实体组件经 components 映射注入（id → Component），本文件不 import 任何业务面；
 // 「概」(id 0) 是空面，平铺里没有信息量 ⇒ 过滤掉。点击某格 = 回轮播并翻到那一页。

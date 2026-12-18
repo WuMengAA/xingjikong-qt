@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// 灵动岛 · 轮播容器（2026-11-07 · ClassIsland carousel）
+// 状态栏 · 轮播容器（2026-11-07 · ClassIsland carousel）
 //
 // 从 IslandContainerView.qml 拆出：四型里只有它需要"当前项 + 定时器 + 页码点"，
 // 放一起会让主文件越过 200 行红线。

@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 被控端灵动岛 · QML 根组件
+// 被控端状态栏 · QML 根组件
 //
 // 替代 src/island.cpp（935 行纯 QPainter 手绘）的视觉层。
 // 系统层（无边框窗口/置顶/穿透/几何动画/生命周期）仍由 C++ IslandOverlay 持有。
@@ -25,7 +25,7 @@ import "."
 Item {
     id: root
 
-    // 2026-12-18 · 外观配置：灵动岛圆角覆盖（px，0=跟随形态）。来自 bridge（被控端），
+    // 2026-12-18 · 外观配置：状态栏圆角覆盖（px，0=跟随形态）。来自 bridge（被控端），
     // 管理端复用本文件时 bridge 可能没有该属性 ⇒ typeof 守卫回落 0。
     readonly property int _cornerOverride: (typeof bridge !== "undefined" && bridge
         && bridge.cornerOverride !== undefined) ? bridge.cornerOverride : 0
@@ -165,7 +165,7 @@ Item {
     readonly property string _panelFace: (bridgeRef && bridgeRef.panelFace) ? bridgeRef.panelFace : ""
     readonly property var    _panelInfo: (bridgeRef && bridgeRef.panelData) ? bridgeRef.panelData : ({})
     readonly property bool   _panelOn: root._panelFace !== "" && root._expanded
-    // 灵动岛 6 形态是否激活（C++ 单点裁决）：激活时由 IslandMorph 接管收起态内容
+    // 状态栏 6 形态是否激活（C++ 单点裁决）：激活时由 IslandMorph 接管收起态内容
     readonly property bool   _morphOn: bridgeRef ? (bridgeRef.morphMode !== "" && bridgeRef.morphMode !== "none") : false
     // ⚠️ 2026-10-18 · 新通知到来时复位多面切换（face 自动逻辑缺陷修复）
     // 原行为：face / faceUserPick 是**永久 property**，收起、展开、换内容都不复位。
@@ -201,7 +201,7 @@ Item {
     readonly property bool   _ftActive:   bridgeRef ? bridgeRef.fileTransferActive : false
     // ⚠️ QML 没有 qint64 类型！用 real（double）承接 C++ 的 qint64 字节数属性。
     //    之前写 qint64 在 Qt 6.8 下被宽松放过，Qt 6.12 严格化后直接拒载整个 IslandRoot
-    //    ⇒ 岛变透明空白（"灵动岛消失"）。2026-10-12 修。
+    //    ⇒ 岛变透明空白（"状态栏消失"）。2026-10-12 修。
     readonly property real  _ftBytes:    bridgeRef ? bridgeRef.fileTransferBytes  : 0
     readonly property real  _ftTotal:    bridgeRef ? bridgeRef.fileTransferTotal  : 0
     readonly property real   _ftPct:      (root._ftTotal > 0) ? Math.min(1, root._ftBytes / root._ftTotal) : 0
@@ -297,7 +297,7 @@ Item {
         return parts.join(" / ");
     }
 
-    // ── 多界面（#330，2026-10-17 · 用户点单「灵动岛多界面」1+3）──────────
+    // ── 多界面（#330，2026-10-17 · 用户点单「状态栏多界面」1+3）──────────
     // 展开态从"一屏堆叠"升级为**多面切换**（今天/媒体/批注/设置/自动化）：
     //   · 面只作用展开态；收起/空闲、搜索/投稿页、有动作按钮时**不开面**
     //     （§七 一次只展开一件事——动作按钮要能点，不能被面板盖住）。
@@ -567,7 +567,7 @@ Item {
         //    否则头部多算一块空白、把下面的历史区顶出去。
         // 组件2：搜索页打开时大标题让位（歌名在 mediaRow 已有，§七 一次只展开
         //    一件事）⇒ exTitle.height 不计入。组件3：投稿页同款让位。
-        ? Math.max(46, 10 + ((root.searchPageOn || root.submitPageOn) ? 0 : exTitle.height) + 6 + (root._ftActive ? 0 : exDesc.height))
+        ? Math.max(46, 10 + ((root.searchPageOn || root.submitPageOn) ? 0 : noticeHead.titleHeight) + 6 + (root._ftActive ? 0 : noticeHead.descHeight))
         : 0
     readonly property int listH: (root._expanded && stList.rows > 0
                                   && !root.searchPageOn && !root.submitPageOn)
@@ -893,7 +893,7 @@ Item {
             // 收起条/最小圆/启动圆：唯一口径 height/2，收缩展开全程同一曲率。
             if (root._miniCapsule || root._bootOrb || root._bootMorph || root._idle)
                 return height / 2
-            // 2026-12-18 外观配置：设置›外观「灵动岛圆角」覆盖（0=跟随形态）
+            // 2026-12-18 外观配置：设置›外观「状态栏圆角」覆盖（0=跟随形态）
             if (root._cornerOverride > 0)
                 return Math.min(root._cornerOverride, height / 2)
             if (root._formKind === "mini")      return root._miniOrb ? height / 2 : 28
@@ -983,7 +983,7 @@ Item {
         unread: root.bridgeRef ? (root.bridgeRef.historyUnreadCount || 0) : 0
         // 2026-10-31：菜单栏中间显示班级名（未绑定则空串 → 隐藏）
         className: root.bridgeRef ? (root.bridgeRef.className || "") : ""
-        // 2026-11-18 m08955：点空白/非铃铛区恢复「打开灵动岛」；历史只走铃铛的 onHistoryTapped。
+        // 2026-11-18 m08955：点空白/非铃铛区恢复「打开状态栏」；历史只走铃铛的 onHistoryTapped。
         onTapped: {
             // 圆/小胶囊态点一下 = 先恢复完整收起条，不能走 requestExpand(false)
             // （那条只收起，C++ 里 minimized 分支要求 on=true 才还原）。
@@ -1129,7 +1129,7 @@ Item {
                  : -1
         onStarted: {
             cardFace._revealed = false
-            csIcon.stop()
+            collapsedFace.stopIcon()
             if (root._noticeBellFace && root._noticeBellFace.resetIntro)
                 root._noticeBellFace.resetIntro()
         }
@@ -1140,7 +1140,7 @@ Item {
             } else if (root._noticeBellFace && root._noticeBellFace._replay) {
                 root._noticeBellFace._replay()
             } else if (!root._expanded && !root._morphOn) {
-                csIcon.play(root._icon || "bell")
+                collapsedFace.playIcon(root._icon || "bell")
             }
             if (root._morphOn) morphLayer.replayNoticeIcon()
         }
@@ -1168,7 +1168,7 @@ Item {
         // 2026-10-18：走 durShort 令牌（原硬编码 160）
         Behavior on opacity { NumberAnimation { duration: root.th ? root.th.durShort : 160 } }
 
-        // ── 灵动岛 6 形态叠加层（2026-10-27 收口蓝图）──
+        // ── 状态栏 6 形态叠加层（2026-10-27 收口蓝图）──
         // 仅在 C++ 裁决出形态（morphMode !== none）时接管收起态胶囊内容；
         // 与既有通知胶囊互斥（collapsedRow 在其激活时让位），互不打架。
         IslandMorph {
@@ -1179,169 +1179,10 @@ Item {
         }
 
         // ── 收起态 ───────────────────────────────────────
-        Item {
-            id: collapsedRow
-            visible: !root._expanded && !root._morphOn
-            anchors.fill: parent
-
-            MotionIconSlot {
-                id: csIcon
-                name: bridgeRef ? bridgeRef.icon : ""
-                tint: root.th.fg
-                px: 22
-                anchors.left: parent.left
-                anchors.leftMargin: 14
-                // 组件1：岛面是媒体时整体上移，给底部时间行/进度条让位
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: root.mediaIsContent ? -8 : 0
-            }
-
-            Text {
-                id: csTitle
-                anchors.left: csIcon.right
-                anchors.leftMargin: 12
-                // 2026-10-17「通知写上时间」：右上角让出时间的位置（时间本身贴鲸鱼左缘）。
-                // 媒体态不显示时间 ⇒ 回落到原来的 42（给鲸鱼让位）。
-                anchors.right: root._showNoticeTime ? csTime.left : parent.right
-                anchors.rightMargin: root._showNoticeTime ? 6 : 42
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: root.mediaIsContent ? -8 : 0
-                // 组件1：岛面是媒体时字号降到 13（长曲名不截断）。
-                // ⚠️ 不加「正在播放：」前缀：岛宽由 C++ 按内容定（收起态 ~200 起，
-                //    geometryForContent），前缀 ~78px 会把曲名挤成省略号；
-                //    "在播放"由音乐图标 + 进度条 + 时间文字表达，不缺这一句。
-                text: bridgeRef ? bridgeRef.title : ""
-                color: root.th.fg
-                font.pixelSize: root.mediaIsContent ? 13 : root.th.fsTitle
-                font.weight: Font.Bold
-                elide: Text.ElideRight
-            }
-
-            // 通知时间：与标题同一基线，贴鲸鱼左缘（右侧 42 是鲸鱼的领地）。
-            // 用 10px + sub 色：它是"辅助信息"，不能和标题抢视线。
-            Text {
-                id: csTime
-                visible: root._showNoticeTime
-                anchors.right: parent.right
-                anchors.rightMargin: 46
-                anchors.verticalCenter: csTitle.verticalCenter
-                text: root._noticeTime
-                color: root.th.sub
-                // 2026-10-17：10px 在 332 胶囊里和鲸鱼糊成一片（实测截图），回到 11
-                font.pixelSize: 11
-            }
-
-            // 渠道标签（2026-10-27 · F 收尾第 2 项）：落在**描述行首**，与描述同一行。
-            // 为什么不放标题行：标题是主角，抢占宽度会把它压成省略号（岛宽由 C++ 按内容定）；
-            // 描述行本来就有一条空位，"渠道 + 内容"读起来正是「课程提醒：数学 · 08:00」。
-            // ⚠️ 媒体态不标（媒体不是通知，标了反而误读）；媒体态本来就占满这行。
-            IslandChannelChip {
-                id: csChannel
-                visible: !root.mediaIsContent && root._channel !== ""
-                th: root.th
-                text: root._channel
-                anchors.left: csTitle.left
-                anchors.top: csTitle.bottom
-                anchors.topMargin: 1
-            }
-
-            Text {
-                // 2026-11-24：媒体态由下方 visible 统一裁决（见文件尾部 mediaIsContent 判断）
-                // 有渠道标签时描述让位到标签右侧（6px）；无标签时逐字回到旧版式
-                anchors.left: csChannel.visible ? csChannel.right : csTitle.left
-                anchors.leftMargin: csChannel.visible ? 6 : 0
-                anchors.right: parent.right
-                anchors.rightMargin: 42
-                anchors.top: csTitle.bottom
-                anchors.topMargin: 1
-                text: bridgeRef ? bridgeRef.desc : ""
-                color: root.th.sub
-                font.pixelSize: root.th.fsNote
-                elide: Text.ElideRight
-                // 2026-11-24：媒体态的描述行让位给进度条，状态统一走 mediaLeftText()。
-                visible: text !== "" && !root.mediaIsContent
-            }
-
-            // ── 组件1：收起态媒体播放条（2026-10-15）────────────
-            // 岛面是媒体时（mediaIsContent）补三样：底部 3px 进度条 / 已播-总长 /
-            // 「点按展开互动」提示。图标+标题用上面 csIcon/csTitle 的 -8px 让位。
-            // 提示用纯文字 —— ↑ 是符号字形，教室机字体不全会渲染成豆腐块。
-            // 组件7（2026-10-15）四态：进度条与左下文案随 _mediaPhase 变 ——
-            //   广播开始「即将播放」/ 播放中「已播 / 总长」/ 快结束「剩余 mm:ss」
-            //   （进度条转琥珀）/ 播完「播放结束」（无进度条）/ 禁播（无进度条 +
-            //   标题即提示语；图标由 C++ showIsland 给的 alert 驱动）。
-            Item {
-                id: mediaPlayBar
-                visible: root.mediaIsContent
-                anchors.fill: parent
-
-                // 进度条（右缘停在鲸鱼左缘：鲸鱼占右下 ~36px）
-                // 组件7：播完/禁播没有进度可画 ⇒ 整条撤下（留白交给左下文案）。
-                Rectangle {
-                    visible: !root._mediaNoProgress
-                    anchors.left: parent.left
-                    anchors.leftMargin: 14
-                    anchors.right: parent.right
-                    anchors.rightMargin: 40
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 7
-                    height: 3
-                    radius: 1.5
-                    color: root.th.light ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14)
-                    clip: true
-
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: root._mediaTotalMs > 0
-                            ? Math.max(0, parent.width * Math.min(1, root._mediaElapsedMs / root._mediaTotalMs))
-                            : 0
-                        radius: 1.5
-                        // 组件7：快结束 → 进度条转琥珀（"要完了"的预警）；其余走强调色。
-                        // 2026-11-24：广播的面板强调色是近黑（被控端 neutralAccent），
-                        // 深色胶囊上等于看不见 ⇒ 广播态改用前景色（白/黑随主题）。
-                        color: root._mediaEnding ? root.mediaWarnColor()
-                               : (root._bcContent ? root.th.fg : root.th.accent)
-                    }
-                }
-
-                // 左下：四态文案（口径在 mediaLeftText()，展开态 mediaRow 共用）
-                Text {
-                    // ⚠️ 2026-10-15 组件7 顺带修复（探针日志实锤，非本次引入的改动）：
-                    //    原写 `anchors.left: csTitle.left`，但本 Text 在 mediaPlayBar 内、
-                    //    csTitle 在 collapsedRow 内 ⇒ 对它是"父的兄弟"，QML 报
-                    //    "Cannot anchor to an item that isn't a parent or sibling" 并
-                    //    **丢弃该锚**。改绝对值：csIcon.left(14) + 图标宽 22 +
-                    //    csTitle 的 leftMargin(12) = 48（与 csTitle 左缘逐字对齐）。
-                    anchors.left: parent.left
-                    anchors.leftMargin: 48
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 12
-                    visible: text !== ""
-                    text: root.mediaLeftText()
-                    color: root._mediaEnding ? root.mediaWarnColor() : root.th.sub
-                    font.pixelSize: 11
-                }
-
-                // 右下：展开互动提示
-                // ⚠️ 宽度阈值：岛宽由 C++ 按内容定（~200 起），窄岛下本提示会与
-                //    左下时间文字 x 重叠（实测 200 宽：时间 48..113 vs 提示 98..158）
-                //    ⇒ 放不下就撤，保时间文字（进度条+图标已够表意）。
-                // 组件7：快结束时改述"即将结束"；播完/禁播撤下（没得听）。
-                Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 42
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 12
-                    // 2026-11-24：展开态已删，「点按展开互动」是死提示（点一下只会收岛）。
-                    //   只保留"快要结束了"这一条真提示。
-                    text: "即将结束"
-                    color: root.mediaWarnColor()
-                    font.pixelSize: 10
-                    visible: root._mediaEnding
-                }
-            }
+        // ── 收起态（已抽为 IslandCollapsedFace.qml）────────
+        IslandCollapsedFace {
+            id: collapsedFace
+            host: root
         }
 
         // ── 展开态 ───────────────────────────────────────
@@ -1351,87 +1192,9 @@ Item {
             anchors.fill: parent
             anchors.margins: root.padH
 
-            // 展开态渠道标签（2026-10-27 · F 收尾第 2 项）：标题**正上方**一行。
-            // ⚠️ 必须有条件地让位：exTitle 的 topMargin 跟着它切（2 ↔ 26）。
-            //    不用 visible:false 的"幽灵占位"——锚链对不可见 item 依然起效
-            //    （stList 那条注释记的坑同源），否则无渠道的通知会被顶下去 22px。
-            IslandChannelChip {
-                id: exChannel
-                visible: root._channel !== ""
-                th: root.th
-                text: root._channel
-                anchors.left: parent.left
-                anchors.top: parent.top
-            }
-
-            Text {
-                id: exTitle
-                // 组件2：搜索页打开时隐藏大标题并**清零高度**——visible:false 不减
-                // 几何，锚链（exDesc/stList/mediaRow…）照旧从它底部起算会把下面
-                // 全顶下去（2026-10-15 实测：隐藏不零高 = 搜索页底边被裁 35px）。
-                // 歌名在 mediaRow（"正在播放 晴天 - 周杰伦"）仍有，不丢信息。
-                // 组件3：投稿页同款让位。
-                visible: !root.searchPageOn && !root.submitPageOn
-                height: (root.searchPageOn || root.submitPageOn) ? 0 : implicitHeight
-                anchors.left: parent.left
-                // 2026-10-17：右上角给时间让位（展开态看详情时更需要知道几点来的）
-                anchors.right: root._showNoticeTime ? exTime.left : parent.right
-                anchors.rightMargin: root._showNoticeTime ? 8 : 48
-                anchors.top: parent.top
-                // 2026-10-27：有渠道标签时下移 24（标签 16 + 8 间距）；无标签回到 2
-                anchors.topMargin: exChannel.visible ? 24 : 2
-                text: bridgeRef ? bridgeRef.title : ""
-                color: root.th.fg
-                // #330：多界面开面时标题**压到 20px 单行** —— 面面板要吃内容区，
-                // 128px 的自适应大字标题会把面板挤成一条缝（2026-10-17 截图实证）。
-                // 2026-10-31 · 苹果式极简：面签已删、facesOn 恒真（概/态/笔/设 恒 4 面），
-                // 不能再拿它压缩标题 —— 否则概览大卡标题永远是小字。改绑 facePanelOn
-                // （只有面面板真满盖内容区时才让位）。
-                // 2026-10-31 补：面面板打开时大标题压到 20px 单行（面板要吃内容区）。
-                font.pixelSize: root.facePanelOn
-                                ? Math.min(root.exTitlePx, 20) : root.exTitlePx
-                font.weight: Font.Bold
-                minimumPixelSize: root.th.fsTitleXs
-                fontSizeMode: Text.Fit
-                wrapMode: Text.WrapAnywhere
-                maximumLineCount: root.facePanelOn ? 1 : 3
-                elide: Text.ElideRight
-            }
-
-            // 展开态通知时间：贴标题**首行**基线（不是整个多行标题块的垂直中心，
-            // 否则标题折成 3 行时时间会漂到中间，看着像副标题）。
-            Text {
-                id: exTime
-                visible: root._showNoticeTime
-                anchors.right: parent.right
-                anchors.rightMargin: 48
-                anchors.top: exTitle.top
-                anchors.topMargin: 3
-                text: root._noticeTime
-                color: root.th.sub
-                font.pixelSize: 11
-            }
-
-            // 描述：Markdown 分行（**粗** / # 标题 / - 列表 / \n）
-            // 用 RichText 直接吃桥预渲染的 descHtml；多行、超宽自动回退省略。
-            Text {
-                id: exDesc
-                anchors.left: exTitle.left
-                anchors.right: exTitle.right
-                anchors.top: exTitle.bottom
-                anchors.topMargin: 6
-                visible: !root._ftActive   // #198：传输中隐藏 stale 的 "0%" 描述，改由进度条呈现
-                text: bridgeRef ? bridgeRef.descHtml : ""
-                textFormat: Text.RichText
-                color: root.th.sub
-                // 2026-10-12 用户反馈「字数太少太小」：正文 13→15px，
-                // 行数上限 5→10（原来长通知第 6 行起就被 … 吃掉）。
-                font.pixelSize: root.th.fsBody + 2
-                font.family: "Microsoft YaHei UI, PingFang SC, sans-serif"
-                wrapMode: Text.WordWrap
-                maximumLineCount: 10
-                elide: Text.ElideRight
-                lineHeight: 1.32
+            IslandNoticeHead {
+                id: noticeHead
+                host: root
             }
 
             StateList {
@@ -1446,7 +1209,7 @@ Item {
                 height: (root.searchPageOn || root.submitPageOn) ? 0 : stList.implicitHeight
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.top: exDesc.bottom
+                anchors.top: noticeHead.bottom
                 anchors.topMargin: 8
                 theme: root.th
                 items: root._states
@@ -2046,435 +1809,11 @@ Item {
             //    锚 mediaRow.bottom —— 跨父级锚会被静默丢弃（2026-10-14 踩坑固化）。
             // ⚠️ 右缘让位鲸鱼（z:100 占右下 ~36px）：rightMargin = padH + 40，
             //    与 interactRow/actionRow 同款。
-            Item {
+            IslandSearchPage {
                 id: searchPage
-                visible: root.searchPageOn
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.rightMargin: root.padH + 40
-                anchors.top: mediaRow.bottom
-                anchors.topMargin: visible ? 12 : 0
-                height: visible ? root.searchH : 0
-
-                // ── 搜索行：返回 + 输入 pill + 清空（高 34）────────
-                Item {
-                    id: searchBar
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    height: 34
-
-                    // 返回（chevron-right 旋转 180° = 左向箭头；图标库无
-                    // arrow-left，不引第三方图标，旋转现成矢量即合规）
-                    Rectangle {
-                        id: searchBack
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 32; height: 32; radius: 16
-                        color: backMa.pressed
-                            ? (root.th.light ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.15))
-                            : (backMa.containsMouse
-                               ? (root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10))
-                               : Qt.rgba(0, 0, 0, 0))
-
-                        SvgIcon {
-                            anchors.centerIn: parent
-                            name: "chevron-right"
-                            rotation: 180
-                            tint: root.th.fg
-                            px: 16
-                        }
-
-                        MouseArea {
-                            id: backMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.searchOn = false   // 原地变形逆操作：回互动区
-                        }
-                    }
-
-                    // 输入 pill（自绘 Rectangle + TextInput，铁律不用 Qt TextField）
-                    Rectangle {
-                        anchors.left: searchBack.right
-                        anchors.leftMargin: 8
-                        anchors.right: searchClear.left
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: 32
-                        radius: 16
-                        color: root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10)
-                        border.width: 1
-                        border.color: songSearchInput.activeFocus
-                            ? root.th.accent
-                            : (root.th.light ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14))
-
-                        SvgIcon {
-                            id: searchIcon
-                            anchors.left: parent.left
-                            anchors.leftMargin: 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "search"
-                            tint: root.th.sub
-                            px: 13
-                        }
-
-                        TextInput {
-                            id: songSearchInput
-                            objectName: "songSearchInput"   // 组件2：探针按名直达同步演示关键词
-                            anchors.left: searchIcon.right
-                            anchors.leftMargin: 6
-                            anchors.right: parent.right
-                            anchors.rightMargin: 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: root.th.fg
-                            font.pixelSize: root.th ? root.th.fsNote : 12
-                            selectionColor: root.th.accent
-                            clip: true
-
-                            // 占位（TextInput 无原生 placeholder，同 danmakuInput 范式）
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: "搜索歌曲或歌手"
-                                color: root.th.sub
-                                font.pixelSize: root.th ? root.th.fsNote : 12
-                                visible: songSearchInput.text.length === 0 && !songSearchInput.activeFocus
-                            }
-
-                            onTextEdited: {
-                                root.searchQuery = text
-                                if (text.trim().length === 0) {
-                                    root.searchPhase = 0
-                                } else {
-                                    root.searchPhase = 1        // 骨架
-                                    searchDebounce.restart()    // 防抖 400ms 出结果/无结果
-                                }
-                            }
-                            // 回车即搜（无云端前走同一防抖路，本地目录过滤）
-                            onAccepted: {
-                                if (root.searchQuery.trim().length === 0) { root.searchPhase = 0; return }
-                                root.searchPhase = 1
-                                searchDebounce.restart()
-                            }
-                        }
-                    }
-
-                    // 清空（x）
-                    Rectangle {
-                        id: searchClear
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 24; height: 24; radius: 12
-                        visible: songSearchInput.text.length > 0
-                        color: searchClearMa.pressed
-                            ? (root.th.light ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.15))
-                            : (searchClearMa.containsMouse
-                               ? (root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10))
-                               : Qt.rgba(0, 0, 0, 0))
-
-                        SvgIcon {
-                            anchors.centerIn: parent
-                            name: "x"
-                            tint: root.th.sub
-                            px: 12
-                        }
-
-                        MouseArea {
-                            id: searchClearMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                songSearchInput.text = ""
-                                root.searchQuery = ""
-                                root.searchPhase = 0
-                                songSearchInput.forceActiveFocus()
-                            }
-                        }
-                    }
-                }
-
-                // 防抖：输入停 400ms 后按本地占位目录出结果（组件6 换云端请求）
-                Timer {
-                    id: searchDebounce
-                    interval: 400
-                    onTriggered: {
-                        if (root.searchQuery.trim().length === 0) root.searchPhase = 0
-                        else root.searchPhase = (root.searchResults.length > 0) ? 2 : 3
-                    }
-                }
-
-                // ── 内容区（高度自适应 = searchH - 34 - 6；五态互斥）────
-                Item {
-                    id: searchBody
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: searchBar.bottom
-                    anchors.topMargin: 6
-                    height: Math.max(60, root.searchH - 40)
-
-                    // 态0 空态：热门占位（组件6 接云端热榜；点击=直接点歌）
-                    Item {
-                        anchors.fill: parent
-                        visible: root.searchPhase === 0
-                        Column {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            spacing: 2
-                            Text {
-                                text: "热门歌曲"
-                                color: root.th.sub
-                                font.pixelSize: 11
-                            }
-                            Repeater {
-                                model: 3
-                                delegate: Rectangle {
-                                    width: searchBody.width
-                                    height: 30
-                                    radius: 8
-                                    color: hotMa.containsMouse
-                                        ? (root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10))
-                                        : Qt.rgba(0, 0, 0, 0)
-                                    Row {
-                                        anchors.left: parent.left
-                                        anchors.leftMargin: 8
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: 8
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: 8
-                                        Text {
-                                            text: index + 1
-                                            color: root.th.sub
-                                            font.pixelSize: 11
-                                            width: 10
-                                        }
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: root.searchCatalog[index].name + " - " + root.searchCatalog[index].artist
-                                            color: root.th.fg
-                                            font.pixelSize: root.th ? root.th.fsNote : 12
-                                            elide: Text.ElideRight
-                                            width: searchBody.width - 110
-                                        }
-                                    }
-                                    Text {
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: 8
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "占位"
-                                        color: root.th.sub
-                                        font.pixelSize: 10
-                                    }
-                                    MouseArea {
-                                        id: hotMa
-                                        objectName: "abtn_hotrow"   // 组件6：探针按名直达（热门=直接点歌上报）
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            // 组件6：热门=直接点歌（与结果行同口径：
-                                            // 上报云端 + 计配额；本地反馈即时，上报 fire-and-forget）
-                                            var s = root.searchCatalog[index]
-                                            if (root.bridgeRef)
-                                                root.bridgeRef.submitSongRequest(s.name, s.artist, "hot")
-                                            root.searchQuotaUsed += 1
-                                            if (root.searchQuotaFull) root.searchPhase = 4
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // 态1 骨架（灰条占位，等"搜索"返回）
-                    Item {
-                        anchors.fill: parent
-                        visible: root.searchPhase === 1
-                        Column {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            spacing: 10
-                            Repeater {
-                                model: 3
-                                delegate: Rectangle {
-                                    width: searchBody.width * (index === 1 ? 0.85 : 0.7)
-                                    height: 14
-                                    radius: 7
-                                    color: root.th.light ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.12)
-                                }
-                            }
-                            Rectangle {
-                                width: searchBody.width * 0.4
-                                height: 10
-                                radius: 5
-                                color: root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.08)
-                            }
-                        }
-                    }
-
-                    // 态2 结果（行内「点歌」小按钮；配额满置灰禁点）
-                    Item {
-                        anchors.fill: parent
-                        visible: root.searchPhase === 2
-                        Column {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            spacing: 4
-                            Text {
-                                text: "找到 " + root.searchResults.length + " 首"
-                                color: root.th.sub
-                                font.pixelSize: 11
-                            }
-                            Repeater {
-                                model: root.searchResults
-                                delegate: Rectangle {
-                                    width: searchBody.width
-                                    height: 30
-                                    radius: 8
-                                    color: resMa.containsMouse
-                                        ? (root.th.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(1, 1, 1, 0.10))
-                                        : Qt.rgba(0, 0, 0, 0)
-
-                                    Row {
-                                        anchors.left: parent.left
-                                        anchors.leftMargin: 8
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: 6
-                                        SvgIcon {
-                                            name: "music"
-                                            tint: root.th.sub
-                                            px: 13
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: modelData.name + " - " + modelData.artist
-                                            color: root.th.fg
-                                            font.pixelSize: root.th ? root.th.fsNote : 12
-                                            elide: Text.ElideRight
-                                            width: searchBody.width - 132
-                                        }
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: modelData.dur
-                                            color: root.th.sub
-                                            font.pixelSize: 10
-                                        }
-                                    }
-
-                                    // 行内「点歌」小按钮（自绘，禁用的用 Item.enabled
-                                    // 传导 + 透明度置灰，与 danmakuSend 同范式）
-                                    Rectangle {
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: 6
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 44; height: 22; radius: 11
-                                        opacity: root.searchQuotaFull ? 0.4 : 1
-                                        color: reqMa.pressed
-                                            ? Qt.darker(root.th.accent, 1.15)
-                                            : (reqMa.containsMouse ? Qt.lighter(root.th.accent, 1.1) : root.th.accent)
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: "点歌"
-                                            color: root.th.light ? "#FFFFFF" : "#161616"
-                                            font.pixelSize: 11
-                                            font.weight: Font.Medium
-                                        }
-
-                                        MouseArea {
-                                            id: reqMa
-                                            objectName: "abtn_songrow"   // 组件6：探针按名直达（点歌上报）
-                                            anchors.fill: parent
-                                            hoverEnabled: !root.searchQuotaFull
-                                            enabled: !root.searchQuotaFull
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                // 组件6：上报云端 /api/song_requests（fire-and-forget，
-                                                // 成败不影响本地配额反馈；桥未注入时静默跳过）
-                                                if (root.bridgeRef)
-                                                    root.bridgeRef.submitSongRequest(modelData.name, modelData.artist, "search")
-                                                root.searchQuotaUsed += 1
-                                                if (root.searchQuotaFull) root.searchPhase = 4
-                                            }
-                                        }
-                                    }
-
-                                    // 行悬停高亮（z:-1 垫底，不抢按钮事件）
-                                    MouseArea {
-                                        id: resMa
-                                        anchors.fill: parent
-                                        z: -1
-                                        hoverEnabled: true
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // 态3 无结果
-                    Item {
-                        anchors.fill: parent
-                        visible: root.searchPhase === 3
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 6
-                            SvgIcon {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                name: "search"
-                                tint: root.th.sub
-                                px: 26
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "没有找到相关歌曲"
-                                color: root.th.fg
-                                font.pixelSize: root.th ? root.th.fsNote : 12
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "换个关键词试试"
-                                color: root.th.sub
-                                font.pixelSize: 11
-                            }
-                        }
-                    }
-
-                    // 态4 超额禁用（配额满：只告知 + 返回，不给提交入口）
-                    Item {
-                        anchors.fill: parent
-                        visible: root.searchPhase === 4
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 6
-                            SvgIcon {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                name: "ban"
-                                tint: root.th.accent
-                                px: 26
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "点歌已达上限（" + root.searchQuotaMax + " 首）"
-                                color: root.th.fg
-                                font.pixelSize: root.th ? root.th.fsNote : 12
-                                font.weight: Font.Medium
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "明天再来，或先听大家点的歌"
-                                color: root.th.sub
-                                font.pixelSize: 11
-                            }
-                        }
-                    }
-                }
+                host: root
+                belowItem: mediaRow
             }
-
             // ── 组件3：投稿页（2026-10-15）──────────────────────
             // 入口：danmakuRow 输入 pill / 发送 pill ⇒ 原地变形（同 searchPage
             // 范式：expandedCol 内、锚 mediaRow.bottom、rightMargin 让位鲸鱼、

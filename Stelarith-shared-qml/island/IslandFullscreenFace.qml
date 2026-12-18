@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 全屏公告面（Fullscreen，2026-10-17）：Display 字号居中、底色由 C++ 按 severity 给；
+// 状态栏 · 全屏公告面（Fullscreen，2026-10-17）：Display 字号居中、底色由 C++ 按 severity 给；
 // 配色是双绘 parity 的一部分（见 island.cpp::paintBigForm），改一处必须改两处。
 Item {
     id: fullFace

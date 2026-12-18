@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 通用音量滑块（2026-10-27 · C 批）
+// 状态栏 · 通用音量滑块（2026-10-27 · C 批）
 //
 // 不引 QtQuick.Controls（岛全系不用 Controls，避免与自绘 MD3 风格冲突），
 // 自己用 MouseArea + Rectangle 画一条轨道 + 手柄。

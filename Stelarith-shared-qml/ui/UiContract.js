@@ -22,7 +22,7 @@
 //   panel   浮层/弹窗（对应现在的 openOnly 那 14 个）
 //   action  针对某台设备的动作（对应现在的 39 条按钮）
 //   command 命令面板可检索条目
-//   island  灵动岛能力展示（permissions 里的 island）
+//   island  状态栏能力展示（permissions 里的 island）
 var SURFACES = ["page", "panel", "action", "command", "island"];
 
 // ── 适用端 ──
@@ -30,7 +30,7 @@ var SCOPES = ["viewer", "agent", "both"];
 
 // ── 权限词表：与 PluginHost::kKnownPermissions 逐字一致 ──
 var PERMISSIONS = [
-    "island",           // 灵动岛展示（island_show）
+    "island",           // 状态栏展示（island_show）
     "notify",           // 通知（notify）
     "settings",         // 读/写本地设置
     "events:noise",     // 订阅噪音采样

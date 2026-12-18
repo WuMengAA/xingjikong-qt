@@ -1,4 +1,4 @@
-// 灵动岛 · 历史通知浮层（2026-11-17 恢复；2026-11-27 适配分类/未读）
+// 状态栏 · 历史通知浮层（2026-11-17 恢复；2026-11-27 适配分类/未读）
 // 独立顶层 Window；数据来自 bridge.history，分类筛选走 C++ setHistoryCategoryFilter。
 import QtQuick 2.15
 import QtQuick.Window 2.15

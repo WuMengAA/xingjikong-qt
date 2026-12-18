@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 居中卡片面（Centered，2026-10-17）
+// 状态栏 · 居中卡片面（Centered，2026-10-17）
 //
 // ── 为什么需要它（这不是"再加一种样式"，是在补一个**缺失**）──────
 //   `IslandOverlay::paintEvent()` 在 QML 就绪时第一句就 `return` —— 也就是

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 歌词浮层（2026-11-24）
+// 状态栏 · 歌词浮层（2026-11-24）
 //
 // 风格约束：**跟岛是同一套语言**，不是另起一张海报。
 //   · 底色/字号/间距/圆角/动效全部走 IslandTheme 令牌（th.bg / th.fg / th.sub / th.accent /

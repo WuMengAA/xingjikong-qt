@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// 灵动岛 · 滚动容器（2026-11-07）
+// 状态栏 · 滚动容器（2026-11-07）
 //
 // 从 IslandContainerView.qml 拆出来只为守 200 行红线：四型容器里只有它需要
 // Flickable，而 Flickable 的委托重复了 Host 的全部入参（约 17 行 × 一份）。

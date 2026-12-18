@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-// 灵动岛 · G2 圆角容器（2026-10-17）
+// 状态栏 · G2 圆角容器（2026-10-17）
 //
 // ── 为什么不用 Rectangle.radius ────────────────────────────────
 //   `Rectangle.radius` 画的是**圆弧**：圆弧与直边的接缝处曲率从 0 突跳到 1/r，
@@ -40,8 +40,11 @@ Item {
     property int cornerSteps: 10
     // 2026-10-18：主题令牌（可选）。传入则颜色过渡时长走 durMid，未传回落 200。
     // ⚠️ 新增但**不改任何既有行为**：不传 theme 的调用方（如 viewer 侧）与改造前完全一致。
+    // 2026-12-18：展开/收起/刷新时不再自动扫光。
+    // 旧逻辑在高度 >100 时 fire()，收起 <70 复位，下一次展开又扫一遍；
+    // 用户点通知、切页面、上课自动收起再展开都会触发，既像启动动画又增加无谓绘制。
+    // 启动扫光只保留在 IslandBootAnim（冷启动/卸载重建一次）。
     property var th: null
-    property bool _sweepArmed: false
 
     default property alias content: host.data
 
@@ -64,28 +67,7 @@ Item {
         anchors.fill: parent
     }
 
-    // 展开扫光：尺寸一长高就在首帧起跑，不等内容加载。
-    IslandSweep {
-        id: sweep
-        anchors.fill: parent
-        radius: surface.radius
-        th: surface.th
-        highlight: surface.th && surface.th.light ? "#33000000" : "#33FFFFFF"
-        lineColor: surface.th && surface.th.light ? "#99000000" : "#99FFFFFF"
-    }
-
-    onHeightChanged: {
-        if (height > 100 && !_sweepArmed) {
-            _sweepArmed = true
-            sweep.fire()
-        } else if (height < 70) {
-            _sweepArmed = false
-        }
-    }
-    Component.onCompleted: if (height > 100) {
-        _sweepArmed = true
-        sweep.fire()
-    }
+    // 展开扫光已移除（见上）；这里只保留圆角容器本体。
 
     onRadiusChanged: cv.requestPaint()
     onStrokeWidthChanged: cv.requestPaint()

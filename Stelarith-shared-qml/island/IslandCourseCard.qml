@@ -15,6 +15,8 @@ Item {    id: card
     property string emptyText: "今天没有课表"
     property string fullHint: ""
     readonly property int pad: card.mode === "strip" ? 20 : 2
+    readonly property real flickWidth: flick.width
+    readonly property real gridWidth: grid.width
     readonly property var lessons: (card.info && card.info.lessons) ? card.info.lessons : []
     readonly property int count: (card.info && card.info.count !== undefined) ? Number(card.info.count) : card.lessons.length
     readonly property string weekText: (card.info && card.info.week) ? card.info.week : ""
@@ -77,6 +79,12 @@ Item {    id: card
         if (e <= 0) return ""
         const left = Math.ceil((e - card.liveNowMs) / 60000)
         return left > 0 ? "剩 " + left + " 分" : "已结束" }
+    function toggleFullHint(ls) {
+        const text = (ls.period || "") + " / " + (ls.subject || "")
+            + (ls.end ? "（到 " + ls.end + "）" : "");
+        card.fullHint = (card.fullHint === text) ? "" : text;
+        if (card.fullHint !== "") hintTimer.restart(); else hintTimer.stop();
+    }
     // ── 表头 ──
     Item {
         id: head; visible: card.showHeader; height: card.showHeader ? 22 : 0
@@ -124,95 +132,7 @@ Item {    id: card
             Repeater {
                 objectName: "rows"
                 model: card.lessons
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property bool isStrip: card.mode === "strip"
-                    readonly property string rowState: modelData.state || ""
-                    readonly property bool isActive: rowState === "now"
-                    readonly property double p: card.pOf(modelData)
-                    // strip 形态按可用宽均分：旧版 chip 用文字宽，长科目名会把 8 节挤出面板
-                    // （2026-12-13 用户报「课程显示不全」）。下限 34 保首字可读。
-                    readonly property real stripW: Math.max(34,
-                        Math.floor((flick.width - (card.lessons.length - 1) * 6)
-                                   / Math.max(1, card.lessons.length)))
-                    width: isStrip ? stripW : grid.width
-                    height: isStrip ? 30 : (isActive ? 44 : 28)
-                    radius: isStrip ? 8 : 6
-                    color: isActive
-                           ? (isStrip ? card.cAcc : (card.th
-                                ? (card.th.light ? Qt.rgba(0,0,0,0.06) : Qt.rgba(1,1,1,0.09))
-                                : Qt.rgba(0.4,0.4,0.4,0.12)))
-                           : (isStrip ? card.cSurface : Qt.rgba(0,0,0,0))
-                    opacity: rowState === "done" ? (isStrip ? 0.45 : 0.55) : 1.0
-                    Rectangle {
-                        visible: isActive && !isStrip
-                        anchors.left: parent.left; anchors.top: parent.top
-                        anchors.bottom: parent.bottom; anchors.margins: 4
-                        width: 3; radius: 1.5; color: card.cAcc
-                    }
-                    Text {
-                        id: periodT; visible: !isStrip
-                        anchors.left: parent.left; anchors.leftMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: isActive ? -7 : 0
-                        width: 34; text: modelData.period; color: card.cSub
-                        font.pixelSize: 11; elide: Text.ElideRight
-                    }
-                    Text {
-                        id: chipLabel
-                        anchors.left: isStrip ? undefined : periodT.right
-                        anchors.leftMargin: isStrip ? 0 : 6
-                        anchors.horizontalCenter: isStrip ? parent.horizontalCenter : undefined
-                        anchors.right: isStrip ? undefined : timeT.left
-                        anchors.rightMargin: isStrip ? 0 : 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: (!isStrip && isActive) ? -7 : 0
-                        text: isStrip ? (modelData.subjectAbbr || modelData.subject || "") : (modelData.subject || "")
-                        color: isActive ? (isStrip ? (card.th ? (card.th.onAccent || "#1B1B1B")
-                                                      : "#1B1B1B") : card.cAcc)
-                                        : (rowState === "done" ? card.cSub : card.cFg)
-                        font.pixelSize: card.th ? (isStrip ? card.th.fsBodyLg : card.th.fsBody) : 13
-                        font.weight: (isActive || rowState === "next") ? Font.Bold : Font.Medium
-                        elide: Text.ElideRight; maximumLineCount: 1
-                    }
-                    Text {
-                        id: timeT; visible: !isStrip
-                        anchors.right: parent.right; anchors.rightMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: isActive ? -7 : 0
-                        text: (modelData.start || "") + "–" + (modelData.end || "")
-                        color: card.cSub; font.pixelSize: 11
-                    }
-                    Rectangle {
-                        id: barBg
-                        anchors.left: parent.left; anchors.right: parent.right
-                        anchors.bottom: parent.bottom; anchors.margins: isStrip ? 3 : 0
-                        height: isActive ? (isStrip ? 3 : 5) : 3; radius: 1.5
-                        visible: !isStrip || isActive
-                        color: card.th ? (card.th.light ? Qt.rgba(0,0,0,0.08) : Qt.rgba(1,1,1,0.10))
-                                       : Qt.rgba(0.5,0.5,0.5,0.15)
-                        Rectangle {
-                            objectName: "barFill"
-                            anchors.left: parent.left; anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            width: parent.width * p; radius: 1.5; color: card.cAcc
-                            visible: p > 0
-                            Behavior on width { NumberAnimation { duration: 850; easing.type: Easing.Linear } }
-                        }
-                    }
-                    Text { visible: isActive && !isStrip && card.showRemainFor(modelData)
-                        anchors.left: periodT.left; anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 8; text: card.remainOf(modelData)
-                        color: card.cAcc; font.pixelSize: 11 }
-                    TapHandler {
-                        onTapped: if (isStrip) {
-                            const text = (modelData.period || "") + " / " + (modelData.subject || "")
-                                + (modelData.end ? "（到 " + modelData.end + "）" : "");
-                            card.fullHint = (card.fullHint === text) ? "" : text;
-                            if (card.fullHint !== "") hintTimer.restart(); else hintTimer.stop();
-                        }
-                    }
-                }
+                delegate: IslandCourseRow { host: card }
             }
         }
     }

@@ -1,4 +1,5 @@
 import QtQuick
+import "UiPageHostNav.js" as PageHostNav
 
 // 整屏页宿主（U5 · 「两端同 shell」的**页**扩展面）
 //
@@ -171,48 +172,21 @@ Item {
     }
 
     // ── 导航 API（给导航栏/快捷键用）───────────────────────────
-    function goTo(i) {
-        if (i >= 0 && i < count) { currentIndex = i; return true }
-        return false
-    }
-    function goToId(id) {
-        var i = indexOfId(id)
-        if (i >= 0) { currentIndex = i; return true }
-        return false
-    }
-    function indexOfId(id) {
-        for (var i = 0; i < count; i++) if (pages[i].id === id) return i
-        return -1
-    }
-    function titleOf(i) { return (i >= 0 && i < count) ? (pages[i].title || "") : "" }
-    function iconOf(i)  { return (i >= 0 && i < count) ? (pages[i].icon || "") : "" }
+    function goTo(i) { if (i >= 0 && i < count) { currentIndex = i; return true } return false }
+    function goToId(id) { var i = indexOfId(id); if (i >= 0) { currentIndex = i; return true } return false }
+    function indexOfId(id) { return PageHostNav.indexOfId(pages, id) }
+    function titleOf(i) { return PageHostNav.titleOf(pages, i) }
+    function iconOf(i)  { return PageHostNav.iconOf(pages, i) }
     function next() { return goTo(currentIndex + 1) }
     function prev() { return goTo(currentIndex - 1) }
 
     /** 导航栏模型：哪些页上导航、现在停在第几页，一次性给出（消费方不用自己算）。
      *  nav === false 的页**不进导航但仍可 goToId** —— 那是"隐藏在导航里"，不是"删页"
      *  （2026-11-08 用户红批注：底导航去掉「自检」「时段」，页本身还要留，设置页有入口）。 */
-    function navModel() {
-        var out = []
-        for (var i = 0; i < count; i++) {
-            if (pages[i].nav === false) continue
-            out.push({
-                index: i,
-                id: pages[i].id,
-                title: pages[i].title,
-                icon: pages[i].icon,
-                current: i === currentIndex
-            })
-        }
-        return out
-    }
+    function navModel() { return PageHostNav.navModel(pages, currentIndex) }
 
     /** 当前页在导航里的位置（-1 = 当前页不上导航，如自检/时段 —— 此时导航不高亮任何格）。 */
-    function navIndexOf(id) {
-        var m = navModel()
-        for (var i = 0; i < m.length; i++) if (m[i].id === id) return i
-        return -1
-    }
+    function navIndexOf(id) { return PageHostNav.navIndexOf(pages, id, currentIndex) }
 
     /** 已建实例的 id（自检/日志用）。 */
     function instantiatedIds() { return _ids.slice() }

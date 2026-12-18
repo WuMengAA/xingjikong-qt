@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 今天看板（2026-11-11 · 第十三批：退化为薄包装）
+// 状态栏 · 今天看板（2026-11-11 · 第十三批：退化为薄包装）
 //
 // 课程列表 / 时段 / 时段下进度条已全部集中到 IslandCourseCard.qml 单一组件，
 // 本文件只保留「dash → info」的接线与看板口径（headText / emptyText），

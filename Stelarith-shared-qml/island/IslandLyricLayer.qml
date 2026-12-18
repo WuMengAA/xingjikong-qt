@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick 2.15
 
-// 灵动岛 · 歌词层（2026-11-08 P3）
+// 状态栏 · 歌词层（2026-11-08 P3）
 //
 // 纯排版：数据全部来自 C++ 强类型 Model（stelarith::voicehub::LyricTrackModel），
 // 本件零网络、零 JSON、零计算（AGENTS.md §10.9 QML 纯净封杀令）。

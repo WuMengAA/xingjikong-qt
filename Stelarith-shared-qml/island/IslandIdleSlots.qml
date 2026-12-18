@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "."
 
-// 灵动岛 · 收起条「组件槽区」（2026-12-16 从 IslandIdleFace.qml 拆出，纯搬家不改逻辑）
+// 状态栏 · 收起条「组件槽区」（2026-12-16 从 IslandIdleFace.qml 拆出，纯搬家不改逻辑）
 // 只负责：按 C++ 下发的 needPx 加权分宽 + 手动定位画槽 + 转发点/长按。
 // 取数与状态机（_auto/miniIds/Timer/_fill）仍留在 IslandIdleFace；本件只读注入值。
 // ⚠️ needPx 加权算法（先扣 24px 保底、按权重分、末槽吸收余量、Σ宽恒等于可用宽）

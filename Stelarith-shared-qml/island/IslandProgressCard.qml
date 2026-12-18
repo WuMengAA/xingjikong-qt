@@ -1,6 +1,6 @@
 import QtQuick 2.15
 
-// 灵动岛 · 收起态进度卡（2026-11-27）
+// 状态栏 · 收起态进度卡（2026-11-27）
 //
 // 只负责画：左侧环形进度 + 标题/字节数 + 底部线性进度条。
 // 所有数据来自 bridge.morphData（C++ setOtaProgress / setFileTransfer 填好），
