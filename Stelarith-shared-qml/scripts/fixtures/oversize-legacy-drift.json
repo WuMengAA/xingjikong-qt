@@ -1,0 +1,105 @@
+{
+  "schema": "oversize-legacy-drift/v1",
+  "generated": "2026-12-19",
+  "note": "白名单内变胖单独记账；oversize-legacy.json 未改动、未洗白。",
+  "items": [
+    {
+      "file": "Stelarith-control-qt/src/agent_ui.h",
+      "registered": 721,
+      "current": 707,
+      "delta": -14,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-control-qt/src/island/island_bridge.h",
+      "registered": 321,
+      "current": 321,
+      "delta": 0,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-control-qt/src/notify/NotifyStyle.h",
+      "registered": 327,
+      "current": 295,
+      "delta": -32,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-control-qt/src/schedule/timetable_hub.h",
+      "registered": 295,
+      "current": 283,
+      "delta": -12,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/src/class/class_center_controller.cpp",
+      "registered": 873,
+      "current": 872,
+      "delta": -1,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/src/class/class_center_controller.h",
+      "registered": 439,
+      "current": 411,
+      "delta": -28,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/src/main.cpp",
+      "registered": 892,
+      "current": 854,
+      "delta": -38,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/qml/FilePushDialog.qml",
+      "registered": 273,
+      "current": 239,
+      "delta": -34,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/qml/InteractDialog.qml",
+      "registered": 417,
+      "current": 385,
+      "delta": -32,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/qml/pages/control/ControlPage.qml",
+      "registered": 834,
+      "current": 833,
+      "delta": -1,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-viewer-qt/qml/shell/MainWindow.qml",
+      "registered": 453,
+      "current": 437,
+      "delta": -16,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-shared-qml/island/WhaleMascot.qml",
+      "registered": 253,
+      "current": 213,
+      "delta": -40,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-cloud/src/index.js",
+      "registered": 3537,
+      "current": 3531,
+      "delta": -6,
+      "status": "below-registered"
+    },
+    {
+      "file": "Stelarith-cloud/src/registry.js",
+      "registered": 1315,
+      "current": 1299,
+      "delta": -16,
+      "status": "below-registered"
+    }
+  ]
+}
