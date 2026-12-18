@@ -1,21 +1,21 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/17 20:44:12），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/18 20:43:43），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.7.10.4-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.7.11.4-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `4402a66` | 1 | 482821 | .qml 1121 · .cpp 629 · .h 340 · .js 43 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `fb1ab88` | 107 | 114718 | .qml 650 · .cpp 81 · .h 42 · .js 18 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `c6022ad` | 35 | 41416 | .mjs 131 · .js 80 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `9b3a059` | 3 | 484007 | .qml 1121 · .cpp 630 · .h 341 · .js 43 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `42c79ff` | 109 | 114718 | .qml 650 · .cpp 81 · .h 42 · .js 18 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `b6b3560` | 34 | 41444 | .mjs 131 · .js 80 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 32000 | .qml 221 · .mjs 19 · .js 17 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
@@ -75,13 +75,13 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `island/` | 65 | 14048 |
-| `ui/` | 75 | 12790 |
+| `island/` | 65 | 14074 |
+| `ui/` | 77 | 13179 |
 | `schedule/` | 51 | 10850 |
 | `media/` | 65 | 8163 |
 | `plugin/` | 27 | 5131 |
+| `ota/` | 21 | 4836 |
 | `core/` | 22 | 4653 |
-| `ota/` | 21 | 4095 |
 | `automation/` | 19 | 3719 |
 | `action/` | 16 | 3628 |
 | `noise/` | 35 | 3126 |
@@ -95,7 +95,7 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `modules/` | 6 | 1689 |
 | `capture/` | 6 | 1544 |
 | `remote/` | 15 | 1450 |
-| `oobe/` | 9 | 1210 |
+| `oobe/` | 9 | 1212 |
 | `annotate/` | 3 | 1069 |
 | `ppt/` | 4 | 834 |
 | `tts/` | 6 | 670 |
@@ -167,32 +167,32 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
-- `4402a66` 12-17 发版 0.7.10.4-release：版本对齐；移除 opengl32sw.dll，升级时清理旧文件
-- `e65107f` 12-17 OTA 通用文件级增量补丁：支持 exe/dll 换文件回滚，补文案与版本 0.7.10.4-dev
-- `0296052` 12-17 chore(agent): 安装包瘦身 + OTA 增量链累计 + 渠道只留 release/dev
-- `4b95815` 12-17 feat(plugin): 插件页详情/分类/排序与 .xjk 2.0 展示字段
-- `2edf6b3` 12-17 feat(plugin): .xjk 2.0 补丁层合成地基（patch.yml / maxAgentVersion / --dump-plugins）
+- `9b3a059` 12-18 feat(ota): 进度分阶段推进并按阶段变速，检查不再定在 5%
+- `5b0bce7` 12-18 fix(ota): clear busy after patch found so update card shows and installs
+- `57b6286` 12-18 fix(bind/ota): OOBE 与绑定页使用会话票拉班级，修正更新历史补丁展示与本地安装记账
+- `936713c` 12-17 fix(ota): 0.7.11.1 补丁本地安装、更新进度网速与提示器
+- `420ebe3` 12-17 fix(ota): 移除失效镜像并给下载加 30s 无进展超时
 
 ### Stelarith-viewer-qt
 
+- `42c79ff` 12-18 chore(version): bump viewer to 0.7.11.3-release
+- `6efd17b` 12-17 chore(version): bump 0.7.11.1-release
+- `b8a2ff4` 12-17 chore(version): 0.7.10.5-release 版本副本对齐
+- `56c0349` 12-17 chore(release): 版本对齐 0.7.10.5-dev
 - `fb1ab88` 12-17 版本对齐 0.7.10.4-release
-- `e002919` 12-17 版本号升至 0.7.10.3-release
-- `9136952` 12-16 版本 0.7.10.1-release
-- `b48b865` 12-16 版本：0.7.9.3-release -> 0.7.9.4-release（经 version-guard bump）
-- `fcdf47a` 12-15 chore(qml): 下线 arclab 演示组件（arc 实验已废，无残留引用）
 
 ### Stelarith-cloud
 
-- `c6022ad` 12-17 发布 0.7.10.4-release：登记 GitHub Release 资产到 ota.json/ota-builds.json
-- `e71dd09` 12-17 版本对齐 0.7.10.4-release
-- `a992697` 12-17 OTA 补丁生成支持安装树模式：逐文件比对，qml/exe/dll 只打变更文件
-- `5222d4d` 12-17 feat(ota): 补丁链累计与渠道收口 release/dev
-- `e84867e` 12-17 云端 OTA 渠道收口为 release/dev：旧名归一到 release，0.7.10.x 构建标记 release；OTA 单测全绿
+- `b6b3560` 12-18 chore(ota): 0.7.11.3 release data and plain-text patch notes
+- `8a9847f` 12-18 fix(org): 挂班同步班级目录，补齐校区域名与接入码模块（已部署 Ubuntu）
+- `08c0c3c` 12-17 chore(version): bump 0.7.11.1-release
+- `8c38d1d` 12-17 chore(ota): 0.7.10.5-release 清单与同小版本补丁约束
+- `7b9c8ac` 12-17 chore(release): 版本对齐 0.7.10.5-dev；回填真实发版更新简介
 
 ### (根仓)
 
-- `8eb7a0e` 12-17 fix(release): 发布后同步公网 Ubuntu 云端 OTA 清单并校验接口
-- `c343c16` 12-17 补齐 0.7.10.4-release 版本号与发版文案内容
-- `8aea36f` 12-17 发版 0.7.10.4-release：VERSION 晋升与发版文案（Win7 有限支持说明）
-- `c69c65a` 12-17 发版文案 0.7.10.4-dev：补通用文件级增量更新说明与实测记录
-- `7513124` 12-17 docs(release): 0.7.10.4-dev 清理与增量 OTA 文案；发布/体检脚本渠道收口 release/dev
+- `45b789c` 12-18 chore(release): update control gitlink to 0.7.11.3 fix
+- `99e13f7` 12-18 release: 0.7.11.3-release fix update card stuck at 5%
+- `a0bd274` 12-18 chore(release): 发布 0.7.11.1-release（GitHub Release + 公网 OTA/补丁清单同步）
+- `b40fe63` 12-17 chore(release): 0.7.11.1-release 本机预装，未发布
+- `71d183a` 12-17 release: 0.7.11.0-release 全量包
