@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星集控 · 多校区多用户收口实施报告 2026-12-15</title>
+<style>
+  :root{
+    --bg:#f4f4f6; --card:#fff; --ink:#18181b; --muted:#71717a;
+    --line:#e6e6ea; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 20px 64px;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:940px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+  .card{background:var(--card);border-radius:12px;padding:20px 22px;margin:0 0 16px}
+  h2{font-size:17px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:14px;margin:18px 0 8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px}
+  code{background:#f1f1f4;border-radius:4px;padding:1px 5px;font-size:12.5px;
+       font-family:Consolas,"SF Mono",monospace}
+  pre{background:#fafafb;border:1px solid var(--line);border-radius:8px;padding:12px 14px;
+      overflow:auto;font-size:12.5px;line-height:1.6}
+  pre code{background:none;padding:0}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;font-weight:600}
+  .t-ok{background:#eaf7ef;color:var(--ok)}
+  .t-warn{background:#fdf4e6;color:var(--warn)}
+  .t-bad{background:#fdecec;color:var(--bad)}
+  .t-mute{background:#f1f1f4;color:var(--muted)}
+  .kv{display:grid;grid-template-columns:132px 1fr;gap:6px 14px;font-size:13.5px}
+  .kv b{color:var(--muted);font-weight:600}
+  .note{color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>多校区多用户收口 · 实施报告</h1>
+  <div class="sub">星集控 / Stelarith-cloud &nbsp;·&nbsp; 2026-12-15 &nbsp;·&nbsp; 第 1–2 批（共 5 批）</div>
+
+  <div class="card">
+    <h2>一、结论</h2>
+    <p>两批都已经落地并提交。共同点是<b>先把真源收成一份，再让机器守着</b>，而不是靠人记得。</p>
+    <table>
+      <tr><th style="width:14%">批次</th><th style="width:30%">问题</th><th>结果</th></tr>
+      <tr>
+        <td>第 1 批<br><code>ddbf016</code></td>
+        <td>角色字典两份（票角色六种 / 校区成员三种），且两者无映射</td>
+        <td>收敛到 <code>src/roles.js</code>；老入口改为消费真源，导出不变；<span class="tag t-ok">7 files +209/−16</span></td>
+      </tr>
+      <tr>
+        <td>第 2 批<br><code>cd3fbe6</code></td>
+        <td><code>canAccess</code> 的租户闸只在传了租户时生效，两处判权点漏传 ⇒ 跨校同码班可订阅、可开远控隧道</td>
+        <td><code>canReach</code>/<code>classTenantFor</code> 提到 <code>perms.js</code> 做唯一实现，两处改用它；<span class="tag t-ok">8 files +232/−42</span></td>
+      </tr>
+    </table>
+    <p class="note">两条新门禁（角色字典、判权租户）都已插到 <code>test:unit</code> 链前段，且正反两向实测过：造违规文件必红，删掉即绿。</p>
+  </div>
+
+  <div class="card">
+    <h2>二、第 1 批：角色单一真源</h2>
+    <p>原来 <code>class-roles.js</code> 写六种票角色，<code>campus-onboarding.js</code> 写三种校区成员角色，各一份字面量，改一处漏一处。更要紧的是<b>两者之间没有映射</b>：一个人以 admin 加入某校区，他在票据里算什么身份，代码里没有答案。</p>
+
+    <h3>做法</h3>
+    <ul>
+      <li><code>src/roles.js</code>：六角色 + 三成员角色 + 映射 + 声明性 caps，集中一处。</li>
+      <li><code>class-roles.js</code> / <code>campus-onboarding.js</code> 改为消费真源，导出符号不变 —— 调用方零改动。</li>
+      <li><code>applyJoinCampus</code> 返回值新增 <code>roleKey</code>（不落库），回答“校区 admin 该拿哪种票”。</li>
+    </ul>
+
+    <h3>刻意没做：能力点鉴权</h3>
+    <p>项目已有成熟判定链 <code>perms.canAccess</code>（先租户闸、再 scope 前缀）。再叠一层 caps 判定就是第二套 RBAC，正是 AGENTS 反复禁止的。所以 <code>caps</code> 只作声明（界面文案 / 审计 / 文档），<b>判权路径一个字没改</b>。</p>
+
+<pre><code>ROLE_CATALOG = [
+  { key:'superAdmin',  reach:'跨校',     caps:['*'] },
+  { key:'schoolAdmin', reach:'本校',     caps:['org.edit','device.control','member.manage', ...] },
+  { key:'classOwner',  reach:'本班',     caps:['device.control','member.manage','class.edit'] },
+  { key:'teacher',     reach:'本班',     caps:['device.control','files.w'] },
+  { key:'student',     reach:'本班只读', caps:['class.read'] },
+  { key:'parent',      reach:'本班只读', caps:['class.read'] },
+]
+
+CAMPUS_MEMBER_ROLES     = ['member','teacher','admin']
+CAMPUS_ROLE_TO_ROLE_KEY = { admin:'schoolAdmin', teacher:'teacher', member:'student' }
+roleKeyFromCampusRole('root') === ''   // fail-closed，绝不默认给 admin</code></pre>
+
+    <h3>门禁：<code>scripts/check-role-catalog.mjs</code></h3>
+    <p>某文件出现 &gt;4 个角色字面量且不是白名单文件 ⇒ 打印违规文件并 exit 1。实测：造一个含六角色的临时文件 → <code>exit 1</code>，删掉复跑 → OK。</p>
+  </div>
+
+  <div class="card">
+    <h2>三、第 2 批：判权补租户（真正的越权口子）</h2>
+    <p><code>perms.canAccess(ident, classCode, {tenantId})</code> 的租户闸只在<b>调用方传了</b>目标租户时才生效；不传就退回“只比 scope”的老逻辑。这是为向后兼容留的，但意味着——<b>谁忘了传，谁就是一处跨校放行。</b></p>
+    <p>全库三十来个调用点里，职业面有两处漏了：</p>
+    <table>
+      <tr><th style="width:34%">位置</th><th>后果</th></tr>
+      <tr><td><code>class-events.js:180</code><br>subscribeClass</td><td>别校同码班可以被订阅，实时事件与设备列表跟着漏</td></tr>
+      <tr><td><code>tunnel.js:127</code><br>tunnel.open</td><td><b>别校同码班的设备可以被开远控隧道</b> —— 这是最严重的一条</td></tr>
+    </table>
+
+    <h3>做法</h3>
+    <ol>
+      <li><code>canReach</code> / <code>classTenantFor</code> 本来就有，但锁在 <code>index.js</code> 内部（别处用不到）。现在提到 <code>perms.js</code> 导出；<code>class-dir.js</code> 只依赖 config/tenant，无循环依赖。</li>
+      <li><code>index.js</code> 改为按名导入，本地实现删掉，8 处调用点不动。</li>
+      <li>两处漏传的调用点改用 <code>canReach</code>：<code>class-events</code> 直接 import；<code>tunnel</code> 走依赖注入，装配处把 <code>canAccess</code> 换成 <code>canReach</code>。</li>
+    </ol>
+
+    <h3>关键设计：目标租户怎么定</h3>
+<pre><code>classTenantFor(ident, classCode):
+  ① 班级目录里该码归属唯一  ⇒ 就是那个租户（跨校运维操作 B 校班时也正确）
+  ② 查不到 / 重码歧义        ⇒ 回落调用方自己的租户（安全默认：票身份碰不到外校的班）</code></pre>
+    <p class="note">全权身份（静态令牌 / 平台超管）照旧豁免 —— 收紧不能断掉运维和老师机。这一条有专门的单测守着。</p>
+
+    <h3>门禁：<code>scripts/check-tenant-gate.mjs</code></h3>
+    <p>src 内出现不带 <code>tenantId</code>、又不走 <code>canReach</code> 的 <code>canAccess</code> 调用 ⇒ exit 1。实测：临时写一行裸调用 → <code>exit 1</code> 并打印文件行号，删掉恢复 OK。</p>
+  </div>
+
+  <div class="card">
+    <h2>四、验证证据</h2>
+    <table>
+      <tr><th style="width:46%">项</th><th>结果</th></tr>
+      <tr><td><code>unit-roles.mjs</code>（第 1 批新增）</td><td><span class="tag t-ok">PASS 20 / FAIL 0</span></td></tr>
+      <tr><td><code>unit-reach-tenant.mjs</code>（第 2 批新增）</td><td><span class="tag t-ok">PASS 12 / FAIL 0</span></td></tr>
+      <tr><td><code>unit-class-roles.mjs</code>（原有 23 条）</td><td><span class="tag t-ok">PASS 23 / FAIL 0</span> 签票语义未变</td></tr>
+      <tr><td><code>unit-campus-server.mjs</code></td><td><span class="tag t-ok">PASS 19 / FAIL 0</span></td></tr>
+      <tr><td><code>unit-class-catalog.mjs</code></td><td><span class="tag t-ok">PASS 66 / FAIL 0</span>（含按契约 v1 对齐的 store.js 回执断言）</td></tr>
+      <tr><td><code>check-role-catalog.mjs</code></td><td><span class="tag t-ok">OK</span>（造违规 → exit 1 已验）</td></tr>
+      <tr><td><code>check-tenant-gate.mjs</code></td><td><span class="tag t-ok">OK</span>（造裸调用 → exit 1 已验）</td></tr>
+      <tr><td><code>node --check</code> index / perms / tunnel / class-events</td><td><span class="tag t-ok">全过</span></td></tr>
+      <tr><td><code>npm run test:unit</code> 整体</td><td><span class="tag t-warn">exit 1</span>：<code>unit-version-compare</code> 1 条红，见下</td></tr>
+    </table>
+
+    <h3>那条红的归因（不是本批引入）</h3>
+    <p><code>unit-version-compare</code> 报 <code>正式版 n = 0 — -1</code>。它只依赖 <code>src/ota.js</code>，而 <code>git status</code> 显示 <b><code>src/ota.js</code> 有他人未提交改动</b>（版本体系四段/三段正在改）。这条失败来自那份在途改动，我没碰 ota.js，也没碰版本号。</p>
+
+    <h3>没验证的</h3>
+    <p>没有起运行时实例冒烟：8788 是本地在跑的服务，按铁律不动它。改动只有两个层面 —— 判权函数搬家（纯导入导出）与两处调用点换函数名，行为差异只体现在“跨校同码班现在会被拒”。</p>
+  </div>
+
+  <div class="card">
+    <h2>五、还剩什么（第 3–5 批）</h2>
+    <table>
+      <tr><th style="width:26%">批次</th><th>内容</th><th style="width:16%">状态</th></tr>
+      <tr><td>第 3 批</td><td>校区进 URL（<code>/c/:campusId/...</code>）+ 顶栏常驻切换器，让校区成为上下文而不是设置项</td><td><span class="tag t-mute">未开工</span></td></tr>
+      <tr><td>第 4 批</td><td>孤儿设备视图：不属于任何校区/班级的设备置顶，可一键挂班级</td><td><span class="tag t-mute">未开工</span></td></tr>
+      <tr><td>第 5 批</td><td>页面按“给谁用”分三组 + 手机只做入口裁剪（同一份 Vue 代码，不另做一套）</td><td><span class="tag t-mute">未开工</span></td></tr>
+      <tr><td>收尾</td><td>校区成员 <code>roleKey</code> 接进 onboarding 签票链路（本批只把答案放进返回值，暂无调用方）</td><td><span class="tag t-mute">未开工</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>六、顺带登记的坑（未处理）</h2>
+    <ol>
+      <li><b>文档与代码脱节</b>：AGENTS §12.1 写「复用同一把 <code>admin_token</code>」，代码里该字符串出现 <b>0 次</b>，实际是 <code>Bearer</code> + roles + scopes + claimTenant。按文档联调必然走错。</li>
+      <li><b>版本号规则自相矛盾</b>：用户 12-15 定「四段非法」，但仓库现值是 <code>0.7.9.3-release</code>，AGENTS §13 也被改成四段；且 <code>src/ota.js</code> 有待提交改动正在改这块。改号要占版本锁，我没碰，等裁决。</li>
+      <li><b><code>campus-onboarding</code> 的三角色与六角色不是同一维度</b>：前者是“你在哪个校区”，后者是“你的票能覆盖哪些数据”。本批只补了映射，成员表里仍不落 <code>roleKey</code>（落库形状一改，存量成员表就得迁移）。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>七、复现命令</h2>
+<pre><code>cd D:\Stelarith\Stelarith-xingjikong-qt\Stelarith-cloud
+
+node tests/unit-roles.mjs            # 角色真源      20/0
+node tests/unit-reach-tenant.mjs     # 判权补租户    12/0
+node scripts/check-role-catalog.mjs  # 角色字典门禁   OK
+node scripts/check-tenant-gate.mjs   # 判权租户门禁   OK
+npm run test:unit                    # 全量（version-compare 那条红来自他人未提交的 ota.js）</code></pre>
+  </div>
+
+</div>
+</body>
+</html>
