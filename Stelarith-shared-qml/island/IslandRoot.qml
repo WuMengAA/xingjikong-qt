@@ -25,6 +25,11 @@ import "."
 Item {
     id: root
 
+    // 2026-12-18 · 外观配置：灵动岛圆角覆盖（px，0=跟随形态）。来自 bridge（被控端），
+    // 管理端复用本文件时 bridge 可能没有该属性 ⇒ typeof 守卫回落 0。
+    readonly property int _cornerOverride: (typeof bridge !== "undefined" && bridge
+        && bridge.cornerOverride !== undefined) ? bridge.cornerOverride : 0
+
     // ── C 批（2026-10-27）：左右滑动切面 ────────────────────────────────
     // 用 DragHandler 不用 MouseArea：前者只处理"拖动"（超 dragThreshold 才 active），
     //   不碰单击 ⇒ 岛内按钮照常点；放在根 Item 最前面是因为根部 handler 优先级最低，
@@ -888,6 +893,9 @@ Item {
             // 收起条/最小圆/启动圆：唯一口径 height/2，收缩展开全程同一曲率。
             if (root._miniCapsule || root._bootOrb || root._bootMorph || root._idle)
                 return height / 2
+            // 2026-12-18 外观配置：设置›外观「灵动岛圆角」覆盖（0=跟随形态）
+            if (root._cornerOverride > 0)
+                return Math.min(root._cornerOverride, height / 2)
             if (root._formKind === "mini")      return root._miniOrb ? height / 2 : 28
             if (root._formKind === "banner")    return 20
             if (root._formKind === "centered")  return 24
