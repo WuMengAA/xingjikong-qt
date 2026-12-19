@@ -64,12 +64,8 @@ Item {
     }
     onVisibleChanged: if (!visible) { cardFace._motionKey = ""; bellIcon.stop() }
 
-    readonly property color tintColor: {
-        if (cardFace.severity === "urgent") return cardFace.th ? cardFace.th.severityUrgent : "#B3261E"
-        if (cardFace.severity === "inform") return cardFace.th ? cardFace.th.severityInform : "#C88C0A"
-        if (cardFace.severity === "remind") return cardFace.th ? cardFace.th.severityRemind : "#148C3C"
-        return cardFace.th ? cardFace.th.accent : "#D0BCFF"
-    }
+    readonly property color tintColor: cardFace.th
+        ? cardFace.th.notice.accent(cardFace.severity) : "#D0BCFF"
 
     // 遮罩铃铛飞到正片铃铛的位置：CardFace 与 root 同尺寸同原点，col 坐标可直接给 root。
     readonly property real bellCenterX: width / 2

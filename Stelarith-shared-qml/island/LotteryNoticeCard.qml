@@ -62,8 +62,8 @@ Item {
     readonly property color fg: card.th ? card.th.fg : "#FAFAFA"
     readonly property color sub: card.th ? card.th.sub : "#9AA7B8"
     readonly property color accent: card.th ? card.th.accent : "#4F9DFF"
-    readonly property color soft: Qt.rgba(accent.r, accent.g, accent.b,
-                                          card.th && card.th.light ? 0.10 : 0.16)
+    readonly property color soft: card.th ? card.th.notice.soft("", accent)
+                                          : Qt.rgba(0.31, 0.62, 1, 0.16)
 
     Column {
         anchors.centerIn: parent

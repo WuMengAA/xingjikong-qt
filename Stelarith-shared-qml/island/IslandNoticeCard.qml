@@ -60,29 +60,17 @@ Item {
     readonly property string descText: (bridgeRef && bridgeRef.desc)
         ? bridgeRef.desc : (mdata.desc || "")
 
-    // 类型样式表：新增档位只改这里，不在各渲染分支里散落 if/else。
-    readonly property var styles: ({
-        "urgent": { label: "紧急", icon: "triangle-alert" },
-        "inform": { label: "警告", icon: "info" },
-        "remind": { label: "提醒", icon: "bell" },
-        "":       { label: "通知", icon: "bell" }
-    })
-    readonly property var style: styles[card.severity] || styles[""]
-    // 渠道优先于 severity 档位名；severity 仍由图标、底色、强调线表达。
+    // 档位样式统一走 IslandTheme.notice；渠道优先于 severity 档位名。
+    readonly property var style: card.th ? card.th.notice.style(card.severity)
+                                         : ({ label: "通知", icon: "bell" })
     readonly property string typeText: (bridgeRef && bridgeRef.channel)
         ? bridgeRef.channel : style.label
     readonly property string timeText: (bridgeRef && bridgeRef.noticeTime)
         ? bridgeRef.noticeTime : ""
     readonly property string iconName: style.icon
-    readonly property color accent: {
-        if (!card.th) return "#4f9dff"
-        if (card.severity === "urgent" || card.severity === "inform"
-                || card.severity === "remind")
-            return card.th.severityColor(card.severity)
-        return card.th.accent
-    }
-    readonly property color soft: Qt.rgba(accent.r, accent.g, accent.b,
-                                          card.th && card.th.light ? 0.10 : 0.16)
+    readonly property color accent: card.th ? card.th.notice.accent(card.severity) : "#4f9dff"
+    readonly property color soft: card.th ? card.th.notice.soft(card.severity, accent)
+                                          : Qt.rgba(0.31, 0.62, 1, 0.16)
 
     // 左侧图标座：颜色/底色都由 severity 决定，扫一眼能分清轻重。
     Rectangle {

@@ -14,6 +14,7 @@ Item {
     property int unread: 0
     property bool hovered: false
     signal tapped()
+    IslandNoticeSpec { id: noticeSpec; theme: bell.th }
 
     // 2026-12-13（用户点单「通知图标没有融入到这一个体系当中」）：
     // 铃铛以前是裸图标，右侧工具钮却带圆底 + hover —— 同一条里两种交互语言。
@@ -68,7 +69,7 @@ Item {
         radius: 7
         // 2026-12-13（用户点单「角标没有透明度显示渲染」）：实心红压过整条岛的
         // 半透明质感。降到 0.86 并把字压到 0.92 —— 仍是全条最醒目的点，但不刺眼。
-        color: "#E24B4A"
+        color: noticeSpec.accent("urgent")
         opacity: 0.86
         transformOrigin: Item.Center
 
@@ -76,7 +77,7 @@ Item {
             id: badgeTxt
             anchors.centerIn: parent
             text: bell.unread > 99 ? "99+" : String(bell.unread)
-            color: "#FFFFFF"
+            color: noticeSpec.ink("urgent")
             opacity: 0.92
             font.pixelSize: 9
             font.weight: Font.Medium

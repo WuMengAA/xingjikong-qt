@@ -87,6 +87,10 @@ QtObject {
         return severityNone
     }
 
+    // 通知统一语义层（标签/图标/强调色/浅底/反差）在 IslandNoticeSpec.qml 单一维护。
+    readonly property var notice: noticeSpec
+    IslandNoticeSpec { id: noticeSpec; theme: theme }
+
     // ── 通知视觉基线（2026-12-05 立）：描边/发光/强度只认这几条，页面里不写魔法数 ──
     property real notifyEdgeW:   1.5   // 卡片描边基线粗细
     property real notifyGlowW:   6     // 外发光粗边基线（接真模糊前的下限）

@@ -28,12 +28,9 @@ Item {
     clip: false
     visible: false
     enabled: false   // 只画不接事件：动效播放期间岛上的按钮照常可点
-    readonly property color fxColor: {
-        if (fx.severity === "urgent") return fx.th ? fx.th.severityColor("urgent") : "#B3261E"
-        // 真实 severity 四档是 notice/remind/warning/urgent；inform 只作预览兼容
-        if (fx.severity === "warning" || fx.severity === "inform") return fx.th ? fx.th.severityColor("warning") : "#C88C0A"
-        return fx.th ? fx.th.severityColor("remind") : "#148C3C"
-    }
+    // 颜色走统一语义层：旧别名（warning/inform/remind）在 IslandNoticeSpec 内归一。
+    IslandNoticeSpec { id: noticeSpec; theme: fx.th }
+    readonly property color fxColor: noticeSpec.accent(fx.severity)
     // 强度：曲线在 IslandTheme.notifyStrength（单一真源）；无主题时才走回退式
     readonly property real strength: fx.th ? fx.th.notifyStrength(fx.kind) : (fx.kind === "flash" ? 1.0 : (fx.kind === "breathe" ? 0.75 : 0.45))
     // 极淡底色：只负责"这张卡亮了一下"，主体效果交给线/边光

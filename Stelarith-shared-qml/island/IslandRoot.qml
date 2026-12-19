@@ -108,33 +108,17 @@ Item {
     readonly property string _fxKind:     bridgeRef ? bridgeRef.fxKind      : ""   // C++ 单点算好的入场动效种类（none/slide/breathe/flash）
     readonly property string _title:      bridgeRef ? bridgeRef.title       : ""
 
-    // ── 形态（2026-10-17 · #330 形态多样化）──────────────────────
-    // "capsule" | "centered" | "fullscreen" | "banner" | "mini"（对齐 C++ IslandOverlay::Form）
-    // ⚠️ 必须点访问（bridge.form），不能 bridge["form"] —— 理由见上面 _idle 那段长注释：
-    //    QQml 的绑定依赖是静态分析的，动态索引取到的值在组件创建那一刻就锁死。
+    // ── 形态（2026-12-19 收敛为三种）────────────────────────────
+    // "capsule" | "centered" | "fullscreen"（对齐 C++ IslandOverlay::Form）
+    // 老 banner/mini 已在 C++ 入口归一为 centered，QML 不再保留对应面。
     readonly property string _formKind: bridgeRef ? (bridgeRef.form || "capsule").toLowerCase()
                                                   : "capsule"
-    // 紧凑外框（Banner 通栏 / Mini 角标）：与下方"胶囊那一套内容"**互斥**。
-    // 两口子同时画会互相压：胶囊那套假定 56/320 高、左右留 14，塞进 72px 的通栏里
-    // 会立刻溢出到窗外（表现为"文字被裁一半"）。
-    readonly property bool _compactForm: root._formKind === "banner" || root._formKind === "mini"
-    // 大卡片外框（Centered / Fullscreen · 2026-10-17 补）：
-    //   这两档此前**没有任何 QML 版式**，落进胶囊分支 ⇒ 520×200 的窗口套
-    //   `height/2=100` 的圆角 + 320 宽排版，表现为"一张被拉圆的黑卡、按钮被裁"。
-    //   现在它们各有自己的面（IslandCardFace / IslandFullscreenFace），
-    //   与胶囊那套内容互斥（同上：两套版式同时画会互相压）。
+    // 大卡片外框（Centered / Fullscreen）：与胶囊那套内容互斥。
     readonly property bool _bigForm: root._formKind === "centered"
                                      || root._formKind === "fullscreen"
-    // Mini 无描述时收成正圆（C++ geometryForForm 同口径：104 见方 + radius=half）。
-    // ⚠️ 判据是 desc 是否为空，与 C++ 的 m_desc.isEmpty() 一一对应 —— 两边不同步
-    //    就会出现"窗口是圆的、底色是方牌"这种一眼假。
-    readonly property bool _miniOrb: root._formKind === "mini"
-                                     && (bridgeRef ? (bridgeRef.desc === "") : true)
     // 遮罩铃铛要落到当前形态自己的图标上；胶囊没有独立图标面，保持居中退场。
     readonly property var _noticeBellFace: root._formKind === "centered"  ? cardFace
-                                         : root._formKind === "banner"    ? bannerFace
                                          : root._formKind === "fullscreen"? fullFace
-                                         : root._formKind === "mini"      ? miniFace
                                          : null
     // 最小化态：只看 C++ 的 minimized，不再用窗口宽度兜底。
     // 宽度兜底（曾 220）会把正常的 200px 收起通知也画成圆，导致“只剩一个球、没有字"。
@@ -837,7 +821,7 @@ Item {
         // 2026-10-27（G4/G5/G6）：**面板态也不画** —— 面板是看板（课表/倒计时），
         // 右下角一只鲸鱼 + 一句标题气泡（"今天"/"今日课表"）纯属重复信息，
         // 还会压住课表最后一行（640×320 里第 7~8 节正好在右下）。
-        visible: !root._compactForm && !root._bigForm && !root._panelOn && !root._idle && !(root.bridgeRef && root.bridgeRef.morphMode === "progress") && !(root.bridgeRef && root.bridgeRef.morphMode === "notice")
+        visible: !root._bigForm && !root._panelOn && !root._idle && !(root.bridgeRef && root.bridgeRef.morphMode === "progress") && !(root.bridgeRef && root.bridgeRef.morphMode === "notice")
         // 空闲态鲸鱼正常大小（28px），底层扩大了能放下
         px: root._idle ? 28 : (root._expanded ? 36 : 28)
         bridgeRef: root.bridgeRef
@@ -896,8 +880,6 @@ Item {
             // 2026-12-18 外观配置：设置›外观「状态栏圆角」覆盖（0=跟随形态）
             if (root._cornerOverride > 0)
                 return Math.min(root._cornerOverride, height / 2)
-            if (root._formKind === "mini")      return root._miniOrb ? height / 2 : 28
-            if (root._formKind === "banner")    return 20
             if (root._formKind === "centered")  return 24
             if (root._formKind === "fullscreen")return 28
             return root._expanded ? 18 : height / 2
@@ -922,7 +904,7 @@ Item {
         fillColor: {
             if (root._idle) return root.th.idleBg
             if (root._formKind === "fullscreen" && root._severity !== "")
-                return root.th.severityColor(root._severity)
+                return root.th.notice.accent(root._severity)
             return root.th.bg
         }
         strokeWidth: root._idle ? 0 : 1
@@ -955,10 +937,10 @@ Item {
             anchors.leftMargin: shell.radius
             anchors.rightMargin: shell.radius
             anchors.topMargin: 1
-            height: root._severity === "" ? 0 : 3
+            height: root._severity === "" ? 0 : root.th.notice.barH
             radius: height / 2
             visible: root._severity !== ""
-            color: root.th.severityColor(root._severity)
+            color: root.th.notice.accent(root._severity)
         }
     }
 
@@ -1040,34 +1022,7 @@ Item {
     }
 
     // ══════════════════════════════════════════════════════════
-    // 紧凑外框（#330 形态多样化 · 2026-10-17）
-    // 两个面都 `anchors.fill: parent`：窗口几何已由 C++ 按形态算死，
-    // 面只负责排版（不参与尺寸推导）。互斥由 form 串判定。
-    // ⚠️ 必须显式传 th/icon/title/desc —— 隐式作用域不跟着搬进独立文件。
-    // ══════════════════════════════════════════════════════════
-    IslandBannerFace {
-        id: bannerFace
-        anchors.fill: parent
-        th: root.th
-        icon: root._icon
-        title: root._title
-        desc: root._desc
-        time: root._showNoticeTime ? root._noticeTime : ""
-        visible: root._formKind === "banner"
-    }
-
-    IslandMiniFace {
-        id: miniFace
-        anchors.fill: parent
-        th: root.th
-        icon: root._icon
-        title: root._title
-        desc: root._desc
-        visible: root._formKind === "mini"
-    }
-
-    // ══════════════════════════════════════════════════════════
-    // 大卡片外框（2026-10-17 补 · Centered / Fullscreen）
+    // 大卡片外框（Centered / Fullscreen）
     // 之前这两档没有版式，落进胶囊分支 ⇒ 圆角/排版/按钮全部错位
     //（用户反馈"很多通知样式不符合审美"的根因）。现在各给一套面，
     // 与胶囊内容互斥；配色仍以主题令牌为准，不再由 QPainter 自己算。
@@ -1162,8 +1117,8 @@ Item {
     // ══════════════════════════════════════════════════════════
     Item {
         anchors.fill: parent
-        // #330：紧凑外框（Banner/Mini）有自己的面，胶囊那套内容整体让位
-        visible: !root._idle && !root._compactForm && !root._bigForm && !root._panelOn
+        // 大卡片（Centered/Fullscreen）有自己的面，胶囊那套内容整体让位
+        visible: !root._idle && !root._bigForm && !root._panelOn
         opacity: root._idle ? 0 : 1
         // 2026-10-18：走 durShort 令牌（原硬编码 160）
         Behavior on opacity { NumberAnimation { duration: root.th ? root.th.durShort : 160 } }

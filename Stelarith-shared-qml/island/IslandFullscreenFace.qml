@@ -67,9 +67,10 @@ Item {
     //   否则浅色主题下是深红底 #B2261E 配 #0A0A0A —— 离线探针实测
     //   标题对比度 3.01:1、描述 1.74:1（WCAG AA 正文要 4.5:1），教室后排直接糊成一片。
     //   ⚠️ 与 island.cpp::paintBigForm 的 fg/sub 同口径（双绘 parity 铁律，改这里必须改那里）。
-    readonly property bool  _onDeep: !(fullFace.th && fullFace.th.light) || fullFace.severity !== ""
-    readonly property color onColor: fullFace._onDeep ? "#FFFFFF" : "#0A0A0A"
-    readonly property color onSub:   fullFace._onDeep ? Qt.rgba(1, 1, 1, 0.86) : "#3A3A3A"
+    readonly property color onColor: fullFace.th ? fullFace.th.notice.ink(fullFace.severity)
+                                                 : (fullFace.severity !== "" ? "#FFFFFF" : "#0A0A0A")
+    readonly property color onSub: fullFace.th ? fullFace.th.notice.inkSub(fullFace.severity)
+                                               : (fullFace.severity !== "" ? Qt.rgba(1, 1, 1, 0.86) : "#3A3A3A")
 
     Column {
         id: col

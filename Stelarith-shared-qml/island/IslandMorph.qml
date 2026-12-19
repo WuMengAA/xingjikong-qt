@@ -107,7 +107,7 @@ Item {
         visible: !morph.expanded && morph.mode !== "progress" && morph.mode !== "audio"
                  && morph.mode !== "notice"
         name: morph.iconForMode(morph.mode)
-        tint: morph.mode === "alert" ? morph.th.severityColor("urgent") : morph.th.fg
+        tint: morph.mode === "alert" ? morph.th.notice.accent("urgent") : morph.th.fg
         px: 22
         anchors.left: parent.left
         anchors.leftMargin: 14
@@ -125,7 +125,7 @@ Item {
                  && morph.mode !== "countdown"
                  && morph.mode !== "marquee"
         text: morph.collapsedText()
-        color: morph.mode === "alert" ? morph.th.severityColor("urgent") : morph.th.fg
+        color: morph.mode === "alert" ? morph.th.notice.accent("urgent") : morph.th.fg
         font.pixelSize: morph.th.fsTitle
         font.weight: Font.Bold
         elide: Text.ElideRight
