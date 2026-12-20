@@ -94,7 +94,7 @@ function listZip(zip) {
 /**
  * OpenSSL 3 运行库（2026-10-10 补）：两侧的 WebRTC 都走 libdatachannel，它的 DTLS
  * 链的是 PostgreSQL 17 自带的 OpenSSL ⇒ exe 导入表里含 libssl-3-x64.dll /
- * libcrypto-3-x64.dll。windeployqt 不认识它们，全量安装包靠 .nsi 显式点名；
+ * libcrypto-3-x64.dll。windeployqt 不认识它们，全量安装包靠 installer.iss 显式点名；
  * **热修包也必须带上** —— 否则只换 exe、老机器上没有这两个 DLL，热修完照样
  * 「stelarith-agent-qt.exe - 系统错误：找不到 libssl-3-x64.dll」。
  */
@@ -198,7 +198,7 @@ function buildAgent({ dryRun }) {
 	// .iss 直接读 build\ 下的 exe + OpenSSL DLL，无需暂存；版本经环境变量传入（规避 MSYS 路径改写）
 	execFileSync(ISCC, ['make-hotfix.iss'], { cwd: AGENT, stdio: 'inherit', env: { ...process.env, STE_INSTALLER_VERSION: ver } });
 
-	if (!fs.existsSync(out)) fail('makensis 没产出预期文件（看上面的编译输出）');
+	if (!fs.existsSync(out)) fail('ISCC 没产出预期文件（看上面的编译输出）');
 	return { ver, out, size: fs.statSync(out).size, sha: sha256(out) };
 }
 
