@@ -71,13 +71,13 @@ Window {
         th: at
         title: "历史通知"
         description: win.historyCount() + " 条 / " + win.unreadCount() + " 条未读"
-        // 分类筛选：全部 / 消息 / 指令 / 告警 / 系统（C++ 已按 category 过滤）
-        // Flow 而不是 Row：6 枚 chip 在 430 宽里放不下时自动换行，末枚不再被卡片右缘切掉。
+        // 分类筛选：全部 / 组件 / 消息 / 指令 / 告警 / 课表 / 系统（C++ 已按 category 过滤）
+        // Flow 而不是 Row：chip 在 430 宽里放不下时自动换行，末枚不再被卡片右缘切掉。
         Flow {
             width: parent.width
             spacing: 6
             Repeater {
-                model: [["", "全部"], ["消息", "消息"], ["指令", "指令"], ["告警", "告警"], ["系统", "系统"]]
+                model: [["", "全部"], ["组件", "组件"], ["消息", "消息"], ["指令", "指令"], ["告警", "告警"], ["课表", "课表"], ["系统", "系统"]]
                 delegate: Arc.ArcButton {
                     required property var modelData
                     th: at
@@ -137,7 +137,8 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter; spacing: 3
                             Text {
                                 width: parent.width
-                                text: (modelData.fromAdmin === true ? "管理端 / " : "") + (modelData.title || "（无标题）")
+                                text: (modelData.fromAdmin === true ? "管理端 / "
+                                       : (modelData.category === "组件" ? "组件 / " : "")) + (modelData.title || "（无标题）")
                                 color: at.c("Foreground"); font.pixelSize: at.design("TypeSM")
                                 font.weight: modelData.read !== true ? at.design("WeightMedium") : at.design("WeightRegular")
                                 elide: Text.ElideRight
