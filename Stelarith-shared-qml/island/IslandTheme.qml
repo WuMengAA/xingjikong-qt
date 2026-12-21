@@ -11,7 +11,7 @@ import QtQuick 2.15
 //   · 空闲态（island.cpp 644-689）：浅底 rgba(250,250,250,150) / 深底 rgba(20,20,20,140)
 //   · 活动态（island.cpp 695-806）：fg/sub 两套
 QtObject {
-    id: theme
+    id: themeRoot
 
     // ── 深浅模式 ─────────────────────────────────────────────
     property bool light: false
@@ -88,8 +88,10 @@ QtObject {
     }
 
     // 通知统一语义层（标签/图标/强调色/浅底/反差）在 IslandNoticeSpec.qml 单一维护。
-    readonly property var notice: noticeSpec
-    IslandNoticeSpec { id: noticeSpec; theme: theme }
+    // ⚠️ IslandTheme 根是 QtObject（没有 default property），子对象必须作为属性值，
+    //    不能直接嵌套；否则 QML 加载报 “Cannot assign to non-existent default property”，
+    //    整座灵动岛在启动时静默消失（2026-12-21 实机日志复现）。
+    readonly property var notice: IslandNoticeSpec { theme: themeRoot }
 
     // ── 通知视觉基线（2026-12-05 立）：描边/发光/强度只认这几条，页面里不写魔法数 ──
     property real notifyEdgeW:   1.5   // 卡片描边基线粗细
