@@ -1,23 +1,23 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/21 20:44:19），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/22 20:44:02），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.7.12.0-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.7.12.1-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `a4f427a` | 170 | 147370 | .cpp 475 · .h 358 · .qml 28 · .mjs 12 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `ecad9b2` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `82a736e` | 13 | 42455 | .mjs 133 · .js 93 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `e5e21c2` | 170 | 147529 | .cpp 475 · .h 358 · .qml 28 · .mjs 12 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `1866062` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `7baf717` | 13 | 42455 | .mjs 133 · .js 93 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
-| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31562 | .qml 229 · .mjs 19 · .js 18 |
+| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31564 | .qml 229 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
 
 ## 关键路径与地址
@@ -75,8 +75,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 96 | 16173 |
-| `island/` | 66 | 14052 |
+| `ui/` | 96 | 16203 |
+| `island/` | 66 | 14073 |
 | `schedule/` | 56 | 10868 |
 | `media/` | 65 | 8163 |
 | `core/` | 23 | 5244 |
@@ -98,8 +98,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `remote/` | 15 | 1450 |
 | `annotate/` | 3 | 1069 |
 | `ppt/` | 4 | 834 |
+| `p3log/` | 6 | 772 |
 | `tts/` | 6 | 671 |
-| `p3log/` | 6 | 664 |
 | `feedback/` | 5 | 565 |
 | `filesearch/` | 4 | 506 |
 | `config/` | 4 | 469 |
@@ -171,32 +171,32 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
+- `e5e21c2` 12-21 perf(panel): 记录页 JSONL 后台重算、页面懒建、切页去重复刷新；修复课表长文本撑宽窗口
+- `8401ce1` 12-21 chore(release): 版本号 0.7.12.1-release
+- `f789562` 12-21 fix(island): 顶部点击收起只响应桌面壳窗口，避免其它窗口误触导致灵动岛消失
 - `a4f427a` 12-21 chore(release): 版本号 0.7.12.0-release
 - `4e6f1a9` 12-20 feat(automation): 自动化页接入规则列表与规则编辑器，移除播放时段和快捷入口
-- `9315c88` 12-20 fix(agent-ui): 工具箱留白、外观过时项、通知 TTS 开关与语音包入口
-- `8af77c0` 12-20 feat(notify): 独立免打扰时段（方案 A）与分类放行
-- `d32992f` 12-20 修复 U 盘第二次插入不弹并补齐组件通知分类
 
 ### Stelarith-viewer-qt
 
+- `1866062` 12-21 chore(release): 版本号 0.7.12.1-release
 - `ecad9b2` 12-21 chore(release): 版本号 0.7.12.0-release
 - `034ae8d` 12-20 fix(viewer): 管理端安装器由 NSIS 迁到 Inno Setup
 - `92b8949` 12-20 fix(icon): 管理端托盘/窗口/安装器统一品牌图标
 - `ab86147` 12-20 feat(viewer): 管理端新增后台监视页（CPU/内存/磁盘/进程实时面板）
-- `cfffd87` 12-20 fix(viewer): 远控中心空态与三栏信息逻辑重整
 
 ### Stelarith-cloud
 
+- `7baf717` 12-21 chore(release): 版本号 0.7.12.1-release
 - `82a736e` 12-21 chore(ota): 登记 0.7.12.0-release 发布构建
 - `408c383` 12-21 chore(release): 版本号 0.7.12.0-release
 - `0902dd7` 12-20 fix(plugins): tts-sherpa 0.2.1 下载链路与 .xjk 静态托管放行
 - `a50d184` 12-20 feat(promo): 活动内容公开举报、审核下架与恢复草稿流程
-- `a887e0e` 12-20 feat(cloud): 推广位外链拒绝本机与私网地址
 
 ### (根仓)
 
+- `8a105cc` 12-21 chore(release): 版本号 0.7.12.1-release
+- `37b80f8` 12-21 fix(island): IslandTheme 的 IslandNoticeSpec 改为属性值，修复 QML 加载失败导致灵动岛消失
+- `e8b31db` 12-21 wiki: 重生成快照（gh-daily 自检 2026-12-21）
 - `6265fe5` 12-21 chore(release): 0.7.12.0-release 发布记录与云端构建登记
 - `0ce816a` 12-21 chore(release): 0.7.12.0-release 版本与发版文案
-- `732625c` 12-20 chore(submodules): 同步自动化规则编辑器
-- `0c4825b` 12-20 chore(submodules): 同步被控端 UI/TTS 修复与云端插件链路
-- `a988d2e` 12-20 chore(control): gitlink → 8af77c0（通知免打扰时段方案 A）
