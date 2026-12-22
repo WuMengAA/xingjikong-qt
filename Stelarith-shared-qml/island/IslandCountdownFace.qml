@@ -32,24 +32,37 @@ Item {
 
     property double wallAtOpen: Date.now()
 
+    // 本机倒计时状态变化（开始/暂停/继续/重置/停止）时 revision 自增，触发此处重取；
+    // 没有 panelSource 的宿主仍走外部传入的 info。
+    readonly property int _rev: (typeof panelSource !== "undefined" && panelSource
+                                  && panelSource.countdownRevision !== undefined)
+                                 ? panelSource.countdownRevision : 0
+    readonly property var curInfo: {
+        const r = face._rev
+        if (typeof panelSource !== "undefined" && panelSource && panelSource.countdownInfo)
+            return panelSource.countdownInfo()
+        return face.info || ({})
+    }
+
     // 剩余毫秒（<=0 = 已到）
     readonly property double leftMs: {
         face.tick                                  // ← 绑定依赖
-        const target = Number(face.info.targetMs || 0)
+        if (face.curInfo.paused) return Math.max(0, Number(face.curInfo.pausedLeftMs || 0))
+        const target = Number(face.curInfo.targetMs || 0)
         if (target <= 0) return 0
-        const baseNow = Number(face.info.nowMs || 0)
+        const baseNow = Number(face.curInfo.nowMs || 0)
         const now = baseNow > 0 ? (baseNow + (Date.now() - face.wallAtOpen))
-                                : (Date.now() + Number(face.info.skewMs || 0))
+                                : (Date.now() + Number(face.curInfo.skewMs || 0))
         return target - now
     }
 
-    readonly property bool arrived: face.leftMs <= 0
+    readonly property bool arrived: face.curInfo.finished === true || face.leftMs <= 0
 
     function two(n) { return (n < 10 ? "0" : "") + n }
     // 2026-11-07（m20578 ④）：精度由 island_tune（键 island/tune → 面 9 → precision）决定。
     // "minute" = 只到分、秒位恒显示 00 —— 刻意**不四舍五入地减一分钟**：
     // 老师盯「距 12:30」时，把 1 分 59 秒显示成"距离到点还有 1 分钟"，比"还差 2 分"更符合直觉。
-    readonly property bool secondPrec: (face.info.precision || "minute") === "second"
+    readonly property bool secondPrec: (face.curInfo.precision || "minute") === "second"
     function clockText(ms) {
         if (ms < 0) ms = 0
         const total = Math.floor(ms / 1000)
@@ -68,7 +81,7 @@ Item {
         // 标签（「距离下课」/「距离上课」/ 自定义 title）
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: face.info.label || ""
+            text: (face.curInfo.label || "") + (face.curInfo.paused && !face.arrived ? " · 已暂停" : "")
             color: face.th ? face.th.sub : "#C8C8C8"
             font.pixelSize: face.th ? face.th.fsBodyLg : 15
         }
@@ -79,7 +92,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             // 2026-11-03：「未配置」（C++ 侧 ok=false，error 已透传进 info）不能画成
             // 「时间到」—— 00:00 停格会被当成"正好到点"，是最坏的一种错。两者必须可区分。
-            text: face.arrived ? (face.info.error || "时间到") : face.clockText(face.leftMs)
+            text: face.arrived ? (face.curInfo.error || "时间到") : face.clockText(face.leftMs)
             color: face.arrived
                    ? (face.th ? face.th.accent : "#D0BCFF")
                    : (face.th ? face.th.fg : "#FAFAFA")
@@ -91,10 +104,11 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: {
-                if (face.info.note) return face.info.note
-                const t = face.info.targetText || ""
+                if (face.arrived) return face.curInfo.note || ""
+                if (face.curInfo.note) return face.curInfo.note
+                const t = face.curInfo.targetText || ""
                 if (t === "") return ""
-                const d = face.info.targetDay || ""
+                const d = face.curInfo.targetDay || ""
                 return d === "" ? ("到 " + t) : (d + " " + t)
             }
             color: face.th ? face.th.sub : "#C8C8C8"
