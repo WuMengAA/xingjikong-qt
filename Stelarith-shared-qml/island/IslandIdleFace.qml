@@ -64,11 +64,14 @@ Item {
     /** 壳宽由 C++ 逐帧驱动；文字淡入跟壳宽而非窗口宽，避免字跑得比壳快被切。 */
     property real shellWidth: 0
 
-    // 1s 重取走字；收起态进入时取一次即可（此前 running 带 !miniRequested 曾让胶囊空掉）。
+    // 1s 重取：正常与收起态都要刷新 miniIds/槽数据，否则收起着再添加组件或天气更新不会上条。
     Timer {
-        interval: 1000; repeat: true; running: face.idle && !face.miniRequested; triggeredOnStart: true
-        onTriggered: if (typeof panelSource !== "undefined" && panelSource && panelSource.barSlots)
-                         face._auto = panelSource.barSlots()
+        interval: 1000; repeat: true; running: face.idle; triggeredOnStart: true
+        onTriggered: {
+            face.refreshMiniIds()
+            if (typeof panelSource !== "undefined" && panelSource && panelSource.barSlots)
+                face._auto = panelSource.barSlots()
+        }
     }
 
     signal tapped()

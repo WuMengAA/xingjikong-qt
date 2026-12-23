@@ -30,6 +30,7 @@ Item {
     property var mediaState: null
     property var dateInfo: null
     property var countdownInfo: null
+    property var weatherInfo: null
     property var automationRef: null
 
     readonly property int cur: (root.childrenNodes.length > 0)
@@ -76,6 +77,7 @@ Item {
             mediaState: root.mediaState
             dateInfo: root.dateInfo
             countdownInfo: root.countdownInfo
+            weatherInfo: root.weatherInfo
             automationRef: root.automationRef
         }
     }

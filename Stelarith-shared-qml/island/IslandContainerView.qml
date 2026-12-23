@@ -44,6 +44,7 @@ Item {
     property var mediaState: null
     property var dateInfo: null
     property var countdownInfo: null
+    property var weatherInfo: null
     property var automationRef: null
 
     /** 容器类型：stack | carousel | scroll | group。不认识按 stack（不丢整行）。 */
@@ -115,6 +116,7 @@ Item {
                     mediaState: view.mediaState
                     dateInfo: view.dateInfo
                     countdownInfo: view.countdownInfo
+                    weatherInfo: view.weatherInfo
                     automationRef: view.automationRef
                 }
             }
@@ -141,6 +143,7 @@ Item {
             item.mediaState = view.mediaState
             item.dateInfo = view.dateInfo
             item.countdownInfo = view.countdownInfo
+            item.weatherInfo = view.weatherInfo
             item.automationRef = view.automationRef
         }
     }
@@ -167,6 +170,7 @@ Item {
             item.mediaState = view.mediaState
             item.dateInfo = view.dateInfo
             item.countdownInfo = view.countdownInfo
+            item.weatherInfo = view.weatherInfo
             item.automationRef = view.automationRef
         }
     }

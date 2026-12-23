@@ -24,6 +24,7 @@ Item {
     property var mediaState: null
     property var dateInfo: null
     property var countdownInfo: null
+    property var weatherInfo: null
     property var automationRef: null
 
     // ⚠️ 同 carousel：不声明 implicit 尺寸 + Flickable{anchors.fill} = 根 0×0 闭环，
@@ -59,6 +60,7 @@ Item {
                     mediaState: root.mediaState
                     dateInfo: root.dateInfo
                     countdownInfo: root.countdownInfo
+                    weatherInfo: root.weatherInfo
                     automationRef: root.automationRef
                 }
             }

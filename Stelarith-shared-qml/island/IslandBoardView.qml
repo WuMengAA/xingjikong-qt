@@ -26,7 +26,6 @@ import QtQuick
 // ③ 尺寸从内容量（childrenRect/implicit），不让父子互等领域成 0×0。
 Item {
     id: view
-
     /** 主题令牌（宿主 th）。 */
     property var th: null
     /** 组件库目录（C++ `board.catalog`），透传给容器 → Host。 */
@@ -37,6 +36,7 @@ Item {
     property var mediaState: null
     property var dateInfo: null
     property var countdownInfo: null
+    property var weatherInfo: null
     property var automationRef: null
 
     readonly property var board: (typeof islandBoard !== "undefined" && islandBoard !== null)
@@ -50,6 +50,8 @@ Item {
         : ((typeof panelSource !== "undefined" && panelSource) ? panelSource.dateInfo() : ({}))
     readonly property var _countdownInfo: countdownInfo !== null ? countdownInfo
         : ((typeof panelSource !== "undefined" && panelSource) ? panelSource.countdownInfo() : ({}))
+    readonly property var _weatherInfo: weatherInfo !== null ? weatherInfo
+        : ((typeof panelSource !== "undefined" && panelSource && panelSource.weatherInfo) ? panelSource.weatherInfo() : ({}))
     readonly property var _registry: (registry && registry.length > 0) ? registry
         : ((typeof islandBoard !== "undefined" && islandBoard) ? islandBoard.catalog : [])
 
@@ -175,6 +177,7 @@ Item {
                                         mediaState: view._mediaState
                                         dateInfo: view._dateInfo
                                         countdownInfo: view._countdownInfo
+                                        weatherInfo: view._weatherInfo
                                         automationRef: view.automationRef
                                     }
                                 }

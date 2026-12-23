@@ -1,12 +1,10 @@
 import QtQuick
 // 状态栏 · 组件渲染宿主（2026-11-07 · ClassIsland「容器树」的 QML 侧）
-//
 // ── 它干什么 ────────────────────────────────────────────────────
 //   递归渲染一个节点的子树：
 //     component → 按 typeId 从注册表拿到文件名，LoadServer 实例化，按 propBinding 传参
 //     container → 交给 IslandContainerView 按 kind 摆布局，它内部再递归回本组件
 //   容器可嵌套，递归天然成立。
-//
 // ── 为什么不用 Repeater 而用递归组件 ─────────────────────────────
 //   节点树是「行 → 容器 → 组件」多层结构，Repeater 只有一层；嵌套 Repeater 在 Qt 6 下
 //   有已知的 delegate 身份不稳问题（2026-11-07「六面全空」事故：Qt 6 静默跳过整条
@@ -39,6 +37,7 @@ Item {
     property var mediaState: null     // {title,artist,dur,pos,timeText,next}
     property var dateInfo: null       // panelSource.dateInfo()
     property var countdownInfo: null  // panelSource.countdownInfo()
+    property var weatherInfo: null    // panelSource.weatherInfo()
     property var automationRef: null  // 自动化引擎
     // ⚠️ 不要把 contentLoader 写成 `anchors.centerIn: parent`：
     // 那会形成「Host 的尺寸 ← Loader 的 item 尺寸 ← Loader 要在 Host 里居中定位」
@@ -135,6 +134,7 @@ Item {
         if (srcName === "mediaState") return host.mediaState
         if (srcName === "dateInfo") return host.dateInfo
         if (srcName === "countdownInfo") return host.countdownInfo
+        if (srcName === "weatherInfo") return host.weatherInfo
         if (srcName === "automationRef") return host.automationRef
         return undefined
     }
