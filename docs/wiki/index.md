@@ -1,23 +1,23 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/22 20:44:02），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/23 20:43:41），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.7.12.1-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.7.12.2-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `e5e21c2` | 170 | 147529 | .cpp 475 · .h 358 · .qml 28 · .mjs 12 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `1866062` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `7baf717` | 13 | 42455 | .mjs 133 · .js 93 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `063ff4d` | 170 | 148939 | .cpp 480 · .h 362 · .qml 28 · .mjs 12 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `e3abee3` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `75bcbad` | 14 | 42522 | .mjs 133 · .js 93 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
-| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31564 | .qml 229 · .mjs 19 · .js 18 |
+| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31676 | .qml 230 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
 
 ## 关键路径与地址
@@ -75,20 +75,20 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 96 | 16203 |
-| `island/` | 66 | 14073 |
+| `ui/` | 100 | 16824 |
+| `island/` | 67 | 14242 |
 | `schedule/` | 56 | 10868 |
 | `media/` | 65 | 8163 |
 | `core/` | 23 | 5244 |
 | `plugin/` | 31 | 5233 |
 | `ota/` | 27 | 4989 |
-| `automation/` | 20 | 3715 |
+| `automation/` | 20 | 3761 |
 | `action/` | 16 | 3633 |
 | `noise/` | 35 | 3126 |
 | `domain/` | 18 | 2980 |
 | `notify/` | 21 | 2833 |
 | `system/` | 19 | 2672 |
-| `localapi/` | 16 | 2483 |
+| `localapi/` | 16 | 2493 |
 | `policy/` | 13 | 2106 |
 | `broadcast/` | 11 | 2095 |
 | `voicehub/` | 14 | 1961 |
@@ -106,8 +106,10 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `terminal/` | 2 | 469 |
 | `wire/` | 4 | 394 |
 | `share/` | 4 | 363 |
+| `weather/` | 2 | 342 |
 | `lottery/` | 4 | 327 |
 | `core_shell/` | 8 | 269 |
+| `countdown/` | 2 | 222 |
 | `device/` | 1 | 217 |
 | `lyrics/` | 2 | 211 |
 | `content/` | 2 | 193 |
@@ -171,32 +173,32 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
+- `063ff4d` 12-23 chore(release): 版本号 0.7.12.2-release
+- `687d492` 12-23 feat(weather): 灵动岛天气组件与面板天气页（Open-Meteo 实况）
+- `ccb26b2` 12-22 fix(agent): 工具箱浮层倒计时控件收窄分行 + ui.shoot 支持按窗口标题抓图
+- `5ee4622` 12-22 feat(agent): 本机倒计时组件与控件（工具箱/工具栏）+ 插件页懒重建性能修复
 - `e5e21c2` 12-21 perf(panel): 记录页 JSONL 后台重算、页面懒建、切页去重复刷新；修复课表长文本撑宽窗口
-- `8401ce1` 12-21 chore(release): 版本号 0.7.12.1-release
-- `f789562` 12-21 fix(island): 顶部点击收起只响应桌面壳窗口，避免其它窗口误触导致灵动岛消失
-- `a4f427a` 12-21 chore(release): 版本号 0.7.12.0-release
-- `4e6f1a9` 12-20 feat(automation): 自动化页接入规则列表与规则编辑器，移除播放时段和快捷入口
 
 ### Stelarith-viewer-qt
 
+- `e3abee3` 12-23 chore(release): 版本号 0.7.12.2-release
 - `1866062` 12-21 chore(release): 版本号 0.7.12.1-release
 - `ecad9b2` 12-21 chore(release): 版本号 0.7.12.0-release
 - `034ae8d` 12-20 fix(viewer): 管理端安装器由 NSIS 迁到 Inno Setup
 - `92b8949` 12-20 fix(icon): 管理端托盘/窗口/安装器统一品牌图标
-- `ab86147` 12-20 feat(viewer): 管理端新增后台监视页（CPU/内存/磁盘/进程实时面板）
 
 ### Stelarith-cloud
 
+- `75bcbad` 12-23 chore(ota): 登记 0.7.12.2-release 发布构建与增量补丁
+- `fd37694` 12-23 feat(weather): 天气推送脚本扩展温度/体感/湿度/风/地点字段
+- `eada4ff` 12-23 chore(ota): 登记 0.7.12.1-release 发布构建与增量补丁
 - `7baf717` 12-21 chore(release): 版本号 0.7.12.1-release
 - `82a736e` 12-21 chore(ota): 登记 0.7.12.0-release 发布构建
-- `408c383` 12-21 chore(release): 版本号 0.7.12.0-release
-- `0902dd7` 12-20 fix(plugins): tts-sherpa 0.2.1 下载链路与 .xjk 静态托管放行
-- `a50d184` 12-20 feat(promo): 活动内容公开举报、审核下架与恢复草稿流程
 
 ### (根仓)
 
-- `8a105cc` 12-21 chore(release): 版本号 0.7.12.1-release
-- `37b80f8` 12-21 fix(island): IslandTheme 的 IslandNoticeSpec 改为属性值，修复 QML 加载失败导致灵动岛消失
-- `e8b31db` 12-21 wiki: 重生成快照（gh-daily 自检 2026-12-21）
-- `6265fe5` 12-21 chore(release): 0.7.12.0-release 发布记录与云端构建登记
-- `0ce816a` 12-21 chore(release): 0.7.12.0-release 版本与发版文案
+- `35fcdea` 12-23 chore(release): 0.7.12.2-release 发布记录、版本号与三仓指针
+- `bd5ae53` 12-23 feat(weather): 灵动岛天气组件 QML 与子仓指针（天气组件+面板天气页）
+- `4191a7c` 12-23 chore(release): 0.7.12.1-release 发布记录、被控端指针与云端构建登记
+- `a6300bd` 12-22 feat(island): 倒计时展开面绑定 countdownRevision 并显示暂停/时间到
+- `b4fe261` 12-22 wiki: 重生成快照（gh-daily 自检 2026-12-22）
