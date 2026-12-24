@@ -1,6 +1,6 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/23 20:43:41），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/24 20:43:47），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
@@ -13,11 +13,11 @@
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `063ff4d` | 170 | 148939 | .cpp 480 · .h 362 · .qml 28 · .mjs 12 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `e3abee3` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `edb9d65` | 170 | 149407 | .cpp 481 · .h 363 · .qml 28 · .mjs 12 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `875be34` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
 | `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `75bcbad` | 14 | 42522 | .mjs 133 · .js 93 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
-| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31676 | .qml 230 · .mjs 19 · .js 18 |
+| `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31681 | .qml 230 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
 
 ## 关键路径与地址
@@ -75,8 +75,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 100 | 16824 |
-| `island/` | 67 | 14242 |
+| `ui/` | 102 | 17179 |
+| `island/` | 67 | 14251 |
 | `schedule/` | 56 | 10868 |
 | `media/` | 65 | 8163 |
 | `core/` | 23 | 5244 |
@@ -108,8 +108,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `share/` | 4 | 363 |
 | `weather/` | 2 | 342 |
 | `lottery/` | 4 | 327 |
+| `countdown/` | 2 | 326 |
 | `core_shell/` | 8 | 269 |
-| `countdown/` | 2 | 222 |
 | `device/` | 1 | 217 |
 | `lyrics/` | 2 | 211 |
 | `content/` | 2 | 193 |
@@ -173,19 +173,19 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
+- `edb9d65` 12-24 feat(countdown): 增加无边框置顶悬浮倒计时窗口
+- `1e42d2a` 12-24 feat(countdown): 扩展倒计时时长输入与显示（天/小时/分/秒、冒号格式）
 - `063ff4d` 12-23 chore(release): 版本号 0.7.12.2-release
 - `687d492` 12-23 feat(weather): 灵动岛天气组件与面板天气页（Open-Meteo 实况）
 - `ccb26b2` 12-22 fix(agent): 工具箱浮层倒计时控件收窄分行 + ui.shoot 支持按窗口标题抓图
-- `5ee4622` 12-22 feat(agent): 本机倒计时组件与控件（工具箱/工具栏）+ 插件页懒重建性能修复
-- `e5e21c2` 12-21 perf(panel): 记录页 JSONL 后台重算、页面懒建、切页去重复刷新；修复课表长文本撑宽窗口
 
 ### Stelarith-viewer-qt
 
+- `875be34` 12-23 fix(viewer): 手机端 APK 打包适配四段版本与 AGP9
 - `e3abee3` 12-23 chore(release): 版本号 0.7.12.2-release
 - `1866062` 12-21 chore(release): 版本号 0.7.12.1-release
 - `ecad9b2` 12-21 chore(release): 版本号 0.7.12.0-release
 - `034ae8d` 12-20 fix(viewer): 管理端安装器由 NSIS 迁到 Inno Setup
-- `92b8949` 12-20 fix(icon): 管理端托盘/窗口/安装器统一品牌图标
 
 ### Stelarith-cloud
 
@@ -197,8 +197,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### (根仓)
 
+- `81c9793` 12-24 feat(island): 倒计时面支持多天显示
+- `5edad2f` 12-23 release: 0.7.12.2 三端收口（管理端安装包 + 手机端 APK）
+- `2e187d5` 12-23 wiki: 重生成快照（gh-daily 自检 2026-12-23）
 - `35fcdea` 12-23 chore(release): 0.7.12.2-release 发布记录、版本号与三仓指针
 - `bd5ae53` 12-23 feat(weather): 灵动岛天气组件 QML 与子仓指针（天气组件+面板天气页）
-- `4191a7c` 12-23 chore(release): 0.7.12.1-release 发布记录、被控端指针与云端构建登记
-- `a6300bd` 12-22 feat(island): 倒计时展开面绑定 countdownRevision 并显示暂停/时间到
-- `b4fe261` 12-22 wiki: 重生成快照（gh-daily 自检 2026-12-22）
