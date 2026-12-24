@@ -69,7 +69,12 @@ Item {
         const h = Math.floor(total / 3600)
         const m = Math.floor((total % 3600) / 60)
         const s = face.secondPrec ? total % 60 : 0
-        // ≥1 小时才带小时位：显示 "1:02:33" 而不是 "01:02:33"（小时位不需要补零）
+        // 多天时显示「1天 02:03:04」，避免 24:00:00 这种不直观的读法。
+        if (h >= 24) {
+            const d = Math.floor(h / 24)
+            const hh = h % 24
+            return d + "天 " + face.two(hh) + ":" + face.two(m) + ":" + face.two(s)
+        }
         return h > 0 ? (h + ":" + face.two(m) + ":" + face.two(s))
                      : (face.two(m) + ":" + face.two(s))
     }
