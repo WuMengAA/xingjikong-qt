@@ -321,3 +321,21 @@
 ### 7.3 结论口径
 
 - 本次改动**不影响 0.7.0 构建**：无 CMake 变更、无源码接入、无构建执行；骨架仅静态存在于源树。
+
+---
+
+## 8. 生产装配进度（dev 第一段，2026-12-25）
+
+> 上文 §7 记录的是 2026-12-06 的初始骨架状态；当前实施以本节为准。
+
+| 项 | 状态 |
+|---|---|
+| 主目标 `stelarith-agent-qt` 纳入 `src/core_shell/` 与会话层 | ✅ 已编译 |
+| 角色分流（按 exe 名）：`stelarith-agent-core.exe` / `stelarith-agent-shell.exe` / 原 `stelarith-agent-qt.exe` | ✅ dev 第一段 |
+| headless core：跳过托盘/岛/面板/OOBE 弹窗；保留 WS/课表/自动化/插件/后台域；`IslandOverlay::instance()` 返回 nullptr 且调用点判空 | ✅ |
+| shell：现有 Ela `PanelShell` + 托盘/岛；经 IPC 收 StateSnapshot、发 reconnect/ota.check/ota.start/config.reload/actions.exec；托盘退出经 Shutdown 给 core | ✅ |
+| shell 拉起/重拉 core、僵尸锁兜底 | ✅ 隔离实测 |
+| 安装器 / 自启 / OTA 双文件 / 卸载双文件 | ⏳ 第二段 |
+| 双进程切默认、单进程退场 | ⏳ 未做（当前保持单进程默认） |
+
+实测证据（2026-12-25）：`stelarith-core-shell-ipc-test` 153/153；`stelarith-core-shell-process-test` 27/27；隔离目录真实 `core` 与 `shell` 双进程握手、Ela 面板打开（截图 `C:/Users/Administrator/AppData/Local/xjk_split_test/shell_real.png`）、杀 core 后 shell 重拉并重新握手；无窗口 core 独立运行 270s 未崩溃。
