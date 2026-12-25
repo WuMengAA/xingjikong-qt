@@ -131,6 +131,10 @@ def main():
     if not os.path.exists(exe):
         raise SystemExit("没有安装包：" + exe)
     fname = os.path.basename(exe)
+    # 2026-12-26：主包精简到 30MB 后，FFmpeg 改为独立媒体扩展包；存在则同 Release 一并上传。
+    media_exe = os.path.join(ROOT, "Stelarith-control-qt", "dist",
+                             "stelarith-agent-media-setup-%s.exe" % ver)
+    media_fname = os.path.basename(media_exe)
     channel = "release"
     if "--channel" in sys.argv:
         idx = sys.argv.index("--channel")
@@ -192,6 +196,23 @@ def main():
     # GitHub 镜像候选（云端 ota-mirror.js 下发时会自动展开；这里只打印自验用）
     for pfx in ("https://gh-proxy.com/", "https://ghproxy.net/"):
         print("镜像地址：" + pfx + gh_url)
+
+    # 独立媒体扩展包（可选资产，不写进 OTA 清单；设备更新页/manual 下载用）
+    if os.path.exists(media_exe):
+        st, assets = req(rel["assets_url"])
+        if st == 200 and any(a["name"] == media_fname for a in assets):
+            raise SystemExit("资产 %s 已存在；禁止同版本重传，请 bump 到新版本后再发。" % media_fname)
+        murl = rel["upload_url"].split("{")[0] + "?name=" + media_fname
+        mtype = mimetypes.guess_type(media_fname)[0] or "application/octet-stream"
+        with open(media_exe, "rb") as f:
+            st, mbody = req(murl, "POST", raw=f.read(),
+                            headers={"Content-Type": mtype,
+                                     "Content-Length": str(os.path.getsize(media_exe))})
+        if st not in (200, 201):
+            raise SystemExit("上传媒体扩展包失败 %s %s" % (st, str(mbody)[:300]))
+        print("上传媒体扩展包成功：" + mbody["browser_download_url"])
+    else:
+        print("提示：未找到 %s，本次 Release 只上传主安装包。" % media_fname)
 
     # 登记 OTA 清单：云端只认清单 url，不登记 = 设备永远看不到这版。
     import hashlib, json, datetime
