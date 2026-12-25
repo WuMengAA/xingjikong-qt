@@ -1,7 +1,7 @@
 {
   "policyVersion": 1,
   "product": "stelarith",
-  "_doc": "版本增长闸门 · 唯一策略真源。改这里等于改规矩，必须写进 docs/协作/版本日志.md。",
+  "_doc": "版本增长闸门 · 唯一策略真源。改这里等于改规矩，必须写进 docs/协作/版本日志.md。2026-12-26 用户定：dev 版本可随时随地发布使用，不设次数/间隔限制；release 仍须用户明确点头。",
   "severity": {
     "unleasedChange": "block",
     "drift": "block"
