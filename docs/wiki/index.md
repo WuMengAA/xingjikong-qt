@@ -1,6 +1,6 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/24 20:43:47），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/25 20:43:31），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
@@ -13,8 +13,8 @@
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `edb9d65` | 170 | 149407 | .cpp 481 · .h 363 · .qml 28 · .mjs 12 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `875be34` | 42 | 117311 | .qml 669 · .cpp 89 · .h 49 · .js 21 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `9c72709` | 170 | 149914 | .cpp 484 · .h 366 · .qml 28 · .mjs 12 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `8152709` | 42 | 120927 | .qml 670 · .cpp 99 · .h 58 · .js 21 |
 | `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `75bcbad` | 14 | 42522 | .mjs 133 · .js 93 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31681 | .qml 230 · .mjs 19 · .js 18 |
@@ -75,7 +75,7 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 102 | 17179 |
+| `ui/` | 108 | 17686 |
 | `island/` | 67 | 14251 |
 | `schedule/` | 56 | 10868 |
 | `media/` | 65 | 8163 |
@@ -146,6 +146,7 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 ### 现行文档
 
 - PROJECT_MAP.md
+- docs/0.8.0-升级内容-2026-12-25.md
 - docs/h264-码率下调-交接单-2026-11-27.md
 - docs/releases/
 - docs/wiki/facts.json
@@ -173,19 +174,19 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
-- `edb9d65` 12-24 feat(countdown): 增加无边框置顶悬浮倒计时窗口
-- `1e42d2a` 12-24 feat(countdown): 扩展倒计时时长输入与显示（天/小时/分/秒、冒号格式）
-- `063ff4d` 12-23 chore(release): 版本号 0.7.12.2-release
-- `687d492` 12-23 feat(weather): 灵动岛天气组件与面板天气页（Open-Meteo 实况）
-- `ccb26b2` 12-22 fix(agent): 工具箱浮层倒计时控件收窄分行 + ui.shoot 支持按窗口标题抓图
+- `9c72709` 12-25 面板外壳切换 ElaWindow：被控端与管理端统一 ElaWidgetTools-Plus
+- `2ea94f6` 12-24 feat(toolbox): 新增秒表、计算器、便签小工具
+- `a1a0a23` 12-24 style(countdown): 停止按钮改为红色
+- `fe6ddb2` 12-24 fix(countdown): 预设不自动开始，合并开始暂停并默认悬浮窗显示
+- `d8477d7` 12-24 feat(countdown): 倒计时改为快捷时间预设下拉框
 
 ### Stelarith-viewer-qt
 
-- `875be34` 12-23 fix(viewer): 手机端 APK 打包适配四段版本与 AGP9
-- `e3abee3` 12-23 chore(release): 版本号 0.7.12.2-release
-- `1866062` 12-21 chore(release): 版本号 0.7.12.1-release
-- `ecad9b2` 12-21 chore(release): 版本号 0.7.12.0-release
-- `034ae8d` 12-20 fix(viewer): 管理端安装器由 NSIS 迁到 Inno Setup
+- `8152709` 12-25 Ela 管理端六模块原生翻新：工具工作台/通知增强/主界面快捷操作/监视进度条/设置接自更新
+- `4a19221` 12-25 feat(viewer): Ela 管理端接入常驻托盘与关闭隐藏行为
+- `ecb221c` 12-25 feat(viewer): 桌面端默认入口切换为 Ela 管理端
+- `f875451` 12-25 feat(viewer): Ela 远控中心补充画面预览/输入转发与场景预案编辑
+- `37c8475` 12-25 feat(viewer): Ela 管理端整体翻新首版（--ela 并行入口）
 
 ### Stelarith-cloud
 
@@ -197,8 +198,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### (根仓)
 
-- `81c9793` 12-24 feat(island): 倒计时面支持多天显示
-- `5edad2f` 12-23 release: 0.7.12.2 三端收口（管理端安装包 + 手机端 APK）
-- `2e187d5` 12-23 wiki: 重生成快照（gh-daily 自检 2026-12-23）
-- `35fcdea` 12-23 chore(release): 0.7.12.2-release 发布记录、版本号与三仓指针
-- `bd5ae53` 12-23 feat(weather): 灵动岛天气组件 QML 与子仓指针（天气组件+面板天气页）
+- `c89e1ab` 12-25 docs: 0.8.0 升级内容定案（底座版：多校归属闭环 + 运行可靠性；core+shell 移出，通知 UI 单开协商）
+- `15a1bb5` 12-25 chore: 更新被控端 gitlink（面板外壳切换 ElaWindow，9c72709）
+- `93b7ed3` 12-25 更新 viewer gitlink：Ela 管理端六模块原生翻新
+- `34e366c` 12-25 chore(viewer): 更新 Ela 托盘 gitlink
+- `1058462` 12-25 chore(viewer): 更新桌面默认 Ela 入口 gitlink
