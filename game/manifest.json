@@ -1,0 +1,19 @@
+{
+  "id": "game",
+  "name": "ENDFIELD 音游 · 协和号",
+  "version": "1.2.7",
+  "entry": "bin/EndfieldRhythm.exe",
+  "runtime": "native",
+  "minAgentVersion": "0.7.12.2",
+  "capabilities": ["game.rhythm"],
+  "permissions": ["notify"],
+  "actions": ["game.launch", "game.status", "game.sync", "game.leaderboard"],
+  "actionPriority": 40,
+  "category": "小游戏",
+  "tags": ["音游", "小游戏", "MV联动", "触屏", "曲库", "排行榜", "写谱", "Qt/Ela"],
+  "icon": "assets/poster.jpg",
+  "screenshots": ["assets/poster.jpg"],
+  "license": "MIT",
+  "author": "星集控 · Stelarith",
+  "description": "星集控被控端插件式 4 键音游（1.2.7 写谱工作台）：内置 PhiEdit 风格 4 轨写谱器（四轨预览 + 时间轴落键 / 拖动 / 吸附 / 撤销 / 保存 / 试玩，内置曲另存编辑副本不动原谱）；内置《协和号 · 在出发前到达》MV 联动曲（104 BPM 慢歌加密谱面，标准 645 / 困难 859 键）+ 自由导入曲库，本地排行榜，设置，成绩推送星集控灵动岛。Qt 6 + ElaWidgetTools-Plus 原生应用。"
+}
