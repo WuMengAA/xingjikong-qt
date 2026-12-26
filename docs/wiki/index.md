@@ -1,21 +1,21 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/25 20:43:31），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/26 20:43:53），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.7.12.2-release**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.8.0_rc3_261226**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `9c72709` | 170 | 149914 | .cpp 484 · .h 366 · .qml 28 · .mjs 12 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `8152709` | 42 | 120927 | .qml 670 · .cpp 99 · .h 58 · .js 21 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `75bcbad` | 14 | 42522 | .mjs 133 · .js 93 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `12974dd` | 268 | 158829 | .cpp 500 · .h 382 · .qml 28 · .iss 13 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `0ecbde1` | 60 | 121527 | .qml 670 · .cpp 100 · .h 59 · .js 21 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `3a8a27c` | 20 | 42522 | .mjs 133 · .js 93 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31681 | .qml 230 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
@@ -75,22 +75,23 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 108 | 17686 |
-| `island/` | 67 | 14251 |
-| `schedule/` | 56 | 10868 |
-| `media/` | 65 | 8163 |
-| `core/` | 23 | 5244 |
-| `plugin/` | 31 | 5233 |
-| `ota/` | 27 | 4989 |
+| `ui/` | 113 | 18126 |
+| `island/` | 70 | 15194 |
+| `schedule/` | 56 | 10870 |
+| `media/` | 67 | 8338 |
+| `plugin/` | 40 | 6298 |
+| `core/` | 25 | 5640 |
+| `ota/` | 27 | 5005 |
 | `automation/` | 20 | 3761 |
 | `action/` | 16 | 3633 |
-| `noise/` | 35 | 3126 |
+| `noise/` | 35 | 3128 |
 | `domain/` | 18 | 2980 |
-| `notify/` | 21 | 2833 |
+| `notify/` | 21 | 2851 |
 | `system/` | 19 | 2672 |
-| `localapi/` | 16 | 2493 |
+| `localapi/` | 16 | 2466 |
 | `policy/` | 13 | 2106 |
 | `broadcast/` | 11 | 2095 |
+| `core_shell/` | 16 | 2045 |
 | `voicehub/` | 14 | 1961 |
 | `oobe/` | 11 | 1883 |
 | `modules/` | 6 | 1704 |
@@ -109,7 +110,6 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `weather/` | 2 | 342 |
 | `lottery/` | 4 | 327 |
 | `countdown/` | 2 | 326 |
-| `core_shell/` | 8 | 269 |
 | `device/` | 1 | 217 |
 | `lyrics/` | 2 | 211 |
 | `content/` | 2 | 193 |
@@ -157,6 +157,7 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 - docs/后台-统一控制台-选型架构-2026-11-29.md
 - docs/备份节点-Ubuntu-2026-11-29.md
 - docs/安装包隔离实装验证-2026-11-29.md
+- docs/插件宿主-换新方案-2026-12-26.md
 - docs/插件生态-设计方案-2026-12-17.md
 - docs/更新与维护.md
 - docs/校区与设备-数据模型与API-v2-2026-11-28.md
@@ -174,32 +175,32 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
-- `9c72709` 12-25 面板外壳切换 ElaWindow：被控端与管理端统一 ElaWidgetTools-Plus
-- `2ea94f6` 12-24 feat(toolbox): 新增秒表、计算器、便签小工具
-- `a1a0a23` 12-24 style(countdown): 停止按钮改为红色
-- `fe6ddb2` 12-24 fix(countdown): 预设不自动开始，合并开始暂停并默认悬浮窗显示
-- `d8477d7` 12-24 feat(countdown): 倒计时改为快捷时间预设下拉框
+- `12974dd` 12-26 feat(agent): 主安装包精简至30MB，FFmpeg 延迟加载并拆出独立媒体扩展包
+- `781f8bb` 12-26 chore(version): 0.7.12.4-dev
+- `845713a` 12-26 fix(ui): 移除圆角设置、最小收起态迁到组件页、主题切换整窗重建同步
+- `bc767c1` 12-26 版本号 → 0.7.12.3-dev
+- `24817ef` 12-26 外观页升级：新增灵动岛实时预览卡
 
 ### Stelarith-viewer-qt
 
+- `0ecbde1` 12-26 chore(version): 对齐 0.7.12.5-dev
+- `01599c6` 12-26 chore(version): 0.7.12.4-dev
+- `0e9513c` 12-26 版本号 → 0.7.12.3-dev
+- `6557153` 12-25 chore(installer): 管理端安装包构建链升级 Inno Setup 7
 - `8152709` 12-25 Ela 管理端六模块原生翻新：工具工作台/通知增强/主界面快捷操作/监视进度条/设置接自更新
-- `4a19221` 12-25 feat(viewer): Ela 管理端接入常驻托盘与关闭隐藏行为
-- `ecb221c` 12-25 feat(viewer): 桌面端默认入口切换为 Ela 管理端
-- `f875451` 12-25 feat(viewer): Ela 远控中心补充画面预览/输入转发与场景预案编辑
-- `37c8475` 12-25 feat(viewer): Ela 管理端整体翻新首版（--ela 并行入口）
 
 ### Stelarith-cloud
 
-- `75bcbad` 12-23 chore(ota): 登记 0.7.12.2-release 发布构建与增量补丁
-- `fd37694` 12-23 feat(weather): 天气推送脚本扩展温度/体感/湿度/风/地点字段
-- `eada4ff` 12-23 chore(ota): 登记 0.7.12.1-release 发布构建与增量补丁
-- `7baf717` 12-21 chore(release): 版本号 0.7.12.1-release
-- `82a736e` 12-21 chore(ota): 登记 0.7.12.0-release 发布构建
+- `3a8a27c` 12-26 feat(plugin): 小游戏 ENDFIELD 音游 1.2.7 转正上架插件市场
+- `cb7ee36` 12-26 chore(ota): 记录 0.7.12.5-dev 本地 OTA 清单（公网 Ubuntu 离线未同步）
+- `ea94252` 12-26 chore(version): 对齐 0.7.12.5-dev
+- `3a38d3e` 12-26 chore(ota): 登记 0.7.12.4-dev dev 清单（公网待 Ubuntu 上线后同步）
+- `d1f4230` 12-26 chore(version): 0.7.12.4-dev
 
 ### (根仓)
 
-- `c89e1ab` 12-25 docs: 0.8.0 升级内容定案（底座版：多校归属闭环 + 运行可靠性；core+shell 移出，通知 UI 单开协商）
-- `15a1bb5` 12-25 chore: 更新被控端 gitlink（面板外壳切换 ElaWindow，9c72709）
-- `93b7ed3` 12-25 更新 viewer gitlink：Ela 管理端六模块原生翻新
-- `34e366c` 12-25 chore(viewer): 更新 Ela 托盘 gitlink
-- `1058462` 12-25 chore(viewer): 更新桌面默认 Ela 入口 gitlink
+- `46e52bb` 12-26 feat(game): ENDFIELD 音游插件转正并纳入仓库
+- `7dad324` 12-26 chore(ota): 记录 0.7.12.5-dev 本地 OTA 清单指针
+- `b6b3fbb` 12-26 chore(release): 0.7.12.5-dev 版本、文案与媒体包上传
+- `f9e4224` 12-26 chore(ota): 记录 0.7.12.4-dev 本地 OTA 清单指针
+- `d081192` 12-26 chore(release): 0.7.12.4-dev 版本与发版文案
