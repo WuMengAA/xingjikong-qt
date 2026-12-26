@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readCanonical, readCanonicalLenient, readAll, TARGETS } from './version.mjs';
+import { expectedFor, readCanonical, readCanonicalLenient, readAll, TARGETS } from './version.mjs';
 import { parseVersion, isCandidate, isStable } from './version-compare.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,7 +102,7 @@ function classify(from, to) {
   if (tx !== fx) return { kind: tx > fx ? 'major' : 'downgrade' };
   if (ty !== fy) {
     if (ty < fy) return { kind: 'downgrade' };
-    const okMinor = ty === fy + 1 && tz === 0 && tw === 0 && !t.stage;
+    const okMinor = ty === fy + 1 && tz === 0 && tw === 0;
     return { kind: 'minor', skip: !okMinor };
   }
   if (tz !== fz) {
@@ -153,9 +153,10 @@ function cmdStatus() {
   info(`唯一真源 VERSION = ${cur}   （策略 v${policy.policyVersion}）`);
   let drift = 0;
   for (const r of readAll()) {
-    const ok = r.value === cur;
+    const expected = expectedFor(r, cur);
+    const ok = r.value === expected;
     if (!ok) drift++;
-    info(`  ${ok ? 'OK   ' : 'DRIFT'} ${r.label} = ${r.value}`);
+    info(`  ${ok ? 'OK   ' : 'DRIFT'} ${r.label} = ${r.value}${r.format ? ` (expect ${expected})` : ''}`);
   }
   const l = leasesNow();
   if (!l) info('\n版本锁：空闲。');
@@ -177,7 +178,7 @@ function cmdStatus() {
  * 历史号（0.6.96 / 0.7.9.1）只读不写，不受本规则回溯。
  */
 function assertSingleDigit(v, label) {
-  const core = String(v).split('-')[0].split('.');
+  const core = String(v).split(/[-_]/)[0].split('.');
   if (core.length < 3 || core.length > 4) fail(`${label} 必须是 3 或 4 段：${v}`);
   for (const seg of core) {
     if (!/^[0-9]+$/.test(seg)) fail(`${label} 每一段必须是数字：${v}`);
@@ -391,7 +392,8 @@ function cmdCheck() {
     const owner = repoOf(path.dirname(abs));
     if (!owner || path.resolve(owner) !== path.resolve(repo)) continue; // 只查本仓的字面量
     const head = headValue(owner, path.relative(owner, abs).replace(/\\/g, '/'), r.re);
-    if (r.value !== canon) drift++;
+    // 副本有自己的等价格式（如 Dart pubspec 的 0.8.0-rc.3+261226），比期望值而非裸 canon
+    if (r.value !== expectedFor(r, canon)) drift++;
     const changedNow = head !== null && head !== r.value;
     if (!changedNow) continue;
     if (gf[r.file] === r.value) continue;              // 安装前的欠账

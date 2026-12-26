@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isCandidate, isDev, isRelease, isStable } from "./version-compare.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const sh = (cwd, args) => {
@@ -20,8 +21,8 @@ const say = (k, v) => (v === true ? ok : bad).push(`${k}: ${typeof v === "string
 
 // 1. 版本
 const ver = readFileSync(join(ROOT, "VERSION"), "utf8").trim();
-const four = /^\d+\.\d+\.\d+\.\d+(-\w+(\.\d+)?)?$/.test(ver);
-say(`版本 ${ver}（四段）`, four ? true : "不是四段，检查 VERSION");
+const verOk = isCandidate(ver) || isDev(ver) || isRelease(ver) || isStable(ver);
+say(`版本 ${ver}（命名合法）`, verOk ? true : "命名不符合 version-compare.mjs 规范，检查 VERSION");
 const vcheck = sh(ROOT, ["node", "scripts/version.mjs", "check"]);
 say("六处副本一致", vcheck.startsWith("__ERR__") ? vcheck : true);
 
