@@ -1,0 +1,7 @@
+{
+  "type": "card",
+  "title": "星集控 · 广播站",
+  "children": [
+    { "type": "text", "text": "宿主内置广播站页面加载中。若看到此页而非广播站界面，说明当前被控端缺少 broadcast.station 宿主模块。" }
+  ]
+}

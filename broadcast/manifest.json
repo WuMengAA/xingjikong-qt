@@ -1,0 +1,46 @@
+{
+  "xjkVersion": 3,
+  "id": "broadcast",
+  "name": "星集控 · 广播站",
+  "version": "0.2.0",
+  "runtime": "host",
+  "window": "stage",
+  "capabilities": ["broadcast.station"],
+  "entry": { "ui": "ui/main.json", "script": "scripts/main.js" },
+  "minAgentVersion": "0.8.3_dev_261227",
+  "permissions": ["settings"],
+  "actions": [
+    "broadcast.launch",
+    "broadcast.status",
+    "broadcast.refresh",
+    "broadcast.play",
+    "broadcast.next",
+    "broadcast.stop"
+  ],
+  "actionPriority": 35,
+  "category": "校园",
+  "tags": ["广播站", "VoiceHub", "排期", "远控", "回执", "宿主"],
+  "icon": "assets/icon.png",
+  "screenshots": ["assets/poster.png"],
+  "license": "MIT",
+  "changelog": "v0.2.0\n· 广播台：先校验 VoiceHub 播控权限（/api/music/broadcast/authority），无权限/只读/失败如实提示\n· 播控：开播与下一首先同步今日播放单（/api/music/broadcast/queue）再下发播控，显示队列剩余\n· 广播社：成员登录、周条按日看排期、上移/下移调整顺序并保存（失败自动回滚），展示申请人/班级/时段\n· 插件内设置浮层：VoiceHub 地址与播控令牌；播放时段只读展示今日绑定\n· 全部页面改用 ElaWidgetTools-Plus + Fluent 组件，去掉自绘控件",
+  "author": "星集控官方",
+  "description": "星集控宿主广播站插件（.xjk v3）：按 ai-docs 设计稿分「广播台 + 广播社」。广播台校验真实播控权限、按队列开播/切歌/停止并记录回执；广播社支持成员登录、按日查看排期与上移下移重排保存。只做控制面，不处理音频。",
+  "config": {
+    "type": "object",
+    "properties": {
+      "baseUrl": {
+        "type": "string",
+        "title": "VoiceHub 地址",
+        "description": "广播站服务地址，默认 https://music.245959623.xyz",
+        "default": "https://music.245959623.xyz"
+      },
+      "token": {
+        "type": "string",
+        "title": "播控令牌（Bearer Token，可留空只读）",
+        "description": "留空为只读模式；填写后宿主查询 /api/music/broadcast/authority 校验权限，并通过 /api/music/broadcast/queue 与 /api/music/broadcast 播控",
+        "default": ""
+      }
+    }
+  }
+}
