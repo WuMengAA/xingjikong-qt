@@ -1,21 +1,21 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/28 20:43:55），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/29 20:43:35），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.8.4-rc.3**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.8.7-dev3**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `e81532b` | 377 | 173350 | .cpp 532 · .h 409 · .qml 28 · .iss 13 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `99adad8` | 56 | 123796 | .qml 670 · .cpp 105 · .h 61 · .js 21 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `3a8a27c` | 36 | 43939 | .mjs 135 · .js 98 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `e81532b` | 414 | 176339 | .cpp 535 · .h 415 · .qml 28 · .iss 13 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `c223dd3` | 60 | 123975 | .qml 670 · .cpp 105 · .h 61 · .js 21 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `3a8a27c` | 43 | 44314 | .mjs 136 · .js 99 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31681 | .qml 230 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
@@ -75,21 +75,21 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 127 | 23494 |
-| `island/` | 74 | 16568 |
+| `ui/` | 135 | 25195 |
+| `island/` | 74 | 16677 |
 | `schedule/` | 56 | 10989 |
-| `plugin/` | 55 | 10174 |
-| `media/` | 69 | 8743 |
-| `core/` | 25 | 5806 |
-| `ota/` | 27 | 5043 |
+| `plugin/` | 56 | 10619 |
+| `media/` | 69 | 8797 |
+| `core/` | 25 | 5832 |
+| `ota/` | 27 | 5233 |
 | `automation/` | 20 | 3761 |
-| `action/` | 16 | 3633 |
+| `action/` | 16 | 3647 |
+| `domain/` | 22 | 3376 |
 | `broadcast/` | 17 | 3338 |
 | `system/` | 23 | 3232 |
-| `domain/` | 22 | 3169 |
 | `noise/` | 35 | 3128 |
 | `notify/` | 21 | 2858 |
-| `localapi/` | 16 | 2525 |
+| `localapi/` | 16 | 2546 |
 | `policy/` | 13 | 2132 |
 | `core_shell/` | 16 | 2045 |
 | `voicehub/` | 14 | 1961 |
@@ -98,17 +98,17 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `capture/` | 6 | 1544 |
 | `remote/` | 15 | 1482 |
 | `annotate/` | 3 | 1069 |
+| `devtools/` | 10 | 853 |
 | `ppt/` | 4 | 834 |
-| `devtools/` | 10 | 833 |
 | `tts/` | 6 | 785 |
 | `p3log/` | 6 | 772 |
 | `feedback/` | 5 | 565 |
 | `filesearch/` | 4 | 506 |
+| `weather/` | 2 | 504 |
 | `config/` | 4 | 469 |
 | `terminal/` | 2 | 469 |
 | `wire/` | 4 | 394 |
 | `share/` | 4 | 388 |
-| `weather/` | 2 | 342 |
 | `lottery/` | 4 | 327 |
 | `countdown/` | 2 | 326 |
 | `device/` | 1 | 217 |
@@ -184,11 +184,11 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-viewer-qt
 
+- `c223dd3` 12-29 fix(viewer/android): 轮询画面时效显示与 Android 应用图标（#00005）
 - `99adad8` 12-27 feat(viewer/ela): 接入多校区组织 —— 主页按校区分组班级、通知可按校区/任一班发送
 - `c575640` 12-27 feat(viewer/ela): 拉平旧 QML 四块能力（设置10类 / 通知目标模板预览 / 主页班级与告警 / 软件模块）
 - `0ecbde1` 12-26 chore(version): 对齐 0.7.12.5-dev
 - `01599c6` 12-26 chore(version): 0.7.12.4-dev
-- `0e9513c` 12-26 版本号 → 0.7.12.3-dev
 
 ### Stelarith-cloud
 
@@ -200,8 +200,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### (根仓)
 
+- `f57600d` 12-28 wiki: 重生成快照（gh-daily 自检 2026-12-28）
 - `f1e48ab` 12-28 feat(broadcast): 星集控广播站插件 v0.3.0（主面板页 + 灵动岛同步 + 界面重做）
 - `e7c23a4` 12-28 feat(broadcast): 星集控广播站插件 v0.2.0（真实播控 + 广播社按日重排）
 - `eac500b` 12-27 wiki: 重生成快照（gh-daily 自检 2026-12-27）
 - `fafc7a4` 12-26 wiki: 重生成快照（gh-daily 自检 2026-12-26）
-- `a2ff784` 12-26 fix(ops): 版本自检接受 X.Y.Z_rcN_YYMMDD；闸门漂移比对按副本等价格式
