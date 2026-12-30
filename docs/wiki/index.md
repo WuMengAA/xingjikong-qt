@@ -1,21 +1,21 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/29 20:43:35），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/30 20:49:58），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
 > 源文件 `Stelarith-website/stelarith/content/docs/08~13-星集控*.md`。
 
-- 当前版本：**0.8.7-dev3**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
+- 当前版本：**0.8.7-rc.1.20261230.155745**（四段 `大版.中版.小版.补丁`，真源 `VERSION`）
 - 工程铁律：`AGENTS.md`；模块职责：见下表；命令：见「构建与门禁」
 
 ## 部件
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `e81532b` | 414 | 176339 | .cpp 535 · .h 415 · .qml 28 · .iss 13 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `c223dd3` | 60 | 123975 | .qml 670 · .cpp 105 · .h 61 · .js 21 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `3a8a27c` | 43 | 44314 | .mjs 136 · .js 99 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `8534075` | 416 | 176471 | .cpp 535 · .h 415 · .qml 28 · .iss 13 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `c223dd3` | 71 | 123998 | .qml 670 · .cpp 105 · .h 61 · .js 21 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `ed3bc3d` | 44 | 44353 | .mjs 136 · .js 99 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31681 | .qml 230 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
@@ -75,16 +75,16 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 135 | 25195 |
-| `island/` | 74 | 16677 |
+| `ui/` | 135 | 25233 |
+| `island/` | 74 | 16757 |
 | `schedule/` | 56 | 10989 |
-| `plugin/` | 56 | 10619 |
+| `plugin/` | 56 | 10496 |
 | `media/` | 69 | 8797 |
-| `core/` | 25 | 5832 |
-| `ota/` | 27 | 5233 |
+| `core/` | 25 | 5850 |
+| `ota/` | 27 | 5293 |
 | `automation/` | 20 | 3761 |
 | `action/` | 16 | 3647 |
-| `domain/` | 22 | 3376 |
+| `domain/` | 22 | 3382 |
 | `broadcast/` | 17 | 3338 |
 | `system/` | 23 | 3232 |
 | `noise/` | 35 | 3128 |
@@ -101,7 +101,7 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 | `devtools/` | 10 | 853 |
 | `ppt/` | 4 | 834 |
 | `tts/` | 6 | 785 |
-| `p3log/` | 6 | 772 |
+| `p3log/` | 6 | 773 |
 | `feedback/` | 5 | 565 |
 | `filesearch/` | 4 | 506 |
 | `weather/` | 2 | 504 |
@@ -176,11 +176,11 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
+- `8534075` 12-30 fix(broadcast): 广播站界面按 Ela/Fluent 组件整改并收口数据展示
 - `e81532b` 12-28 fix(broadcast): 补齐真实 VoiceHub 数据边界与广播社真链验证
 - `4206103` 12-28 fix(broadcast): 真实数据与慢网边界适配（超长文本省略/加载态/空态）
 - `7fea066` 12-28 feat(broadcast): 广播站 v0.3 主面板嵌入 + 界面重做 + 灵动岛同步桥
 - `5134ccb` 12-28 feat(broadcast): 广播站 v0.2 真实播控与广播社按日重排
-- `12974dd` 12-26 feat(agent): 主安装包精简至30MB，FFmpeg 延迟加载并拆出独立媒体扩展包
 
 ### Stelarith-viewer-qt
 
@@ -192,16 +192,16 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-cloud
 
+- `ed3bc3d` 12-30 fix(ota): 更新历史与补丁按渠道标记/过滤，纠正 rc 误标 dev
 - `3a8a27c` 12-26 feat(plugin): 小游戏 ENDFIELD 音游 1.2.7 转正上架插件市场
 - `cb7ee36` 12-26 chore(ota): 记录 0.7.12.5-dev 本地 OTA 清单（公网 Ubuntu 离线未同步）
 - `ea94252` 12-26 chore(version): 对齐 0.7.12.5-dev
 - `3a38d3e` 12-26 chore(ota): 登记 0.7.12.4-dev dev 清单（公网待 Ubuntu 上线后同步）
-- `d1f4230` 12-26 chore(version): 0.7.12.4-dev
 
 ### (根仓)
 
+- `288f60e` 12-30 chore(release): 0.8.7-dev10 更新渠道隔离修复
+- `54946db` 12-29 wiki: 重生成快照（gh-daily 自检 2026-12-29）
 - `f57600d` 12-28 wiki: 重生成快照（gh-daily 自检 2026-12-28）
 - `f1e48ab` 12-28 feat(broadcast): 星集控广播站插件 v0.3.0（主面板页 + 灵动岛同步 + 界面重做）
 - `e7c23a4` 12-28 feat(broadcast): 星集控广播站插件 v0.2.0（真实播控 + 广播社按日重排）
-- `eac500b` 12-27 wiki: 重生成快照（gh-daily 自检 2026-12-27）
-- `fafc7a4` 12-26 wiki: 重生成快照（gh-daily 自检 2026-12-26）
