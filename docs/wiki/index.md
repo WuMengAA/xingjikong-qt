@@ -1,6 +1,6 @@
 # 星集控 · 项目 Wiki
 
-> 本文件由 `node scripts/gen-wiki.mjs` 生成（2026/12/30 20:49:58），**不要手改**；
+> 本文件由 `node scripts/gen-wiki.mjs` 生成（2027/1/1 20:43:57），**不要手改**；
 > 改代码/改 `docs/wiki/facts.json` 后重跑。面向人类与 AI 同一份事实。
 
 > **这是「数据快照」，不是读物。** 要读的文档（总览 / 安装 / 架构 / 开发 / 发版 / 排障）在官网 `/docs`，
@@ -13,9 +13,9 @@
 
 | 目录 | 是什么 | HEAD | 未提交 | 源码行数 | 构成 |
 |---|---|---|---|---|---|
-| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `8534075` | 416 | 176471 | .cpp 535 · .h 415 · .qml 28 · .iss 13 |
-| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `c223dd3` | 71 | 123998 | .qml 670 · .cpp 105 · .h 61 · .js 21 |
-| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `ed3bc3d` | 44 | 44353 | .mjs 136 · .js 99 |
+| `Stelarith-control-qt` | 被控端（教室机 / 广播机） | `f1d262f` | 419 | 176871 | .cpp 536 · .h 416 · .qml 28 · .iss 13 |
+| `Stelarith-viewer-qt` | 管理端（老师机 / 运维） | `c223dd3` | 81 | 126727 | .qml 670 · .cpp 108 · .h 63 · .js 21 |
+| `Stelarith-cloud` | 云端中转 + 注册 + 指令 | `ed3bc3d` | 47 | 45095 | .mjs 136 · .js 99 |
 | `Stelarith-admin-server` | 站点 API（账号 / 计划） | `根仓内` |  | 5097 | .js 31 · .mjs 14 |
 | `Stelarith-shared-qml` | 共享 QML（灵动岛 / 基座 / 门禁） | `根仓内` |  | 31681 | .qml 230 · .mjs 19 · .js 18 |
 | `ui/qtshadcn` | QML 组件库（shadcn 体系） | `根仓内` |  | 27110 | .qml 184 · .cpp 14 · .h 4 |
@@ -75,17 +75,17 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 | 目录 | 文件 | 行数 |
 |---|---|---|
-| `ui/` | 135 | 25233 |
+| `ui/` | 137 | 25459 |
 | `island/` | 74 | 16757 |
 | `schedule/` | 56 | 10989 |
-| `plugin/` | 56 | 10496 |
+| `plugin/` | 56 | 10625 |
 | `media/` | 69 | 8797 |
 | `core/` | 25 | 5850 |
 | `ota/` | 27 | 5293 |
 | `automation/` | 20 | 3761 |
-| `action/` | 16 | 3647 |
+| `action/` | 16 | 3670 |
 | `domain/` | 22 | 3382 |
-| `broadcast/` | 17 | 3338 |
+| `broadcast/` | 17 | 3360 |
 | `system/` | 23 | 3232 |
 | `noise/` | 35 | 3128 |
 | `notify/` | 21 | 2858 |
@@ -176,11 +176,11 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### Stelarith-control-qt
 
+- `f1d262f` 12-31 feat(broadcast): 被控端新增静音歌词播放器（莫奈色块 + 流光）
 - `8534075` 12-30 fix(broadcast): 广播站界面按 Ela/Fluent 组件整改并收口数据展示
 - `e81532b` 12-28 fix(broadcast): 补齐真实 VoiceHub 数据边界与广播社真链验证
 - `4206103` 12-28 fix(broadcast): 真实数据与慢网边界适配（超长文本省略/加载态/空态）
 - `7fea066` 12-28 feat(broadcast): 广播站 v0.3 主面板嵌入 + 界面重做 + 灵动岛同步桥
-- `5134ccb` 12-28 feat(broadcast): 广播站 v0.2 真实播控与广播社按日重排
 
 ### Stelarith-viewer-qt
 
@@ -200,8 +200,8 @@ node Stelarith-shared-qml/scripts/test-ui-terms.mjs
 
 ### (根仓)
 
+- `0dbc12a` 12-30 wiki: 重生成快照（gh-daily 自检 2026-12-30）
 - `288f60e` 12-30 chore(release): 0.8.7-dev10 更新渠道隔离修复
 - `54946db` 12-29 wiki: 重生成快照（gh-daily 自检 2026-12-29）
 - `f57600d` 12-28 wiki: 重生成快照（gh-daily 自检 2026-12-28）
 - `f1e48ab` 12-28 feat(broadcast): 星集控广播站插件 v0.3.0（主面板页 + 灵动岛同步 + 界面重做）
-- `e7c23a4` 12-28 feat(broadcast): 星集控广播站插件 v0.2.0（真实播控 + 广播社按日重排）
